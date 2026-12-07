@@ -18,16 +18,17 @@ Cada capacidad de Buffalo-MX se especifica antes de implementarse. Una especific
 | Número | Capacidad | Pasos del corte A | Estado |
 | --- | --- | --- | --- |
 | [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3; implementación mínima en `buffalo_lab/registro.py` |
+| [SPEC-005](SPEC-005-mundo-externo.md) | Interfaz con el mundo sintético externo (absorbe SPEC-004) | 1, 3, 4, 5, 6 | Borrador 0.1 |
 
 ## Especificaciones previstas
 
-En el orden de `CORTE_VERTICAL_A.md`; puede cambiar.
+En el orden de `CORTE_VERTICAL_A.md`.
 
 | Número | Capacidad | Pasos del corte A |
 | --- | --- | --- |
-| SPEC-005 | Mundo sintético oculto y entrega de sus datos | 3, 6 |
-| SPEC-003 | Corridas y cifras simuladas, contrato C5 | 2, 4 |
-| SPEC-002 | Compuertas de admisión de modelos y vía de formulación | 2 |
-| Sin número | Análisis de discriminabilidad | 4 |
-| SPEC-004 | Predicciones, limitado a lo que necesita el paso 5 | 5 |
-| Sin número | Explicación de lo aprendido | 7 |
+| SPEC-003 | Corridas locales con PySD, modelo pareado y contrato C5 | 2, 4, 5 |
+| SPEC-002 | Compuerta mínima de modelos | 2, 4 |
+| SPEC-006 | Discriminabilidad e intervalos (envolventes por escenarios) | 4, 5 |
+| SPEC-007 | Explicación mínima de lo aprendido | 7 |
+
+SPEC-004 no se escribirá: su contenido quedó en SPEC-005, porque el custodio ya sella la solicitud.
