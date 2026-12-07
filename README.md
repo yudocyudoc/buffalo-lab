@@ -14,6 +14,8 @@ El documento rector es *Buffalo-MX — Arquitectura de investigación*. Este rep
 
 | Ruta | Qué es |
 | --- | --- |
+| `docs/CORTE_VERTICAL_A.md` | Recorrido funcional del primer corte vertical; las especificaciones se subordinan a él |
+| `docs/specs/` | Especificaciones de capacidades, con sus reglas e índice |
 | `docs/ESQUEMA_EXPEDIENTE.md` | Decisiones de diseño del esquema, contratos fuera del esquema y preguntas abiertas |
 | `schema/expediente.schema.json` | Esquema del expediente, JSON Schema 2020-12 |
 | `examples/cafeteria-a-minimo.json` | Expediente sintético mínimo del caso A de la cafetería; todos sus valores son ficticios |

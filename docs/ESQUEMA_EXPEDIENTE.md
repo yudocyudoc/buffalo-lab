@@ -102,7 +102,7 @@ JSON Schema valida la forma de cada elemento y las reglas que dependen de campos
 
 El esquema, por su parte, exige que el soporte lógico lo escriba un motor y que el soporte empírico no lo escriba una función LLM.
 
-El script aplica 30 pruebas negativas y 8 positivas al ejemplo. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
+La validación tiene dos fases: los contratos solo se evalúan si el esquema no dio errores, de modo que una entrada mal formada produce diagnósticos y no una excepción. El script aplica 30 pruebas negativas, 8 positivas y 15 de robustez con entradas mal formadas. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
 
 ### Contratos pendientes
 
