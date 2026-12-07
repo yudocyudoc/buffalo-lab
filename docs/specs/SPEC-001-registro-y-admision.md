@@ -3,185 +3,283 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Borrador |
-| Versión | 0.1 |
+| Versión | 0.2 |
 | Depende de | Esquema del expediente v0.1.0 (`schema/expediente.schema.json`) |
+| Corte vertical A | Sostiene los siete pasos: todo lo que el corte registra entra por aquí (ver sección 9) |
 | Principios de arquitectura | 1 (el expediente es el núcleo), 2 (el LLM propone, el software garantiza), 3 (compuertas de admisibilidad), 5 (abstenerse es válido), 8 (rigor proporcional) |
+
+**Cambios respecto de 0.1:** se separa la comprobación de dependencias (necesaria) de la admisión (suficiente); se definen los usos permitidos de lo pendiente y de lo que es solo registro; se separan las revisiones de contenido de los dictámenes de admisión; la identidad del autor viene del contexto y no de la propuesta; se aclara la relación entre reloj, determinismo y cadena de hashes, con un contenedor de exportación aparte del expediente; se corrigen los criterios A01, A10, A13 y A16; se agrega una compuerta de confirmación por persona; la importación queda diferida.
 
 ## 1. Propósito
 
-El registro es el único camino para que algo entre al expediente. Recibe propuestas de personas, funciones LLM, motores e importadores; comprueba que sean estructuralmente válidas; ejecuta las compuertas de admisión que correspondan; y agrega los elementos sin modificar nunca lo ya registrado.
+El registro es el único camino para que algo entre al expediente. Recibe propuestas de personas, funciones LLM, motores e importadores; comprueba que sean estructuralmente válidas; ejecuta las compuertas que correspondan; y agrega elementos sin modificar nunca lo registrado.
 
-Esta especificación existe para que ninguna regla de integridad dependa de que quien propone la respete. En particular, quien propone no puede asignarse una versión, una fecha de registro ni un estado de admisión.
+Existe para que ninguna regla de integridad dependa de que quien propone la respete: quien propone no se asigna versión, fecha, estado de admisión ni identidad.
 
 ## 2. Alcance
 
-**Incluye:** recepción de propuestas, validación estructural, ejecución de compuertas registradas, asignación de versión y fecha, registro inmutable, bitácora de propuestas rechazadas en la entrada, recibos, control de concurrencia, consultas básicas, exportación e importación, y los contratos C4, C6 (solo orden), C7, C8, C9, C10 y C11 del esquema.
+**Incluye:** recepción de propuestas, validación estructural, compuertas mínimas, asignación de versión, fecha y autor, registro inmutable, bitácora de entrada, dictámenes de admisión, usos permitidos y limitaciones heredadas, recibos, concurrencia, idempotencia, consultas, exportación, y los contratos C4, C6 (orden), C7, C8, C9, C10 y C11 del esquema.
 
 **No incluye:**
 
 | Fuera de alcance | Dónde se tratará |
 | --- | --- |
-| Compuertas de dominio para modelos (integridad computacional, compatibilidad con la especificación) | SPEC-002 |
-| Comprobar una cifra simulada contra los resultados de su corrida (C5) | SPEC-003 |
-| Sellado y custodia de predicciones; comprobación del sello (parte de C6) | SPEC-004 |
-| Cálculo del ATMS y de la vigencia de evaluaciones | Especificación futura |
-| Tecnología de almacenamiento, lenguaje y lugar de ejecución | Decisión de implementación posterior a la aprobación |
-| Autenticación e identidad de las personas | Pregunta abierta 3 |
+| Compuertas de dominio para modelos | SPEC-002 |
+| Comprobar una cifra simulada contra su corrida (C5) | SPEC-003 |
+| Sellado y custodia de predicciones | SPEC-004, solo en la medida en que el primer experimento lo necesite |
+| Cálculo del ATMS y vigencia de evaluaciones | Especificación futura |
+| Importación de un expediente exportado | Diferida hasta que una investigación necesite mover un expediente; el corte A no lo necesita |
+| Autenticación de personas | Fuera de esta fase (R05 define el contexto que la recibirá) |
+
+**Supuesto de implementación:** la primera implementación es un registro local y persistente, en un solo proceso, sin servicios desplegados ni usuarios múltiples. La tecnología concreta se decide después de aprobar esta especificación y no debe convertirse en un proyecto de infraestructura.
 
 ## 3. Definiciones
 
-- **Propuesta:** uno o más elementos que alguien pide agregar al expediente. Una propuesta con varios elementos es un **lote**.
-- **Elemento propuesto:** un elemento del esquema sin los campos que asigna el registro (`version`, `registrado_en`, `admision`).
-- **Revisión del expediente:** número entero que aumenta en uno con cada lote registrado. La revisión 0 es el expediente vacío.
-- **Compuerta:** procedimiento que recibe un elemento propuesto y el expediente, y devuelve una o más verificaciones (`garantia`, `verificador`, `resultado`, `detalle`). Cada compuerta declara a qué tipos de elemento se aplica, qué garantía evalúa y si es **obligatoria**.
-- **Validación estructural:** el esquema v0.1.0 más los contratos C1, C2, C3 y C12 a C15, evaluados sobre el expediente con la propuesta agregada.
-- **Bitácora de entrada:** registro, separado de los elementos, de las propuestas que no pasaron la validación estructural.
+- **Propuesta:** uno o más elementos que un actor pide agregar. Con varios elementos es un **lote**.
+- **Elemento propuesto:** un elemento sin los campos que asigna el registro: `version`, `registrado_en`, `autor` y `admision`.
+- **Actor:** quién propone, con la forma del campo `autor` del esquema. Lo entrega el contexto de ejecución (R05).
+- **Revisión del expediente:** entero que aumenta en uno con cada lote registrado; 0 es el expediente vacío.
+- **Compuerta:** procedimiento que recibe un elemento y el expediente y devuelve verificaciones. Declara a qué tipos se aplica, qué garantía evalúa y si es obligatoria.
+- **Validación estructural:** el esquema v0.1.0 y los contratos C1 a C3 y C12 a C15, evaluados en dos fases sobre el expediente con el lote agregado: primero el esquema; los contratos solo si el esquema no dio errores.
+- **Bitácora de entrada:** registro, separado de los elementos, de las propuestas rechazadas antes de convertirse en elementos.
+- **Contenido de un elemento:** sus campos `tipo`, `motivo`, `atributos` y `contenido`.
+- **Dictamen:** versión de un elemento con el mismo contenido que la anterior, producida solo por la operación `reevaluar`, que cambia su admisión.
+- **Cierre de dependencias:** los elementos alcanzables siguiendo los campos de dependencia de la sección 6.2.
+- **Elemento concluyente:** una `evaluacion_hipotesis` empírica con estado `compatible` o `contradicho`, o una `decision` de clase `intervencion` o `descarte`.
 
 ## 4. Operaciones
 
-Descritas en términos de entradas y salidas, sin fijar protocolo.
-
 ### 4.1 `proponer`
 
-**Entrada:**
-
-| Campo | Obligatorio | Descripción |
+| Entrada | Origen | Descripción |
 | --- | --- | --- |
-| `expediente_id` | Sí | Expediente destino |
-| `revision_base` | Sí | Revisión del expediente que tenía a la vista quien propone |
-| `clave_idempotencia` | Sí | Cadena única elegida por quien propone |
-| `elementos` | Sí | Lista de elementos propuestos (uno o más) |
+| `actor` | Contexto de ejecución | Identidad de quien propone (R05) |
+| `expediente_id` | Propuesta | Expediente destino |
+| `revision_base` | Propuesta | Revisión que tenía a la vista quien propone |
+| `clave_idempotencia` | Propuesta | Cadena única elegida por quien propone |
+| `elementos` | Propuesta | Lista de elementos propuestos |
 
-**Salida:** un **recibo** con:
+**Recibo:**
 
 | Campo | Descripción |
 | --- | --- |
 | `resultado` | `registrado`, `rechazado_en_entrada` o `conflicto` |
-| `revision` | Revisión resultante (si se registró) o revisión actual (si no) |
-| `elementos` | Para cada elemento registrado: `id@version` y estado de admisión asignado |
-| `diagnosticos` | Lista de diagnósticos (código, lugar, mensaje), vacía si no hay |
-| `hash_estado` | Hash encadenado del expediente tras la operación (ver R13) |
+| `revision` | Revisión resultante, o la actual si no se registró |
+| `elementos` | Para cada elemento registrado: `id@version`, estado de admisión y limitaciones heredadas (6.3) |
+| `diagnosticos` | Errores y avisos (código, lugar, mensaje) |
+| `hash_estado` | Hash de la cadena tras la operación (R16) |
 
-### 4.2 Consultas
+### 4.2 `reevaluar`
 
-- `elemento(id@version)`: devuelve esa versión exacta.
-- `vigentes(filtro)`: devuelve la última versión de cada id, filtrable por tipo y por estado de admisión. Es una vista derivada; no reemplaza al registro.
-- `historial(id)`: todas las versiones de un id, en orden.
-- `bitacora(desde, hasta)`: entradas de la bitácora de entrada.
+Entrada: `actor` (del contexto), `expediente_id`, `revision_base`, `clave_idempotencia` y una referencia `id@version`. Vuelve a ejecutar las compuertas sobre ese contenido. Si el estado de admisión cambia, registra un dictamen (R11); si no cambia, no registra nada y lo dice en el recibo.
 
-### 4.3 `exportar` e `importar`
+### 4.3 Consultas
 
-- `exportar` produce un documento válido contra el esquema v0.1.0 con todos los elementos y la cadena de hashes.
-- `importar` reconstruye un expediente a partir de un documento exportado (ver R16).
+- `elemento(id@version)`, `historial(id)`, `bitacora(desde, hasta)`.
+- `vigentes(filtro)`: última versión de cada id. Vista derivada.
+- `admision(id@version)`: estado de admisión vigente de ese contenido (R12).
+- `limitaciones(id@version)`: limitaciones heredadas y condición firme o provisional (6.3).
+
+### 4.4 `exportar`
+
+Produce un **contenedor de exportación**, distinto del expediente:
+
+| Campo | Contenido |
+| --- | --- |
+| `formato` | `buffalo-lab/exportacion` |
+| `version_formato` | `0.1` |
+| `expediente` | Documento válido contra el esquema v0.1.0, sin campos agregados |
+| `lotes` | Por cada revisión, en orden: `revision`, `actor`, `clave_idempotencia`, `elementos` (lista `id@version` en el orden del lote), `hash_estado` |
+
+El expediente no se modifica para servir de formato de transporte; los límites de lotes, revisiones y hashes viven solo en el contenedor.
 
 ## 5. Requisitos
 
 ### Registro inmutable
 
-**R01. Solo agregar.** El registro no debe modificar ni eliminar un elemento registrado. Todo cambio se registra como una versión nueva del mismo id. *(Contrato C4; principio 1)*
+**R01. Solo agregar.** No debe existir operación que modifique o elimine un elemento registrado. Todo cambio es una versión nueva. *(C4; principio 1)*
 
-**R02. Campos asignados por el registro.** El registro debe asignar `version` (la siguiente del id, o 1 si es nuevo) y `registrado_en` (su propio reloj, no decreciente en el orden de registro). Si un elemento propuesto trae `version`, `registrado_en` o `admision`, la propuesta debe rechazarse en la entrada con el diagnóstico `SPEC001-CAMPO-RESERVADO`. *(Principio 2)*
+**R02. Campos asignados.** El registro asigna `version` (la siguiente del id, o 1), `registrado_en` (su reloj, no decreciente en el orden de registro) y `autor` (el actor, R05). Si un elemento propuesto trae `version`, `registrado_en`, `autor` o `admision`, la propuesta se rechaza en la entrada con `SPEC001-CAMPO-RESERVADO`. *(Principio 2)*
 
-**R03. Atomicidad del lote.** Un lote se registra completo o no se registra. Las referencias de un elemento del lote pueden apuntar a otros elementos del mismo lote, con la versión que el registro les asignará. *(Necesario para hipótesis y modelos que se refieren mutuamente, como en el ejemplo de la cafetería)*
+**R03. Atomicidad del lote.** Un lote se registra completo o no se registra. Sus elementos pueden referirse entre sí con la versión que el registro les asignará, y todas sus referencias deben resolver dentro del expediente más el lote. *(Necesario para hipótesis y modelos que se refieren mutuamente)*
+
+**R04. Sin cambios vacíos.** Proponer una versión con el mismo contenido que la vigente se rechaza en la entrada con `SPEC001-SIN-CAMBIO`. Para cambiar solo la admisión existe `reevaluar`. *(Lección de sd-ai: una edición que no cambia nada no debe confirmarse como si hubiera hecho algo)*
+
+### Identidad
+
+**R05. Actor desde el contexto.** El actor llega por el contexto de ejecución del registro, no por el contenido de la propuesta. Cada canal de entrada tiene su actor fijo: el canal que usa una función LLM entrega siempre `clase: funcion_llm` con su función y su modelo, y el LLM no puede elegirlo; el de un motor, `clase: motor`; el de la persona, `clase: persona`. Las protecciones que reservan decisiones a personas (C8, C15, R10) dependen de esta separación. *(Principio 2)*
 
 ### Entrada
 
-**R04. Validación estructural.** Antes de registrar, el registro debe asignar los campos de R02 y R09 y ejecutar la validación estructural sobre el expediente con el lote agregado. Si hay al menos un error, el lote debe rechazarse en la entrada: el expediente no cambia, la propuesta y sus diagnósticos se guardan en la bitácora de entrada, y el recibo devuelve `rechazado_en_entrada` con todos los diagnósticos. *(Contratos C1 a C3, C12 a C15)*
+**R06. Validación estructural.** El registro asigna los campos de R02, calcula la admisión (R09) y ejecuta la validación estructural sobre el expediente con el lote agregado. Si hay un error, el lote se rechaza en la entrada: el expediente no cambia, la propuesta y sus diagnósticos van a la bitácora, y el recibo devuelve todos los diagnósticos. Una entrada mal formada de cualquier manera (que no sea un objeto, que le falten campos, que tenga tipos equivocados) debe producir diagnósticos, nunca una excepción. *(C1 a C3, C12 a C15)*
 
-**R05. Rechazo en la entrada frente a rechazo en la admisión.** Una propuesta mal formada no puede ser un elemento, porque violaría el esquema; por eso va a la bitácora. Una propuesta bien formada que no supera una compuerta sí se registra como elemento, con `admision.estado = rechazado`. El registro no debe confundir ambos casos. *(Decisión 4 del esquema: registro histórico separado de la admisibilidad)*
+**R07. Dos clases de rechazo.** Una propuesta que no pasa la validación estructural no puede ser un elemento y va a la bitácora. Una propuesta bien formada que no supera una compuerta obligatoria se registra como elemento `rechazado`. *(Decisión 4 del esquema)*
 
-**R06. Contratos de uso.** La validación estructural debe incluir además:
+**R08. Contratos adicionales en la entrada:**
 
-- **C7 (justificaciones):** ninguna justificación puede tener entre sus antecedentes un elemento rechazado. Diagnóstico `C7`. La otra mitad de C7 se aplica en la admisión (R09).
-- **C8:** `contenido.respaldo` con estado distinto de `no_revisado` y `revision_etica.estado = aprobada` solo pueden registrarse en elementos cuyo autor sea una persona. Diagnóstico `C8`.
-- **C9:** `retractado_por` debe apuntar a un elemento registrado después del elemento retractado. Diagnóstico `C9`.
-- **C10:** si `madurez.afecta_personas` es verdadero, ningún experimento de campo puede declarar `revision_etica.nivel = no_requerida`. Diagnóstico `C10`.
-- **C6 (orden):** una predicción no puede registrarse si ya existe un resultado del mismo experimento. Diagnóstico `C6`.
-
-**R07. Versiones superadas.** Una referencia a una versión que ya tiene sucesora no debe impedir el registro, pero el recibo debe incluir un aviso `C11`. *(Contrato C11)*
+- **C6 (orden):** una predicción no se registra si existe un resultado de cualquier versión del mismo experimento, ya registrado o en el mismo lote. Diagnóstico `C6`.
+- **C7 (justificaciones):** una justificación no puede tener entre sus antecedentes un elemento rechazado. Diagnóstico `C7`.
+- **C8:** un `respaldo` con estado distinto de `no_revisado` y una `revision_etica` aprobada solo los registra una persona. Diagnóstico `C8`.
+- **C9:** `retractado_por` apunta a un elemento registrado después del retractado. Diagnóstico `C9`.
+- **C10:** si `madurez.afecta_personas` es verdadero, un experimento de campo no puede declarar revisión ética `no_requerida`. Diagnóstico `C10`.
+- **C11:** una referencia a una versión que tiene una sucesora de contenido distinto produce un aviso, no un error. No hay aviso si la sucesora es un dictamen.
 
 ### Admisión
 
-**R08. Política por tipo.** El registro debe aplicar esta política:
+**R09. Estado de admisión.**
 
-| Tipos | Estado inicial de admisión |
+| Tipos | Estado |
 | --- | --- |
-| `fenomeno`, `ficha_sistema`, `ficha_problema`, `fuente`, `afirmacion`, `sistema_observacion`, `supuesto`, `modelo`, `hipotesis`, `experimento` | Según las compuertas (R09) |
 | `justificacion`, `nogood`, `corrida`, `cifra`, `evaluacion_hipotesis`, `prediccion`, `resultado`, `decision` | `solo_registro` |
+| Todos los demás | Según las compuertas, como sigue |
 
-Los tipos de `solo_registro` registran hechos del proceso; sus reglas son estructurales y no hay nada que admitir. *(Principio 3)*
+Para un tipo admisible:
 
-**R09. Resultado de las compuertas.** Para cada elemento de un tipo admisible, el registro debe ejecutar todas las compuertas registradas para ese tipo y guardar sus verificaciones en `admision.verificaciones`. El estado debe ser:
+1. **Condiciones necesarias.** La verificación de dependencias (R10) y cualquier otra condición de integridad deben pasar. Si una falla, el elemento queda `rechazado`. Que pasen no basta para admitir.
+2. **Condición suficiente.** El elemento queda `admitido` solo si existe al menos una compuerta obligatoria **de admisión** para su tipo y todas devuelven `pasa`.
+3. **En cualquier otro caso** queda `pendiente`: no hay compuerta de admisión para el tipo, alguna devolvió `indeterminado` o `no_evaluado`, o no pudo ejecutarse.
 
-- `rechazado` si alguna compuerta obligatoria devuelve `falla`; `admision.motivo` resume las fallas.
-- `admitido` si todas las compuertas obligatorias devuelven `pasa`.
-- `pendiente` en cualquier otro caso: no hay compuertas obligatorias para el tipo, alguna devolvió `indeterminado` o `no_evaluado`, o una compuerta no pudo ejecutarse.
+Si una compuerta obligatoria de admisión devuelve `falla`, el elemento queda `rechazado` y `admision.motivo` resume las fallas. *(Principios 2, 3 y 5)*
 
-Nunca debe asignarse `admitido` sin al menos una compuerta obligatoria que haya devuelto `pasa`.
+**R10. Verificación de dependencias.** Es una condición necesaria para todo tipo admisible: si algún elemento de `derivado_de` está rechazado, la verificación es `falla`. Nunca cuenta como compuerta de admisión. *(C7)*
 
-Además, el registro debe aplicar a todo tipo admisible una verificación implícita y obligatoria de dependencias (C7): si algún elemento de `derivado_de` está rechazado, la verificación es `falla` y el elemento queda `rechazado`. El elemento se registra igual, para que conste qué se intentó. *(Principios 2, 3 y 5; contrato C7)*
+**R11. Compuertas de admisión en v0.1.** Mientras no exista SPEC-002 hay dos:
 
-**R10. Hipótesis de autores no humanos.** Una hipótesis cuyo autor no sea una persona no debe quedar `admitida`, aunque sus compuertas pasen: queda `pendiente`, o `rechazado` si una compuerta obligatoria falla. *(Contrato C15)*
+| Compuerta | Tipos | Garantía | Pasa cuando |
+| --- | --- | --- | --- |
+| Confirmación por persona | `fenomeno`, `ficha_sistema`, `ficha_problema`, `fuente`, `sistema_observacion`, `supuesto`, `hipotesis`, `experimento` | especificación | El actor de la operación (proponer o reevaluar) es una persona. Con otro actor devuelve `no_evaluado` |
+| Respaldo revisado | `afirmacion` | especificación | `respaldo.estado` es distinto de `no_revisado` (C8 garantiza que lo registró una persona) |
 
-**R11. Cambio de admisión.** Un elemento `pendiente` solo cambia de estado mediante una versión nueva cuyo `contenido` y `atributos` sean idénticos a los de la versión anterior, cuyo autor sea una compuerta (clase `motor`) o una persona, y cuyo estado resulte de ejecutar de nuevo las compuertas según R09. Quien propone no aporta verificaciones: las produce el registro. Si el contenido difiere, es una versión ordinaria y vuelve a pasar por R09. Ninguna versión puede pasar a `admitido` un elemento con una verificación obligatoria vigente en `falla`. Diagnóstico `SPEC001-ADMISION`.
+La confirmación acredita que el elemento representa lo que una persona declaró, no que sea correcto sobre el mundo. Los modelos no tienen compuerta de admisión hasta SPEC-002 y quedan `pendiente`. En consecuencia, una hipótesis propuesta por una función LLM queda `pendiente` hasta que una persona la reevalúe. *(C15; principio 5)*
 
-**R12. Compuerta mínima en v0.1.** Mientras no exista SPEC-002, la única compuerta registrada es la estructural, que no es obligatoria para ningún tipo. En consecuencia, todo elemento de tipo admisible queda `pendiente`. Esto es deliberado: el registro no debe admitir nada que no haya evaluado una compuerta de dominio. *(Principio 5)*
+### Dictámenes
+
+**R12. Contenido frente a dictamen.** Una versión de contenido cambia lo que el elemento dice; un dictamen cambia solo su admisión. Reglas:
+
+1. Solo `reevaluar` produce dictámenes, y solo si el estado de admisión cambia.
+2. El autor del dictamen es el actor de `reevaluar` si es una persona; en otro caso, el motor `registro`.
+3. La admisión vigente de un contenido es la del último dictamen de la serie de versiones contiguas con ese contenido.
+4. Una referencia a cualquier versión de esa serie se refiere a ese contenido y usa su admisión vigente. Las referencias existentes no necesitan actualizarse cuando solo cambia la admisión.
+
+*(Evita que confirmar una hipótesis deje a los modelos que la citan apuntando a una versión "vieja" que dice lo mismo)*
+
+### Uso de lo pendiente
+
+**R13. Explorar no es concluir.** Un elemento pendiente o de solo registro puede usarse para explorar: construir modelos, ejecutar corridas, diseñar experimentos. El registro no lo impide, pero transmite sus limitaciones (6.3) a todo lo que dependa de él.
+
+**R14. Condición de los concluyentes.** Un elemento concluyente:
+
+- se rechaza en la entrada con `SPEC001-USO` si su cierre de dependencias contiene un elemento rechazado;
+- en otro caso se registra, y su condición es **firme** si su cierre no tiene limitaciones, o **provisional** si las tiene;
+- cualquier presentación de un concluyente provisional debe mostrar su condición y sus limitaciones. El registro las entrega en el recibo y en `limitaciones()`.
+
+*(Permite trabajar con supuestos y datos ficticios sin presentar como conclusión firme lo que depende de ellos)*
 
 ### Integridad del registro
 
-**R13. Cadena de hashes.** Cada lote registrado debe producir `hash_estado = sha256(hash_estado_anterior || forma_canónica(lote registrado))`, con `hash_estado` de la revisión 0 igual al sha256 de la cadena vacía. La forma canónica es JSON con claves ordenadas, sin espacios y en UTF-8. *(Hace detectable cualquier modificación posterior; contrato C4)*
+**R15. Orden de comprobaciones.** Para cada operación: primero idempotencia (R18), después concurrencia (R17), después validación (R06). Así, repetir una operación ya registrada devuelve su recibo y no un conflicto.
 
-**R14. Concurrencia.** Si `revision_base` es distinta de la revisión actual, el registro debe responder `conflicto` sin registrar nada, con la revisión actual en el recibo. Quien propone debe volver a leer y reconstruir la propuesta; el registro no reintenta por su cuenta. *(Mismo patrón que los recibos sin reintentos ciegos de Buffalo)*
+**R16. Cadena de hashes.** Cada lote produce `hash_estado = sha256(hash_anterior || forma_canónica({revision, actor, elementos}))`, con los elementos tal como quedaron registrados (incluida `registrado_en`) y en el orden del lote. El hash de la revisión 0 es el sha256 de la cadena vacía. Forma canónica: JSON con claves ordenadas, sin espacios, UTF-8. *(C4; detecta alteraciones de lo registrado)*
 
-**R15. Idempotencia.** Una segunda propuesta con la misma `clave_idempotencia` y el mismo contenido debe devolver el recibo original sin registrar nada nuevo. Con la misma clave y distinto contenido debe rechazarse en la entrada con `SPEC001-IDEMPOTENCIA`.
+**R17. Concurrencia.** Si `revision_base` difiere de la revisión actual, el registro responde `conflicto` sin registrar nada. Quien propone vuelve a leer y reconstruye; el registro no reintenta por su cuenta.
 
-**R16. Importación verificada.** `importar` debe volver a registrar los elementos en su orden original, verificar la cadena de hashes y ejecutar la validación estructural. Si la cadena no coincide o la validación falla, no debe crearse el expediente. *(Portabilidad, sección Expediente del documento de arquitectura)*
+**R18. Idempotencia.** Una operación con una `clave_idempotencia` ya usada y el mismo contenido devuelve el recibo original. Con otro contenido se rechaza en la entrada con `SPEC001-IDEMPOTENCIA`.
 
-**R17. Determinismo.** Con el mismo expediente, la misma propuesta y las mismas compuertas, el registro debe producir el mismo recibo, salvo `registrado_en`.
+**R19. Dos clases de reproducibilidad.**
 
-## 6. Diagnósticos
+- **Ejecución nueva:** las mismas operaciones en el mismo orden, sobre un expediente vacío y con las mismas compuertas, producen las mismas versiones, estados de admisión, limitaciones y diagnósticos. Los hashes pueden diferir, porque cambian las fechas.
+- **Reconstrucción histórica:** recalcular la cadena a partir de un contenedor de exportación, con sus lotes y fechas originales, produce exactamente los mismos hashes.
 
-Los diagnósticos usan la forma `(código, lugar, mensaje)` de `scripts/validate.py`. Códigos que agrega esta especificación:
+## 6. Diagnósticos, dependencias y limitaciones
+
+### 6.1 Códigos
 
 | Código | Significado |
 | --- | --- |
 | `SPEC001-CAMPO-RESERVADO` | El elemento propuesto trae un campo que asigna el registro |
+| `SPEC001-SIN-CAMBIO` | Versión idéntica a la vigente |
 | `SPEC001-IDEMPOTENCIA` | Clave de idempotencia reutilizada con otro contenido |
-| `SPEC001-ADMISION` | Cambio de admisión que no cumple R11 |
-| `C6`, `C7`, `C8`, `C9`, `C10` | Contratos del esquema incorporados en R06 (C7 también en R09) |
-| `C11` | Aviso de referencia a una versión superada |
+| `SPEC001-USO` | Concluyente que depende de un elemento rechazado |
+| `C6` a `C10` | Contratos incorporados en R08 |
+| `C11` | Aviso de referencia a una versión con contenido superado |
+
+### 6.2 Campos de dependencia
+
+Subconjunto de los campos de referencia que indican "esto se apoya en aquello". Los demás (rivales, hipótesis que un experimento pretende separar, lo que una decisión afecta, el objeto de una evaluación) no transmiten limitaciones.
+
+| Tipo | Campos |
+| --- | --- |
+| Todos | `procedencia.fuente_ref`, `procedencia.corrida_ref`, `procedencia.derivado_de` |
+| `justificacion` | `antecedentes` |
+| `sistema_observacion` | `fenomeno_ref`, `observable.fuente_ref` |
+| `modelo` | `supuesto_refs`, `hipotesis_refs` |
+| `corrida` | `modelo_ref` |
+| `cifra` | `variable.modelo_ref`, `observable.fuente_ref` |
+| `evaluacion_hipotesis` | `base_refs` |
+| `resultado` | `cifra_refs`, `fuente_refs` |
+
+### 6.3 Limitaciones heredadas
+
+Para un elemento, son las de cada elemento de su cierre de dependencias:
+
+| Limitación | Cuándo |
+| --- | --- |
+| `pendiente` | Elemento admisible cuya admisión vigente es pendiente |
+| `ficticio` | `incertidumbre.forma = ficticio` |
+| `supuesto` | `soporte.estado` es ASSUMED o BOUNDED |
+| `retractado` | `soporte.retractado` es verdadero |
+| `rechazado` | Admisión vigente rechazada (bloquea a los concluyentes, R14) |
+
+Cada limitación se informa con el `id@version` que la origina.
 
 ## 7. Criterios de aceptación
 
-Se verificarán con un conjunto de pruebas que parta del expediente de ejemplo `examples/cafeteria-a-minimo.json`, registrado lote a lote. Cada prueba indica qué requisito verifica.
+Parten del expediente `examples/cafeteria-a-minimo.json`, registrado lote a lote. Los actores se fijan por canal (R05).
 
 | # | Dado | Cuando | Entonces | Verifica |
 | --- | --- | --- | --- | --- |
-| A01 | Un expediente vacío | Se proponen en un lote las dos hipótesis y sus dos modelos, que se refieren entre sí | Se registran los cuatro con versión 1 y la revisión pasa a 1 | R02, R03 |
-| A02 | El expediente de A01 | Se propone un elemento con `version: 7` | `rechazado_en_entrada`, `SPEC001-CAMPO-RESERVADO`; la revisión no cambia | R02, R04 |
-| A03 | Cualquier expediente | Se propone un lote en el que un elemento referencia un id inexistente | `rechazado_en_entrada` con un diagnóstico `C3`; la propuesta queda en la bitácora; ningún elemento del lote se registra | R03, R04 |
-| A04 | El modelo `mod-b1` y una compuerta obligatoria de prueba que devuelve `falla` | Se propone | Se registra con `admision.estado = rechazado`, el motivo y la verificación | R05, R09 |
-| A05 | El expediente de A04 y una compuerta obligatoria de prueba que pasa | Se propone un supuesto con `derivado_de` que incluye `mod-b1@1` | Se registra `rechazado`, con la verificación de dependencias en `falla` | R09 |
-| A05b | El expediente de A04 | Se propone una justificación con `mod-b1@1` entre sus antecedentes | `rechazado_en_entrada`, `C7` | R06 |
-| A06 | Una hipótesis propuesta por una función LLM y compuertas obligatorias que pasan | Se propone | Queda `pendiente` | R10 |
-| A07 | Un supuesto `pendiente` y, registrada después, una compuerta obligatoria de prueba que pasa | Una persona propone una versión nueva idéntica | El registro ejecuta la compuerta y la versión 2 queda `admitida` | R11 |
-| A08 | Un supuesto `pendiente` | Una función LLM propone una versión nueva idéntica para que se reevalúe | `rechazado_en_entrada`, `SPEC001-ADMISION` | R11 |
-| A09 | Sin compuertas de dominio registradas | Se propone cualquier modelo bien formado | Queda `pendiente` | R12 |
-| A10 | Un experimento con un resultado registrado | Se propone una predicción para ese experimento | `rechazado_en_entrada`, `C6` | R06 |
-| A11 | Un expediente con `afecta_personas: true` | Se propone un experimento de campo con revisión ética `no_requerida` | `rechazado_en_entrada`, `C10` | R06 |
-| A12 | Un expediente en revisión 5 | Se propone con `revision_base: 4` | `conflicto`; nada se registra; el recibo informa la revisión 5 | R14 |
-| A13 | Una propuesta ya registrada | Se repite con la misma clave y el mismo contenido | Se devuelve el recibo original; la revisión no cambia | R15 |
-| A14 | Una propuesta ya registrada | Se repite con la misma clave y otro contenido | `rechazado_en_entrada`, `SPEC001-IDEMPOTENCIA` | R15 |
-| A15 | Un expediente registrado y exportado | Se altera un elemento del documento exportado y se importa | La importación falla por la cadena de hashes | R13, R16 |
-| A16 | El ejemplo completo registrado lote a lote | Se exporta | El documento valida con `scripts/validate.py`, los tipos de registro quedan `solo_registro`, los admisibles `pendiente`, y repetir el registro reproduce la misma cadena de hashes | R08, R12, R13, R16, R17 |
-| A17 | Un elemento que referencia `fp-colas@1` cuando ya existe `fp-colas@2` | Se propone | Se registra; el recibo incluye el aviso `C11` | R07 |
-| A18 | Cualquier expediente | Se intenta cualquier operación que modifique o borre un elemento registrado | No existe operación que lo permita; la cadena de hashes de una copia alterada no coincide | R01, R13 |
-| A19 | La fuente `fuente-pos@1` registrada | Una función LLM propone una afirmación con `respaldo.estado = respalda` | `rechazado_en_entrada`, `C8` | R06 |
-| A20 | El supuesto `sup-llegadas@1` registrado | Se propone una versión que lo marca retractado con `retractado_por` apuntando a un elemento registrado antes que él | `rechazado_en_entrada`, `C9` | R06 |
+| A01 | Un expediente vacío | La persona propone un lote con los tres fenómenos, los dos supuestos, las dos hipótesis y sus dos modelos, que se refieren entre sí | Se registran los nueve con versión 1; fenómenos, supuestos e hipótesis quedan `admitido`; los modelos, `pendiente`; revisión 1 | R02, R03, R09, R11 |
+| A02 | El expediente de A01 | Se propone un elemento con `version: 7` o con `autor` | `rechazado_en_entrada`, `SPEC001-CAMPO-RESERVADO` | R02, R06 |
+| A03 | Cualquiera | Se propone un lote con una referencia a un id inexistente | `rechazado_en_entrada`, `C3`; la propuesta queda en la bitácora; nada del lote se registra | R03, R06 |
+| A04 | Cualquiera | Se proponen entradas mal formadas (las de `ROBUSTEZ` en `scripts/validate.py`) | Cada una produce diagnósticos y ninguna excepción | R06 |
+| A05 | El expediente de A01 | Se propone de nuevo `hip-maquina` con el mismo contenido | `rechazado_en_entrada`, `SPEC001-SIN-CAMBIO` | R04 |
+| A06 | Una compuerta obligatoria de prueba para modelos que devuelve `falla` | La función LLM propone `mod-b1` | Se registra `rechazado` con su verificación | R07, R09 |
+| A07 | El expediente de A06 | La persona propone un supuesto con `derivado_de` que incluye `mod-b1@1` | Se registra `rechazado` por la verificación de dependencias, aunque la confirmación por persona pase | R09, R10 |
+| A08 | El expediente de A06 | Se propone una justificación con `mod-b1@1` como antecedente | `rechazado_en_entrada`, `C7` | R08 |
+| A09 | Ninguna compuerta de admisión para un tipo | Se propone un elemento de ese tipo cuyas dependencias están bien | Queda `pendiente`, no `admitido` | R09 |
+| A10 | La función LLM propone una hipótesis | La persona la reevalúa | Primero `pendiente`; tras `reevaluar`, un dictamen de autor persona deja el contenido `admitido`; el modelo que citaba la versión 1 ve la admisión nueva sin cambiar su referencia y sin aviso `C11` | R11, R12 |
+| A11 | Una hipótesis ya admitida | La función LLM pide `reevaluar` | No hay cambio de estado; no se registra nada | R12 |
+| A12 | Un supuesto ficticio propuesto por la función LLM (por tanto pendiente), usado por un modelo, una corrida y una cifra | Se registra una evaluación empírica `contradicho` basada en esa cifra | Se registra como concluyente provisional; el recibo lista `ficticio` y `pendiente` con sus orígenes | R13, R14 |
+| A13 | El modelo rechazado de A06 y una corrida suya | Se registra una evaluación empírica `compatible` basada en esa corrida | `rechazado_en_entrada`, `SPEC001-USO` | R14 |
+| A14 | Un experimento `exp@1` con un resultado registrado, y su revisión `exp@2` | Se propone una predicción para `exp@2` | `rechazado_en_entrada`, `C6` | R08 |
+| A15 | Un experimento sin resultados | Se propone un lote con un resultado y una predicción del mismo experimento | `rechazado_en_entrada`, `C6` | R08 |
+| A16 | Un expediente con `afecta_personas: true` | Se propone un experimento de campo con revisión ética `no_requerida` | `rechazado_en_entrada`, `C10` | R08 |
+| A17 | La función LLM y una afirmación con `respaldo.estado = respalda` | La función LLM la propone | `rechazado_en_entrada`, `C8` | R05, R08 |
+| A18 | `sup-llegadas@1` | Se propone una versión retractada con `retractado_por` hacia un elemento anterior | `rechazado_en_entrada`, `C9` | R08 |
+| A19 | Una operación ya registrada | Se repite con la misma clave y el mismo contenido, aunque la revisión haya avanzado | Se devuelve el recibo original; ni conflicto ni registro nuevo | R15, R18 |
+| A20 | Una operación ya registrada | Se repite con la misma clave y otro contenido | `rechazado_en_entrada`, `SPEC001-IDEMPOTENCIA` | R18 |
+| A21 | Un expediente en revisión 5 | Se propone con `revision_base: 4` y una clave nueva | `conflicto`; nada se registra | R17 |
+| A22 | El ejemplo completo registrado lote a lote | Se ejecutan de nuevo las mismas operaciones sobre un expediente vacío | Mismas versiones, admisiones, limitaciones y diagnósticos; los hashes pueden diferir | R19 |
+| A23 | Un contenedor de exportación | Se recalcula la cadena con sus lotes y fechas | Mismos hashes; si se altera un elemento, el hash de su revisión y los siguientes no coinciden | R16, R19 |
+| A24 | Un expediente exportado | Se valida el campo `expediente` del contenedor | Valida contra el esquema v0.1.0 sin errores | 4.4 |
+| A25 | Cualquiera | Se busca una operación que modifique o borre un elemento | No existe | R01 |
 
 ## 8. Preguntas abiertas
 
-1. **Admisión dentro del elemento.** En el esquema v0.1.0 la admisión vive en el elemento, así que cada cambio de admisión crea una versión con el mismo contenido (R11). Si eso genera demasiadas versiones, el esquema v0.2 podría registrar los dictámenes de admisión como elementos propios, igual que las evaluaciones de hipótesis. No se propone cambiarlo ahora.
-2. **Admisión de elementos declarados por una persona.** R12 deja `pendiente` incluso una ficha del sistema que el propio investigador declara. Hace falta decidir si existe una compuerta de "confirmación por la persona" para fichas y fenómenos, que solo acredita que representan lo declarado.
-3. **Identidad.** El registro confía en el campo `autor` de la propuesta. Sin autenticación, una función LLM podría declararse persona. Esta especificación no lo resuelve; mientras no exista autenticación, el registro debe operar solo en un entorno donde el canal de cada autor esté separado.
-4. **Lugar de ejecución.** Buffalo ya tiene revisiones inmutables en Durable Objects y recibos sin reintentos; IGC tiene custodia en Python. La implementación decidirá dónde vive el registro después de aprobar esta especificación.
+1. **Dictámenes como elementos propios.** R12 resuelve el problema de referencias sin cambiar el esquema. Si la serie de dictámenes crece mucho, el esquema v0.2 podría registrarlos como elementos aparte. No se propone ahora.
+2. **Concluyentes.** La lista de la sección 3 es mínima. Si el corte A necesita otros (por ejemplo, la explicación final de lo aprendido), se agregan aquí.
+3. **Canales del contexto.** R05 exige canales con actor fijo. En el registro local, la persona controla la máquina y podría configurar mal un canal; la garantía es que el LLM no elige su canal, no que la persona no pueda equivocarse.
+
+## 9. Qué pasos del corte vertical A sostiene
+
+| Paso | Lo que necesita de SPEC-001 |
+| --- | --- |
+| 1. Caracterizar el sistema | Registrar fenómenos y fichas confirmados por la persona (R11) |
+| 2. Construir un modelo ejecutable | Registrar hipótesis, supuestos y modelos en un lote con referencias mutuas (R03); los modelos quedan pendientes hasta SPEC-002 |
+| 3. Incorporar información parcial | Registrar fuentes, observables y sistemas de observación (R06, R11) |
+| 4. Identificar qué no podemos conocer | Limitaciones heredadas visibles (R13, 6.3) |
+| 5. Proponer y registrar un experimento | Experimento y predicciones antes del resultado (C6 en R08); cadena de hashes para mostrar el orden (R16) |
+| 6. Incorporar nueva evidencia | Resultados y evaluaciones; concluyentes provisionales con sus limitaciones (R14) |
+| 7. Revisar el modelo y explicar qué aprendimos | Versiones nuevas sin perder las anteriores (R01, R12); historial y exportación (4.3, 4.4) |
+
+Cada requisito se justifica por al menos uno de estos pasos. La importación se difirió porque ninguno la necesita.

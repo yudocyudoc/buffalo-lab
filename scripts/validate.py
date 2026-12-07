@@ -4,7 +4,8 @@ Uso: python scripts/validate.py
 Requiere: jsonschema >= 4.18
 
 Cada diagnóstico es (código, lugar, mensaje). Las pruebas negativas exigen exactamente
-los diagnósticos previstos; las positivas exigen que no haya ninguno.
+los diagnósticos previstos; las positivas exigen que no haya ninguno; las de robustez exigen
+que una entrada mal formada produzca diagnósticos y no una excepción.
 """
 import copy
 import json
@@ -140,13 +141,21 @@ def clave_de(el):
     return f"{el['id']}@{el['version']}"
 
 
+def clave_segura(el, indice):
+    """Clave id@version si el elemento la tiene bien formada; si no, su posición en la lista."""
+    if isinstance(el, dict) and isinstance(el.get("id"), str) and type(el.get("version")) is int:
+        return clave_de(el)
+    return f"elementos/{indice}"
+
+
 def diagnosticos_esquema(doc):
-    elementos = doc.get("elementos", [])
+    elementos = doc.get("elementos") if isinstance(doc, dict) else None
+    elementos = elementos if isinstance(elementos, list) else []
     salida = []
     for e in VALIDADOR.iter_errors(doc):
         ruta = list(e.absolute_path)
         if len(ruta) >= 2 and ruta[0] == "elementos" and isinstance(ruta[1], int) and ruta[1] < len(elementos):
-            lugar = "/".join([clave_de(elementos[ruta[1]])] + [str(p) for p in ruta[2:]])
+            lugar = "/".join([clave_segura(elementos[ruta[1]], ruta[1])] + [str(p) for p in ruta[2:]])
         else:
             lugar = "/".join(map(str, ruta))
         salida.append(Diagnostico("ESQUEMA", lugar, f"[{e.validator}] {e.message}"))
@@ -162,7 +171,8 @@ def observables_de(fuente):
 
 
 def contratos(doc):
-    """Devuelve (errores, avisos) de los contratos C1 a C3 y C12 a C15."""
+    """Devuelve (errores, avisos) de los contratos C1 a C3 y C12 a C15.
+    Precondición: el documento es válido contra el esquema (ver validar)."""
     errores, avisos = [], []
     claves = {}
     versiones = {}
@@ -259,7 +269,13 @@ def contratos(doc):
 
 
 def validar(doc):
-    return diagnosticos_esquema(doc) + contratos(doc)[0]
+    """Validación en dos fases. Los contratos suponen un documento válido contra el esquema,
+    así que solo se evalúan si el esquema no dio errores. Una entrada mal formada produce
+    diagnósticos ESQUEMA, nunca una excepción."""
+    errores = diagnosticos_esquema(doc)
+    if errores:
+        return errores
+    return contratos(doc)[0]
 
 
 # --------------------------------------------------------------------------
@@ -496,6 +512,34 @@ POSITIVAS = [
 ]
 
 
+def _elementos_con(fn):
+    def aplicar(base):
+        d = copy.deepcopy(base)
+        fn(d)
+        return d
+    return aplicar
+
+
+# Entradas mal formadas: deben producir solo diagnósticos ESQUEMA, sin excepciones.
+ROBUSTEZ = [
+    ("Documento que no es un objeto", lambda base: []),
+    ("Documento de texto", lambda base: "expediente"),
+    ("Documento vacío", lambda base: {}),
+    ("elementos no es una lista", _elementos_con(lambda d: d.__setitem__("elementos", "x"))),
+    ("Elementos que no son objetos", _elementos_con(lambda d: d["elementos"].extend([1, None, "a@1"]))),
+    ("Elemento sin id", _elementos_con(lambda d: d["elementos"][0].pop("id"))),
+    ("Versión como texto", _elementos_con(lambda d: d["elementos"][0].__setitem__("version", "1"))),
+    ("Tipo desconocido", _elementos_con(lambda d: d["elementos"][0].__setitem__("tipo", "otro"))),
+    ("Contenido que no es un objeto", _elementos_con(lambda d: d["elementos"][0].__setitem__("contenido", []))),
+    ("Elemento sin atributos ni admisión", _elementos_con(lambda d: [d["elementos"][0].pop(k) for k in ("atributos", "admision")])),
+    ("Variable de cifra escrita como texto", _elementos_con(lambda d: buscar(d, CIFRA)["contenido"].__setitem__("variable", "mod-h1@1"))),
+    ("Hipótesis sin disposición", _elementos_con(lambda d: buscar(d, "hip-maquina@1")["contenido"].pop("disposicion"))),
+    ("Referencias numéricas en derivado_de", _elementos_con(lambda d: buscar(d, "mod-h1@1")["atributos"]["procedencia"].__setitem__("derivado_de", [1, 2]))),
+    ("Manifiesto de variables con entradas que no son objetos", _elementos_con(lambda d: buscar(d, "mod-h1@1")["contenido"]["variables"].append("var_x"))),
+    ("Id repetido y elemento mal formado a la vez", _elementos_con(lambda d: d["elementos"].extend([copy.deepcopy(d["elementos"][0]), {"id": "x"}]))),
+]
+
+
 def coincide(diag, esperado):
     codigo, lugar, mensaje = esperado
     return diag.codigo == codigo and diag.lugar == lugar and mensaje in diag.mensaje
@@ -542,6 +586,19 @@ def main():
                     print(f"  faltó {e}")
             else:
                 print(f"OK    negativa: {nombre}")
+
+        for nombre, construir in ROBUSTEZ:
+            try:
+                diagnosticos = validar(construir(doc))
+            except Exception as exc:  # noqa: BLE001 - la prueba consiste en que no ocurra
+                fallos += 1
+                print(f"FALLA robustez: {nombre}: excepción {type(exc).__name__}: {exc}")
+                continue
+            if not diagnosticos or any(d.codigo != "ESQUEMA" for d in diagnosticos):
+                fallos += 1
+                print(f"FALLA robustez: {nombre}: se esperaban solo diagnósticos ESQUEMA, hubo {diagnosticos[:3]}")
+            else:
+                print(f"OK    robustez: {nombre}")
 
         for nombre, mutacion, avisos_esperados in POSITIVAS:
             mutado = m(mutacion)(doc)
