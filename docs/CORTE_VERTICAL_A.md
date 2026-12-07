@@ -4,7 +4,7 @@ La experiencia mínima que debe funcionar de principio a fin. Las especificacion
 
 **Pregunta de investigación:** ¿por qué se acumulan pedidos durante la hora pico y qué experimento mínimo permitiría distinguir las causas?
 
-**Mundo:** sintético, con mecanismos conocidos por quien lo diseña y ocultos para Buffalo-MX. Entrega datos solo cuando el recorrido los pide. Quién lo diseña está **sin decidir**, y es condición para que la prueba no sea circular.
+**Mundo:** sintético, con mecanismos conocidos por quien lo diseña y ocultos para Buffalo-MX. Entrega datos solo cuando el recorrido los pide. Quién lo diseña está **sin decidir**; SPEC-005 debe resolverlo, porque la independencia entre quien diseña el mundo y quien implementa el sistema es condición para que la prueba no sea circular.
 
 **Caso:** A o A/B sencillo: los mecanismos del mundo están en el catálogo y hay dos hipótesis rivales. Un mecanismo fuera del catálogo corresponde al caso C, no a este corte.
 
@@ -20,17 +20,24 @@ La experiencia mínima que debe funcionar de principio a fin. Las especificacion
 | 6. Incorporar nueva evidencia | El mundo ejecuta el experimento y entrega los datos | Resultado, cifras observadas, evaluaciones empíricas provisionales | SPEC-001, SPEC-005 | H1 y H2 reciben evaluaciones distintas, cada una con sus limitaciones |
 | 7. Revisar el modelo y explicar qué aprendimos | La persona cambia la disposición de la hipótesis contradicha; se revisa el modelo; se explica qué cambió y por qué | Versión nueva de la hipótesis y del modelo, decisión, explicación | SPEC-001; **explicación de lo aprendido sin especificar** | Las versiones anteriores siguen disponibles; cada afirmación de la explicación cita un `id@version` |
 
-## Criterio de éxito
+## Dos clases de éxito
 
-El corte funciona si, sin conocer el mundo oculto:
+**Éxito funcional del corte:** el sistema permite recorrer los siete pasos y el expediente lo refleja. Se cumple si:
 
-1. las dos hipótesis vivas predicen cosas distintas para el experimento elegido;
-2. el experimento se registra antes de su resultado;
-3. el resultado separa a las hipótesis en el sentido que el mundo oculto permite verificar después;
-4. todo lo concluido queda marcado como provisional mientras dependa de supuestos ficticios o pendientes;
-5. el expediente permite reconstruir cada paso y su motivo.
+1. cada paso deja en el expediente los elementos de la tabla, con su procedencia y autor;
+2. el experimento y las predicciones quedan registrados antes de su resultado;
+3. todo concluyente declara sus fundamentos y queda provisional mientras dependa de supuestos ficticios, pendientes o sin evidencia;
+4. se puede reconstruir cada paso, su motivo y lo que se sabía en cada revisión.
 
-Si el sistema no logra separar las hipótesis, el corte también enseña algo, siempre que lo diga en vez de forzar una respuesta.
+**Éxito científico de la investigación:** lo que se aprendió sobre el mundo oculto es correcto. Se juzga después, comparando con los mecanismos del mundo, y solo si:
+
+1. las dos hipótesis vivas predijeron cosas distintas para el experimento elegido;
+2. el resultado las separó en el sentido que el mundo oculto confirma;
+3. o, si no las separó, el sistema lo dijo en vez de forzar una respuesta.
+
+Son independientes. El corte puede tener éxito funcional y fracasar científicamente (el sistema registró todo bien, pero eligió un experimento que no discrimina), y eso también es información. Un éxito científico sin éxito funcional no cuenta, porque no se podría reconstruir cómo se llegó a él.
+
+**Independencia del mundo oculto.** SPEC-005 debe resolver de forma explícita la independencia entre quien diseña el mundo oculto y quien implementa el sistema evaluado; sin ella, ninguno de los dos éxitos se puede juzgar.
 
 ## Brechas antes de implementar
 
@@ -49,7 +56,7 @@ Sobre el ATMS hay una diferencia con el documento de arquitectura, que juzgaba e
 
 ## Orden tentativo de especificaciones
 
-1. SPEC-001, registro y admisión (en revisión).
+1. SPEC-001, registro y admisión (aprobada; en implementación).
 2. SPEC-005, mundo sintético oculto: sin él no hay nada que investigar. Requiere decidir quién lo diseña.
 3. SPEC-003, corridas y cifras.
 4. SPEC-002, compuertas de modelos, junto con la vía de formulación.
