@@ -1,0 +1,119 @@
+{UTF-8}
+Pendientes ref= INTEG (Aceptados-Entregados ref, 0)
+	~	pedidos
+	~	Pedidos pendientes al inicio del minuto, brazo de referencia.
+	|
+
+Pendientes int= INTEG (Aceptados-Entregados int, 0)
+	~	pedidos
+	~	Pedidos pendientes al inicio del minuto, brazo intervenido.
+	|
+
+Aceptados=
+	0
+	~	pedidos/minuto
+	~	Pedidos aceptados en el minuto; se sustituye por la serie de llegadas.
+	|
+
+Capacidad maquina=
+	0
+	~	pedidos/minuto
+	~	|
+
+Capacidad personal=
+	0
+	~	pedidos/minuto
+	~	|
+
+Incremento maquina=
+	0
+	~	pedidos/minuto
+	~	Cambio de capacidad de máquina en el brazo intervenido.
+	|
+
+Incremento personal=
+	0
+	~	pedidos/minuto
+	~	Cambio de capacidad de personal en el brazo intervenido.
+	|
+
+Capacidad ref=
+	MIN(Capacidad maquina, Capacidad personal)
+	~	pedidos/minuto
+	~	|
+
+Capacidad int=
+	MIN(Capacidad maquina + Incremento maquina, Capacidad personal + Incremento personal)
+	~	pedidos/minuto
+	~	|
+
+Entregados ref=
+	MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados)
+	~	pedidos/minuto
+	~	Servicio del minuto: después de la aceptación, limitado por capacidad y disponibilidad.
+	|
+
+Entregados int=
+	MIN(Capacidad int, Pendientes int / TIME STEP + Aceptados)
+	~	pedidos/minuto
+	~	|
+
+Pendientes cierre ref=
+	Pendientes ref + (Aceptados - Entregados ref) * TIME STEP
+	~	pedidos
+	~	Conteo de pendientes al cierre del minuto.
+	|
+
+Pendientes cierre int=
+	Pendientes int + (Aceptados - Entregados int) * TIME STEP
+	~	pedidos
+	~	|
+
+Entregados acumulados ref= INTEG (Entregados ref, 0)
+	~	pedidos
+	~	|
+
+Entregados acumulados int= INTEG (Entregados int, 0)
+	~	pedidos
+	~	|
+
+Maximo pendientes ref= INTEG (MAX(0, Pendientes cierre ref - Maximo pendientes ref) / TIME STEP, 0)
+	~	pedidos
+	~	Máximo de los conteos de cierre hasta el minuto anterior.
+	|
+
+Maximo pendientes int= INTEG (MAX(0, Pendientes cierre int - Maximo pendientes int) / TIME STEP, 0)
+	~	pedidos
+	~	|
+
+Delta entregados total=
+	Entregados acumulados int - Entregados acumulados ref
+	~	pedidos
+	~	Leída en el tiempo final: intervención menos referencia.
+	|
+
+Delta pendientes final=
+	Pendientes int - Pendientes ref
+	~	pedidos
+	~	|
+
+Delta pendientes maximo=
+	Maximo pendientes int - Maximo pendientes ref
+	~	pedidos
+	~	|
+
+FINAL TIME  = 60
+	~	minuto
+	~	|
+
+INITIAL TIME  = 0
+	~	minuto
+	~	|
+
+SAVEPER  = TIME STEP
+	~	minuto
+	~	|
+
+TIME STEP  = 1
+	~	minuto
+	~	|

@@ -22,6 +22,8 @@ El documento rector es *Buffalo-MX — Arquitectura de investigación*. Este rep
 | `buffalo_lab/validacion.py` | Validación estructural: esquema y contratos C1 a C3 y C12 a C15 |
 | `buffalo_lab/registro.py` | Registro local del expediente según SPEC-001 v0.3 |
 | `tests/test_registro.py` | Criterios de aceptación A01 a A31 de SPEC-001 |
+| `conformidad/pysd/` | Semántica pública del contrato y modelo pareado de prueba para la conformidad de PySD |
+| `tests/test_conformidad_pysd.py` | Conformidad temporal de PySD (requiere `pip install pysd`) |
 | `scripts/validate.py` | Valida los ejemplos y ejecuta las pruebas del validador |
 
 ## Validar los ejemplos
