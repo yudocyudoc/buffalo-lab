@@ -1,0 +1,20 @@
+{
+  "case_id": "caf-411eee5c4607",
+  "experiment_id": "exp-01",
+  "intervencion": "",
+  "metrica": "",
+  "predicciones": [
+    {
+      "hipotesis_id": "H1",
+      "mecanismo": "MAQ",
+      "min": null,
+      "max": null
+    },
+    {
+      "hipotesis_id": "H2",
+      "mecanismo": "PER",
+      "min": null,
+      "max": null
+    }
+  ]
+}
