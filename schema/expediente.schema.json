@@ -1,0 +1,623 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/yudocyudoc/buffalo-lab/schema/expediente.schema.json",
+  "title": "Expediente de investigación Buffalo-MX",
+  "description": "Versión 0.1.0. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
+  "type": "object",
+  "required": ["version_esquema", "id", "titulo", "creado_en", "madurez", "elementos"],
+  "additionalProperties": false,
+  "properties": {
+    "version_esquema": { "const": "0.1.0" },
+    "id": { "$ref": "#/$defs/id" },
+    "titulo": { "$ref": "#/$defs/texto" },
+    "descripcion": { "type": "string" },
+    "creado_en": { "$ref": "#/$defs/instante" },
+    "madurez": { "$ref": "#/$defs/madurez" },
+    "elementos": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/elemento" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,127}$"
+    },
+    "ref": {
+      "description": "Referencia a una versión concreta de un elemento: <id>@<version>.",
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9_.-]{0,127}@[1-9][0-9]*$"
+    },
+    "refs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/ref" },
+      "uniqueItems": true
+    },
+    "texto": { "type": "string", "minLength": 1 },
+    "textos": { "type": "array", "items": { "$ref": "#/$defs/texto" } },
+    "instante": { "type": "string", "format": "date-time" },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "artefacto": {
+      "description": "Archivo externo al expediente, identificado por su contenido.",
+      "type": "object",
+      "required": ["localizador", "sha256"],
+      "additionalProperties": false,
+      "properties": {
+        "localizador": { "$ref": "#/$defs/texto" },
+        "sha256": { "$ref": "#/$defs/sha256" },
+        "formato": { "type": "string" }
+      }
+    },
+    "nombrado": {
+      "type": "object",
+      "required": ["nombre"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "$ref": "#/$defs/texto" },
+        "descripcion": { "type": "string" }
+      }
+    },
+    "periodo": {
+      "type": "object",
+      "required": ["inicio", "fin", "unidad_tiempo"],
+      "additionalProperties": false,
+      "properties": {
+        "inicio": { "type": ["number", "string"] },
+        "fin": { "type": ["number", "string"] },
+        "unidad_tiempo": { "$ref": "#/$defs/texto" }
+      }
+    },
+
+    "madurez": {
+      "type": "object",
+      "required": ["nivel_actual", "nivel_objetivo", "afecta_personas"],
+      "additionalProperties": false,
+      "properties": {
+        "nivel_actual": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "nivel_objetivo": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "afecta_personas": {
+          "description": "Si las decisiones de la investigación afectan directamente a personas, la exigencia sube un escalón respecto del nivel de madurez.",
+          "type": "boolean"
+        },
+        "riesgo": { "enum": ["bajo", "medio", "alto", "sin_evaluar"] },
+        "justificacion": { "type": "string" }
+      }
+    },
+
+    "autor": {
+      "type": "object",
+      "required": ["clase", "id"],
+      "additionalProperties": false,
+      "properties": {
+        "clase": { "enum": ["persona", "funcion_llm", "motor", "importador"] },
+        "id": { "$ref": "#/$defs/texto" },
+        "funcion": { "enum": ["interlocutor", "proponente", "extractor", "critico"] },
+        "modelo_llm": { "type": "string" }
+      },
+      "if": { "properties": { "clase": { "const": "funcion_llm" } } },
+      "then": { "required": ["funcion", "modelo_llm"] }
+    },
+
+    "procedencia": {
+      "description": "De dónde viene el elemento. No dice cuánto se sabe de su valor ni qué soporte tiene.",
+      "type": "object",
+      "required": ["tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "tipo": { "enum": ["declarado", "extraido", "simulado", "importado", "derivado"] },
+        "fuente_ref": { "$ref": "#/$defs/ref" },
+        "ubicacion": { "$ref": "#/$defs/ubicacion" },
+        "corrida_ref": { "$ref": "#/$defs/ref" },
+        "derivado_de": { "$ref": "#/$defs/refs" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "tipo": { "const": "extraido" } } },
+          "then": { "required": ["fuente_ref", "ubicacion"] }
+        },
+        {
+          "if": { "properties": { "tipo": { "const": "simulado" } } },
+          "then": { "required": ["corrida_ref"] }
+        },
+        {
+          "if": { "properties": { "tipo": { "const": "importado" } } },
+          "then": { "required": ["fuente_ref"] }
+        },
+        {
+          "if": { "properties": { "tipo": { "const": "derivado" } } },
+          "then": { "required": ["derivado_de"], "properties": { "derivado_de": { "minItems": 1 } } }
+        }
+      ]
+    },
+    "ubicacion": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": false,
+      "properties": {
+        "pagina": { "type": "integer", "minimum": 1 },
+        "seccion": { "type": "string" },
+        "fila": { "type": "integer", "minimum": 0 },
+        "campo": { "type": "string" },
+        "cita_textual": { "type": "string" }
+      }
+    },
+    "incertidumbre": {
+      "description": "Cuánto se sabe del valor. 'ficticio' marca un valor puesto para que el modelo corra, sin pretensión empírica.",
+      "type": "object",
+      "required": ["forma"],
+      "additionalProperties": false,
+      "properties": {
+        "forma": { "enum": ["puntual", "intervalo", "distribucion", "ficticio", "cualitativa", "no_aplica"] },
+        "minimo": { "type": "number" },
+        "maximo": { "type": "number" },
+        "distribucion": {
+          "type": "object",
+          "required": ["familia", "parametros"],
+          "additionalProperties": false,
+          "properties": {
+            "familia": { "$ref": "#/$defs/texto" },
+            "parametros": { "type": "object" }
+          }
+        },
+        "descripcion": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "forma": { "const": "intervalo" } } },
+          "then": { "required": ["minimo", "maximo"] }
+        },
+        {
+          "if": { "properties": { "forma": { "const": "distribucion" } } },
+          "then": { "required": ["distribucion"] }
+        },
+        {
+          "if": { "properties": { "forma": { "const": "cualitativa" } } },
+          "then": { "required": ["descripcion"] }
+        }
+      ]
+    },
+    "soporte": {
+      "description": "Estado lógico en el ATMS. No es verdad empírica, probabilidad ni causalidad. BOUNDED significa acotado por cotas, no ficticio.",
+      "type": "object",
+      "required": ["estado"],
+      "additionalProperties": false,
+      "properties": {
+        "estado": { "enum": ["ASSUMED", "BOUNDED", "SIMULATED", "EVIDENCED", "NO_APLICA"] },
+        "retractado": { "type": "boolean", "default": false },
+        "retractado_por": { "$ref": "#/$defs/ref" }
+      },
+      "if": { "properties": { "retractado": { "const": true } }, "required": ["retractado"] },
+      "then": { "required": ["retractado_por"] }
+    },
+    "atributos": {
+      "type": "object",
+      "required": ["procedencia", "incertidumbre", "soporte"],
+      "additionalProperties": false,
+      "properties": {
+        "procedencia": { "$ref": "#/$defs/procedencia" },
+        "incertidumbre": { "$ref": "#/$defs/incertidumbre" },
+        "soporte": { "$ref": "#/$defs/soporte" }
+      },
+      "allOf": [
+        {
+          "description": "Un valor ficticio no puede figurar como evidenciado.",
+          "if": { "properties": { "incertidumbre": { "properties": { "forma": { "const": "ficticio" } } } } },
+          "then": { "properties": { "soporte": { "properties": { "estado": { "not": { "const": "EVIDENCED" } } } } } }
+        }
+      ]
+    },
+
+    "verificacion": {
+      "type": "object",
+      "required": ["garantia", "verificador", "resultado"],
+      "additionalProperties": false,
+      "properties": {
+        "garantia": { "enum": ["integridad", "especificacion", "empirica"] },
+        "verificador": { "$ref": "#/$defs/texto" },
+        "resultado": { "enum": ["pasa", "falla", "indeterminado", "no_evaluado"] },
+        "detalle": { "type": "string" },
+        "evidencia_ref": { "$ref": "#/$defs/ref" }
+      }
+    },
+    "admision": {
+      "description": "Qué uso puede tener el elemento. Un elemento rechazado sigue en el expediente.",
+      "type": "object",
+      "required": ["estado"],
+      "additionalProperties": false,
+      "properties": {
+        "estado": { "enum": ["admitido", "rechazado", "pendiente", "solo_registro"] },
+        "verificaciones": { "type": "array", "items": { "$ref": "#/$defs/verificacion" } },
+        "motivo": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "estado": { "const": "rechazado" } } },
+          "then": { "required": ["motivo", "verificaciones"], "properties": { "verificaciones": { "minItems": 1 } } }
+        }
+      ]
+    },
+
+    "elemento": {
+      "type": "object",
+      "required": ["id", "version", "tipo", "registrado_en", "autor", "motivo", "atributos", "admision", "contenido"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "version": { "type": "integer", "minimum": 1 },
+        "tipo": {
+          "enum": [
+            "ficha_sistema", "ficha_problema", "fuente", "afirmacion", "sistema_observacion",
+            "supuesto", "justificacion", "nogood", "modelo", "hipotesis", "corrida", "cifra",
+            "experimento", "prediccion", "resultado", "decision"
+          ]
+        },
+        "registrado_en": { "$ref": "#/$defs/instante" },
+        "autor": { "$ref": "#/$defs/autor" },
+        "motivo": { "$ref": "#/$defs/texto" },
+        "atributos": { "$ref": "#/$defs/atributos" },
+        "admision": { "$ref": "#/$defs/admision" },
+        "contenido": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "properties": { "tipo": { "const": "ficha_sistema" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_ficha_sistema" } } } },
+        { "if": { "properties": { "tipo": { "const": "ficha_problema" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_ficha_problema" } } } },
+        { "if": { "properties": { "tipo": { "const": "fuente" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_fuente" } } } },
+        { "if": { "properties": { "tipo": { "const": "afirmacion" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_afirmacion" } } } },
+        { "if": { "properties": { "tipo": { "const": "sistema_observacion" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_sistema_observacion" } } } },
+        { "if": { "properties": { "tipo": { "const": "supuesto" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_supuesto" } } } },
+        { "if": { "properties": { "tipo": { "const": "justificacion" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_justificacion" } } } },
+        { "if": { "properties": { "tipo": { "const": "nogood" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_nogood" } } } },
+        { "if": { "properties": { "tipo": { "const": "modelo" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_modelo" } } } },
+        { "if": { "properties": { "tipo": { "const": "hipotesis" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_hipotesis" } } } },
+        { "if": { "properties": { "tipo": { "const": "corrida" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_corrida" } } } },
+        { "if": { "properties": { "tipo": { "const": "cifra" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_cifra" } } } },
+        { "if": { "properties": { "tipo": { "const": "experimento" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_experimento" } } } },
+        { "if": { "properties": { "tipo": { "const": "prediccion" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_prediccion" } } } },
+        { "if": { "properties": { "tipo": { "const": "resultado" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_resultado" } } } },
+        { "if": { "properties": { "tipo": { "const": "decision" } } }, "then": { "properties": { "contenido": { "$ref": "#/$defs/c_decision" } } } },
+        {
+          "description": "Una cifra simulada tiene soporte SIMULATED. La procedencia ya exige que nombre su corrida.",
+          "if": { "properties": { "tipo": { "const": "cifra" }, "atributos": { "properties": { "procedencia": { "properties": { "tipo": { "const": "simulado" } } } } } } },
+          "then": { "properties": { "atributos": { "properties": { "soporte": { "properties": { "estado": { "const": "SIMULATED" } } } } } } }
+        }
+      ]
+    },
+
+    "c_ficha_sistema": {
+      "type": "object",
+      "required": ["actores", "recursos", "frontera"],
+      "additionalProperties": false,
+      "properties": {
+        "actores": { "type": "array", "items": { "$ref": "#/$defs/nombrado" } },
+        "recursos": { "type": "array", "items": { "$ref": "#/$defs/nombrado" } },
+        "instituciones": { "type": "array", "items": { "$ref": "#/$defs/nombrado" } },
+        "reglas": { "$ref": "#/$defs/textos" },
+        "relaciones": { "$ref": "#/$defs/textos" },
+        "restricciones_fisicas": { "$ref": "#/$defs/textos" },
+        "frontera": {
+          "type": "object",
+          "required": ["temporal"],
+          "additionalProperties": false,
+          "properties": {
+            "geografica": { "type": "string" },
+            "temporal": { "$ref": "#/$defs/texto" },
+            "excluido": { "$ref": "#/$defs/textos" }
+          }
+        }
+      }
+    },
+    "c_ficha_problema": {
+      "type": "object",
+      "required": ["fenomeno", "resultado_a_modificar", "preguntas"],
+      "additionalProperties": false,
+      "properties": {
+        "fenomeno": { "$ref": "#/$defs/texto" },
+        "modo_referencia": {
+          "type": "object",
+          "required": ["descripcion"],
+          "additionalProperties": false,
+          "properties": {
+            "descripcion": { "$ref": "#/$defs/texto" },
+            "fuente_ref": { "$ref": "#/$defs/ref" }
+          }
+        },
+        "resultado_a_modificar": { "$ref": "#/$defs/texto" },
+        "preguntas": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/texto" } }
+      }
+    },
+    "c_fuente": {
+      "type": "object",
+      "required": ["clase", "titulo"],
+      "additionalProperties": false,
+      "properties": {
+        "clase": { "enum": ["documento", "dataset", "serie", "testimonio", "registro", "modelo_publicado", "articulo"] },
+        "titulo": { "$ref": "#/$defs/texto" },
+        "artefacto": { "$ref": "#/$defs/artefacto" },
+        "cobertura": { "type": "string" },
+        "periodo": { "$ref": "#/$defs/periodo" },
+        "granularidad": { "type": "string" },
+        "sistema_observacion_refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "c_afirmacion": {
+      "description": "Afirmación extraída de una fuente. Que la cita exista no prueba que la fuente la respalde; el respaldo lo juzga una persona.",
+      "type": "object",
+      "required": ["texto", "respaldo"],
+      "additionalProperties": false,
+      "properties": {
+        "texto": { "$ref": "#/$defs/texto" },
+        "respaldo": {
+          "type": "object",
+          "required": ["estado"],
+          "additionalProperties": false,
+          "properties": {
+            "estado": { "enum": ["no_revisado", "respalda", "respalda_parcialmente", "no_respalda"] },
+            "revisor": { "type": "string" },
+            "nota": { "type": "string" }
+          },
+          "if": { "properties": { "estado": { "not": { "const": "no_revisado" } } } },
+          "then": { "required": ["revisor"] }
+        }
+      }
+    },
+    "c_sistema_observacion": {
+      "description": "Relación entre un estado del sistema real y el dato disponible: y_t = H(x_t) + e_t cuando puede formalizarse.",
+      "type": "object",
+      "required": ["fenomeno", "dato", "operador", "limitaciones"],
+      "additionalProperties": false,
+      "properties": {
+        "fenomeno": {
+          "type": "object",
+          "required": ["descripcion"],
+          "additionalProperties": false,
+          "properties": {
+            "descripcion": { "$ref": "#/$defs/texto" },
+            "variable_modelo": { "type": "string" }
+          }
+        },
+        "dato": {
+          "type": "object",
+          "required": ["fuente_ref", "campo"],
+          "additionalProperties": false,
+          "properties": {
+            "fuente_ref": { "$ref": "#/$defs/ref" },
+            "campo": { "$ref": "#/$defs/texto" }
+          }
+        },
+        "componentes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "instrumento": { "type": "string" },
+            "metodologia": { "type": "string" },
+            "muestreo": { "type": "string" },
+            "agregacion": { "type": "string" },
+            "cobertura": { "type": "string" },
+            "error": { "type": "string" },
+            "retardo": { "type": "string" }
+          }
+        },
+        "operador": {
+          "type": "object",
+          "required": ["forma"],
+          "additionalProperties": false,
+          "properties": {
+            "forma": { "enum": ["formal", "cualitativa"] },
+            "expresion": { "type": "string" },
+            "descripcion": { "type": "string" }
+          },
+          "allOf": [
+            { "if": { "properties": { "forma": { "const": "formal" } } }, "then": { "required": ["expresion"] } },
+            { "if": { "properties": { "forma": { "const": "cualitativa" } } }, "then": { "required": ["descripcion"] } }
+          ]
+        },
+        "limitaciones": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/texto" } }
+      }
+    },
+    "c_supuesto": {
+      "type": "object",
+      "required": ["enunciado"],
+      "additionalProperties": false,
+      "properties": {
+        "enunciado": { "$ref": "#/$defs/texto" },
+        "variable": { "type": "string" },
+        "valor": { "type": "number" },
+        "unidad": { "type": "string" },
+        "alcance": { "type": "string" }
+      }
+    },
+    "c_justificacion": {
+      "description": "Justificación del ATMS: el consecuente se sostiene si se sostienen todos los antecedentes.",
+      "type": "object",
+      "required": ["antecedentes", "consecuente"],
+      "additionalProperties": false,
+      "properties": {
+        "antecedentes": { "allOf": [{ "$ref": "#/$defs/refs" }, { "minItems": 1 }] },
+        "consecuente": { "$ref": "#/$defs/ref" },
+        "regla": { "type": "string" }
+      }
+    },
+    "c_nogood": {
+      "type": "object",
+      "required": ["conjunto", "motivo"],
+      "additionalProperties": false,
+      "properties": {
+        "conjunto": { "allOf": [{ "$ref": "#/$defs/refs" }, { "minItems": 1 }] },
+        "evidencia_refs": { "$ref": "#/$defs/refs" },
+        "motivo": { "$ref": "#/$defs/texto" }
+      }
+    },
+    "c_modelo": {
+      "type": "object",
+      "required": ["rama", "via_origen", "artefacto"],
+      "additionalProperties": false,
+      "properties": {
+        "rama": { "enum": ["conceptual", "prototipo", "poc", "calibrado"] },
+        "via_origen": { "enum": ["D", "M", "B", "importacion", "edicion"] },
+        "artefacto": { "$ref": "#/$defs/artefacto" },
+        "hipotesis_refs": { "$ref": "#/$defs/refs" },
+        "supuesto_refs": { "$ref": "#/$defs/refs" },
+        "mecanismos_declarados": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["mecanismo", "roles"],
+            "additionalProperties": false,
+            "properties": {
+              "mecanismo": { "$ref": "#/$defs/texto" },
+              "roles": { "type": "object", "additionalProperties": { "type": "string" } }
+            }
+          }
+        }
+      }
+    },
+    "c_hipotesis": {
+      "type": "object",
+      "required": ["enunciado", "estado_vida"],
+      "additionalProperties": false,
+      "properties": {
+        "enunciado": { "$ref": "#/$defs/texto" },
+        "mecanismo_propuesto": { "type": "string" },
+        "estado_vida": { "enum": ["viva", "suspendida", "descartada"] },
+        "rivales_refs": { "$ref": "#/$defs/refs" },
+        "modelo_refs": { "$ref": "#/$defs/refs" }
+      }
+    },
+    "c_corrida": {
+      "type": "object",
+      "required": ["modelo_ref", "motor", "escenario", "configuracion", "resultados"],
+      "additionalProperties": false,
+      "properties": {
+        "modelo_ref": { "$ref": "#/$defs/ref" },
+        "motor": {
+          "type": "object",
+          "required": ["nombre", "version"],
+          "additionalProperties": false,
+          "properties": {
+            "nombre": { "enum": ["simlin", "pysd", "openmodelica", "eventos_discretos", "otro"] },
+            "version": { "$ref": "#/$defs/texto" }
+          }
+        },
+        "escenario": { "$ref": "#/$defs/texto" },
+        "configuracion": {
+          "type": "object",
+          "required": ["inicio", "fin", "dt", "unidad_tiempo"],
+          "additionalProperties": false,
+          "properties": {
+            "inicio": { "type": "number" },
+            "fin": { "type": "number" },
+            "dt": { "type": "number", "exclusiveMinimum": 0 },
+            "unidad_tiempo": { "$ref": "#/$defs/texto" },
+            "metodo": { "type": "string" }
+          }
+        },
+        "resultados": { "$ref": "#/$defs/artefacto" },
+        "recibo": { "type": "string" }
+      }
+    },
+    "c_cifra": {
+      "description": "Afirmación cuantitativa trazable. Una cifra correcta atribuida al escenario o periodo equivocado también es un error.",
+      "type": "object",
+      "required": ["valor", "unidad", "variable", "escenario", "periodo"],
+      "additionalProperties": false,
+      "properties": {
+        "valor": { "type": "number" },
+        "unidad": { "$ref": "#/$defs/texto" },
+        "variable": { "$ref": "#/$defs/texto" },
+        "escenario": { "$ref": "#/$defs/texto" },
+        "periodo": { "$ref": "#/$defs/periodo" },
+        "estadistico": { "enum": ["valor_en", "final", "maximo", "minimo", "media", "suma", "otro"] }
+      }
+    },
+    "c_experimento": {
+      "type": "object",
+      "required": ["ambito", "intervencion", "hipotesis_refs", "criterios"],
+      "additionalProperties": false,
+      "properties": {
+        "ambito": { "enum": ["virtual", "campo"] },
+        "intervencion": { "$ref": "#/$defs/texto" },
+        "hipotesis_refs": { "allOf": [{ "$ref": "#/$defs/refs" }, { "minItems": 1 }] },
+        "criterios": {
+          "description": "Valor de la información del experimento.",
+          "type": "object",
+          "required": ["capacidad_discriminante", "costo", "riesgo_personas", "reversibilidad", "tiempo", "consecuencias_error"],
+          "additionalProperties": false,
+          "properties": {
+            "capacidad_discriminante": { "$ref": "#/$defs/valoracion" },
+            "costo": { "$ref": "#/$defs/valoracion" },
+            "riesgo_personas": { "$ref": "#/$defs/valoracion" },
+            "reversibilidad": { "$ref": "#/$defs/valoracion" },
+            "tiempo": { "$ref": "#/$defs/valoracion" },
+            "consecuencias_error": { "$ref": "#/$defs/valoracion" }
+          }
+        },
+        "revision_etica": {
+          "type": "object",
+          "required": ["nivel"],
+          "additionalProperties": false,
+          "properties": {
+            "nivel": { "enum": ["no_requerida", "ligera", "completa"] },
+            "estado": { "enum": ["pendiente", "aprobada", "rechazada", "no_aplica"] },
+            "responsable": { "type": "string" },
+            "nota": { "type": "string" }
+          }
+        }
+      },
+      "if": { "properties": { "ambito": { "const": "campo" } } },
+      "then": { "required": ["revision_etica"] }
+    },
+    "valoracion": {
+      "type": "object",
+      "required": ["nivel"],
+      "additionalProperties": false,
+      "properties": {
+        "nivel": { "enum": ["alto", "medio", "bajo", "desconocido"] },
+        "nota": { "type": "string" }
+      }
+    },
+    "c_prediccion": {
+      "description": "Predicción de una hipótesis para un experimento, registrada antes de conocer el resultado.",
+      "type": "object",
+      "required": ["experimento_ref", "hipotesis_ref", "enunciado", "sellada"],
+      "additionalProperties": false,
+      "properties": {
+        "experimento_ref": { "$ref": "#/$defs/ref" },
+        "hipotesis_ref": { "$ref": "#/$defs/ref" },
+        "enunciado": { "$ref": "#/$defs/texto" },
+        "cifra_ref": { "$ref": "#/$defs/ref" },
+        "sellada": { "type": "boolean" },
+        "sello_sha256": { "$ref": "#/$defs/sha256" }
+      },
+      "if": { "properties": { "sellada": { "const": true } } },
+      "then": { "required": ["sello_sha256"] }
+    },
+    "c_resultado": {
+      "type": "object",
+      "required": ["experimento_ref", "descripcion"],
+      "additionalProperties": false,
+      "properties": {
+        "experimento_ref": { "$ref": "#/$defs/ref" },
+        "descripcion": { "$ref": "#/$defs/texto" },
+        "cifra_refs": { "$ref": "#/$defs/refs" },
+        "fuente_refs": { "$ref": "#/$defs/refs" },
+        "inesperado": { "type": "boolean" }
+      }
+    },
+    "c_decision": {
+      "type": "object",
+      "required": ["clase", "enunciado", "justificacion"],
+      "additionalProperties": false,
+      "properties": {
+        "clase": { "enum": ["avance", "regreso", "abstencion", "intervencion", "cambio_motor", "descarte", "otra"] },
+        "enunciado": { "$ref": "#/$defs/texto" },
+        "justificacion": { "$ref": "#/$defs/texto" },
+        "alternativas": { "$ref": "#/$defs/textos" },
+        "afecta_refs": { "$ref": "#/$defs/refs" },
+        "nivel_desde": { "type": "integer", "minimum": 1, "maximum": 8 },
+        "nivel_hacia": { "type": "integer", "minimum": 1, "maximum": 8 }
+      },
+      "if": { "properties": { "clase": { "const": "regreso" } } },
+      "then": { "required": ["nivel_desde", "nivel_hacia", "afecta_refs"] }
+    }
+  }
+}

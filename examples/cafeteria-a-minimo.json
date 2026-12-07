@@ -1,0 +1,924 @@
+{
+  "version_esquema": "0.1.0",
+  "id": "cafeteria-a-minimo",
+  "titulo": "Cafetería sintética, caso A (ejemplo mínimo)",
+  "descripcion": "Ejemplo para ejercitar el esquema. Todos los valores, hashes y artefactos son ficticios.",
+  "creado_en": "2026-12-07T10:00:00Z",
+  "madurez": {
+    "nivel_actual": 2,
+    "nivel_objetivo": 3,
+    "afecta_personas": false,
+    "riesgo": "bajo",
+    "justificacion": "Mundo sintético"
+  },
+  "elementos": [
+    {
+      "id": "fs-cafeteria",
+      "version": 1,
+      "tipo": "ficha_sistema",
+      "registrado_en": "2026-12-07T10:00:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Caracterización inicial del sistema",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "actores": [
+          {
+            "nombre": "Clientes"
+          },
+          {
+            "nombre": "Baristas",
+            "descripcion": "Dos personas en hora pico"
+          }
+        ],
+        "recursos": [
+          {
+            "nombre": "Máquina de espresso",
+            "descripcion": "Una sola lanza de vapor"
+          },
+          {
+            "nombre": "Caja"
+          }
+        ],
+        "reglas": [
+          "Se cobra antes de preparar"
+        ],
+        "restricciones_fisicas": [
+          "Una bebida con leche ocupa la lanza de vapor mientras se prepara"
+        ],
+        "frontera": {
+          "temporal": "Hora pico de 08:00 a 09:00",
+          "excluido": [
+            "Proveedores",
+            "Inventario de insumos"
+          ]
+        }
+      }
+    },
+    {
+      "id": "fp-colas",
+      "version": 1,
+      "tipo": "ficha_problema",
+      "registrado_en": "2026-12-07T10:01:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Definición inicial del problema",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "fenomeno": "Se acumulan pedidos durante la hora pico",
+        "resultado_a_modificar": "Tiempo de espera desde el pago hasta la entrega",
+        "preguntas": [
+          "¿Por qué se acumulan pedidos?"
+        ]
+      }
+    },
+    {
+      "id": "fp-colas",
+      "version": 2,
+      "tipo": "ficha_problema",
+      "registrado_en": "2026-12-07T10:02:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Precisar la pregunta para que exija un experimento discriminante",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "fenomeno": "Se acumulan pedidos durante la hora pico",
+        "resultado_a_modificar": "Tiempo de espera desde el pago hasta la entrega",
+        "preguntas": [
+          "¿Por qué se acumulan pedidos durante la hora pico?",
+          "¿Qué experimento mínimo permitiría distinguir las causas posibles?"
+        ]
+      }
+    },
+    {
+      "id": "fuente-pos",
+      "version": 1,
+      "tipo": "fuente",
+      "registrado_en": "2026-12-07T10:03:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Registro de la fuente de ventas",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "clase": "dataset",
+        "titulo": "Ventas POS sintéticas de hora pico (ilustrativo)",
+        "artefacto": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "cobertura": "Solo pedidos pagados",
+        "periodo": {
+          "inicio": "08:00",
+          "fin": "09:00",
+          "unidad_tiempo": "minuto"
+        },
+        "granularidad": "Un registro por ticket",
+        "sistema_observacion_refs": [
+          "obs-pos-demanda@1"
+        ]
+      }
+    },
+    {
+      "id": "obs-pos-demanda",
+      "version": 1,
+      "tipo": "sistema_observacion",
+      "registrado_en": "2026-12-07T10:04:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Las ventas no son la demanda",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "cualitativa",
+          "descripcion": "La forma del operador es un supuesto"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "fenomeno": {
+          "descripcion": "Pedidos que llegan al local",
+          "variable_modelo": "llegadas"
+        },
+        "dato": {
+          "fuente_ref": "fuente-pos@1",
+          "campo": "tickets_por_minuto"
+        },
+        "componentes": {
+          "instrumento": "Terminal de punto de venta",
+          "agregacion": "Conteo por minuto",
+          "error": "Sin estimar",
+          "retardo": "La hora de pago no es la hora de llegada"
+        },
+        "operador": {
+          "forma": "formal",
+          "expresion": "y_t = (1 - a_t) * x_t + e_t, con a_t la fracción que abandona antes de pagar"
+        },
+        "limitaciones": [
+          "No registra la demanda no atendida",
+          "La hora de pago no coincide con la llegada ni con el inicio del servicio"
+        ]
+      }
+    },
+    {
+      "id": "sup-tprep",
+      "version": 1,
+      "tipo": "supuesto",
+      "registrado_en": "2026-12-07T10:05:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Cota del tiempo de preparación declarada por el investigador",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "intervalo",
+          "minimo": 60,
+          "maximo": 120
+        },
+        "soporte": {
+          "estado": "BOUNDED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "enunciado": "El tiempo de preparación de una bebida con leche está entre 60 y 120 segundos",
+        "variable": "t_prep",
+        "unidad": "s"
+      }
+    },
+    {
+      "id": "sup-llegadas",
+      "version": 1,
+      "tipo": "supuesto",
+      "registrado_en": "2026-12-07T10:06:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Valor puesto para que el prototipo corra",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "ficticio"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "enunciado": "Llegan 2 pedidos por minuto en hora pico",
+        "variable": "tasa_llegadas",
+        "valor": 2,
+        "unidad": "pedidos/minuto"
+      }
+    },
+    {
+      "id": "hip-maquina",
+      "version": 1,
+      "tipo": "hipotesis",
+      "registrado_en": "2026-12-07T10:07:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Primera hipótesis",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "enunciado": "La máquina de espresso limita el servicio en hora pico",
+        "mecanismo_propuesto": "Recurso único con cola",
+        "estado_vida": "viva",
+        "rivales_refs": [
+          "hip-personal@1"
+        ],
+        "modelo_refs": [
+          "mod-h1@1"
+        ]
+      }
+    },
+    {
+      "id": "hip-personal",
+      "version": 1,
+      "tipo": "hipotesis",
+      "registrado_en": "2026-12-07T10:08:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Hipótesis rival",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "enunciado": "La organización del personal limita el servicio en hora pico",
+        "mecanismo_propuesto": "Asignación secuencial de tareas",
+        "estado_vida": "viva",
+        "rivales_refs": [
+          "hip-maquina@1"
+        ],
+        "modelo_refs": [
+          "mod-h2@1"
+        ]
+      }
+    },
+    {
+      "id": "mod-h1",
+      "version": 1,
+      "tipo": "modelo",
+      "registrado_en": "2026-12-07T10:09:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "compositor-m"
+      },
+      "motivo": "Modelo mínimo compuesto con mecanismos del catálogo",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "sup-tprep@1",
+            "sup-llegadas@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "compuerta-integridad",
+            "resultado": "pasa"
+          },
+          {
+            "garantia": "especificacion",
+            "verificador": "reconocedor",
+            "resultado": "pasa",
+            "detalle": "Mecanismo declarado reconocido con sus roles"
+          }
+        ]
+      },
+      "contenido": {
+        "rama": "prototipo",
+        "via_origen": "M",
+        "artefacto": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "hipotesis_refs": [
+          "hip-maquina@1"
+        ],
+        "supuesto_refs": [
+          "sup-tprep@1",
+          "sup-llegadas@1"
+        ],
+        "mecanismos_declarados": [
+          {
+            "mecanismo": "bathtub",
+            "roles": {
+              "stock": "pedidos_en_cola",
+              "entrada": "llegadas",
+              "salida": "servicio"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mod-h2",
+      "version": 1,
+      "tipo": "modelo",
+      "registrado_en": "2026-12-07T10:10:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "compositor-m"
+      },
+      "motivo": "Modelo mínimo compuesto con mecanismos del catálogo",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "sup-tprep@1",
+            "sup-llegadas@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "compuerta-integridad",
+            "resultado": "pasa"
+          },
+          {
+            "garantia": "especificacion",
+            "verificador": "reconocedor",
+            "resultado": "pasa",
+            "detalle": "Mecanismo declarado reconocido con sus roles"
+          }
+        ]
+      },
+      "contenido": {
+        "rama": "prototipo",
+        "via_origen": "M",
+        "artefacto": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "hipotesis_refs": [
+          "hip-personal@1"
+        ],
+        "supuesto_refs": [
+          "sup-tprep@1",
+          "sup-llegadas@1"
+        ],
+        "mecanismos_declarados": [
+          {
+            "mecanismo": "bathtub",
+            "roles": {
+              "stock": "pedidos_en_cola",
+              "entrada": "llegadas",
+              "salida": "servicio"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mod-b1",
+      "version": 1,
+      "tipo": "modelo",
+      "registrado_en": "2026-12-07T10:11:00Z",
+      "autor": {
+        "clase": "funcion_llm",
+        "id": "proponente",
+        "funcion": "proponente",
+        "modelo_llm": "gemma-4-26b"
+      },
+      "motivo": "Formulación alternativa propuesta por la vía B",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "fs-cafeteria@1",
+            "fp-colas@2"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "rechazado",
+        "motivo": "Falla la integridad computacional; queda registrado y no puede usarse para construir ni concluir",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "compuerta-integridad",
+            "resultado": "falla",
+            "detalle": "Ciclo de dependencias sin stock entre servicio y capacidad"
+          }
+        ]
+      },
+      "contenido": {
+        "rama": "prototipo",
+        "via_origen": "B",
+        "artefacto": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    {
+      "id": "corr-h1-base",
+      "version": 1,
+      "tipo": "corrida",
+      "registrado_en": "2026-12-07T10:12:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "simlin"
+      },
+      "motivo": "Corrida del escenario base",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "mod-h1@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "solo_registro"
+      },
+      "contenido": {
+        "modelo_ref": "mod-h1@1",
+        "motor": {
+          "nombre": "simlin",
+          "version": "sin fijar (ejemplo)"
+        },
+        "escenario": "base",
+        "configuracion": {
+          "inicio": 0,
+          "fin": 60,
+          "dt": 0.25,
+          "unidad_tiempo": "minuto"
+        },
+        "resultados": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      }
+    },
+    {
+      "id": "cifra-cola-h1",
+      "version": 1,
+      "tipo": "cifra",
+      "registrado_en": "2026-12-07T10:13:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "simlin"
+      },
+      "motivo": "Cifra leída de la corrida base",
+      "atributos": {
+        "procedencia": {
+          "tipo": "simulado",
+          "corrida_ref": "corr-h1-base@1"
+        },
+        "incertidumbre": {
+          "forma": "ficticio",
+          "descripcion": "Calculada a partir de un supuesto ficticio"
+        },
+        "soporte": {
+          "estado": "SIMULATED"
+        }
+      },
+      "admision": {
+        "estado": "solo_registro"
+      },
+      "contenido": {
+        "valor": 14,
+        "unidad": "pedidos",
+        "variable": "pedidos_en_cola",
+        "escenario": "base",
+        "periodo": {
+          "inicio": 0,
+          "fin": 60,
+          "unidad_tiempo": "minuto"
+        },
+        "estadistico": "maximo"
+      }
+    },
+    {
+      "id": "just-cifra-h1",
+      "version": 1,
+      "tipo": "justificacion",
+      "registrado_en": "2026-12-07T10:14:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "atms"
+      },
+      "motivo": "La cifra depende de los supuestos y de H1",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "corr-h1-base@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "solo_registro"
+      },
+      "contenido": {
+        "antecedentes": [
+          "sup-tprep@1",
+          "sup-llegadas@1",
+          "hip-maquina@1"
+        ],
+        "consecuente": "cifra-cola-h1@1"
+      }
+    },
+    {
+      "id": "exp-redistribuir",
+      "version": 1,
+      "tipo": "experimento",
+      "registrado_en": "2026-12-07T10:15:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Experimento elegido por su valor de información",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "ambito": "campo",
+        "intervencion": "Redistribuir tareas durante una hora pico: un barista solo cobra y prepara bebidas sin leche",
+        "hipotesis_refs": [
+          "hip-maquina@1",
+          "hip-personal@1"
+        ],
+        "criterios": {
+          "capacidad_discriminante": {
+            "nivel": "alto",
+            "nota": "H1 y H2 predicen efectos distintos"
+          },
+          "costo": {
+            "nivel": "bajo"
+          },
+          "riesgo_personas": {
+            "nivel": "bajo"
+          },
+          "reversibilidad": {
+            "nivel": "alto"
+          },
+          "tiempo": {
+            "nivel": "bajo",
+            "nota": "Una hora pico"
+          },
+          "consecuencias_error": {
+            "nivel": "bajo"
+          }
+        },
+        "revision_etica": {
+          "nivel": "no_requerida",
+          "estado": "no_aplica",
+          "nota": "Mundo sintético, sin personas"
+        }
+      }
+    },
+    {
+      "id": "pred-h1",
+      "version": 1,
+      "tipo": "prediccion",
+      "registrado_en": "2026-12-07T10:16:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Predicción registrada antes del resultado",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "cualitativa",
+          "descripcion": "Umbral ficticio para ilustrar"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "experimento_ref": "exp-redistribuir@1",
+        "hipotesis_ref": "hip-maquina@1",
+        "enunciado": "El tiempo de espera baja menos de 10 %",
+        "sellada": true,
+        "sello_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "pred-h2",
+      "version": 1,
+      "tipo": "prediccion",
+      "registrado_en": "2026-12-07T10:17:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Predicción registrada antes del resultado",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "cualitativa",
+          "descripcion": "Umbral ficticio para ilustrar"
+        },
+        "soporte": {
+          "estado": "ASSUMED"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "experimento_ref": "exp-redistribuir@1",
+        "hipotesis_ref": "hip-personal@1",
+        "enunciado": "El tiempo de espera baja más de 25 %",
+        "sellada": true,
+        "sello_sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "id": "dec-experimento",
+      "version": 1,
+      "tipo": "decision",
+      "registrado_en": "2026-12-07T10:18:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Elección del experimento",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "clase": "avance",
+        "enunciado": "Redistribuir tareas antes que añadir una máquina o un barista",
+        "justificacion": "Discrimina entre H1 y H2 con menor costo y riesgo, y es reversible",
+        "alternativas": [
+          "Añadir una máquina",
+          "Añadir un barista"
+        ],
+        "afecta_refs": [
+          "exp-redistribuir@1"
+        ]
+      }
+    }
+  ]
+}
