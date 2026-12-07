@@ -14,7 +14,7 @@ Borrador para revisión. Implementa las decisiones del documento *Buffalo-MX —
 | --- | --- | --- |
 | `procedencia` | ¿De dónde viene? | declarado, extraído (exige fuente y ubicación), simulado (exige corrida), importado (exige fuente), derivado (exige de qué elementos) |
 | `incertidumbre` | ¿Cuánto se sabe de su valor? | puntual, intervalo, distribución, ficticio, cualitativa, no aplica |
-| `soporte` | ¿Qué estado lógico tiene en el ATMS? | ASSUMED, BOUNDED, SIMULATED, EVIDENCED, NO_APLICA, más la marca de retractado |
+| `soporte` | ¿Qué estado tiene su nodo en el ATMS? | ASSUMED, BOUNDED, SIMULATED, EVIDENCED, NO_APLICA, más la marca de retractado |
 
 BOUNDED significa acotado por cotas, sin valor confirmado; no significa ficticio. El esquema rechaza un valor ficticio marcado como EVIDENCED y una cifra simulada cuyo soporte no sea SIMULATED.
 
@@ -24,32 +24,56 @@ BOUNDED significa acotado por cotas, sin valor confirmado; no significa ficticio
 
 **6. El autor siempre es explícito.** Persona, función LLM, motor o importador. Una función LLM debe declarar cuál de las cuatro funciones cumple (interlocutor, proponente, extractor, crítico) y qué modelo la ejecutó.
 
-**7. El sistema de observación es un elemento propio.** Relaciona un fenómeno del sistema real con un campo de una fuente. Su operador puede ser formal (`y_t = H(x_t) + e_t`, con la expresión escrita) o cualitativo (con su descripción), y siempre lista al menos una limitación.
+**7. Fenómeno, variable y observable tienen identidades distintas.**
 
-**8. Las cifras son trazables.** Toda cifra declara valor, unidad, variable, escenario y periodo. Si es simulada, su procedencia nombra la corrida.
+| Identidad | Qué es | Dónde vive | Ejemplo |
+| --- | --- | --- | --- |
+| Fenómeno | Lo que se intenta representar del sistema real | Elemento `fenomeno` | `fen-pedidos-pendientes@1` |
+| Variable | Cómo lo representa un modelo concreto | Manifiesto `variables` de cada versión de un `modelo` | `var_cola` en `mod-h1`, `var_backlog` en `mod-h2` |
+| Observable | Lo que registra un sistema de observación | Lista `observables` de una `fuente` | `tickets_por_minuto` en `fuente-pos@1` |
 
-**9. Los experimentos registran su valor de información.** Capacidad discriminante, costo, riesgo para las personas, reversibilidad, tiempo y consecuencias de un error, cada uno con un nivel (alto, medio, bajo, desconocido). Un experimento de campo debe declarar su revisión ética, que puede ser `no_requerida`, `ligera` o `completa` según el riesgo.
+Las variables y los observables no son elementos completos del expediente, para no multiplicar historial, procedencia y soporte por cada variable. Tienen un id local estable: cambiar el nombre de una variable entre versiones de un modelo no cambia su id; si pasa a representar otra cosa, necesita un id nuevo. Las correspondencias entre variables y fenómenos se declaran en el manifiesto (`representa`, `aproxima`, `agrega`, `relacionada`) y no son equivalencias automáticas ni necesariamente uno a uno. Dos variables con el mismo nombre en modelos distintos no son la misma por eso, y dos con nombres distintos pueden corresponder al mismo fenómeno. Un supuesto se refiere a un fenómeno, de modo que un mismo supuesto puede valer para varios modelos rivales.
 
-**10. Las predicciones son elementos que se registran antes del resultado.** Si están selladas, llevan el hash del sello.
+**8. El sistema de observación es un elemento propio.** Relaciona un fenómeno con un observable. Su operador puede ser formal (`y_t = H(x_t) + e_t`, con la expresión escrita) o cualitativo (con su descripción), y siempre lista al menos una limitación.
 
-**11. El expediente declara su madurez:** nivel actual, nivel objetivo, si afecta a personas y el riesgo.
+**9. Las cifras son trazables.** Toda cifra declara valor, unidad, escenario y periodo, y se refiere a exactamente una de tres cosas: una variable de un modelo, un observable de una fuente o un fenómeno. Si es simulada, se refiere a una variable y su procedencia nombra la corrida, que debe haber usado ese mismo modelo.
+
+**10. El estado de una hipótesis tiene tres dimensiones con responsables distintos.**
+
+| Dimensión | Responsable | Estados | Dónde se registra |
+| --- | --- | --- | --- |
+| Soporte lógico | ATMS (autor de clase motor) | con soporte, sin soporte, incompatible, no evaluado | Elemento `evaluacion_hipotesis` con `dimension: logica` |
+| Soporte empírico | Procedimiento de contraste o revisión de una persona | compatible, contradicho, insuficiente, no evaluado; con marca de si discrimina entre rivales | Elemento `evaluacion_hipotesis` con `dimension: empirica` |
+| Disposición investigativa | Investigador | activa, suspendida, archivada | Campo `disposicion` de cada versión de la `hipotesis` |
+
+Separarlas en elementos distintos hace que la responsabilidad quede en la autoría: el ATMS no decide abandonar una hipótesis, porque solo escribe evaluaciones lógicas; el investigador no puede declarar soporte lógico ni empírico, porque solo cambia la disposición. Puede seguir investigando una hipótesis sin soporte, pero la evaluación que lo dice queda visible. Una hipótesis suspendida puede reactivarse con una versión nueva. El estado vigente en cada dimensión es la última evaluación registrada; si hay una evaluación posterior al último cambio de disposición, la hipótesis queda pendiente de revisión, y eso se deriva, no se declara. Toda evaluación distinta de `no_evaluado` nombra la evidencia o la justificación en que se basa.
+
+El soporte lógico de una hipótesis no es lo mismo que `atributos.soporte`: este último es el estado del nodo en el ATMS (ASSUMED, BOUNDED, SIMULATED, EVIDENCED); el soporte lógico dice si la hipótesis se sostiene en algún entorno consistente.
+
+**11. Los experimentos registran su valor de información.** Capacidad discriminante, costo, riesgo para las personas, reversibilidad, tiempo y consecuencias de un error, cada uno con un nivel (alto, medio, bajo, desconocido). Un experimento de campo debe declarar su revisión ética, que puede ser `no_requerida`, `ligera` o `completa` según el riesgo.
+
+**12. Las predicciones son elementos que se registran antes del resultado.** Si están selladas, llevan el hash del sello.
+
+**13. El expediente declara su madurez:** nivel actual, nivel objetivo, si afecta a personas y el riesgo.
 
 ## Tipos de elemento
 
 | Tipo | Contenido mínimo |
 | --- | --- |
+| `fenomeno` | Nombre y descripción; opcionalmente unidad |
 | `ficha_sistema` | Actores, recursos, frontera temporal; opcionalmente instituciones, reglas, relaciones, restricciones físicas, frontera geográfica y lo excluido |
 | `ficha_problema` | Fenómeno, resultado que se quiere modificar, preguntas; opcionalmente modo de referencia |
-| `fuente` | Clase (documento, dataset, serie, testimonio, registro, modelo publicado, artículo) y título; artefacto con hash, cobertura, periodo, granularidad, sistemas de observación |
+| `fuente` | Clase (documento, dataset, serie, testimonio, registro, modelo publicado, artículo) y título; artefacto con hash, cobertura, periodo, granularidad, sistemas de observación, observables declarados con id local |
 | `afirmacion` | Texto y estado de respaldo; si el respaldo fue revisado, quién lo revisó. La fuente y la ubicación van en la procedencia |
-| `sistema_observacion` | Fenómeno, dato (fuente y campo), operador, limitaciones |
-| `supuesto` | Enunciado; opcionalmente variable, valor y unidad |
+| `sistema_observacion` | Fenómeno, observable (fuente e id del observable), operador, limitaciones |
+| `supuesto` | Enunciado; opcionalmente fenómeno, valor y unidad |
 | `justificacion` | Antecedentes y consecuente del ATMS |
 | `nogood` | Conjunto incompatible con la evidencia y motivo |
-| `modelo` | Rama, vía de origen (D, M, B, importación, edición), artefacto con hash; hipótesis, supuestos y mecanismos declarados con sus roles |
-| `hipotesis` | Enunciado y estado de vida (viva, suspendida, descartada); rivales y modelos |
+| `modelo` | Rama, vía de origen (D, M, B, importación, edición), artefacto con hash, manifiesto de variables (id, nombre, tipo, unidad, correspondencias con fenómenos); hipótesis, supuestos y mecanismos declarados con roles que apuntan a variables del manifiesto |
+| `hipotesis` | Enunciado y disposición (activa, suspendida, archivada); rivales y modelos |
+| `evaluacion_hipotesis` | Hipótesis, dimensión (lógica o empírica), estado y evidencia en que se basa |
 | `corrida` | Modelo, motor y versión, escenario, configuración temporal, resultados con hash |
-| `cifra` | Valor, unidad, variable, escenario, periodo; estadístico |
+| `cifra` | Valor, unidad, escenario, periodo y una sola referencia: variable de un modelo, observable o fenómeno; estadístico |
 | `experimento` | Ámbito, intervención, hipótesis que pretende separar, criterios de valor de información; revisión ética si es de campo |
 | `prediccion` | Experimento, hipótesis, enunciado, si está sellada |
 | `resultado` | Experimento y descripción; cifras, fuentes, si fue inesperado |
@@ -63,9 +87,15 @@ JSON Schema valida la forma de cada elemento y las reglas que dependen de campos
 
 - **C1.** Cada par `id@version` es único.
 - **C2.** Las versiones de cada `id` van de 1 a n sin huecos.
-- **C3.** Toda referencia `id@version` resuelve a un elemento del expediente.
+- **C3.** Toda referencia `id@version` resuelve a un elemento del expediente y ese elemento es del tipo que el campo espera (el `modelo_ref` de una corrida apunta a un modelo, el `hipotesis_ref` de una predicción a una hipótesis, etc.). Un campo de referencia sin tipo de destino declarado en el validador es un error de la especificación.
+- **C12. Identidad local.** Los ids de variables y observables no se repiten dentro de su modelo o fuente; los roles de un mecanismo, la variable de una cifra y el observable de una cifra o de un sistema de observación resuelven dentro de la versión concreta del modelo o de la fuente referidos.
+- **C13. Cifra y corrida.** Una cifra simulada se refiere a una variable del mismo modelo que usó su corrida.
+- **C14. Continuidad de variables.** Un id de variable conserva su tipo entre versiones del mismo modelo; si representa otra cosa necesita un id nuevo. Un cambio de unidad se reporta como aviso.
+- **C15. Disposición.** Solo una persona cambia la disposición de una hipótesis entre versiones.
 
-El script también aplica once mutaciones al ejemplo y comprueba que el esquema o los contratos rechazan cada una.
+El esquema, por su parte, exige que el soporte lógico lo escriba un motor y que el soporte empírico no lo escriba una función LLM.
+
+El script aplica 26 mutaciones al ejemplo y comprueba que el esquema o los contratos rechazan cada una por la regla prevista.
 
 ### Contratos pendientes
 
@@ -82,14 +112,27 @@ Se implementarán cuando exista el runtime que guarda el expediente; están escr
 
 ## Ejemplo
 
-`examples/cafeteria-a-minimo.json` tiene 19 elementos del caso A de la cafetería sintética: fichas, una fuente de ventas POS con su sistema de observación (ventas frente a demanda), un supuesto BOUNDED y otro ficticio, dos hipótesis rivales con sus modelos de la vía M, un modelo de la vía B rechazado que sigue registrado, una corrida, una cifra simulada con su justificación, un experimento elegido por su valor de información, dos predicciones selladas y la decisión que eligió el experimento. Todos los valores, hashes y artefactos son ficticios.
+`examples/cafeteria-a-minimo.json` tiene 25 elementos del caso A de la cafetería sintética:
+
+- Tres fenómenos: pedidos pendientes, llegada de pedidos y tiempo de preparación.
+- Fichas del sistema y del problema; la del problema tiene dos versiones.
+- Una fuente de ventas POS con su observable y un sistema de observación que distingue ventas de demanda.
+- Un supuesto BOUNDED y otro ficticio, ambos referidos a fenómenos.
+- Dos hipótesis rivales con sus modelos de la vía M. Los modelos nombran distinto sus variables (`pedidos_en_cola` frente a `backlog`), pero ambas corresponden al mismo fenómeno. El modelo de H1 tiene una segunda versión que renombra la variable sin cambiar su id.
+- Un modelo de la vía B rechazado que sigue registrado.
+- Una corrida, una cifra simulada referida a `var_cola` y la justificación del ATMS que la sostiene.
+- Dos evaluaciones de H1: soporte lógico con soporte, calculado por el ATMS; soporte empírico compatible pero no discriminante frente a las ventas POS.
+- Un experimento elegido por su valor de información, dos predicciones selladas y la decisión que eligió el experimento.
+
+Todos los valores, hashes y artefactos son ficticios.
 
 ## Preguntas abiertas
 
-1. **Granularidad de los modelos.** En v0.1 un modelo es un artefacto con hash; sus variables y ecuaciones no son elementos. El contraste con lo declarado y el operador de observación (`variable_modelo`) se refieren a variables por nombre. Falta decidir si las variables necesitan identidad propia.
-2. **Estado de vida de las hipótesis.** Hoy se declara. Podría derivarse del ATMS (una hipótesis sin entorno consistente queda descartada), pero eso requiere decidir qué calcula el ATMS y qué registra una persona.
-3. **Incertidumbre de valores simulados.** Una cifra calculada con supuestos ficticios se marca como ficticia a mano. Falta una regla de propagación.
-4. **Almacenamiento.** El ejemplo es un único archivo JSON. Un runtime probablemente guardará un registro de eventos y reconstruirá el estado; el esquema de cada elemento no cambiaría.
-5. **Mecanismo de sellado.** El esquema exige un hash, pero no define quién custodia el contenido sellado ni cuándo se abre. IGC tiene una implementación de custodia que podría adaptarse.
-6. **Referencias a la biblioteca.** Un elemento podría referirse a un mecanismo del catálogo o a un caso de la biblioteca empírica. v0.1 lo hace solo por nombre (`mecanismo`).
-7. **Identidad de las personas.** `autor.id` es texto libre. Falta decidir cómo se identifica a una persona sin guardar datos personales innecesarios.
+1. **Revisión de correspondencias.** Las correspondencias entre variables y fenómenos se declaran en el manifiesto, pero el esquema no registra quién las revisó ni cuándo. Bastará con la autoría de la versión del modelo mientras no haya modelos importados en cantidad; con la biblioteca empírica probablemente hará falta una revisión explícita.
+2. **Incertidumbre de valores simulados.** Una cifra calculada con supuestos ficticios se marca como ficticia a mano. Falta una regla de propagación.
+3. **Almacenamiento.** El ejemplo es un único archivo JSON. Un runtime probablemente guardará un registro de eventos y reconstruirá el estado; el esquema de cada elemento no cambiaría.
+4. **Mecanismo de sellado.** El esquema exige un hash, pero no define quién custodia el contenido sellado ni cuándo se abre. IGC tiene una implementación de custodia que podría adaptarse.
+5. **Referencias a la biblioteca.** Un elemento podría referirse a un mecanismo del catálogo o a un caso de la biblioteca empírica. Hoy lo hace solo por nombre (`mecanismo`).
+6. **Identidad de las personas.** `autor.id` es texto libre. Falta decidir cómo se identifica a una persona sin guardar datos personales innecesarios.
+
+Las dos preguntas de la primera revisión quedaron resueltas en las decisiones 7 y 10.

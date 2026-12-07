@@ -13,6 +13,117 @@
   },
   "elementos": [
     {
+      "id": "fen-pedidos-pendientes",
+      "version": 1,
+      "tipo": "fenomeno",
+      "registrado_en": "2026-12-07T10:00:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Fenómeno del sistema real que se quiere representar u observar",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "nombre": "Pedidos pendientes",
+        "descripcion": "Pedidos pagados que aún no se entregan",
+        "unidad": "pedidos"
+      }
+    },
+    {
+      "id": "fen-llegadas",
+      "version": 1,
+      "tipo": "fenomeno",
+      "registrado_en": "2026-12-07T10:00:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Fenómeno del sistema real que se quiere representar u observar",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "nombre": "Llegada de pedidos",
+        "descripcion": "Pedidos que llegan al local por unidad de tiempo, se atiendan o no",
+        "unidad": "pedidos/minuto"
+      }
+    },
+    {
+      "id": "fen-tiempo-preparacion",
+      "version": 1,
+      "tipo": "fenomeno",
+      "registrado_en": "2026-12-07T10:00:00Z",
+      "autor": {
+        "clase": "persona",
+        "id": "investigador"
+      },
+      "motivo": "Fenómeno del sistema real que se quiere representar u observar",
+      "atributos": {
+        "procedencia": {
+          "tipo": "declarado"
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "esquema-0.1.0",
+            "resultado": "pasa"
+          }
+        ]
+      },
+      "contenido": {
+        "nombre": "Tiempo de preparación",
+        "descripcion": "Tiempo que ocupa preparar una bebida con leche",
+        "unidad": "s"
+      }
+    },
+    {
       "id": "fs-cafeteria",
       "version": 1,
       "tipo": "ficha_sistema",
@@ -203,6 +314,14 @@
         "granularidad": "Un registro por ticket",
         "sistema_observacion_refs": [
           "obs-pos-demanda@1"
+        ],
+        "observables": [
+          {
+            "id": "tickets_por_minuto",
+            "nombre": "Tickets por minuto",
+            "unidad": "tickets/minuto",
+            "descripcion": "Conteo de pagos registrados en cada minuto"
+          }
         ]
       }
     },
@@ -239,13 +358,10 @@
         ]
       },
       "contenido": {
-        "fenomeno": {
-          "descripcion": "Pedidos que llegan al local",
-          "variable_modelo": "llegadas"
-        },
-        "dato": {
+        "fenomeno_ref": "fen-llegadas@1",
+        "observable": {
           "fuente_ref": "fuente-pos@1",
-          "campo": "tickets_por_minuto"
+          "observable_id": "tickets_por_minuto"
         },
         "componentes": {
           "instrumento": "Terminal de punto de venta",
@@ -298,7 +414,7 @@
       },
       "contenido": {
         "enunciado": "El tiempo de preparación de una bebida con leche está entre 60 y 120 segundos",
-        "variable": "t_prep",
+        "fenomeno_ref": "fen-tiempo-preparacion@1",
         "unidad": "s"
       }
     },
@@ -335,7 +451,7 @@
       },
       "contenido": {
         "enunciado": "Llegan 2 pedidos por minuto en hora pico",
-        "variable": "tasa_llegadas",
+        "fenomeno_ref": "fen-llegadas@1",
         "valor": 2,
         "unidad": "pedidos/minuto"
       }
@@ -374,7 +490,7 @@
       "contenido": {
         "enunciado": "La máquina de espresso limita el servicio en hora pico",
         "mecanismo_propuesto": "Recurso único con cola",
-        "estado_vida": "viva",
+        "disposicion": "activa",
         "rivales_refs": [
           "hip-personal@1"
         ],
@@ -417,7 +533,7 @@
       "contenido": {
         "enunciado": "La organización del personal limita el servicio en hora pico",
         "mecanismo_propuesto": "Asignación secuencial de tareas",
-        "estado_vida": "viva",
+        "disposicion": "activa",
         "rivales_refs": [
           "hip-maquina@1"
         ],
@@ -481,13 +597,57 @@
           "sup-tprep@1",
           "sup-llegadas@1"
         ],
+        "variables": [
+          {
+            "id": "var_cola",
+            "nombre": "pedidos_en_cola",
+            "tipo": "stock",
+            "unidad": "pedidos",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-pedidos-pendientes@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_llegadas",
+            "nombre": "llegadas",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-llegadas@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_servicio",
+            "nombre": "servicio",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto"
+          },
+          {
+            "id": "var_tprep",
+            "nombre": "t_prep",
+            "tipo": "constante",
+            "unidad": "s",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-tiempo-preparacion@1",
+                "relacion": "representa"
+              }
+            ]
+          }
+        ],
         "mecanismos_declarados": [
           {
             "mecanismo": "bathtub",
             "roles": {
-              "stock": "pedidos_en_cola",
-              "entrada": "llegadas",
-              "salida": "servicio"
+              "stock": "var_cola",
+              "entrada": "var_llegadas",
+              "salida": "var_servicio"
             }
           }
         ]
@@ -548,13 +708,57 @@
           "sup-tprep@1",
           "sup-llegadas@1"
         ],
+        "variables": [
+          {
+            "id": "var_backlog",
+            "nombre": "backlog",
+            "tipo": "stock",
+            "unidad": "pedidos",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-pedidos-pendientes@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_arrivals",
+            "nombre": "arrivals",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-llegadas@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_completions",
+            "nombre": "completions",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto"
+          },
+          {
+            "id": "var_task_time",
+            "nombre": "task_time",
+            "tipo": "constante",
+            "unidad": "s",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-tiempo-preparacion@1",
+                "relacion": "aproxima"
+              }
+            ]
+          }
+        ],
         "mecanismos_declarados": [
           {
             "mecanismo": "bathtub",
             "roles": {
-              "stock": "pedidos_en_cola",
-              "entrada": "llegadas",
-              "salida": "servicio"
+              "stock": "var_backlog",
+              "entrada": "var_arrivals",
+              "salida": "var_completions"
             }
           }
         ]
@@ -605,7 +809,15 @@
         "artefacto": {
           "localizador": "ilustrativo/no-existe",
           "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
-        }
+        },
+        "variables": [
+          {
+            "id": "var_q",
+            "nombre": "queue",
+            "tipo": "stock",
+            "unidad": "pedidos"
+          }
+        ]
       }
     },
     {
@@ -683,7 +895,10 @@
       "contenido": {
         "valor": 14,
         "unidad": "pedidos",
-        "variable": "pedidos_en_cola",
+        "variable": {
+          "modelo_ref": "mod-h1@1",
+          "variable_id": "var_cola"
+        },
         "escenario": "base",
         "periodo": {
           "inicio": 0,
@@ -727,6 +942,192 @@
           "hip-maquina@1"
         ],
         "consecuente": "cifra-cola-h1@1"
+      }
+    },
+    {
+      "id": "mod-h1",
+      "version": 2,
+      "tipo": "modelo",
+      "registrado_en": "2026-12-07T10:15:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "compositor-m"
+      },
+      "motivo": "Renombra la variable de cola; su identidad (var_cola) no cambia",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "sup-tprep@1",
+            "sup-llegadas@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "admitido",
+        "verificaciones": [
+          {
+            "garantia": "integridad",
+            "verificador": "compuerta-integridad",
+            "resultado": "pasa"
+          },
+          {
+            "garantia": "especificacion",
+            "verificador": "reconocedor",
+            "resultado": "pasa",
+            "detalle": "Mecanismo declarado reconocido con sus roles"
+          }
+        ]
+      },
+      "contenido": {
+        "rama": "prototipo",
+        "via_origen": "M",
+        "artefacto": {
+          "localizador": "ilustrativo/no-existe",
+          "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        "hipotesis_refs": [
+          "hip-maquina@1"
+        ],
+        "supuesto_refs": [
+          "sup-tprep@1",
+          "sup-llegadas@1"
+        ],
+        "variables": [
+          {
+            "id": "var_cola",
+            "nombre": "pending_orders",
+            "tipo": "stock",
+            "unidad": "pedidos",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-pedidos-pendientes@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_llegadas",
+            "nombre": "llegadas",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-llegadas@1",
+                "relacion": "representa"
+              }
+            ]
+          },
+          {
+            "id": "var_servicio",
+            "nombre": "servicio",
+            "tipo": "flujo",
+            "unidad": "pedidos/minuto"
+          },
+          {
+            "id": "var_tprep",
+            "nombre": "t_prep",
+            "tipo": "constante",
+            "unidad": "s",
+            "correspondencias": [
+              {
+                "fenomeno_ref": "fen-tiempo-preparacion@1",
+                "relacion": "representa"
+              }
+            ]
+          }
+        ],
+        "mecanismos_declarados": [
+          {
+            "mecanismo": "bathtub",
+            "roles": {
+              "stock": "var_cola",
+              "entrada": "var_llegadas",
+              "salida": "var_servicio"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "eval-h1-logica",
+      "version": 1,
+      "tipo": "evaluacion_hipotesis",
+      "registrado_en": "2026-12-07T10:15:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "atms"
+      },
+      "motivo": "Cálculo del ATMS",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "just-cifra-h1@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "solo_registro"
+      },
+      "contenido": {
+        "hipotesis_ref": "hip-maquina@1",
+        "dimension": "logica",
+        "estado": "con_soporte",
+        "base_refs": [
+          "just-cifra-h1@1"
+        ]
+      }
+    },
+    {
+      "id": "eval-h1-empirica",
+      "version": 1,
+      "tipo": "evaluacion_hipotesis",
+      "registrado_en": "2026-12-07T10:15:00Z",
+      "autor": {
+        "clase": "motor",
+        "id": "procedimiento-contraste"
+      },
+      "motivo": "Contraste con las ventas POS",
+      "atributos": {
+        "procedencia": {
+          "tipo": "derivado",
+          "derivado_de": [
+            "fuente-pos@1"
+          ]
+        },
+        "incertidumbre": {
+          "forma": "no_aplica"
+        },
+        "soporte": {
+          "estado": "NO_APLICA"
+        }
+      },
+      "admision": {
+        "estado": "solo_registro"
+      },
+      "contenido": {
+        "hipotesis_ref": "hip-maquina@1",
+        "dimension": "empirica",
+        "estado": "compatible",
+        "discriminante": false,
+        "base_refs": [
+          "fuente-pos@1",
+          "obs-pos-demanda@1"
+        ],
+        "nota": "Las ventas POS son compatibles con H1 y con H2; no las separan"
       }
     },
     {
