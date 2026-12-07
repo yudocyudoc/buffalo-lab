@@ -17,7 +17,7 @@ Cada capacidad de Buffalo-MX se especifica antes de implementarse. Una especific
 
 | Número | Capacidad | Pasos del corte A | Estado |
 | --- | --- | --- | --- |
-| [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3 |
+| [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3; implementación mínima en `buffalo_lab/registro.py` |
 
 ## Especificaciones previstas
 
