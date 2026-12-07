@@ -301,7 +301,8 @@ class Registro:
         return Vista(elementos, revision_de, hasta)
 
     def documento(self, extra: list | None = None) -> dict:
-        return dict(self.cabecera, elementos=list(self.elementos) + list(extra or []))
+        """Copia independiente del expediente; modificarla no afecta al registro."""
+        return copy.deepcopy(dict(self.cabecera, elementos=list(self.elementos) + list(extra or [])))
 
     # ---------------- persistencia ----------------
 
@@ -398,7 +399,6 @@ class Registro:
         """[R08, R14] Contratos que no dependen de la admisión. Devuelve (errores, avisos)."""
         errores, avisos = [], []
         vista = self.vista(extra=lote)
-        claves_lote = {clave_de(e) for e in lote}
         resultados_por_exp = {separar_ref(e["contenido"]["experimento_ref"])[0]
                               for e in vista.por_clave.values() if e["tipo"] == "resultado"}
         for el in lote:
@@ -414,8 +414,11 @@ class Registro:
             if soporte.get("retractado"):
                 destino = soporte["retractado_por"]
                 previas = [e for e in vista.versiones[el["id"]] if e["version"] < el["version"]]
-                if destino not in claves_lote and (
-                        not previas or vista.revision_de[destino] <= vista.revision_de[clave_de(previas[-1])]):
+                if destino == clave or separar_ref(destino)[0] == el["id"]:
+                    errores.append(diag("C9", clave, "una retractación no puede apuntar al propio elemento ni a otra versión suya"))
+                elif not previas:
+                    errores.append(diag("C9", clave, "solo se retracta un contenido registrado antes"))
+                elif vista.revision_de[destino] <= vista.revision_de[clave_de(previas[-1])]:
                     errores.append(diag("C9", clave, f"{destino} no se registró después del elemento retractado"))
             if (self.cabecera["madurez"]["afecta_personas"] and el["tipo"] == "experimento"
                     and c["ambito"] == "campo" and c.get("revision_etica", {}).get("nivel") == "no_requerida"):
@@ -455,8 +458,12 @@ class Registro:
 
     def proponer(self, actor: dict, expediente_id: str, revision_base: int, clave_idempotencia: str, elementos) -> dict:
         """[4.1, R06] Propone un lote. El actor lo entrega el contexto de ejecución [R05]."""
-        huella = hashlib.sha256(canonico({"op": "proponer", "actor": actor, "expediente_id": expediente_id,
-                                           "revision_base": revision_base, "elementos": elementos})).hexdigest()
+        try:
+            huella = hashlib.sha256(canonico({"op": "proponer", "actor": actor, "expediente_id": expediente_id,
+                                               "revision_base": revision_base, "elementos": elementos})).hexdigest()
+        except (TypeError, ValueError) as exc:
+            return self._rechazar(actor, None, None, repr(elementos)[:2000],
+                                  [diag("ESQUEMA", "elementos", f"la propuesta no es JSON válido: {exc}")])
         previo = self._previo(clave_idempotencia, huella, revision_base)
         if previo == "idempotencia":
             return self._rechazar(actor, None, huella, elementos, [diag("SPEC001-IDEMPOTENCIA", "", "clave ya usada con otro contenido")])
@@ -500,7 +507,9 @@ class Registro:
                     el["version"] = siguiente[el["id"]]
                 el["registrado_en"] = instante
                 el["autor"] = copy.deepcopy(actor)
-                el["admision"] = {"estado": "solo_registro" if el.get("tipo") in TIPOS_SOLO_REGISTRO else "pendiente"}
+                tipo = el.get("tipo")
+                solo_registro = isinstance(tipo, str) and tipo in TIPOS_SOLO_REGISTRO
+                el["admision"] = {"estado": "solo_registro" if solo_registro else "pendiente"}
             lote.append(el)
 
         # Etapa 5: validación previa [R06].
@@ -618,27 +627,48 @@ class Registro:
     # ---------------- exportación [4.4] ----------------
 
     def exportar(self) -> dict:
-        return {
+        """Contenedor de exportación [4.4]; es una copia independiente del registro."""
+        return copy.deepcopy({
             "formato": FORMATO_EXPORTACION,
             "version_formato": VERSION_FORMATO,
             "expediente": self.documento(),
             "lotes": [{k: lote[k] for k in ("revision", "actor", "clave_idempotencia", "elementos", "hash_estado")}
                       for lote in self.lotes],
-        }
+        })
 
 
 def verificar_contenedor(contenedor: dict) -> list:
-    """[R16, R19] Reconstrucción histórica: recalcula la cadena y valida el expediente."""
+    """[R16, R19] Reconstrucción histórica: valida el expediente, comprueba que cada elemento
+    pertenece exactamente a un lote, en el mismo orden, y recalcula la cadena."""
+    if not isinstance(contenedor, dict) or contenedor.get("formato") != FORMATO_EXPORTACION:
+        return [diag("CADENA", "", "no es un contenedor de exportación")]
     errores = [diag(d.codigo, d.lugar, d.mensaje) for d in validar(contenedor.get("expediente"))]
+    if errores:
+        return errores
+    lotes = contenedor.get("lotes")
+    if not isinstance(lotes, list):
+        return [diag("CADENA", "lotes", "falta la lista de lotes")]
+    claves_expediente = [clave_de(e) for e in contenedor["expediente"]["elementos"]]
+    claves_lotes = [k for lote in lotes for k in lote.get("elementos", [])]
+    repetidas = sorted({k for k in claves_lotes if claves_lotes.count(k) > 1})
+    if repetidas:
+        errores.append(diag("CADENA", "lotes", f"elementos en más de un lote: {', '.join(repetidas)}"))
+    fuera = sorted(set(claves_expediente) - set(claves_lotes))
+    if fuera:
+        errores.append(diag("CADENA", "expediente", f"elementos fuera de la cadena: {', '.join(fuera)}"))
+    ausentes = sorted(set(claves_lotes) - set(claves_expediente))
+    if ausentes:
+        errores.append(diag("CADENA", "lotes", f"los lotes citan elementos ausentes: {', '.join(ausentes)}"))
+    if not errores and claves_lotes != claves_expediente:
+        errores.append(diag("CADENA", "expediente", "el orden de los elementos no coincide con el de los lotes"))
+    if [lote.get("revision") for lote in lotes] != list(range(1, len(lotes) + 1)):
+        errores.append(diag("CADENA", "lotes", "las revisiones no son consecutivas desde 1"))
     if errores:
         return errores
     por_clave = {clave_de(e): e for e in contenedor["expediente"]["elementos"]}
     hash_actual = HASH_INICIAL
-    for lote in contenedor["lotes"]:
-        cuerpos = [por_clave.get(k) for k in lote["elementos"]]
-        if None in cuerpos:
-            errores.append(diag("CADENA", f"revision {lote['revision']}", "el lote cita un elemento ausente"))
-            break
+    for lote in lotes:
+        cuerpos = [por_clave[k] for k in lote["elementos"]]
         hash_actual = encadenar(hash_actual, lote["revision"], lote["actor"], cuerpos)
         if hash_actual != lote["hash_estado"]:
             errores.append(diag("CADENA", f"revision {lote['revision']}", "el hash no coincide"))

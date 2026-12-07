@@ -416,6 +416,98 @@ class CriteriosDeAceptacion(Base):
         self.assertEqual(reg.lotes[r - 1]["recibo"], recibo)
 
 
+class Regresiones(Base):
+    """Hallazgos de la inspección estática del PR #3."""
+
+    def _contenedor(self):
+        reg = self.nuevo()
+        self.plan(reg, 3)
+        return reg, reg.exportar()
+
+    def _error_cadena(self, contenedor, fragmento):
+        errores = verificar_contenedor(contenedor)
+        self.assertTrue(any(e["codigo"] == "CADENA" and fragmento in e["mensaje"] for e in errores), errores)
+
+    def test_a_elemento_en_dos_lotes(self):
+        _, c = self._contenedor()
+        c["lotes"][1]["elementos"].append(c["lotes"][0]["elementos"][0])
+        self._error_cadena(c, "más de un lote")
+
+    def test_a_elemento_fuera_de_la_cadena(self):
+        _, c = self._contenedor()
+        c["lotes"][2]["elementos"].pop()
+        self._error_cadena(c, "fuera de la cadena")
+
+    def test_a_lote_cita_elemento_ausente(self):
+        _, c = self._contenedor()
+        c["lotes"][0]["elementos"].append("fen-inexistente@1")
+        self._error_cadena(c, "ausentes")
+
+    def test_a_orden_distinto(self):
+        _, c = self._contenedor()
+        c["lotes"][0]["elementos"].reverse()
+        self._error_cadena(c, "orden")
+
+    def test_a_revisiones_no_consecutivas(self):
+        _, c = self._contenedor()
+        c["lotes"][1]["revision"] = 7
+        self._error_cadena(c, "consecutivas")
+
+    def test_b_copias_independientes(self):
+        reg, _ = self._contenedor()
+        antes = reg.documento()
+        hash_antes = reg.hash_estado
+        doc = reg.documento()
+        doc["elementos"][0]["contenido"]["nombre"] = "alterado"
+        doc["madurez"]["nivel_actual"] = 8
+        exp = reg.exportar()
+        exp["expediente"]["elementos"][0]["autor"]["clase"] = "motor"
+        exp["lotes"][0]["actor"]["id"] = "otro"
+        self.assertEqual(reg.documento(), antes)
+        self.assertEqual(reg.lotes[0]["actor"], PERSONA)
+        self.assertEqual(reg.hash_estado, hash_antes)
+        self.assertEqual(verificar_contenedor(reg.exportar()), [])
+
+    def test_c_tipos_mal_formados(self):
+        reg = self.nuevo()
+        self.plan(reg, 1)
+        base = prop("fp-colas@2")
+        casos = [("tipo", ["ficha_problema"]), ("tipo", {"a": 1}), ("id", ["fp-colas"]), ("id", {"a": 1}),
+                 ("contenido", {"x": [1]}), ("atributos", [1]), ("motivo", {"a": 1})]
+        for campo, valor in casos:
+            el = copy.deepcopy(base)
+            el[campo] = valor
+            recibo = self.proponer(reg, PERSONA, [el])
+            self.assertEqual(recibo["resultado"], "rechazado_en_entrada", (campo, valor))
+            self.assertTrue(recibo["diagnosticos"])
+        no_json = dict(base, contenido={"valores": {1, 2}})
+        recibo = self.proponer(reg, PERSONA, [no_json])
+        self.assertEqual(recibo["resultado"], "rechazado_en_entrada")
+        self.assertEqual(reg.revision, 1)
+        Registro.abrir(reg.directorio)  # la bitácora quedó legible
+
+    def _retractar(self, reg, destino, eid="sup-llegadas", extra=()):
+        el = prop("sup-llegadas@1", id=eid)
+        el["atributos"]["soporte"] = {"estado": "ASSUMED", "retractado": True, "retractado_por": destino}
+        return self.proponer(reg, PERSONA, [el, *extra])
+
+    def test_d_retractacion_autorreferente(self):
+        reg = self.nuevo()
+        self.plan(reg, 4)
+        self.rechazado_con(self._retractar(reg, "sup-llegadas@2"), "C9")
+
+    def test_d_retractacion_hacia_otra_version(self):
+        reg = self.nuevo()
+        self.plan(reg, 4)
+        self.rechazado_con(self._retractar(reg, "sup-llegadas@1"), "C9")
+
+    def test_d_retractacion_al_nacer_aun_dentro_del_lote(self):
+        reg = self.nuevo()
+        self.plan(reg, 4)
+        recibo = self._retractar(reg, "dec-r@1", eid="sup-nuevo", extra=[decision("dec-r", "otra")])
+        self.rechazado_con(recibo, "C9")
+
+
 class Persistencia(Base):
 
     def test_reabrir_conserva_estado_e_idempotencia(self):
