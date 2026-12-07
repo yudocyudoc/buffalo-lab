@@ -235,6 +235,8 @@ class Registro:
     directorio: Path
     cabecera: dict
     compuertas: list = field(default_factory=lambda: list(COMPUERTAS_V01))
+    # Contratos que otras especificaciones agregan a la validación previa: f(registro, lote, actor) -> errores.
+    contratos_extra: list = field(default_factory=list)
     reloj: Callable = ahora_utc
     elementos: list = field(default_factory=list)
     revision_de: dict = field(default_factory=dict)
@@ -517,6 +519,8 @@ class Registro:
         if estructurales:
             return rechazar([diag(d.codigo, d.lugar, d.mensaje) for d in estructurales])
         errores, avisos = self._contratos_entrada(lote, actor)
+        for contrato in self.contratos_extra:
+            errores.extend(contrato(self, lote, actor))
         if errores:
             return rechazar(errores + avisos)
 
