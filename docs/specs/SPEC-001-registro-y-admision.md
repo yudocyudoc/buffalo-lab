@@ -3,12 +3,14 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Aprobada |
-| Versión | 0.3 |
+| Versión | 0.3.1 |
 | Depende de | Esquema del expediente v0.1.0 (`schema/expediente.schema.json`) |
 | Corte vertical A | Sostiene los siete pasos: todo lo que el corte registra entra por aquí (ver sección 9) |
 | Principios de arquitectura | 1 (el expediente es el núcleo), 2 (el LLM propone, el software garantiza), 3 (compuertas de admisibilidad), 5 (abstenerse es válido), 8 (rigor proporcional) |
 
 **Cambios respecto de 0.1:** se separa la comprobación de dependencias (necesaria) de la admisión (suficiente); se definen los usos permitidos de lo pendiente y de lo que es solo registro; se separan las revisiones de contenido de los dictámenes de admisión; la identidad del autor viene del contexto y no de la propuesta; se aclara la relación entre reloj, determinismo y cadena de hashes, con un contenedor de exportación aparte del expediente; se corrigen los criterios A01, A10, A13 y A16; se agrega una compuerta de confirmación por persona; la importación queda diferida.
+
+**Cambio 0.3.1:** solo documental; la referencia a SPEC-004 pasa a SPEC-005, que absorbió su contenido.
 
 **Cambios respecto de 0.2 (cierre de la revisión):** una confirmación humana vale para el contenido y una reevaluación sin persona no la revoca (R11); orden explícito de procesamiento, y las compuertas solo reciben propuestas estructuralmente válidas (R06); los concluyentes exigen fundamentos declarados y la falta de limitaciones formales deja de llamarse "firme" (R14); la admisión y las limitaciones se consultan también en una revisión histórica (R20); el contenido de un elemento ya no incluye `motivo`; operación `crear`.
 
@@ -28,7 +30,7 @@ Existe para que ninguna regla de integridad dependa de que quien propone la resp
 | --- | --- |
 | Compuertas de dominio para modelos | SPEC-002 |
 | Comprobar una cifra simulada contra su corrida (C5) | SPEC-003 |
-| Sellado y custodia de predicciones | SPEC-004, solo en la medida en que el primer experimento lo necesite |
+| Sellado y custodia de predicciones | SPEC-005, que reutiliza el compromiso del custodio |
 | Cálculo del ATMS y vigencia de evaluaciones | Especificación futura |
 | Importación de un expediente exportado | Diferida hasta que una investigación necesite mover un expediente; el corte A no lo necesita |
 | Autenticación de personas | Fuera de esta fase (R05 define el contexto que la recibirá) |
