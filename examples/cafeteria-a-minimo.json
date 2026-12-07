@@ -2,7 +2,7 @@
   "version_esquema": "0.1.0",
   "id": "cafeteria-a-minimo",
   "titulo": "Cafetería sintética, caso A (ejemplo mínimo)",
-  "descripcion": "Ejemplo para ejercitar el esquema. Todos los valores, hashes y artefactos son ficticios.",
+  "descripcion": "Ejemplo para ejercitar el esquema. Todos los valores, hashes y artefactos son ficticios. Ninguna evaluación corresponde a un contraste ejecutado ni a un cálculo del ATMS.",
   "creado_en": "2026-12-07T10:00:00Z",
   "madurez": {
     "nivel_actual": 2,
@@ -914,10 +914,10 @@
       "tipo": "justificacion",
       "registrado_en": "2026-12-07T10:14:00Z",
       "autor": {
-        "clase": "motor",
-        "id": "atms"
+        "clase": "persona",
+        "id": "investigador"
       },
-      "motivo": "La cifra depende de los supuestos y de H1",
+      "motivo": "Dependencia declarada: la cifra se obtuvo con estos supuestos y con el modelo de H1. No evalúa si H1 tiene un entorno consistente",
       "atributos": {
         "procedencia": {
           "tipo": "derivado",
@@ -1056,51 +1056,15 @@
       }
     },
     {
-      "id": "eval-h1-logica",
-      "version": 1,
-      "tipo": "evaluacion_hipotesis",
-      "registrado_en": "2026-12-07T10:15:00Z",
-      "autor": {
-        "clase": "motor",
-        "id": "atms"
-      },
-      "motivo": "Cálculo del ATMS",
-      "atributos": {
-        "procedencia": {
-          "tipo": "derivado",
-          "derivado_de": [
-            "just-cifra-h1@1"
-          ]
-        },
-        "incertidumbre": {
-          "forma": "no_aplica"
-        },
-        "soporte": {
-          "estado": "NO_APLICA"
-        }
-      },
-      "admision": {
-        "estado": "solo_registro"
-      },
-      "contenido": {
-        "hipotesis_ref": "hip-maquina@1",
-        "dimension": "logica",
-        "estado": "con_soporte",
-        "base_refs": [
-          "just-cifra-h1@1"
-        ]
-      }
-    },
-    {
       "id": "eval-h1-empirica",
       "version": 1,
       "tipo": "evaluacion_hipotesis",
       "registrado_en": "2026-12-07T10:15:00Z",
       "autor": {
-        "clase": "motor",
-        "id": "procedimiento-contraste"
+        "clase": "persona",
+        "id": "investigador"
       },
-      "motivo": "Contraste con las ventas POS",
+      "motivo": "Revisión ilustrativa de las ventas POS frente a H1",
       "atributos": {
         "procedencia": {
           "tipo": "derivado",
@@ -1127,7 +1091,7 @@
           "fuente-pos@1",
           "obs-pos-demanda@1"
         ],
-        "nota": "Las ventas POS son compatibles con H1 y con H2; no las separan"
+        "nota": "Ilustrativa: juicio de revisión de una persona, no un contraste ejecutado. Las ventas POS son compatibles con H1 y con H2; no las separan"
       }
     },
     {

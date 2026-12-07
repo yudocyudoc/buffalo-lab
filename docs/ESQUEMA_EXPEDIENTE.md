@@ -46,7 +46,14 @@ Las variables y los observables no son elementos completos del expediente, para 
 | Soporte empírico | Procedimiento de contraste o revisión de una persona | compatible, contradicho, insuficiente, no evaluado; con marca de si discrimina entre rivales | Elemento `evaluacion_hipotesis` con `dimension: empirica` |
 | Disposición investigativa | Investigador | activa, suspendida, archivada | Campo `disposicion` de cada versión de la `hipotesis` |
 
-Separarlas en elementos distintos hace que la responsabilidad quede en la autoría: el ATMS no decide abandonar una hipótesis, porque solo escribe evaluaciones lógicas; el investigador no puede declarar soporte lógico ni empírico, porque solo cambia la disposición. Puede seguir investigando una hipótesis sin soporte, pero la evaluación que lo dice queda visible. Una hipótesis suspendida puede reactivarse con una versión nueva. El estado vigente en cada dimensión es la última evaluación registrada; si hay una evaluación posterior al último cambio de disposición, la hipótesis queda pendiente de revisión, y eso se deriva, no se declara. Toda evaluación distinta de `no_evaluado` nombra la evidencia o la justificación en que se basa.
+Separarlas en elementos distintos hace que la responsabilidad quede en la autoría:
+
+- El ATMS no decide abandonar una hipótesis, porque solo escribe evaluaciones lógicas.
+- Una persona no puede declarar soporte lógico. Puede registrar soporte empírico solo como revisión de un contraste, y una función LLM no puede registrarlo.
+- Solo una persona suspende, archiva o reactiva una hipótesis. Una hipótesis propuesta por una función LLM o por un motor entra activa y sin admitir (pendiente, o rechazada por una compuerta); cualquier cambio posterior de disposición lo hace una persona.
+- El investigador puede seguir investigando una hipótesis sin soporte, pero la evaluación que lo dice queda visible.
+
+**Una evaluación corresponde a una versión concreta de una hipótesis.** `hipotesis_ref` apunta a `id@version`, y la evaluación no se transfiere automáticamente a versiones posteriores: si el enunciado cambia, lo evaluado ya no es lo mismo. Decidir qué evaluación está vigente para cada versión, y cuándo una hipótesis queda pendiente de revisión, requiere reglas que v0.1.0 no implementa. Toda evaluación distinta de `no_evaluado` nombra la evidencia o la justificación en que se basa.
 
 El soporte lógico de una hipótesis no es lo mismo que `atributos.soporte`: este último es el estado del nodo en el ATMS (ASSUMED, BOUNDED, SIMULATED, EVIDENCED); el soporte lógico dice si la hipótesis se sostiene en algún entorno consistente.
 
@@ -86,16 +93,16 @@ JSON Schema valida la forma de cada elemento y las reglas que dependen de campos
 ### Contratos que ya comprueba `scripts/validate.py`
 
 - **C1.** Cada par `id@version` es único.
-- **C2.** Las versiones de cada `id` van de 1 a n sin huecos.
-- **C3.** Toda referencia `id@version` resuelve a un elemento del expediente y ese elemento es del tipo que el campo espera (el `modelo_ref` de una corrida apunta a un modelo, el `hipotesis_ref` de una predicción a una hipótesis, etc.). Un campo de referencia sin tipo de destino declarado en el validador es un error de la especificación.
+- **C2.** Las versiones de cada `id` van de 1 a n sin huecos, y todas son del mismo tipo de elemento.
+- **C3.** Cada campo declarado como referencia resuelve a un elemento del expediente, y ese elemento es del tipo que el campo espera (el `modelo_ref` de una corrida apunta a un modelo, el `hipotesis_ref` de una predicción a una hipótesis, etc.). Solo cuentan los campos que el esquema define como referencia: un texto libre que tenga la forma `id@version` no se trata como referencia. El validador deduce del esquema la lista de campos de referencia y comprueba que su tabla de tipos de destino coincide exactamente con ella.
 - **C12. Identidad local.** Los ids de variables y observables no se repiten dentro de su modelo o fuente; los roles de un mecanismo, la variable de una cifra y el observable de una cifra o de un sistema de observación resuelven dentro de la versión concreta del modelo o de la fuente referidos.
 - **C13. Cifra y corrida.** Una cifra simulada se refiere a una variable del mismo modelo que usó su corrida.
 - **C14. Continuidad de variables.** Un id de variable conserva su tipo entre versiones del mismo modelo; si representa otra cosa necesita un id nuevo. Un cambio de unidad se reporta como aviso.
-- **C15. Disposición.** Solo una persona cambia la disposición de una hipótesis entre versiones.
+- **C15. Disposición.** Una versión de hipótesis registrada por una función LLM o por un motor tiene disposición activa y no está admitida. Solo una persona cambia la disposición entre versiones, incluida la reactivación.
 
 El esquema, por su parte, exige que el soporte lógico lo escriba un motor y que el soporte empírico no lo escriba una función LLM.
 
-El script aplica 26 mutaciones al ejemplo y comprueba que el esquema o los contratos rechazan cada una por la regla prevista.
+El script aplica 30 pruebas negativas y 8 positivas al ejemplo. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
 
 ### Contratos pendientes
 
@@ -112,7 +119,7 @@ Se implementarán cuando exista el runtime que guarda el expediente; están escr
 
 ## Ejemplo
 
-`examples/cafeteria-a-minimo.json` tiene 25 elementos del caso A de la cafetería sintética:
+`examples/cafeteria-a-minimo.json` tiene 24 elementos del caso A de la cafetería sintética:
 
 - Tres fenómenos: pedidos pendientes, llegada de pedidos y tiempo de preparación.
 - Fichas del sistema y del problema; la del problema tiene dos versiones.
@@ -120,11 +127,11 @@ Se implementarán cuando exista el runtime que guarda el expediente; están escr
 - Un supuesto BOUNDED y otro ficticio, ambos referidos a fenómenos.
 - Dos hipótesis rivales con sus modelos de la vía M. Los modelos nombran distinto sus variables (`pedidos_en_cola` frente a `backlog`), pero ambas corresponden al mismo fenómeno. El modelo de H1 tiene una segunda versión que renombra la variable sin cambiar su id.
 - Un modelo de la vía B rechazado que sigue registrado.
-- Una corrida, una cifra simulada referida a `var_cola` y la justificación del ATMS que la sostiene.
-- Dos evaluaciones de H1: soporte lógico con soporte, calculado por el ATMS; soporte empírico compatible pero no discriminante frente a las ventas POS.
+- Una corrida, una cifra simulada referida a `var_cola` y una justificación que declara de qué supuestos y de qué hipótesis depende la cifra. Esa dependencia no dice si H1 tiene un entorno consistente.
+- Una evaluación empírica de H1, ilustrativa: el juicio de revisión de una persona de que las ventas POS son compatibles con H1 pero no la separan de H2. No hay evaluación lógica, porque el ATMS no está implementado.
 - Un experimento elegido por su valor de información, dos predicciones selladas y la decisión que eligió el experimento.
 
-Todos los valores, hashes y artefactos son ficticios.
+Todos los valores, hashes y artefactos son ficticios. Ninguna evaluación del ejemplo corresponde a un contraste ejecutado ni a un cálculo del ATMS.
 
 ## Preguntas abiertas
 
