@@ -13,6 +13,7 @@ import json
 import math
 from dataclasses import replace
 
+from . import analisis
 from .contrato import CASE_ID, COLUMNAS, MECANISMOS, MENU, METRICAS, REFERENCIA
 from .ejecutor import PERIODO_JORNADA, Almacen, ErrorDeEjecucion, manifiesto, variables_delta
 from .registro import Compuerta, diag
@@ -448,6 +449,17 @@ def generar_solicitud(registro, compromiso: dict) -> dict:
             falla(f"{p['id']}: la cifra es de otra intervención ({cc['escenario']})")
         if cc["periodo"] != PERIODO_JORNADA or cc["unidad"] != "pedidos":
             falla(f"{p['id']}: periodo o unidad distintos de la jornada predicha en pedidos")
+        # La cifra debe ser una envolvente de SPEC-006 verificada: registrada por motor/analisis, derivada de
+        # un plan y que cubre exactamente sus escenarios (SPEC-006 R06, R07).
+        almacen = Almacen(registro.directorio)
+        planes = [r for r in cifra["atributos"]["procedencia"].get("derivado_de", [])
+                  if analisis.datos_de_plan(vista, almacen, vista.por_clave.get(r)) is not None]
+        if cifra.get("autor") != analisis.ACTOR or len(planes) != 1:
+            falla(f"{p['id']}: la cifra no es una envolvente de SPEC-006 (debe registrarla motor/analisis y derivar de un plan)")
+        datos = analisis.datos_de_plan(vista, almacen, vista.por_clave[planes[0]])
+        problemas = analisis.verificar_envolvente(registro, vista, cifra, _ref(cifra), planes[0], datos)
+        if problemas:
+            falla(f"{p['id']}: la envolvente no se verifica contra su plan: {problemas[0]['mensaje']}")
         hips = _hipotesis_de_modelo(vista, cifra)
         if not hips or any(p["contenido"]["hipotesis_ref"] not in h for h in hips):
             falla(f"{p['id']}: las corridas de la cifra usan un modelo que no cita {p['contenido']['hipotesis_ref']}")
@@ -484,17 +496,23 @@ def generar_solicitud(registro, compromiso: dict) -> dict:
 
 
 def solicitud_entregada(registro, vista=None):
-    """(fuente, solicitud) de la solicitud aprobada por una persona [R10], o None."""
+    """(fuente, solicitud) de la primera solicitud aprobada por una persona [R10], o None.
+
+    El presupuesto lo fija el historial: se recorren todas las versiones de todas las decisiones, no solo
+    las vigentes, de modo que versionar o reclasificar una aprobación no restaura el presupuesto."""
     vista = vista or registro.vista()
+    aprobaciones = []
     for vs in vista.versiones.values():
-        d = vs[-1]
-        if d["tipo"] == "decision" and d["contenido"].get("clase") == "intervencion" and d["autor"].get("clase") == "persona":
-            for ref in d["atributos"]["procedencia"].get("derivado_de", []):
-                f = vista.por_clave.get(ref)
-                if f is not None and _es_solicitud(f):
-                    datos = json.loads(Almacen(registro.directorio).leer(f["contenido"]["artefacto"]["sha256"]))
-                    return f, datos
-    return None
+        for d in vs:
+            if d["tipo"] == "decision" and d["contenido"].get("clase") == "intervencion" and d["autor"].get("clase") == "persona":
+                for ref in d["atributos"]["procedencia"].get("derivado_de", []):
+                    f = vista.por_clave.get(ref)
+                    if f is not None and _es_solicitud(f):
+                        aprobaciones.append((vista.revision_de[_ref(d)], f))
+    if not aprobaciones:
+        return None
+    _, f = min(aprobaciones, key=lambda a: a[0])
+    return f, json.loads(Almacen(registro.directorio).leer(f["contenido"]["artefacto"]["sha256"]))
 
 
 # --------------------------------------------------------------------------

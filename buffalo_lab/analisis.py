@@ -660,7 +660,7 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
         if el["tipo"] == "evaluacion_hipotesis":
             evaluaciones.setdefault(citados[0], []).append(el)
         else:
-            errores += _contrato_envolvente(registro, vista, el, clave, citados[0], plan_de(citados[0]))
+            errores += verificar_envolvente(registro, vista, el, clave, citados[0], plan_de(citados[0]))
 
     for plan_ref, evals in evaluaciones.items():
         esperadas = {_sin_version(h) for h in _hipotesis_del_plan(plan_de(plan_ref))}
@@ -672,8 +672,8 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
     return errores
 
 
-def _contrato_envolvente(registro, vista, cifra, clave, plan_ref, datos) -> list:
-    """[R07]"""
+def verificar_envolvente(registro, vista, cifra, clave, plan_ref, datos) -> list:
+    """[R07] Diagnósticos SPEC006-ENVOLVENTE; lista vacía si la cifra es una envolvente verificada del plan."""
     def mal(mensaje):
         return [diag("SPEC006-ENVOLVENTE", clave, mensaje)]
 
@@ -735,4 +735,4 @@ def _contrato_envolvente(registro, vista, cifra, clave, plan_ref, datos) -> list
 
 __all__ = ["ACTOR", "FRASE", "ErrorDeAnalisis", "aporte", "calcular_envolventes", "construir_plan", "contrastar",
            "contrato_spec006", "correr_plan", "corridas_del_plan", "envolventes", "evaluar_reproduccion",
-           "observables_que_distinguen", "rivales", "tabla", "validar_plan"]
+           "observables_que_distinguen", "rivales", "tabla", "validar_plan", "verificar_envolvente"]

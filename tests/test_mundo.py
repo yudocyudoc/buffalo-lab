@@ -444,6 +444,42 @@ class SolicitudYContrasteSPEC005(unittest.TestCase):
             vacio = Registro.crear(directorio, "vacio", "Vacío", MADUREZ)
             self.assertEqual(self.codigo(lambda: mundo.generar_solicitud(vacio, COMPROMISO)), {"SPEC005-SOLICITUD"})
 
+    # B08b [R07]: una cifra de intervalo que no es una envolvente verificada de SPEC-006
+    def test_B08b_cifra_sin_plan_no_es_envolvente(self):
+        x = self.copia()
+        c = x.reg.elemento("env-plan-hip-per-maq-entregados_total@1")
+        corridas = [r for r in c["atributos"]["procedencia"]["derivado_de"] if r.startswith("corr-")]
+        for nombre, actor in (("persona", PERSONA), ("motor de análisis", analisis.ACTOR)):
+            with self.subTest(autor=nombre):
+                x = self.copia()
+                nueva = {k: c[k] for k in ("tipo", "motivo", "atributos", "contenido")}
+                nueva = json.loads(json.dumps(nueva))
+                nueva["id"] = f"cifra-seleccionada-{next(_claves)}"
+                nueva["atributos"]["procedencia"]["derivado_de"] = corridas[:1]
+                recibo = x.reg.proponer(actor, x.reg.cabecera["id"], x.reg.revision, f"m{next(_claves)}", [nueva])
+                self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
+                p = x.reg.elemento("pred-hip-per@1")
+                pred = {k: p[k] for k in ("id", "tipo", "motivo", "atributos", "contenido")}
+                pred["contenido"] = dict(pred["contenido"], cifra_ref=recibo["elementos"][0]["ref"])
+                x.proponer(PERSONA, [pred])
+                self.assertEqual(self.codigo(lambda: mundo.generar_solicitud(x.reg, COMPROMISO)), {"SPEC005-SOLICITUD"})
+
+    # B11b [R10]: versionar la aprobación no restaura el presupuesto
+    def test_B11b_presupuesto_por_historial(self):
+        x, sol = self.entregada()
+        dec = next(vs[-1] for vs in x.reg.vista().versiones.values()
+                   if vs[-1]["tipo"] == "decision" and vs[-1]["contenido"].get("clase") == "intervencion")
+        nueva = {k: dec[k] for k in ("id", "tipo", "motivo", "atributos", "contenido")}
+        nueva["contenido"] = dict(nueva["contenido"], clase="otra", enunciado="Decisión reclasificada")
+        nueva["atributos"] = {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                              "soporte": {"estado": "NO_APLICA"}}
+        self.assertEqual(x.reg.proponer(PERSONA, x.reg.cabecera["id"], x.reg.revision, f"m{next(_claves)}", [nueva])["resultado"], "registrado")
+        self.assertEqual(mundo.solicitud_entregada(x.reg)[0]["contenido"]["artefacto"]["sha256"], sol["sha256"])
+        self.registrar_experimento(x, "AMB")
+        otra = mundo.generar_solicitud(x.reg, COMPROMISO)
+        recibo = self.aprobar(x, otra["fuente_ref"], "Se aprueba; se reconoce la discriminación no prevista")
+        self.assertIn("SPEC005-PRESUPUESTO", {d["codigo"] for d in recibo["diagnosticos"]})
+
     # B09 [R09]
     def test_B09_intervalos_solapados(self):
         x = self.copia("AMB")
