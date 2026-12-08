@@ -98,3 +98,15 @@ Siguiente parada: autorización del investigador para las propuestas de revisió
 - `plan-e2` sigue en borrador; sus referencias se actualizarán tras las confirmaciones. Software sin cambios.
 
 Siguiente parada: confirmación del investigador (análisis, supuestos y modelos).
+
+## Sesión 10 · Confirmación de las propuestas derivadas de E2 (revisión 748 → 757)
+
+- Autorización explícita del investigador (23:20) para confirmar los cinco elementos en orden de dependencias.
+- `analisis-compatibilidad-e2@2` confirmado.
+- Supuestos calibrados: la función LLM los versionó para citar el análisis confirmado (v5) y la persona los confirmó (`sup-maq-capacidad-maquina@6`, `sup-per-capacidad-personal@6`).
+- Modelos: la función LLM los versionó para citar los supuestos confirmados (v5, mismas ecuaciones); la compuerta de SPEC-002 volvió a pasar; confirmados como `mod-maq@6` y `mod-per@6`.
+- Los cinco elementos quedan admitidos, con limitaciones solo de tipo «supuesto»; el cierre conserva los supuestos de ambas hipótesis, sin eliminar referencias. Autoría original (función LLM) y versiones históricas conservadas.
+- `plan-e2` regenerado con las versiones confirmadas (`propuestas/plan_e2.json`): 100 escenarios (10 + 40 por modelo), simetría comprobada, `validar_plan` sin diagnósticos en una copia temporal. No registrado ni ejecutado.
+- Sin diagnósticos ni rechazos. Software sin cambios.
+
+Siguiente parada: autorización del investigador para registrar y ejecutar `plan-e2`.

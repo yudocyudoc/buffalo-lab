@@ -1,0 +1,23 @@
+{
+ "id": "plan-e2",
+ "tipo": "decision",
+ "clase": "avance",
+ "enunciado": "Plan de exploración condicionado a E2: 100 corridas (20 de reproducción y 80 de predicción).",
+ "justificacion": "Conserva íntegro plan-e1@1. Modelos mod-maq@6 y mod-per@6 (todas las rivales, con las mismas combinaciones de valores). Capacidad limitante 3: supuestos calibrados dentro de la muestra con E2 (sup-*-capacidad-*@6); la calibración está condicionada al modelo y a las capacidades enteras. Holgura: representantes 1 y 2, ambos indeterminados por E2. Perfiles: las cinco jornadas de E1. Intervenciones: REF, MAQ, PER y AMB. Tolerancia 0. Los 20 escenarios de reproducción son calibración dentro de la muestra; contrastarlos con E2 no valida nada. Los 80 de predicción permitirían envolventes exploratorias para la jornada 6, condicionadas a los perfiles de E1 y a los supuestos; no son predicciones experimentales definitivas hasta que el investigador lo decida.",
+ "derivado_de": [
+  "analisis-compatibilidad-e2@2",
+  "fuente-e1-pos@1",
+  "fuente-e2-flujo@1",
+  "mod-maq@6",
+  "mod-per@6",
+  "plan-e1@1",
+  "sup-cambio-maquina@2",
+  "sup-cambio-personal@2",
+  "sup-maq-capacidad-maquina@6",
+  "sup-maq-holgura-personal@3",
+  "sup-per-capacidad-personal@6",
+  "sup-per-holgura-maquina@3"
+ ],
+ "artefacto": "propuestas/plan_e2.json",
+ "estado": "borrador; no registrado"
+}
