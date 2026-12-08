@@ -1,0 +1,100 @@
+{
+ "resultado_e4": {
+  "case_id": "caf-411eee5c4607",
+  "definicion_delta": "intervencion menos referencia",
+  "delta_observado": 0,
+  "experiment_id": "exp-01",
+  "intervencion": "PER",
+  "intervencion_resultados": {
+   "entregados_total": 180,
+   "pendientes_final": 83,
+   "pendientes_maximo": 84
+  },
+  "jornada": 6,
+  "metrica": "entregados_total",
+  "prediccion_sha256": "555feea882e72c5710f8dec47c7591454f6b3fb46acddcd4110c8091d6d7e28b",
+  "referencia": {
+   "entregados_total": 180,
+   "pendientes_final": 83,
+   "pendientes_maximo": 84
+  },
+  "unidad": "pedidos"
+ },
+ "criterio": {
+  "aplicable": "b",
+  "delta": 0,
+  "pendientes_final_ref": 83
+ },
+ "perfiles": {
+  "E1_totales": {
+   "1": 262,
+   "2": 254,
+   "3": 269,
+   "4": 252,
+   "5": 262
+  },
+  "E4_total": 263,
+  "E4_igual_a_alguna_jornada_E1": []
+ },
+ "simulaciones_perfil_E4": [
+  {
+   "modelo": "mod-maq@6",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "desviacion_referencia": 0.0,
+   "desviacion_intervencion": 0.0,
+   "delta_simulado_con_perfil_E4": 0.0
+  },
+  {
+   "modelo": "mod-maq@6",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "desviacion_referencia": 0.0,
+   "desviacion_intervencion": 0.0,
+   "delta_simulado_con_perfil_E4": 0.0
+  },
+  {
+   "modelo": "mod-per@6",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "desviacion_referencia": 0.0,
+   "desviacion_intervencion": 51.0,
+   "delta_simulado_con_perfil_E4": 51.0
+  },
+  {
+   "modelo": "mod-per@6",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "desviacion_referencia": 0.0,
+   "desviacion_intervencion": 84.0,
+   "delta_simulado_con_perfil_E4": 83.0
+  }
+ ],
+ "identificacion_c": {
+  "entregados_unicos": [
+   3
+  ],
+  "minutos_con_disponibles_mayor_que_3": 56,
+  "minimo_disponible": 3
+ }
+}

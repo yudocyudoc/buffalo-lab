@@ -169,3 +169,14 @@ Siguiente parada: decisión irreversible del investigador sobre la aprobación d
 - No se ejecutó el generador privado, no se accedió a la configuración reservada y no se recibió E4. Software sin cambios.
 
 Siguiente parada: el investigador entrega la solicitud al custodio; después, importar E4 cuando el investigador lo autorice.
+
+## Sesión 17 · E4: verificación, importación, contraste R13 y análisis (revisión 869 → 871)
+
+- Autorización explícita del investigador (8 de diciembre de 2026, 00:17) para importar E4 y contrastar conforme a SPEC-005 R13. Los archivos no llegaron en los dos primeros envíos; llegaron a las 00:21.
+- Verificación independiente del importador (19 comprobaciones, todas correctas): SHA-256 de `E4_resultado.json` (42614c7c…3bc14) y `E4_experimento.csv` (0db418ae…e85d4) iguales a los declarados; `prediccion_sha256` igual a la solicitud aprobada; case_id, experiment_id, intervención, métrica y jornada 6 coinciden; conservación minuto a minuto, no negatividad, entregas no mayores que los disponibles, agregados del JSON iguales al CSV, misma secuencia de aceptados en ambos brazos.
+- Importación por el canal del custodio: dos fuentes y tres series admitidas; `cifra-e4-referencia@1` (180), `cifra-e4-intervencion@1` (180), `cifra-e4-delta@1` (0) y `resultado-exp-01@1`.
+- Contraste automático R13 (motor/contraste): `eval-e4-hip-maqv2@1` compatible ([0, 0]); `eval-e4-hip-perv2@1` contradicho ([50, 89]); discriminante. El motor no cambia la disposición de las hipótesis.
+- Análisis de solo lectura (`sesion_17b_analisis.py`, sin registro): se aplica el criterio (b) (Δ = 0 con 83 pendientes al final de la referencia; L4 no se activa). El brazo de referencia se reproduce con desviación 0 con capacidad 3 en los dos modelos (perfil de la jornada 6 distinto de los cinco de E1: comprobación fuera de la muestra). Con el perfil de E4, mod-per@6 habría producido Δ = 51 (holgura 1) o 83 (holgura 2), dentro de [50, 89]: el fallo de la predicción PER no se explica por el perfil. mod-maq@6 reproduce también el brazo de intervención con desviación 0.
+- Disposición de las hipótesis sin cambios, a la espera del investigador. Software sin cambios.
+
+Siguiente parada: decisión del investigador sobre la disposición de las hipótesis y las propuestas de revisión.
