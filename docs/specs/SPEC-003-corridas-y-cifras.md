@@ -8,7 +8,7 @@
 | Corte vertical A | Pasos 2, 4 y 5 |
 | Principios de arquitectura | 2 (el software garantiza), 4 (integridad computacional distinta de validez empírica) |
 
-**Cambios 0.3 (los pide SPEC-006 R02):** contexto de plan opcional en la corrida (R12, `SPEC003-PLAN`, D15 a D17). El ejecutor comprueba que la corrida es la que el plan prevé para el escenario citado, agrega el plan al `derivado_de` y guarda el plan y el escenario en el artefacto de resultados. Efecto sobre los hashes: el contexto forma parte del artefacto y, por tanto, de su hash (R04, R07); una corrida sin contexto no lleva el campo y conserva el hash que tenía con 0.2. Es aditivo: no cambia ninguna otra regla.
+**Cambios 0.3 (los pide SPEC-006 R02 y la revisión de los commits 2ce0b65 y 67e7bdb):** dos garantías sobre la corrida efectiva, necesarias antes de producir envolventes: restricciones de cada cola en la trayectoria realmente ejecutada (R13, `SPEC003-COLA`) y deltas recalculados desde los dos brazos (R14, `SPEC003-DELTA`), porque la corrida de neutralidad solo comprueba que los deltas valen 0 cuando los brazos son iguales. Además, contexto de plan opcional en la corrida (R12, `SPEC003-PLAN`). Criterios D15 a D20. El ejecutor comprueba que la corrida es la que el plan prevé para el escenario citado, agrega el plan al `derivado_de` y guarda el plan y el escenario en el artefacto de resultados. Efecto sobre los hashes: el contexto forma parte del artefacto y, por tanto, de su hash (R04, R07); una corrida sin contexto no lleva el campo y conserva el hash que tenía con 0.2. Es aditivo: no cambia ninguna otra regla.
 
 **Cambios 0.2 (revisión del commit badbb18):** la conformidad exige pruebas ejecutadas y aprobadas (R01); C5 verifica también escenario y unidad (R09); el código ejecutado corresponde al archivo identificado por su hash (R10); se separa la conformidad del motor de la de cada modelo (sección 3); se documentan los 60 intervalos y 61 estados (R11).
 
@@ -59,7 +59,7 @@ Son cosas distintas y se comprueban en lugares distintos:
 | Cómo | Batería con el modelo de prueba y datos fabricados | Compuerta sobre cada modelo: balance, no negatividad, orden de eventos, conteos enteros, reproducción de las entregas |
 | Dónde | Esta especificación (R01) | SPEC-002 |
 
-Una corrida registrada por esta especificación acredita que el motor es conforme y que la corrida es reproducible; no acredita que el modelo respete el mundo. En particular, esta especificación no rechaza un modelo cuyos conteos no sean enteros: eso lo decide SPEC-002.
+Una corrida registrada por esta especificación acredita que el motor es conforme, que la corrida es reproducible y, desde 0.3, que en esa corrida concreta cada cola declarada respeta las restricciones físicas (R13) y que los deltas declarados coinciden con los recalculados desde los brazos (R14). No acredita que el modelo respete el mundo. En particular, esta especificación no rechaza una corrida cuyos conteos no sean enteros: eso es el aviso de SPEC-002 R08.
 
 ### Tiempo: 60 intervalos y 61 estados
 
@@ -112,6 +112,22 @@ Una discrepancia se rechaza con `C5`. El contrato se aplica a toda propuesta, ve
 
 Así, quien lea la corrida puede confiar en que corresponde al escenario que dice, sin volver a compararla con el plan.
 
+**R13. Restricciones de cada cola en la corrida efectiva.** Las sondas de SPEC-002 comprueban un modelo en valores fabricados; una corrida usa otros parámetros y otras series. Por eso, en toda corrida de un modelo que declara colas de servicio (SPEC-002 R01), el ejecutor comprueba sobre la trayectoria realmente ejecutada, con la serie de `aceptados` que recibió la corrida:
+
+- **finitud:** todas las variables del manifiesto son finitas en todos los tiempos;
+- **condición inicial:** `pendientes` vale 0 en t = 0;
+- **balance:** `pendientes[t+1] = pendientes[t] + aceptados[t] − entregados[t]`, para t = 0 a 59;
+- **disponibilidad:** `0 ≤ entregados[t] ≤ pendientes[t] + aceptados[t]`;
+- **no negatividad:** `pendientes[t] ≥ 0` en los 61 estados.
+
+La tolerancia es 1e-9, la misma de SPEC-002. Si alguna falla, `SPEC003-COLA` y la corrida no se registra. Los conteos no enteros no son una violación (D13).
+
+**R14. Deltas recalculados desde los brazos.** En un modelo pareado (R08), después de la corrida efectiva y de la de neutralidad, el ejecutor:
+
+1. **identifica los brazos** entre las dos colas declaradas: el brazo de referencia no depende de los parámetros de intervención, así que su trayectoria (`pendientes` y `entregados`) en la corrida efectiva es idéntica a la de la corrida de neutralidad. Si cambian las dos colas, `SPEC003-PAREADO`. Si cambia exactamente una, esa es el brazo de intervención. Si no cambia ninguna, los dos brazos son iguales y cada delta recalculado es 0;
+2. **recalcula** los tres deltas, intervención menos referencia: `entregados_total` como la diferencia de las sumas de `entregados` en t = 0 a 59; `pendientes_final` como la diferencia de `pendientes` en t = 60; `pendientes_maximo` como la diferencia de los máximos de `pendientes` en t = 1 a 60 (conteos de cierre);
+3. **compara** cada delta recalculado con el valor de su variable de delta en t = 60. Si alguna diferencia supera 1e-9, `SPEC003-DELTA` y la corrida no se registra.
+
 **R11. Intervalos y estados en los resultados.** El artefacto de resultados guarda los flujos con 60 valores (t = 0 a 59) y las demás variables con 61 valores (t = 0 a 60). No guarda flujos en t = 60, porque no hay operación en ese instante.
 
 ## 5. Diagnósticos
@@ -126,7 +142,9 @@ Así, quien lea la corrida puede confiar en que corresponde al escenario que dic
 | `SPEC003-ARTEFACTO` | Archivo del modelo cuyo contenido no coincide con su hash |
 | `SPEC003-CANAL` | Corrida o cifra simulada registrada fuera del canal del ejecutor |
 | `SPEC003-DETERMINISMO` | Dos ejecuciones iguales con resultados distintos |
-| `SPEC003-PAREADO` | Modelo pareado incompleto o con entradas distintas por brazo |
+| `SPEC003-PAREADO` | Modelo pareado incompleto, con entradas distintas por brazo, o cuyo brazo de referencia cambia con los parámetros de intervención |
+| `SPEC003-COLA` | Corrida con una salida no finita o en la que una cola viola la condición inicial, el balance, la disponibilidad o la no negatividad |
+| `SPEC003-DELTA` | Corrida de un modelo pareado en la que una variable de delta no coincide con el delta recalculado desde los brazos |
 | `SPEC003-PLAN` | Corrida con contexto de plan cuyo escenario no existe o que no coincide con lo que el escenario declara |
 | `C5` | Cifra simulada que no coincide con su corrida |
 
@@ -154,6 +172,9 @@ Con datos fabricados para desarrollo.
 | D15 | El modelo, parámetros y entradas de D06, y el hash de resultados que produce la implementación 0.2, fijado en la prueba | Se corre sin contexto de plan con la implementación 0.3 | El artefacto no tiene el campo `plan` y su hash es el fijado | R04, R07, R12 |
 | D16 | Un plan registrado y uno de sus escenarios | Se corre dos veces con ese contexto | Mismo hash las dos veces; el plan está en `derivado_de` y el escenario en el artefacto; el hash difiere del de la misma corrida sin contexto | R07, R12 |
 | D17 | Un plan registrado con un escenario válido | Se pide con ese identificador una corrida con un parámetro de otro valor, otra con un parámetro de más, otra con otra jornada, otra con otro modelo, otra con un identificador inexistente, y otra cuyo plan es una `decision` sin `contenido.artefacto` | `SPEC003-PLAN` en las seis y ninguna se registra; con el artefacto del plan alterado, `SPEC003-ARTEFACTO` | R12 |
+| D18 | Un modelo admitido por SPEC-002 que, con un valor de parámetro intermedio que no prueban las sondas, produce un valor no finito, pendientes negativos o un balance roto | Se corre con ese valor | `SPEC003-COLA` y la corrida no se registra; con los valores de las sondas, se registra | R13 |
+| D19 | Tres modelos pareados que pasan la corrida de neutralidad: uno cuyo delta de `pendientes_maximo` se calcula con el valor final en lugar del máximo, otro cuyos deltas son referencia menos intervención, y otro correcto | Se corren con una intervención que cambia el brazo intervenido | `SPEC003-DELTA` en los dos primeros; el tercero se registra | R14 |
+| D20 | Un modelo pareado cuyo brazo de referencia también usa un parámetro de intervención | Se corre con esa intervención | `SPEC003-PAREADO` | R14 |
 
 ## 7. Preguntas abiertas
 
