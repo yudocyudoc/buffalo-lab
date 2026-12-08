@@ -138,3 +138,13 @@ Siguiente parada: decisión del investigador sobre la intervención y la métric
 - Sin diagnósticos ni rechazos. Sin solicitud.json; sin E4. Software sin cambios.
 
 Siguiente parada: confirmación del investigador del experimento.
+
+## Sesión 14 · Corrección de L4, experimento confirmado y verificaciones previas al sellado (revisión 862 → 866)
+
+- Corrección del investigador (23:45): la formación de cola durante la jornada no basta para que entregados_total discrimine; por conservación, Δentregados_total = pendientes_final_ref − pendientes_final_int. Y [50, 89] es la envolvente intervalar de [50, 51] y [76, 89], no su unión.
+- `exp-01@2` (función LLM) incorpora ambas precisiones y los criterios (a) y (b) corregidos; confirmado como `exp-01@3`.
+- `pred-hip-maq@2` y `pred-hip-per@2` (función LLM) citan `exp-01@3`; intervalos, incertidumbre y cifras de origen idénticos a los de la v1; enunciados con las precisiones.
+- Verificaciones previas al sellado, solo lectura, equivalentes a SPEC-005 R07–R09 sin generar la solicitud: experimento admitido, de campo, PER, seis criterios, costo del menú, revisión ética; dos predicciones vigentes, una por mecanismo, misma métrica (entregados_total); envolventes de motor/analisis verificadas contra `plan-e2@1` con `verificar_envolvente`; escenario, periodo y unidad correctos; corridas con modelos que citan exactamente la hipótesis de cada predicción; límites dentro de ±360; intervalos separados; ninguna solicitud ni E4 registrados. Una comprobación de mi guion falló porque buscaba la fórmula de L4 en la nota equivocada; el contenido del experimento era correcto.
+- L4 actualizada en `REGISTRO_DE_DEFECTOS.md`. Sin envolventes nuevas, sin corridas, sin cambios de software.
+
+Siguiente parada: autorización del investigador para generar y sellar la solicitud.
