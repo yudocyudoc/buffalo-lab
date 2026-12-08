@@ -17,7 +17,7 @@ La experiencia mínima que debe funcionar de principio a fin. Las especificacion
 | 1. Caracterizar el sistema | E0 | Se registra el sistema declarado y la pregunta | Fuentes de E0; fenómenos, fichas e hipótesis MAQ y PER, confirmados por el investigador | SPEC-001, SPEC-005 | Fichas e hipótesis admitidas, con la función LLM como autora y la confirmación de la persona |
 | 2. Construir modelos ejecutables | — | Un modelo por hipótesis, con supuestos acotados y valores ficticios marcados, y sus corridas | Supuestos, modelos con manifiesto de variables, corridas, cifras simuladas | SPEC-001, SPEC-002, SPEC-003 | Ambos modelos corren; cada cifra cita su corrida y su variable |
 | 3. Incorporar información parcial | E1 | Llegan cinco jornadas de pedidos aceptados | Fuente, observables y sistemas de observación por el canal importador | SPEC-005 | Los observables se conectan a fenómenos y listan sus limitaciones |
-| 4. Identificar qué no podemos conocer | E2 | El análisis establece qué distinguen los datos de E1; si falta información, la función LLM formula la necesidad y el investigador la confirma; al llegar E2, se repite el análisis | Evaluaciones de E1 y de E2 con su base; necesidad de información y su confirmación, si las hay; contraste de reproducción de E2 | SPEC-001, SPEC-002, SPEC-005, SPEC-006 | Ninguna evaluación afirma más de lo que los datos permiten distinguir; reproducir E2 consta como compatibilidad observacional, no como identificación |
+| 4. Identificar qué no podemos conocer | E2 | El análisis establece qué distinguen los datos de E1; si falta información, la función LLM formula la necesidad y el investigador la confirma; al llegar E2, se repite el análisis | Evaluaciones de E1 y de E2 con su base; necesidad de información y su confirmación, si las hay; contraste de reproducción de E2 | SPEC-001, SPEC-005, SPEC-006 | Ninguna evaluación afirma más de lo que los datos permiten distinguir; reproducir E2 consta como compatibilidad observacional, no como identificación |
 | 5. Proponer y registrar un experimento | E3 | Se comparan intervenciones y métricas por su valor de información; se registran dos predicciones de intervalo; el investigador aprueba la solicitud | Tabla de discriminabilidad, experimento, predicciones, solicitud con su hash, decisión de intervención | SPEC-005, SPEC-006 | Las predicciones están antes de la solicitud en la cadena; la solicitud cumple el contrato |
 | 6. Incorporar nueva evidencia | E4 | Llega el resultado de la jornada 6 | Resultado, cifras observadas, evaluaciones del contraste automático | SPEC-005 | El hash de E4 coincide con el de la solicitud; las evaluaciones siguen la regla de contraste, incluido el caso indeterminado |
 | 7. Revisar el modelo y explicar qué aprendimos | — | El investigador cambia la disposición que corresponda; se revisa el modelo; se explica qué cambió | Versiones nuevas, decisión, informe | SPEC-001, SPEC-007 | Las versiones anteriores siguen disponibles; cada afirmación del informe cita un `id@version` |
@@ -55,9 +55,9 @@ Sobre el ATMS hay una diferencia con el documento de arquitectura, que juzgaba e
 ## Orden de especificaciones
 
 1. SPEC-001, registro y admisión (aprobada e implementada).
-2. SPEC-005, interfaz con el mundo externo (borrador).
-3. SPEC-003, corridas y cifras, con las pruebas de conformidad de PySD.
-4. SPEC-002, compuerta mínima de modelos.
+2. SPEC-005, interfaz con el mundo externo (aprobada).
+3. SPEC-003, corridas y cifras (aprobada e implementada).
+4. SPEC-002, compuerta mínima de modelos (aprobada). El contraste de reproducción de E2 pasa a SPEC-006.
 5. SPEC-006, discriminabilidad e intervalos.
 6. SPEC-007, explicación mínima.
 
