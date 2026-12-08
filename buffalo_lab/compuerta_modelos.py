@@ -39,6 +39,19 @@ def _es_entero(x: float) -> bool:
     return abs(x - round(x)) <= TOLERANCIA
 
 
+METRICAS = ("entregados_total", "pendientes_final", "pendientes_maximo")
+
+
+def es_pareado(modelo: dict, vista) -> bool:
+    """Un modelo es pareado si declara variables de delta de las métricas (SPEC-003 R08)."""
+    for v in modelo["contenido"]["variables"]:
+        for corr in v.get("correspondencias", []):
+            fen = vista.por_clave.get(corr["fenomeno_ref"])
+            if fen and fen["tipo"] == "fenomeno" and fen["contenido"]["nombre"] in METRICAS:
+                return True
+    return False
+
+
 def colas(modelo: dict) -> list:
     return [m["roles"] for m in modelo["contenido"].get("mecanismos_declarados", []) if m["mecanismo"] == "cola_de_servicio"]
 
@@ -122,13 +135,13 @@ class _Evaluacion:
             self.integridad = ("falla", f"stocks fuera del manifiesto: {', '.join(ocultos)}")
             return
         roles = colas(el)
-        error_roles = self._roles(roles, man)
+        constantes = set(doc.loc[doc["Type"] == "Constant", "Real Name"]) - CONTROLES_DE_TIEMPO
+        error_roles = self._roles(roles, man, constantes, es_pareado(el, self.vista))
         if error_roles:
             self.integridad = ("no_evaluado", "sin roles válidos no se pueden correr las sondas")
             self.conformidad = ("falla", error_roles)
             return
         roles_aceptados = {man[r["aceptados"]]["nombre"] for r in roles}
-        constantes = set(doc.loc[doc["Type"] == "Constant", "Real Name"]) - CONTROLES_DE_TIEMPO
         valores, faltan = self._parametros(constantes, roles_aceptados)
         if faltan:
             motivo = f"constantes sin supuesto que las respalde: {', '.join(faltan)}"
@@ -156,7 +169,7 @@ class _Evaluacion:
         self.conformidad = self._conformidad(roles, man, corridas)
 
     @staticmethod
-    def _roles(roles, man):
+    def _roles(roles, man, constantes, pareado):
         """[R01] Devuelve el error de roles, o None si son válidos."""
         if not roles:
             return "roles: no hay ninguna cola_de_servicio declarada"
@@ -166,6 +179,17 @@ class _Evaluacion:
                 v = man.get(r.get(rol))
                 if v is None or v["tipo"] != tipo:
                     return f"roles: {rol} debe apuntar a una variable de tipo {tipo}"
+            if man[r["aceptados"]]["nombre"] not in constantes:
+                return f"roles: aceptados ({man[r['aceptados']]['nombre']}) no es una constante del archivo"
+        for rol in ("pendientes", "entregados"):
+            usados = [r[rol] for r in roles]
+            if len(set(usados)) != len(usados):
+                return f"roles: dos colas declaran la misma variable de {rol}"
+        if pareado:
+            if len(roles) != 2:
+                return f"roles: un modelo pareado declara exactamente dos colas, una por brazo; hay {len(roles)}"
+            if roles[0]["aceptados"] != roles[1]["aceptados"]:
+                return "roles: las dos colas de un modelo pareado deben compartir aceptados"
         return None
 
     @staticmethod
@@ -200,14 +224,15 @@ def instalar(registro, certificado: dict | None = None) -> dict:
     [R07] y el aviso de conteos [R08]. Devuelve el certificado del motor usado."""
     certificado = certificado if certificado is not None else bateria.ejecutar()
     almacen = Almacen(registro.directorio)
-    cache = {}
+    ultima = {"ctx": None, "el": None, "evaluacion": None}
 
     def evaluacion(el, ctx):
-        clave = (el["id"], el.get("version"), el["contenido"]["artefacto"]["sha256"],
-                 json.dumps(el["contenido"], sort_keys=True))
-        if clave not in cache:
-            cache[clave] = _Evaluacion(el, ctx.vista, almacen, certificado)
-        return cache[clave]
+        """Las dos compuertas comparten el cálculo solo dentro de una misma evaluación (el mismo
+        contexto y el mismo elemento). Cada admisión o reevaluación vuelve a leer y verificar el
+        artefacto."""
+        if ultima["ctx"] is not ctx or ultima["el"] is not el:
+            ultima.update(ctx=ctx, el=el, evaluacion=_Evaluacion(el, ctx.vista, almacen, certificado))
+        return ultima["evaluacion"]
 
     nuevas = []
     for c in registro.compuertas:
@@ -224,7 +249,7 @@ def instalar(registro, certificado: dict | None = None) -> dict:
 
 
 def contrato_conteos(registro, lote: list, actor: dict) -> list:
-    """[R08] Aviso para corridas con conteos no enteros en sus colas."""
+    """[R08] Error para salidas no finitas en las colas; aviso para conteos no enteros finitos."""
     avisos = []
     vista = registro.vista(extra=lote)
     almacen = Almacen(registro.directorio)
@@ -239,10 +264,15 @@ def contrato_conteos(registro, lote: list, actor: dict) -> list:
         except (ErrorDeEjecucion, KeyError, ValueError):
             continue
         man = manifiesto(modelo)
+        clave = f"{el['id']}@{el['version']}"
         for r in colas(modelo):
             for rol in ("pendientes", "entregados"):
                 nombre = man.get(r.get(rol), {}).get("nombre")
-                if nombre in salidas and not all(_es_entero(x) for x in salidas[nombre]):
-                    avisos.append(diag("SPEC002-CONTEO", f"{el['id']}@{el['version']}",
-                                       f"{nombre} tiene conteos no enteros", "aviso"))
+                if nombre not in salidas:
+                    continue
+                valores = [float(x) for x in salidas[nombre]]
+                if not all(math.isfinite(x) for x in valores):
+                    avisos.append(diag("SPEC002-NO-FINITO", clave, f"{nombre} tiene valores no finitos"))
+                elif not all(_es_entero(x) for x in valores):
+                    avisos.append(diag("SPEC002-CONTEO", clave, f"{nombre} tiene conteos no enteros", "aviso"))
     return avisos

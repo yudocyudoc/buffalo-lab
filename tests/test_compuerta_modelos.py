@@ -11,6 +11,43 @@ from pathlib import Path
 from buffalo_lab.conformidad import bateria
 from buffalo_lab.registro import COMPUERTAS_V01, Registro
 
+SIMPLE = """{UTF-8}
+Pendientes= INTEG (Aceptados-Entregados, 0)
+	~	pedidos
+	~	|
+
+Aceptados=
+	0
+	~	pedidos/minuto
+	~	|
+
+Capacidad=
+	0
+	~	pedidos/minuto
+	~	|
+
+Entregados=
+	MIN(Capacidad, Pendientes / TIME STEP + Aceptados)
+	~	pedidos/minuto
+	~	|
+
+FINAL TIME  = 60
+	~	minuto
+	~	|
+
+INITIAL TIME  = 0
+	~	minuto
+	~	|
+
+SAVEPER  = TIME STEP
+	~	minuto
+	~	|
+
+TIME STEP  = 1
+	~	minuto
+	~	|
+"""
+
 try:
     import pysd  # noqa: F401
     from buffalo_lab.compuerta_modelos import instalar
@@ -70,7 +107,7 @@ SUPUESTOS = ["sup-cap-m@1", "sup-cap-p@1", "sup-inc-m@1", "sup-inc-p@1"]
 
 
 @unittest.skipIf(pysd is None, "PySD no está instalado")
-class CriteriosSPEC002(unittest.TestCase):
+class _BaseSPEC002(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -107,6 +144,10 @@ class CriteriosSPEC002(unittest.TestCase):
         ref = recibo["elementos"][0]["ref"]
         verifs = {v["verificador"]: v for v in self.reg.elemento(ref)["admision"]["verificaciones"]}
         return ref, recibo["elementos"][0]["admision"], verifs
+
+
+
+class CriteriosSPEC002(_BaseSPEC002):
 
     def test_E01_modelo_correcto_propuesto_por_persona(self):
         _, estado, v = self.admitir(PERSONA, self.modelo("mod-ok"))
@@ -216,6 +257,84 @@ class CriteriosSPEC002(unittest.TestCase):
     def test_E14_sondas_no_se_registran(self):
         self.admitir(PERSONA, self.modelo("mod-ok"))
         self.assertEqual(self.reg.vigentes(tipo="corrida"), [])
+
+
+class RegresionesSPEC002(_BaseSPEC002):
+    """Hallazgos de la revisión retrospectiva del PR #7."""
+
+    def _delta_vars(self):
+        vs = manifiesto_completo()
+        lote = [dict(fenomeno(f"fen-m-{m}"), contenido={"nombre": m, "descripcion": m})
+                for m in ("entregados_total", "pendientes_final", "pendientes_maximo")]
+        self.assertEqual(self.proponer(PERSONA, lote)["resultado"], "registrado")
+        for vid, nombre, m in (("d_ent", "Delta entregados total", "entregados_total"),
+                               ("d_fin", "Delta pendientes final", "pendientes_final"),
+                               ("d_max", "Delta pendientes maximo", "pendientes_maximo")):
+            vs.append({"id": vid, "nombre": nombre, "tipo": "auxiliar", "unidad": "pedidos",
+                       "correspondencias": [{"fenomeno_ref": f"fen-m-{m}@1", "relacion": "representa"}]})
+        return vs
+
+    def test_R1_reevaluacion_vuelve_a_leer_el_artefacto(self):
+        ref, estado, _ = self.admitir(LLM, self.modelo("mod-alterado"))
+        self.assertEqual(estado, "pendiente")
+        sha = self.reg.elemento(ref)["contenido"]["artefacto"]["sha256"]
+        (self.almacen.directorio / sha).write_text(MDL.replace("INTEG (Aceptados-Entregados ref, 0)",
+                                                               "INTEG (Aceptados-Entregados ref, 3)"), encoding="utf-8")
+        recibo = self.reg.reevaluar(PERSONA, self.reg.cabecera["id"], self.reg.revision, f"k{next(_claves)}", ref)
+        self.assertEqual(recibo["elementos"][0]["admision"], "rechazado")
+
+    def test_R2_brazo_sin_verificar_en_modelo_pareado(self):
+        texto = MDL.replace("INTEG (Aceptados-Entregados int, 0)", "INTEG (Aceptados-Entregados int, 3)")
+        vs = self._delta_vars()
+        for nombre, colas in (("solo-ref", COLAS[:1]), ("ref-dos-veces", [COLAS[0], COLAS[0]])):
+            with self.subTest(caso=nombre):
+                _, estado, v = self.admitir(PERSONA, self.modelo(f"mod-{nombre}", texto, variables=vs, colas=colas))
+                self.assertEqual(estado, "rechazado")
+                self.assertIn("roles", v["modelo_conformidad"]["detalle"])
+        _, estado, _ = self.admitir(PERSONA, self.modelo("mod-pareado-ok", variables=vs))
+        self.assertEqual(estado, "admitido")
+
+    def test_R2b_modelo_simple_con_una_cola(self):
+        vs = [var("aceptados", "Aceptados", "constante", "fen-acept", "pedidos/minuto"),
+              var("cap", "Capacidad", "constante", "fen-cap-m", "pedidos/minuto"),
+              var("pend", "Pendientes", "stock"), var("ent", "Entregados", "flujo", unidad="pedidos/minuto")]
+        colas = [{"mecanismo": "cola_de_servicio", "roles": {"pendientes": "pend", "aceptados": "aceptados", "entregados": "ent"}}]
+        _, estado, v = self.admitir(PERSONA, self.modelo("mod-simple", SIMPLE, variables=vs, colas=colas,
+                                                         supuestos=["sup-cap-m@1"]))
+        self.assertEqual(estado, "admitido", v)
+
+    def test_R3_aceptados_debe_ser_constante_del_archivo(self):
+        texto = MDL.replace("Aceptados=\n\t0\n", "Aceptados=\n\tCapacidad personal - 1\n")
+        self.assertNotEqual(texto, MDL)
+        _, estado, v = self.admitir(PERSONA, self.modelo("mod-acept-calc", texto))
+        self.assertEqual(estado, "rechazado")
+        self.assertIn("no es una constante", v["modelo_conformidad"]["detalle"])
+
+    def test_R4_corrida_con_salida_no_finita(self):
+        texto = MDL.replace("MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados)",
+                            "MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados) + 0 * LN(ABS(Capacidad maquina - 4))")
+        self.assertNotEqual(texto, MDL)
+        ref, estado, _ = self.admitir(PERSONA, self.modelo("mod-nan", texto))
+        self.assertEqual(estado, "admitido")  # las sondas usan los extremos 2 y 6
+        sha_csv = self.almacen.guardar(("jornada,minuto,pedidos_aceptados\n" + "".join(f"1,{m},3\n" for m in range(60))).encode())
+        fuente = {"id": "fuente-prueba", "tipo": "fuente", "motivo": "Datos de prueba fabricados",
+                  "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                                "soporte": {"estado": "EVIDENCED"}},
+                  "contenido": {"clase": "dataset", "titulo": "Datos de prueba fabricados (no son del mundo)",
+                                "artefacto": {"localizador": f"artefactos/{sha_csv}", "sha256": sha_csv, "formato": "csv"},
+                                "observables": [{"id": "pedidos_aceptados", "nombre": "Pedidos aceptados"}]}}
+        self.proponer(PERSONA, [fuente])
+        params = {"Aceptados": {"serie": [3] * 60, "origen": "fuente-prueba@1", "observable_id": "pedidos_aceptados", "jornada": 1},
+                  "Capacidad maquina": {"valor": 4, "origen": "sup-cap-m@1"},
+                  "Capacidad personal": {"valor": 4, "origen": "sup-cap-p@1"},
+                  "Incremento maquina": {"valor": 2, "origen": "sup-inc-m@1"},
+                  "Incremento personal": {"valor": 0, "origen": "sup-inc-p@1"}}
+        import warnings
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")
+            recibo = Ejecutor(self.reg, certificado=self.certificado).correr(ref, "corr-nan", "prueba", params)
+        self.assertEqual(recibo["resultado"], "rechazado_en_entrada")
+        self.assertIn("SPEC002-NO-FINITO", {d["codigo"] for d in recibo["diagnosticos"]})
 
 
 if __name__ == "__main__":
