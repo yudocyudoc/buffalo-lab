@@ -127,3 +127,14 @@ Siguiente parada: autorización del investigador para registrar y ejecutar `plan
 - Recomendación presentada al investigador (no registrada): intervención PER y métrica entregados_total. Sin predicciones definitivas, sin solicitud.json y sin pedir E4. Software sin cambios.
 
 Siguiente parada: decisión del investigador sobre la intervención y la métrica.
+
+## Sesión 13 · Experimento y predicciones (revisión 860 → 862)
+
+- Autorización explícita del investigador (23:37): PER con entregados_total aceptados; formular y registrar como función LLM `exp-01` y sus predicciones con las envolventes de `plan-e2@1`.
+- Envolventes verificadas antes de registrar: `env-plan-e2-hip-maq-per-entregados_total@1` = [0, 0] y `env-plan-e2-hip-per-per-entregados_total@1` = [50, 89], ambas de motor/analisis.
+- `exp-01@1` (pendiente): campo, PER, seis criterios justificados (capacidad discriminante alta, costo bajo de 1 punto, riesgo para personas bajo, reversibilidad baja, tiempo bajo, consecuencias de error medias), revisión ética no requerida («mundo sintético, sin personas»). Conserva las condiciones (1) a (5) y los criterios de interpretación (a) a (e) definidos antes de E4, más la comprobación complementaria de la calibración con el brazo de referencia de E4.
+- `pred-hip-maq@1` [0, 0] y `pred-hip-per@1` [50, 89] (solo registro), con `cifra_ref` hacia esas envolventes; la de PER incluye los subintervalos por holgura y el hueco L3.
+- Limitación L4 registrada (R13 no comprueba la formación de cola).
+- Sin diagnósticos ni rechazos. Sin solicitud.json; sin E4. Software sin cambios.
+
+Siguiente parada: confirmación del investigador del experimento.
