@@ -159,3 +159,13 @@ Siguiente parada: autorización del investigador para generar y sellar la solici
 - No se registró la decisión de intervención, no se entregó la solicitud y no se pidió E4. Software sin cambios.
 
 Siguiente parada: decisión irreversible del investigador sobre la aprobación de la solicitud.
+
+## Sesión 16 · Solicitud confirmada y decisión irreversible de intervención (revisión 867 → 869)
+
+- Autorización explícita del investigador (8 de diciembre de 2026, 00:04): solicitud aprobada tras verificar de forma independiente sus 258 bytes y su SHA-256; confirmar `fuente-solicitud-1@1`, registrar la decisión irreversible de clase intervencion y preparar la entrega formal al custodio.
+- `fuente-solicitud-1@1` confirmada por el investigador como `fuente-solicitud-1@2` (admitida). Artefacto y hash sin cambios: 555feea882e72c5710f8dec47c7591454f6b3fb46acddcd4110c8091d6d7e28b, comprobados antes y después.
+- `dec-intervencion-exp-01@1` (persona/investigador, clase intervencion, derivada de `fuente-solicitud-1@2`, afecta a `exp-01@3`, `pred-hip-maq@2` y `pred-hip-per@2`): solo_registro, condición provisional, hereda las limitaciones de supuesto. La justificación cita la autorización, la aceptación de L1 a L4 y la prohibición de modificar después la intervención, la métrica, los intervalos o los criterios.
+- Presupuesto: estaba intacto antes de la decisión; ahora `mundo.solicitud_entregada` devuelve `fuente-solicitud-1@2` con el mismo SHA-256. El único presupuesto experimental quedó consumido.
+- No se ejecutó el generador privado, no se accedió a la configuración reservada y no se recibió E4. Software sin cambios.
+
+Siguiente parada: el investigador entrega la solicitud al custodio; después, importar E4 cuando el investigador lo autorice.
