@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Borrador |
+| Estado | Aprobada |
 | Versión | 0.1 |
 | Depende de | SPEC-001 (registro y admisión), SPEC-003 (motor, artefactos y conformidad del motor), SPEC-005 (semántica declarada del mundo) |
 | Corte vertical A | Paso 2 (y, a través de la admisión de los modelos, pasos 4 y 5) |

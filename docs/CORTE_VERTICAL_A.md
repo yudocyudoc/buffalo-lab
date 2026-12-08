@@ -57,7 +57,7 @@ Sobre el ATMS hay una diferencia con el documento de arquitectura, que juzgaba e
 1. SPEC-001, registro y admisión (aprobada e implementada).
 2. SPEC-005, interfaz con el mundo externo (aprobada).
 3. SPEC-003, corridas y cifras (aprobada e implementada).
-4. SPEC-002, compuerta mínima de modelos (borrador). El contraste de reproducción de E2 pasa a SPEC-006.
+4. SPEC-002, compuerta mínima de modelos (aprobada). El contraste de reproducción de E2 pasa a SPEC-006.
 5. SPEC-006, discriminabilidad e intervalos.
 6. SPEC-007, explicación mínima.
 
