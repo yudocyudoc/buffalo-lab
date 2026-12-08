@@ -18,17 +18,10 @@ Cada capacidad de Buffalo-MX se especifica antes de implementarse. Una especific
 | Número | Capacidad | Pasos del corte A | Estado |
 | --- | --- | --- | --- |
 | [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3.1; implementación mínima en `buffalo_lab/registro.py` |
-| [SPEC-005](SPEC-005-mundo-externo.md) | Interfaz con el mundo sintético externo (absorbe SPEC-004) | 1, 3, 4, 5, 6 | Aprobada 0.2 |
-| [SPEC-003](SPEC-003-corridas-y-cifras.md) | Corridas locales con PySD, modelo pareado y contrato C5 | 2, 4, 5 | Aprobada 0.3; implementación de 0.2 en `buffalo_lab/ejecutor.py`, 0.3 en curso |
+| [SPEC-005](SPEC-005-mundo-externo.md) | Interfaz con el mundo sintético externo (absorbe SPEC-004) | 1, 3, 4, 5, 6 | Aprobada 0.2; implementación mínima en `buffalo_lab/mundo.py` |
+| [SPEC-003](SPEC-003-corridas-y-cifras.md) | Corridas locales con PySD, modelo pareado y contrato C5 | 2, 4, 5 | Aprobada 0.3; implementación mínima en `buffalo_lab/ejecutor.py` |
 | [SPEC-002](SPEC-002-compuerta-de-modelos.md) | Compuerta mínima de modelos | 2 | Aprobada 0.1 (precisiones 0.1.2); implementación mínima en `buffalo_lab/compuerta_modelos.py` |
-| [SPEC-006](SPEC-006-discriminabilidad.md) | Discriminabilidad, envolventes y contraste de reproducción | 4, 5 | Aprobada 0.3 |
-
-## Especificaciones previstas
-
-En el orden de `CORTE_VERTICAL_A.md`.
-
-| Número | Capacidad | Pasos del corte A |
-| --- | --- | --- |
-| SPEC-007 | Explicación mínima de lo aprendido | 7 |
+| [SPEC-006](SPEC-006-discriminabilidad.md) | Discriminabilidad, envolventes y contraste de reproducción | 4, 5 | Aprobada 0.3; implementación mínima en `buffalo_lab/analisis.py` |
+| [SPEC-007](SPEC-007-explicacion-minima.md) | Explicación mínima de lo aprendido | 7 | Aprobada 0.1.1; implementación mínima en `buffalo_lab/informe.py` |
 
 SPEC-004 no se escribirá: su contenido quedó en SPEC-005, porque el custodio ya sella la solicitud.

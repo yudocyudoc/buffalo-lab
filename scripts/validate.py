@@ -126,6 +126,12 @@ NEGATIVAS = [
     ("Predicción sellada sin sello",
      _del("pred-h1@1", ["contenido", "sello_sha256"]),
      [("ESQUEMA", "pred-h1@1/contenido", "'sello_sha256' is a required property")]),
+    ("Esquema 0.2.0: cifra puntual sin valor",
+     _del(CIFRA, ["contenido", "valor"]),
+     [("ESQUEMA", f"{CIFRA}/contenido", "'valor' is a required property")]),
+    ("Esquema 0.2.0: artefacto de una decisión sin hash",
+     _set("dec-experimento@1", ["contenido", "artefacto"], {"localizador": "artefactos/plan.json"}),
+     [("ESQUEMA", "dec-experimento@1/contenido/artefacto", "'sha256' is a required property")]),
     ("Sistema de observación sin limitaciones",
      _set("obs-pos-demanda@1", ["contenido", "limitaciones"], []),
      [("ESQUEMA", "obs-pos-demanda@1/contenido/limitaciones", "[minItems]")]),
@@ -249,6 +255,27 @@ POSITIVAS = [
                        "escenario": "observado", "periodo": {"inicio": 15, "fin": 30, "unidad_tiempo": "minuto"},
                        "estadistico": "maximo"}}),
      []),
+]
+
+
+ENVOLVENTE = {
+    "id": "cifra-envolvente-h1", "version": 1, "tipo": "cifra", "registrado_en": "2026-12-07T11:05:00Z",
+    "autor": {"clase": "motor", "id": "analisis"}, "motivo": "Envolvente de un plan",
+    "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": ["corr-h1-base@1"]},
+                  "incertidumbre": {"forma": "intervalo", "minimo": 0, "maximo": 4,
+                                    "descripcion": "Envolvente condicionada a los escenarios del plan; no es un intervalo de confianza."},
+                  "soporte": {"estado": "SIMULATED"}},
+    "admision": {"estado": "solo_registro"},
+    "contenido": {"unidad": "pedidos", "variable": {"modelo_ref": "mod-h1@1", "variable_id": "var_cola"},
+                  "escenario": "MAQ-menos-REF", "periodo": {"inicio": 0, "fin": 59, "unidad_tiempo": "minuto"},
+                  "estadistico": "final"}}
+
+POSITIVAS += [
+    ("Esquema 0.2.0: cifra de intervalo sin valor central",
+     lambda d: d["elementos"].append(copy.deepcopy(ENVOLVENTE)), []),
+    ("Esquema 0.2.0: decisión con artefacto estructurado",
+     _set("dec-experimento@1", ["contenido", "artefacto"],
+          {"localizador": "artefactos/" + "a" * 64, "sha256": "a" * 64, "formato": "json"}), []),
 ]
 
 

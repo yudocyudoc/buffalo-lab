@@ -50,8 +50,8 @@ TIME STEP  = 1
 
 try:
     import pysd  # noqa: F401
-    from buffalo_lab.compuerta_modelos import instalar
-    from buffalo_lab.ejecutor import Almacen, Ejecutor, contrato_spec003
+    from buffalo_lab.compuerta_modelos import contrato_conteos, instalar
+    from buffalo_lab.ejecutor import Almacen, Ejecutor, ErrorDeEjecucion, contrato_spec003
 except ImportError:  # pragma: no cover
     pysd = None
 
@@ -351,9 +351,17 @@ class RegresionesSPEC002(_BaseSPEC002):
         import warnings
         with warnings.catch_warnings():
             warnings.simplefilter("ignore")
-            recibo = Ejecutor(self.reg, certificado=self.certificado).correr(ref, "corr-nan", "prueba", params)
-        self.assertEqual(recibo["resultado"], "rechazado_en_entrada")
-        self.assertIn("SPEC002-NO-FINITO", {d["codigo"] for d in recibo["diagnosticos"]})
+            # Desde SPEC-003 0.3 (R13) el ejecutor detecta la salida no finita antes de proponer la corrida.
+            with self.assertRaises(ErrorDeEjecucion) as ctx:
+                Ejecutor(self.reg, certificado=self.certificado).correr(ref, "corr-nan", "prueba", params)
+        self.assertEqual({d["codigo"] for d in ctx.exception.diagnosticos}, {"SPEC003-COLA"})
+        self.assertIsNone(self.reg.elemento("corr-nan@1"))
+        # El contrato de SPEC-002 R08 sigue rechazando, sin excepción, una corrida con salidas no finitas.
+        sha = self.almacen.guardar(b'{"salidas": {"Pendientes ref": [0, NaN], "Entregados ref": [0]}}')
+        corrida = {"id": "corr-nan", "version": 1, "tipo": "corrida",
+                   "contenido": {"modelo_ref": ref, "resultados": {"sha256": sha}}}
+        diags = contrato_conteos(self.reg, [corrida], {"clase": "motor", "id": "pysd"})
+        self.assertIn("SPEC002-NO-FINITO", {d["codigo"] for d in diags})
 
 
 if __name__ == "__main__":

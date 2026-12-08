@@ -1,5 +1,5 @@
 {
-  "version_esquema": "0.1.0",
+  "version_esquema": "0.2.0",
   "id": "cafeteria-a-minimo",
   "titulo": "Cafetería sintética, caso A (ejemplo mínimo)",
   "descripcion": "Ejemplo para ejercitar el esquema. Todos los valores, hashes y artefactos son ficticios. Ninguna evaluación corresponde a un contraste ejecutado ni a un cálculo del ATMS.",
@@ -38,7 +38,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -75,7 +75,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -112,7 +112,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -149,7 +149,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -214,7 +214,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -253,7 +253,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -293,7 +293,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -352,7 +352,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -407,7 +407,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -444,7 +444,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -482,7 +482,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -525,7 +525,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -1120,7 +1120,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -1188,7 +1188,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -1228,7 +1228,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]
@@ -1267,7 +1267,7 @@
         "verificaciones": [
           {
             "garantia": "integridad",
-            "verificador": "esquema-0.1.0",
+            "verificador": "esquema-0.2.0",
             "resultado": "pasa"
           }
         ]

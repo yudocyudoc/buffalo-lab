@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yudocyudoc/buffalo-lab/schema/expediente.schema.json",
   "title": "Expediente de investigación Buffalo-MX",
-  "description": "Versión 0.1.0. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
+  "description": "Versión 0.2.0 (cambios aditivos respecto de 0.1.0: cifra sin valor central cuando su incertidumbre es un intervalo; artefacto opcional en decision). El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
   "type": "object",
   "required": [
     "version_esquema",
@@ -15,7 +15,7 @@
   "additionalProperties": false,
   "properties": {
     "version_esquema": {
-      "const": "0.1.0"
+      "const": "0.2.0"
     },
     "id": {
       "$ref": "#/$defs/id"
@@ -1075,6 +1075,43 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cifra"
+              },
+              "atributos": {
+                "properties": {
+                  "incertidumbre": {
+                    "not": {
+                      "required": [
+                        "forma"
+                      ],
+                      "properties": {
+                        "forma": {
+                          "const": "intervalo"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "required": [
+                  "valor"
+                ]
+              }
+            }
+          }
         }
       ]
     },
@@ -1849,10 +1886,9 @@
       }
     },
     "c_cifra": {
-      "description": "Afirmación cuantitativa trazable, sobre exactamente una de tres cosas: una variable de un modelo, un observable de una fuente o un fenómeno. Una cifra correcta atribuida al escenario o periodo equivocado también es un error.",
+      "description": "Afirmación cuantitativa trazable, sobre exactamente una de tres cosas: una variable de un modelo, un observable de una fuente o un fenómeno. Una cifra correcta atribuida al escenario o periodo equivocado también es un error. Desde 0.2.0, 'valor' es obligatorio salvo cuando atributos.incertidumbre.forma = intervalo: así una envolvente o una predicción de intervalo no inventa un valor central (SPEC-005, SPEC-006).",
       "type": "object",
       "required": [
-        "valor",
         "unidad",
         "escenario",
         "periodo"
@@ -2145,6 +2181,10 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 8
+        },
+        "artefacto": {
+          "$ref": "#/$defs/artefacto",
+          "description": "Opcional (0.2.0). Artefacto estructurado de la decisión; por ejemplo, el plan de exploración de SPEC-006, que el ejecutor lee por este campo y no del texto."
         }
       },
       "if": {
