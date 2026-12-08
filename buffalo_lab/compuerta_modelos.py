@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .conformidad import bateria
-from .ejecutor import METRICAS, Almacen, Ejecutor, ErrorDeEjecucion, manifiesto, variables_delta
+from .ejecutor import METRICAS, Almacen, Ejecutor, ErrorDeEjecucion, colas, manifiesto, variables_delta  # noqa: F401
 from .registro import Compuerta, diag
 
 TOLERANCIA = 1e-9
@@ -43,10 +43,6 @@ def es_pareado(modelo: dict, vista) -> bool:
     """Un modelo es pareado si declara variables de delta de las métricas, con el mismo criterio
     que el ejecutor (SPEC-003 R08): relación `representa`. Otras relaciones no declaran deltas."""
     return bool(variables_delta(modelo, vista))
-
-
-def colas(modelo: dict) -> list:
-    return [m["roles"] for m in modelo["contenido"].get("mecanismos_declarados", []) if m["mecanismo"] == "cola_de_servicio"]
 
 
 class _Evaluacion:

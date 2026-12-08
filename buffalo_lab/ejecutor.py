@@ -1,4 +1,4 @@
-"""Ejecutor local de corridas (SPEC-003 v0.2).
+"""Ejecutor local de corridas (SPEC-003 v0.3).
 
 Corre modelos Vensim con PySD, guarda resultados reproducibles y registra corridas y cifras
 simuladas por el canal del motor. Cada requisito citado entre corchetes remite a
@@ -25,6 +25,7 @@ CONTROLES_DE_TIEMPO = {"INITIAL TIME", "FINAL TIME", "TIME STEP", "SAVEPER"}
 CONFIGURACION = {"inicio": 0, "fin": 60, "dt": 1, "unidad_tiempo": "minuto", "metodo": "euler"}
 MINUTOS = 60
 PERIODO_JORNADA = {"inicio": 0, "fin": 59, "unidad_tiempo": "minuto"}
+TOLERANCIA = 1e-9
 
 
 class ErrorDeEjecucion(Exception):
@@ -73,6 +74,12 @@ def resultados_de(registro, corrida: dict) -> dict:
 
 def manifiesto(modelo: dict) -> dict:
     return {v["id"]: v for v in modelo["contenido"]["variables"]}
+
+
+def colas(modelo: dict) -> list:
+    """Roles de las colas de servicio declaradas (SPEC-002 R01)."""
+    return [m["roles"] for m in modelo["contenido"].get("mecanismos_declarados", [])
+            if m.get("mecanismo") == "cola_de_servicio"]
 
 
 def variables_delta(modelo: dict, vista) -> dict:
@@ -233,7 +240,111 @@ class Ejecutor:
             warnings.simplefilter("ignore", UserWarning)
             return modelo_py.run(params=params, return_timestamps=list(range(MINUTOS + 1)))
 
-    def _pareado(self, modelo_py, modelo: dict, parametros: dict, neutros: dict) -> None:
+    # ---------------- contexto de plan [R12] ----------------
+
+    def _plan(self, plan: dict, modelo_ref: str, parametros: dict) -> dict:
+        """Comprueba que la corrida es la que declara el escenario citado y devuelve el artefacto del plan."""
+        if not isinstance(plan, dict) or not isinstance(plan.get("ref"), str) or not isinstance(plan.get("escenario_id"), str):
+            _error("SPEC003-PLAN", "plan", "el contexto de plan es {'ref': ..., 'escenario_id': ...}")
+        decision = self.registro.elemento(plan["ref"])
+        if decision is None or decision["tipo"] != "decision":
+            _error("SPEC003-PLAN", plan["ref"], "el plan no es una decision del expediente")
+        artefacto = decision["contenido"].get("artefacto")
+        if not artefacto:
+            _error("SPEC003-PLAN", plan["ref"], "la decision no identifica su artefacto en contenido.artefacto")
+        try:
+            datos = json.loads(self.almacen.leer(artefacto["sha256"]))
+        except json.JSONDecodeError:
+            _error("SPEC003-PLAN", plan["ref"], "el artefacto del plan no es JSON")
+        escenarios = [e for e in datos.get("escenarios", []) if isinstance(e, dict) and e.get("id") == plan["escenario_id"]]
+        if len(escenarios) != 1:
+            _error("SPEC003-PLAN", plan["escenario_id"], "el escenario no existe en el plan, o está repetido")
+        esc = escenarios[0]
+        if esc.get("modelo_ref") != modelo_ref:
+            _error("SPEC003-PLAN", plan["escenario_id"], f"el escenario declara el modelo {esc.get('modelo_ref')}, no {modelo_ref}")
+        valores = {n: p["valor"] for n, p in parametros.items() if "serie" not in p}
+        series = {n: {"fuente_ref": p.get("origen"), "observable_id": p.get("observable_id"), "jornada": p.get("jornada")}
+                  for n, p in parametros.items() if "serie" in p}
+        if valores != esc.get("parametros", {}) or set(valores) != set(esc.get("parametros", {})):
+            _error("SPEC003-PLAN", plan["escenario_id"], "los parámetros no son los que declara el escenario")
+        if series != esc.get("series", {}):
+            _error("SPEC003-PLAN", plan["escenario_id"], "las series de entrada no son las que declara el escenario")
+        return datos
+
+    @staticmethod
+    def _brazos(datos: dict, modelo: dict, modelo_ref: str) -> dict:
+        """[R14] Brazos declarados en el plan, que deben corresponder a dos colas distintas del modelo."""
+        brazos = datos.get("brazos", {}).get(modelo_ref) if isinstance(datos.get("brazos"), dict) else None
+        if not isinstance(brazos, dict) or set(brazos) != {"referencia", "intervencion"}:
+            _error("SPEC003-PLAN", modelo_ref, "el plan no declara los brazos referencia e intervencion del modelo pareado")
+        pares = [(r.get("pendientes"), r.get("entregados")) for r in colas(modelo)]
+        declarados = []
+        for nombre in ("referencia", "intervencion"):
+            b = brazos[nombre]
+            par = (b.get("pendientes"), b.get("entregados")) if isinstance(b, dict) else None
+            if par not in pares:
+                _error("SPEC003-PLAN", modelo_ref, f"el brazo {nombre} no corresponde a una cola declarada del modelo")
+            declarados.append(par)
+        if declarados[0] == declarados[1]:
+            _error("SPEC003-PLAN", modelo_ref, "los dos brazos declaran la misma cola")
+        return brazos
+
+    # ---------------- restricciones de la corrida efectiva [R13, R14] ----------------
+
+    @staticmethod
+    def _restricciones(salida, modelo: dict, parametros: dict) -> None:
+        """[R13] Finitud y restricciones de cada cola en la trayectoria realmente ejecutada."""
+        man = manifiesto(modelo)
+        for v in modelo["contenido"]["variables"]:
+            valores = [float(x) for x in salida[v["nombre"]]]
+            valores = valores[:MINUTOS] if v["tipo"] == "flujo" else valores
+            if not all(math.isfinite(x) for x in valores):
+                _error("SPEC003-COLA", v["nombre"], "la variable toma un valor no finito")
+        for r in colas(modelo):
+            try:
+                P = [float(x) for x in salida[man[r["pendientes"]]["nombre"]]]
+                E = [float(x) for x in salida[man[r["entregados"]]["nombre"]]][:MINUTOS]
+                pa = parametros[man[r["aceptados"]]["nombre"]]
+            except KeyError:
+                _error("SPEC003-COLA", "modelo", "los roles de una cola no resuelven a variables y parámetros de la corrida")
+            A = [float(x) for x in pa["serie"]] if "serie" in pa else [float(pa["valor"])] * MINUTOS
+            nombre = man[r["pendientes"]]["nombre"]
+            if abs(P[0]) > TOLERANCIA:
+                _error("SPEC003-COLA", nombre, f"condición inicial: pendientes en t=0 vale {P[0]}")
+            for t in range(MINUTOS):
+                if abs(P[t + 1] - (P[t] + A[t] - E[t])) > TOLERANCIA:
+                    _error("SPEC003-COLA", nombre, f"balance en t={t}: {P[t + 1]} ≠ {P[t]} + {A[t]} − {E[t]}")
+                if E[t] < -TOLERANCIA or E[t] > P[t] + A[t] + TOLERANCIA:
+                    _error("SPEC003-COLA", nombre, f"disponibilidad en t={t}: entregados {E[t]} con {P[t] + A[t]} disponibles")
+            if any(x < -TOLERANCIA for x in P):
+                _error("SPEC003-COLA", nombre, f"no negatividad: mínimo {min(P)}")
+
+    @staticmethod
+    def _deltas(salida, neutral, modelo: dict, brazos: dict, deltas: dict) -> None:
+        """[R14] Referencia declarada inalterada y deltas recalculados con la orientación declarada."""
+        man = manifiesto(modelo)
+
+        def tray(df, brazo):
+            P = [float(x) for x in df[man[brazo["pendientes"]]["nombre"]]]
+            E = [float(x) for x in df[man[brazo["entregados"]]["nombre"]]][:MINUTOS]
+            return P, E
+
+        ref, ref_neutral = tray(salida, brazos["referencia"]), tray(neutral, brazos["referencia"])
+        for a, b in zip(ref[0] + ref[1], ref_neutral[0] + ref_neutral[1]):
+            if abs(a - b) > TOLERANCIA:
+                _error("SPEC003-PAREADO", "brazo de referencia",
+                       "la trayectoria del brazo de referencia declarado cambia con los parámetros de intervención")
+        (P_r, E_r), (P_i, E_i) = ref, tray(salida, brazos["intervencion"])
+        recalculados = {"entregados_total": sum(E_i) - sum(E_r),
+                        "pendientes_final": P_i[MINUTOS] - P_r[MINUTOS],
+                        "pendientes_maximo": max(P_i[1:]) - max(P_r[1:])}
+        for metrica, variable in deltas.items():
+            declarado = float(salida[variable].iloc[-1])
+            if abs(declarado - recalculados[metrica]) > TOLERANCIA:
+                _error("SPEC003-DELTA", variable, f"{variable} vale {declarado} en t=60; desde los brazos, "
+                       f"intervención menos referencia, {metrica} = {recalculados[metrica]}")
+
+    def _pareado(self, modelo_py, modelo: dict, parametros: dict, neutros: dict):
         """[R08] Variables de delta con su métrica y corrida de neutralidad."""
         deltas = variables_delta(modelo, self.registro.vista())
         faltan = [m for m in METRICAS if m not in deltas]
@@ -247,17 +358,20 @@ class Ejecutor:
         for metrica, variable in deltas.items():
             if any(abs(x) > 1e-12 for x in salida[variable]):
                 _error("SPEC003-PAREADO", variable, "con la intervención neutra el delta no es 0: los brazos no comparten la entrada")
+        return salida, deltas
 
     # ---------------- operación principal ----------------
 
     def correr(self, modelo_ref: str, corrida_id: str, escenario: str, parametros: dict,
-               neutros: dict | None = None, cifras: list | None = None, clave: str | None = None) -> dict:
+               neutros: dict | None = None, cifras: list | None = None, clave: str | None = None,
+               plan: dict | None = None) -> dict:
         """Ejecuta un modelo y registra la corrida y las cifras pedidas.
 
         `parametros`: {nombre de constante: {"valor": x, "origen": ref} o
         {"serie": [60 valores], "origen": ref de fuente, "observable_id": ..., "jornada": ...}}.
         `neutros`: valores neutros de los parámetros de intervención; si se dan, el modelo se trata
         como pareado [R08]. `cifras`: [{"id": ..., "variable_id": ...}] con estadístico `final`.
+        `plan`: {"ref": decision del plan, "escenario_id": ...}, contexto opcional [R12].
         """
         if self.certificado.get("resultado") != "pasa":
             _error("SPEC003-MOTOR", "", f"batería de conformidad {self.certificado.get('resultado')}: "
@@ -269,12 +383,23 @@ class Ejecutor:
         try:
             modelo_py = self._traducir(modelo, tmp)
             self._comprobar(modelo_py, modelo, parametros)
-            if neutros is not None:
-                self._pareado(modelo_py, modelo, parametros, neutros)
+            datos_plan = self._plan(plan, modelo_ref, parametros) if plan is not None else None
+            pareado = neutros is not None
+            brazos = None
+            if datos_plan is not None and variables_delta(modelo, self.registro.vista()):
+                if not pareado:
+                    _error("SPEC003-PAREADO", modelo_ref, "un modelo pareado con contexto de plan exige sus parámetros neutros")
+                brazos = self._brazos(datos_plan, modelo, modelo_ref)
+            neutral = deltas = None
+            if pareado:
+                neutral, deltas = self._pareado(modelo_py, modelo, parametros, neutros)
             params = self._params_pysd(parametros)
             salida, repetida = self._correr(modelo_py, params), self._correr(modelo_py, params)
             if not salida.equals(repetida):
                 _error("SPEC003-DETERMINISMO", modelo_ref, "dos ejecuciones iguales dieron resultados distintos")
+            self._restricciones(salida, modelo, parametros)
+            if brazos is not None:
+                self._deltas(salida, neutral, modelo, brazos, deltas)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 
@@ -294,11 +419,15 @@ class Ejecutor:
             "parametros": {n: {k: p[k] for k in p} for n, p in sorted(parametros.items())},
             "salidas": salidas,
         }
+        if plan is not None:  # [R04, R12] el campo no existe en corridas sin plan
+            resultados["plan"] = {"ref": plan["ref"], "escenario_id": plan["escenario_id"]}
         sha = self.almacen.guardar(canonico(resultados))
 
         version = len(self.registro.historial(corrida_id)) + 1
         corrida_ref = f"{corrida_id}@{version}"
         origenes = sorted({p["origen"] for p in parametros.values()})
+        if plan is not None:
+            origenes.append(plan["ref"])
         corrida = {
             "id": corrida_id, "tipo": "corrida", "motivo": f"Corrida del escenario {escenario}",
             "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [modelo_ref] + origenes},
@@ -334,5 +463,5 @@ def modelo_desde_archivo(registro, ruta) -> str:
     return Almacen(registro.directorio).guardar(Path(ruta).read_bytes())
 
 
-__all__ = ["ACTOR", "Almacen", "Ejecutor", "ErrorDeEjecucion", "contrato_spec003", "modelo_desde_archivo",
-           "resultados_de", "separar_ref"]
+__all__ = ["ACTOR", "Almacen", "Ejecutor", "ErrorDeEjecucion", "colas", "contrato_spec003", "modelo_desde_archivo",
+           "resultados_de", "separar_ref", "variables_delta"]

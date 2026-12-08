@@ -1,4 +1,4 @@
-"""Criterios de aceptación de SPEC-003 v0.2 (D01 a D14), con datos fabricados para desarrollo.
+"""Criterios de aceptación de SPEC-003 v0.3 (D01 a D20), con datos fabricados para desarrollo.
 
 Uso: python -m unittest tests.test_ejecutor -v
 """
@@ -72,7 +72,7 @@ def modelo(eid, sha, vs=None):
 
 
 @unittest.skipIf(pysd is None, "PySD no está instalado")
-class CriteriosSPEC003(unittest.TestCase):
+class _BaseSPEC003(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
@@ -84,7 +84,8 @@ class CriteriosSPEC003(unittest.TestCase):
         self.reg = Registro.crear(Path(self._tmp.name) / "exp", "prueba-spec003", "Prueba SPEC-003", MADUREZ,
                                   compuertas=list(COMPUERTAS_V01), contratos_extra=[contrato_spec003])
         self.almacen = Almacen(self.reg.directorio)
-        csv_txt = "jornada,minuto,pedidos_aceptados\n" + "".join(f"1,{m},{a}\n" for m, a in enumerate(LLEGADAS))
+        csv_txt = ("jornada,minuto,pedidos_aceptados\n" + "".join(f"1,{m},{a}\n" for m, a in enumerate(LLEGADAS))
+                   + "".join(f"2,{m},{a}\n" for m, a in enumerate(reversed(LLEGADAS))))
         sha_csv = self.almacen.guardar(csv_txt.encode("utf-8"))
         fuente = {"id": "fuente-prueba", "tipo": "fuente", "motivo": "Datos de prueba fabricados",
                   "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
@@ -128,6 +129,11 @@ class CriteriosSPEC003(unittest.TestCase):
         recibo = self.proponer(PERSONA, [modelo(eid, sha, vs)])
         self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
         return f"{eid}@1"
+
+
+
+@unittest.skipIf(pysd is None, "PySD no está instalado")
+class CriteriosSPEC003(_BaseSPEC003):
 
     # D01, D01b, D02 [R01]
     def test_D01_bateria_ejecutada_y_aprobada(self):
@@ -269,6 +275,159 @@ class CriteriosSPEC003(unittest.TestCase):
         entregados, cierre = simular_brazo(LLEGADAS, [3] * 60)
         self.assertEqual(salidas["Pendientes ref"][60], cierre[59])
         self.assertEqual(salidas["Entregados ref"], entregados)
+
+
+HASH_D06_V02 = "3d4d9072be27bad6113454794f12f4bfb77b21a9ec51ce3635665c764cc9ef80"  # implementación 0.2, commit 42ecfc3
+NEUTROS = {"Incremento maquina": 0, "Incremento personal": 0}
+COLAS = [{"mecanismo": "cola_de_servicio", "roles": {"pendientes": "v_pend_ref", "aceptados": "v_acept", "entregados": "v_ent_ref"}},
+         {"mecanismo": "cola_de_servicio", "roles": {"pendientes": "v_pend_int", "aceptados": "v_acept", "entregados": "v_ent_int"}}]
+BRAZOS = {"referencia": {"pendientes": "v_pend_ref", "entregados": "v_ent_ref"},
+          "intervencion": {"pendientes": "v_pend_int", "entregados": "v_ent_int"}}
+SERIE = {"Aceptados": {"fuente_ref": "fuente-prueba@1", "observable_id": "pedidos_aceptados", "jornada": 1}}
+
+
+@unittest.skipIf(pysd is None, "PySD no está instalado")
+class CriteriosSPEC003v03(_BaseSPEC003):
+    """D15 a D20: contexto de plan y garantías de la corrida efectiva."""
+
+    def modelo_con_colas(self, eid, texto=MDL):
+        vs = variables() + [{"id": "v_acept", "nombre": "Aceptados", "tipo": "constante", "unidad": "pedidos/minuto"}]
+        sha = self.almacen.guardar(texto.encode("utf-8"))
+        el = modelo(eid, sha, vs)
+        el["contenido"]["mecanismos_declarados"] = copy.deepcopy(COLAS)
+        recibo = self.proponer(PERSONA, [el])
+        self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
+        return f"{eid}@1"
+
+    def plan(self, pid, escenarios, brazos=None, con_artefacto=True):
+        datos = {"escenarios": escenarios, "brazos": brazos or {}}
+        sha = self.almacen.guardar(json.dumps(datos, sort_keys=True).encode("utf-8"))
+        contenido = {"clase": "avance", "enunciado": "Plan de prueba fabricado", "justificacion": "Pruebas de SPEC-003 R12"}
+        if con_artefacto:
+            contenido["artefacto"] = {"localizador": f"artefactos/{sha}", "sha256": sha, "formato": "json"}
+        recibo = self.proponer(PERSONA, [{"id": pid, "tipo": "decision", "motivo": "Plan", "atributos": NA, "contenido": contenido}])
+        self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
+        return f"{pid}@1", sha
+
+    @staticmethod
+    def escenario(eid, modelo_ref, cap_m=3, **cambios):
+        e = {"id": eid, "modelo_ref": modelo_ref, "series": copy.deepcopy(SERIE),
+             "parametros": {"Capacidad maquina": cap_m, "Capacidad personal": 4, "Incremento maquina": 2, "Incremento personal": 0}}
+        e.update(cambios)
+        return e
+
+    # D15 [R04, R07, R12]
+    def test_D15_sin_plan_conserva_el_hash_de_02(self):
+        recibo = self.correr()
+        self.assertEqual(recibo["resultados_sha256"], HASH_D06_V02)
+        self.assertNotIn("plan", json.loads(self.almacen.leer(recibo["resultados_sha256"])))
+
+    # D16 [R07, R12]
+    def test_D16_mismo_contexto_mismo_hash(self):
+        mod = self.modelo_con_colas("mod-colas")
+        plan_ref, _ = self.plan("plan-1", [self.escenario("E1", mod)], {mod: BRAZOS})
+        ctx = {"ref": plan_ref, "escenario_id": "E1"}
+        a = self.correr(mod, "corr-a", neutros=NEUTROS, plan=ctx)
+        b = self.correr(mod, "corr-b", neutros=NEUTROS, plan=ctx)
+        self.assertEqual(a["resultado"], "registrado", a["diagnosticos"])
+        self.assertEqual(a["resultados_sha256"], b["resultados_sha256"])
+        self.assertIn(plan_ref, self.reg.elemento("corr-a@1")["atributos"]["procedencia"]["derivado_de"])
+        self.assertEqual(json.loads(self.almacen.leer(a["resultados_sha256"]))["plan"], ctx)
+        sin = self.correr(mod, "corr-sin", neutros=NEUTROS)
+        self.assertNotEqual(sin["resultados_sha256"], a["resultados_sha256"])
+
+    # D17 [R12, R14]
+    def test_D17_corrida_distinta_del_escenario(self):
+        mod = self.modelo_con_colas("mod-colas")
+        otro = self.modelo_con_colas("mod-colas-b")
+        plan_ref, sha = self.plan("plan-1", [self.escenario("E1", mod)], {mod: BRAZOS, otro: BRAZOS})
+        ctx = {"ref": plan_ref, "escenario_id": "E1"}
+        serie_2 = dict(self.params()["Aceptados"], jornada=2, serie=list(reversed(LLEGADAS)))
+        casos = {
+            "otro valor": dict(parametros=self.params(cap_m=4)),
+            "parámetro de más": dict(parametros=dict(self.params(), **{"Inexistente": {"valor": 1, "origen": "sup-cap-p@1"}})),
+            "otra jornada": dict(parametros=self.params(Aceptados=serie_2)),
+            "otro modelo": dict(modelo_ref=otro),
+            "identificador inexistente": dict(plan={"ref": plan_ref, "escenario_id": "E9"}),
+        }
+        for nombre, kw in casos.items():
+            with self.subTest(caso=nombre):
+                args = dict(modelo_ref=mod, corrida_id="corr-x", neutros=NEUTROS, plan=ctx)
+                args.update(kw)
+                codigos = self.codigo(lambda: self.correr(**args))
+                # un parámetro que no es constante del modelo o una serie que no está en la fuente se detectan antes (R05)
+                self.assertTrue(codigos & {"SPEC003-PLAN", "SPEC003-PARAMETRO", "SPEC003-ORIGEN"}, codigos)
+                if nombre != "parámetro de más":
+                    self.assertEqual(codigos, {"SPEC003-PLAN"})
+                self.assertIsNone(self.reg.elemento("corr-x@1"))
+        sin_artefacto, _ = self.plan("plan-sin", [self.escenario("E1", mod)], {mod: BRAZOS}, con_artefacto=False)
+        sin_brazos, _ = self.plan("plan-sb", [self.escenario("E1", mod)])
+        brazo_ajeno, _ = self.plan("plan-ba", [self.escenario("E1", mod)],
+                                   {mod: {"referencia": {"pendientes": "v_acum_ref", "entregados": "v_ent_ref"},
+                                          "intervencion": BRAZOS["intervencion"]}})
+        misma_cola, _ = self.plan("plan-mc", [self.escenario("E1", mod)],
+                                  {mod: {"referencia": BRAZOS["referencia"], "intervencion": BRAZOS["referencia"]}})
+        for nombre, ref in (("sin artefacto", sin_artefacto), ("sin brazos", sin_brazos),
+                            ("brazo que no es cola", brazo_ajeno), ("misma cola", misma_cola)):
+            with self.subTest(caso=nombre):
+                self.assertEqual(self.codigo(lambda: self.correr(mod, "corr-y", neutros=NEUTROS,
+                                                                 plan={"ref": ref, "escenario_id": "E1"})), {"SPEC003-PLAN"})
+        (self.almacen.directorio / sha).write_text("{}", encoding="utf-8")
+        self.assertEqual(self.codigo(lambda: self.correr(mod, "corr-z", neutros=NEUTROS, plan=ctx)), {"SPEC003-ARTEFACTO"})
+
+    # D18 [R13]
+    def test_D18_restricciones_en_la_corrida_efectiva(self):
+        variantes = {
+            "no finito": MDL.replace("MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados)",
+                                     "MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados) + 0 * LN(ABS(Capacidad maquina - 4))"),
+            "sirve de mas": MDL.replace("MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados)",
+                                        "MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados) + IF THEN ELSE(Capacidad maquina = 4, 1, 0)"),
+        }
+        for nombre, texto in variantes.items():
+            with self.subTest(caso=nombre):
+                self.assertNotEqual(texto, MDL)
+                mod = self.modelo_con_colas(f"mod-{nombre.replace(' ', '-')}", texto)
+                self.assertEqual(self.codigo(lambda: self.correr(mod, f"corr-{nombre.replace(' ', '-')}",
+                                                                 parametros=self.params(cap_m=4))), {"SPEC003-COLA"})
+                recibo = self.correr(mod, f"corr-ok-{nombre.replace(' ', '-')}", parametros=self.params(cap_m=2))
+                self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
+
+    # D19 [R14]
+    def test_D19_deltas_recalculados_desde_los_brazos(self):
+        entregados_i, cierre_i = simular_brazo(LLEGADAS, [4] * 60)
+        self.assertNotEqual(max(cierre_i), cierre_i[-1], "el fixture debe distinguir máximo de final")
+        variantes = {
+            "maximo como final": MDL.replace("Maximo pendientes int - Maximo pendientes ref", "Pendientes int - Pendientes ref"),
+            "referencia menos intervencion": (MDL.replace("Entregados acumulados int - Entregados acumulados ref", "Entregados acumulados ref - Entregados acumulados int")
+                                              .replace("Pendientes int - Pendientes ref", "Pendientes ref - Pendientes int")
+                                              .replace("Maximo pendientes int - Maximo pendientes ref", "Maximo pendientes ref - Maximo pendientes int")),
+            "correcto": MDL,
+        }
+        for nombre, texto in variantes.items():
+            with self.subTest(caso=nombre):
+                eid = "mod-" + nombre.replace(" ", "-")
+                mod = self.modelo_con_colas(eid, texto)
+                plan_ref, _ = self.plan(f"plan-{eid}", [self.escenario("E1", mod, cap_m=2)], {mod: BRAZOS})
+                pedir = lambda: self.correr(mod, f"corr-{eid}", parametros=self.params(cap_m=2), neutros=NEUTROS,
+                                            plan={"ref": plan_ref, "escenario_id": "E1"})
+                if nombre == "correcto":
+                    self.assertEqual(pedir()["resultado"], "registrado")
+                else:
+                    self.assertEqual(self.codigo(pedir), {"SPEC003-DELTA"})
+
+    # D20 [R14]
+    def test_D20_referencia_declarada_que_cambia(self):
+        solo_ref = (MDL.replace("Capacidad ref=\n\tMIN(Capacidad maquina, Capacidad personal)", "Capacidad ref=\n\tMIN(Capacidad maquina + Incremento maquina, Capacidad personal + Incremento personal)")
+                       .replace("Capacidad int=\n\tMIN(Capacidad maquina + Incremento maquina, Capacidad personal + Incremento personal)", "Capacidad int=\n\tMIN(Capacidad maquina, Capacidad personal)"))
+        ambos = MDL.replace("Capacidad ref=\n\tMIN(Capacidad maquina, Capacidad personal)", "Capacidad ref=\n\tMIN(Capacidad maquina + Incremento maquina, Capacidad personal)")
+        for nombre, texto in (("solo referencia", solo_ref), ("ambos brazos", ambos)):
+            with self.subTest(caso=nombre):
+                self.assertNotEqual(texto, MDL)
+                eid = "mod-" + nombre.replace(" ", "-")
+                mod = self.modelo_con_colas(eid, texto)
+                plan_ref, _ = self.plan(f"plan-{eid}", [self.escenario("E1", mod, cap_m=2)], {mod: BRAZOS})
+                self.assertEqual(self.codigo(lambda: self.correr(mod, f"corr-{eid}", parametros=self.params(cap_m=2), neutros=NEUTROS,
+                                                                 plan={"ref": plan_ref, "escenario_id": "E1"})), {"SPEC003-PAREADO"})
 
 
 if __name__ == "__main__":
