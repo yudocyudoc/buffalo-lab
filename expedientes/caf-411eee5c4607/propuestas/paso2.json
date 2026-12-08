@@ -1,0 +1,716 @@
+{
+ "descripcion": "Paso 2 del corte A. Formulado por la función LLM solo desde E0 y el paso 1 confirmado; pendiente de revisión.",
+ "elementos": [
+  {
+   "id": "fen-holgura-capacidad",
+   "tipo": "fenomeno",
+   "motivo": "Necesario para expresar la desigualdad estricta de cada hipótesis",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "hip-maq@2",
+      "hip-per@2"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "no_aplica"
+    },
+    "soporte": {
+     "estado": "NO_APLICA"
+    }
+   },
+   "contenido": {
+    "nombre": "holgura de capacidad del recurso no limitante",
+    "unidad": "pedidos/minuto",
+    "descripcion": "Diferencia entre la capacidad del recurso que no restringe el servicio y la del que lo restringe. Según cada hipótesis es estrictamente positiva."
+   }
+  },
+  {
+   "id": "sup-cambio-maquina",
+   "tipo": "supuesto",
+   "motivo": "Menú de E0 (sección 3): el cambio es 0 o +2 pedidos/minuto según la intervención; el intervalo contiene ambos valores.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-cambio-capacidad-maquina@2"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 0,
+     "maximo": 2,
+     "descripcion": "Menú de E0 (sección 3): el cambio es 0 o +2 pedidos/minuto según la intervención; el intervalo contiene ambos valores."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "El cambio de capacidad de máquina es 0 o +2 pedidos/minuto según la intervención.",
+    "fenomeno_ref": "fen-cambio-capacidad-maquina@2",
+    "unidad": "pedidos/minuto"
+   }
+  },
+  {
+   "id": "sup-cambio-personal",
+   "tipo": "supuesto",
+   "motivo": "Menú de E0 (sección 3): el cambio es 0 o +2 pedidos/minuto según la intervención; el intervalo contiene ambos valores.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-cambio-capacidad-personal@2"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 0,
+     "maximo": 2,
+     "descripcion": "Menú de E0 (sección 3): el cambio es 0 o +2 pedidos/minuto según la intervención; el intervalo contiene ambos valores."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "El cambio de capacidad de personal es 0 o +2 pedidos/minuto según la intervención.",
+    "fenomeno_ref": "fen-cambio-capacidad-personal@2",
+    "unidad": "pedidos/minuto"
+   }
+  },
+  {
+   "id": "sup-maq-capacidad-maquina",
+   "tipo": "supuesto",
+   "motivo": "Cota inferior 1: la capacidad es finita y positiva, y con conteos enteros se toman capacidades enteras. Cota superior 20: provisional y sin respaldo en E0, que no informa la escala de la demanda; debe revisarse con una versión nueva, confirmada por el investigador, cuando E1 muestre la escala de llegadas y antes de cualquier plan.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-capacidad-maquina@2"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 1,
+     "maximo": 20,
+     "descripcion": "Cota inferior 1: la capacidad es finita y positiva, y con conteos enteros se toman capacidades enteras. Cota superior 20: provisional y sin respaldo en E0, que no informa la escala de la demanda; debe revisarse con una versión nueva, confirmada por el investigador, cuando E1 muestre la escala de llegadas y antes de cualquier plan."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "Según MAQ, la capacidad de máquina es un entero entre 1 y 20 pedidos/minuto.",
+    "fenomeno_ref": "fen-capacidad-maquina@2",
+    "unidad": "pedidos/minuto"
+   }
+  },
+  {
+   "id": "sup-maq-holgura-personal",
+   "tipo": "supuesto",
+   "motivo": "Cota inferior 1: la hipótesis exige desigualdad estricta y las capacidades se toman enteras. Cota superior 2: con los cambios del menú (+2), una holgura de 2 o más produce el mismo comportamiento en todas las intervenciones; solo la intervención que sube la capacidad limitante depende de la holgura, y se satura en 2. Por eso [1, 2] cubre todos los comportamientos distinguibles con el menú de E0.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-holgura-capacidad@1"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 1,
+     "maximo": 2,
+     "descripcion": "Cota inferior 1: la hipótesis exige desigualdad estricta y las capacidades se toman enteras. Cota superior 2: con los cambios del menú (+2), una holgura de 2 o más produce el mismo comportamiento en todas las intervenciones; solo la intervención que sube la capacidad limitante depende de la holgura, y se satura en 2. Por eso [1, 2] cubre todos los comportamientos distinguibles con el menú de E0."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "Según MAQ, la capacidad de personal excede a la de máquina en una holgura entera de 1 o de al menos 2 pedidos/minuto (representada por 2).",
+    "fenomeno_ref": "fen-holgura-capacidad@1",
+    "unidad": "pedidos/minuto"
+   }
+  },
+  {
+   "id": "sup-per-capacidad-personal",
+   "tipo": "supuesto",
+   "motivo": "Cota inferior 1: la capacidad es finita y positiva, y con conteos enteros se toman capacidades enteras. Cota superior 20: provisional y sin respaldo en E0, que no informa la escala de la demanda; debe revisarse con una versión nueva, confirmada por el investigador, cuando E1 muestre la escala de llegadas y antes de cualquier plan.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-capacidad-personal@2"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 1,
+     "maximo": 20,
+     "descripcion": "Cota inferior 1: la capacidad es finita y positiva, y con conteos enteros se toman capacidades enteras. Cota superior 20: provisional y sin respaldo en E0, que no informa la escala de la demanda; debe revisarse con una versión nueva, confirmada por el investigador, cuando E1 muestre la escala de llegadas y antes de cualquier plan."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "Según PER, la capacidad de personal es un entero entre 1 y 20 pedidos/minuto.",
+    "fenomeno_ref": "fen-capacidad-personal@2",
+    "unidad": "pedidos/minuto"
+   }
+  },
+  {
+   "id": "sup-per-holgura-maquina",
+   "tipo": "supuesto",
+   "motivo": "Cota inferior 1: la hipótesis exige desigualdad estricta y las capacidades se toman enteras. Cota superior 2: con los cambios del menú (+2), una holgura de 2 o más produce el mismo comportamiento en todas las intervenciones; solo la intervención que sube la capacidad limitante depende de la holgura, y se satura en 2. Por eso [1, 2] cubre todos los comportamientos distinguibles con el menú de E0.",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "fuente-e0-contrato@1",
+      "fen-holgura-capacidad@1"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "intervalo",
+     "minimo": 1,
+     "maximo": 2,
+     "descripcion": "Cota inferior 1: la hipótesis exige desigualdad estricta y las capacidades se toman enteras. Cota superior 2: con los cambios del menú (+2), una holgura de 2 o más produce el mismo comportamiento en todas las intervenciones; solo la intervención que sube la capacidad limitante depende de la holgura, y se satura en 2. Por eso [1, 2] cubre todos los comportamientos distinguibles con el menú de E0."
+    },
+    "soporte": {
+     "estado": "BOUNDED"
+    }
+   },
+   "contenido": {
+    "enunciado": "Según PER, la capacidad de máquina excede a la de personal en una holgura entera de 1 o de al menos 2 pedidos/minuto (representada por 2).",
+    "fenomeno_ref": "fen-holgura-capacidad@1",
+    "unidad": "pedidos/minuto"
+   }
+  }
+ ],
+ "modelos": [
+  {
+   "id": "mod-maq",
+   "tipo": "modelo",
+   "motivo": "Modelo pareado de la hipótesis hip-maq@2",
+   "archivo": "modelos/maq.mdl",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "hip-maq@2",
+      "fuente-e0-contrato@1"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "no_aplica"
+    },
+    "soporte": {
+     "estado": "NO_APLICA"
+    }
+   },
+   "contenido": {
+    "rama": "prototipo",
+    "via_origen": "edicion",
+    "hipotesis_refs": [
+     "hip-maq@2"
+    ],
+    "supuesto_refs": [
+     "sup-maq-capacidad-maquina@1",
+     "sup-maq-holgura-personal@1",
+     "sup-cambio-maquina@1",
+     "sup-cambio-personal@1"
+    ],
+    "variables": [
+     {
+      "id": "v_aceptados",
+      "nombre": "Aceptados",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-aceptados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_maquina",
+      "nombre": "Capacidad maquina",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-capacidad-maquina@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_holgura_personal",
+      "nombre": "Holgura personal",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-holgura-capacidad@1",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_personal",
+      "nombre": "Capacidad personal",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-capacidad-personal@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_inc_maquina",
+      "nombre": "Incremento maquina",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-cambio-capacidad-maquina@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_inc_personal",
+      "nombre": "Incremento personal",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-cambio-capacidad-personal@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_ref",
+      "nombre": "Capacidad ref",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto"
+     },
+     {
+      "id": "v_cap_int",
+      "nombre": "Capacidad int",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto"
+     },
+     {
+      "id": "v_ent_ref",
+      "nombre": "Entregados ref",
+      "tipo": "flujo",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-entregados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_ent_int",
+      "nombre": "Entregados int",
+      "tipo": "flujo",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-entregados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_pend_ref",
+      "nombre": "Pendientes ref",
+      "tipo": "stock",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pendientes-cierre@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_pend_int",
+      "nombre": "Pendientes int",
+      "tipo": "stock",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pendientes-cierre@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cierre_ref",
+      "nombre": "Pendientes cierre ref",
+      "tipo": "auxiliar",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_cierre_int",
+      "nombre": "Pendientes cierre int",
+      "tipo": "auxiliar",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_acum_ref",
+      "nombre": "Entregados acumulados ref",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_acum_int",
+      "nombre": "Entregados acumulados int",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_max_ref",
+      "nombre": "Maximo pendientes ref",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_max_int",
+      "nombre": "Maximo pendientes int",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_delta_entregados_total",
+      "nombre": "Delta entregados total",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-entregados-total@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_delta_pendientes_final",
+      "nombre": "Delta pendientes final",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-pendientes-final@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_delta_pendientes_maximo",
+      "nombre": "Delta pendientes maximo",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-pendientes-maximo@2",
+        "relacion": "representa"
+       }
+      ]
+     }
+    ],
+    "mecanismos_declarados": [
+     {
+      "mecanismo": "cola_de_servicio",
+      "roles": {
+       "pendientes": "v_pend_ref",
+       "aceptados": "v_aceptados",
+       "entregados": "v_ent_ref"
+      }
+     },
+     {
+      "mecanismo": "cola_de_servicio",
+      "roles": {
+       "pendientes": "v_pend_int",
+       "aceptados": "v_aceptados",
+       "entregados": "v_ent_int"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "mod-per",
+   "tipo": "modelo",
+   "motivo": "Modelo pareado de la hipótesis hip-per@2",
+   "archivo": "modelos/per.mdl",
+   "atributos": {
+    "procedencia": {
+     "tipo": "derivado",
+     "derivado_de": [
+      "hip-per@2",
+      "fuente-e0-contrato@1"
+     ]
+    },
+    "incertidumbre": {
+     "forma": "no_aplica"
+    },
+    "soporte": {
+     "estado": "NO_APLICA"
+    }
+   },
+   "contenido": {
+    "rama": "prototipo",
+    "via_origen": "edicion",
+    "hipotesis_refs": [
+     "hip-per@2"
+    ],
+    "supuesto_refs": [
+     "sup-per-capacidad-personal@1",
+     "sup-per-holgura-maquina@1",
+     "sup-cambio-maquina@1",
+     "sup-cambio-personal@1"
+    ],
+    "variables": [
+     {
+      "id": "v_aceptados",
+      "nombre": "Aceptados",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-aceptados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_personal",
+      "nombre": "Capacidad personal",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-capacidad-personal@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_holgura_maquina",
+      "nombre": "Holgura maquina",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-holgura-capacidad@1",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_maquina",
+      "nombre": "Capacidad maquina",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-capacidad-maquina@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_inc_maquina",
+      "nombre": "Incremento maquina",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-cambio-capacidad-maquina@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_inc_personal",
+      "nombre": "Incremento personal",
+      "tipo": "constante",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-cambio-capacidad-personal@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cap_ref",
+      "nombre": "Capacidad ref",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto"
+     },
+     {
+      "id": "v_cap_int",
+      "nombre": "Capacidad int",
+      "tipo": "auxiliar",
+      "unidad": "pedidos/minuto"
+     },
+     {
+      "id": "v_ent_ref",
+      "nombre": "Entregados ref",
+      "tipo": "flujo",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-entregados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_ent_int",
+      "nombre": "Entregados int",
+      "tipo": "flujo",
+      "unidad": "pedidos/minuto",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pedidos-entregados@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_pend_ref",
+      "nombre": "Pendientes ref",
+      "tipo": "stock",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pendientes-cierre@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_pend_int",
+      "nombre": "Pendientes int",
+      "tipo": "stock",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-pendientes-cierre@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_cierre_ref",
+      "nombre": "Pendientes cierre ref",
+      "tipo": "auxiliar",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_cierre_int",
+      "nombre": "Pendientes cierre int",
+      "tipo": "auxiliar",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_acum_ref",
+      "nombre": "Entregados acumulados ref",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_acum_int",
+      "nombre": "Entregados acumulados int",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_max_ref",
+      "nombre": "Maximo pendientes ref",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_max_int",
+      "nombre": "Maximo pendientes int",
+      "tipo": "stock",
+      "unidad": "pedidos"
+     },
+     {
+      "id": "v_delta_entregados_total",
+      "nombre": "Delta entregados total",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-entregados-total@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_delta_pendientes_final",
+      "nombre": "Delta pendientes final",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-pendientes-final@2",
+        "relacion": "representa"
+       }
+      ]
+     },
+     {
+      "id": "v_delta_pendientes_maximo",
+      "nombre": "Delta pendientes maximo",
+      "tipo": "auxiliar",
+      "unidad": "pedidos",
+      "correspondencias": [
+       {
+        "fenomeno_ref": "fen-metrica-pendientes-maximo@2",
+        "relacion": "representa"
+       }
+      ]
+     }
+    ],
+    "mecanismos_declarados": [
+     {
+      "mecanismo": "cola_de_servicio",
+      "roles": {
+       "pendientes": "v_pend_ref",
+       "aceptados": "v_aceptados",
+       "entregados": "v_ent_ref"
+      }
+     },
+     {
+      "mecanismo": "cola_de_servicio",
+      "roles": {
+       "pendientes": "v_pend_int",
+       "aceptados": "v_aceptados",
+       "entregados": "v_ent_int"
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,134 @@
+{UTF-8}
+Aceptados=
+	0
+	~	pedidos/minuto
+	~	Pedidos aceptados en el minuto. Cada corrida le asigna la serie de una jornada.
+	|
+
+Capacidad maquina=
+	0
+	~	pedidos/minuto
+	~	Capacidad que restringe el servicio según la hipótesis MAQ.
+	|
+
+Holgura personal=
+	0
+	~	pedidos/minuto
+	~	Excedente de la capacidad de personal sobre la limitante; estrictamente positivo según MAQ.
+	|
+
+Capacidad personal=
+	Capacidad maquina + Holgura personal
+	~	pedidos/minuto
+	~	Capacidad no limitante.
+	|
+
+Incremento maquina=
+	0
+	~	pedidos/minuto
+	~	Cambio de capacidad de máquina de la intervención (menú de E0).
+	|
+
+Incremento personal=
+	0
+	~	pedidos/minuto
+	~	Cambio de capacidad de personal de la intervención (menú de E0).
+	|
+
+Capacidad ref=
+	MIN(Capacidad maquina, Capacidad personal)
+	~	pedidos/minuto
+	~	El servicio requiere ambos recursos.
+	|
+
+Capacidad int=
+	MIN(Capacidad maquina + Incremento maquina, Capacidad personal + Incremento personal)
+	~	pedidos/minuto
+	~	
+	|
+
+Entregados ref=
+	MIN(Capacidad ref, Pendientes ref / TIME STEP + Aceptados)
+	~	pedidos/minuto
+	~	Orden de E0: aceptación, servicio y conteo; lo aceptado en el minuto puede servirse en ese minuto.
+	|
+
+Pendientes ref= INTEG (Aceptados-Entregados ref, 0)
+	~	pedidos
+	~	Sin pendientes al inicio de la jornada; sin abandono.
+	|
+
+Pendientes cierre ref=
+	Pendientes ref + (Aceptados - Entregados ref) * TIME STEP
+	~	pedidos
+	~	Conteo al cierre del minuto.
+	|
+
+Entregados acumulados ref= INTEG (Entregados ref, 0)
+	~	pedidos
+	~	|
+
+Maximo pendientes ref= INTEG (MAX(0, Pendientes cierre ref - Maximo pendientes ref) / TIME STEP, 0)
+	~	pedidos
+	~	Máximo de los conteos al cierre.
+	|
+
+Entregados int=
+	MIN(Capacidad int, Pendientes int / TIME STEP + Aceptados)
+	~	pedidos/minuto
+	~	Orden de E0: aceptación, servicio y conteo; lo aceptado en el minuto puede servirse en ese minuto.
+	|
+
+Pendientes int= INTEG (Aceptados-Entregados int, 0)
+	~	pedidos
+	~	Sin pendientes al inicio de la jornada; sin abandono.
+	|
+
+Pendientes cierre int=
+	Pendientes int + (Aceptados - Entregados int) * TIME STEP
+	~	pedidos
+	~	Conteo al cierre del minuto.
+	|
+
+Entregados acumulados int= INTEG (Entregados int, 0)
+	~	pedidos
+	~	|
+
+Maximo pendientes int= INTEG (MAX(0, Pendientes cierre int - Maximo pendientes int) / TIME STEP, 0)
+	~	pedidos
+	~	Máximo de los conteos al cierre.
+	|
+
+Delta entregados total=
+	Entregados acumulados int - Entregados acumulados ref
+	~	pedidos
+	~	Intervención menos referencia.
+	|
+
+Delta pendientes final=
+	Pendientes int - Pendientes ref
+	~	pedidos
+	~	Intervención menos referencia.
+	|
+
+Delta pendientes maximo=
+	Maximo pendientes int - Maximo pendientes ref
+	~	pedidos
+	~	Intervención menos referencia.
+	|
+
+FINAL TIME  = 60
+	~	minuto
+	~	|
+
+INITIAL TIME  = 0
+	~	minuto
+	~	|
+
+SAVEPER  = TIME STEP
+	~	minuto
+	~	|
+
+TIME STEP  = 1
+	~	minuto
+	~	|
