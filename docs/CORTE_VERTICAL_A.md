@@ -58,7 +58,7 @@ Sobre el ATMS hay una diferencia con el documento de arquitectura, que juzgaba e
 2. SPEC-005, interfaz con el mundo externo (aprobada).
 3. SPEC-003, corridas y cifras (aprobada e implementada).
 4. SPEC-002, compuerta mínima de modelos (aprobada). El contraste de reproducción de E2 pasa a SPEC-006.
-5. SPEC-006, discriminabilidad e intervalos.
+5. SPEC-006, discriminabilidad, envolventes y contraste de reproducción (aprobada 0.3).
 6. SPEC-007, explicación mínima.
 
 Las entregas E1 y E2 se piden durante la investigación, cuando estas capacidades estén listas, no durante su desarrollo.
