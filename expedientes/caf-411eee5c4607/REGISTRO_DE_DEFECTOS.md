@@ -7,6 +7,12 @@ Defectos de Buffalo-Lab (software, contratos o documentación) que aparezcan dur
 
 Sin defectos registrados.
 
+## Observaciones pendientes de investigación posterior
+
+| # | Fecha | Paso | Observación | Estado |
+| --- | --- | --- | --- | --- |
+| O1 | 2026-12-07 | Plan de E1 | El costo de registrar una corrida crece con el tamaño del expediente: de unos 0,4 s por corrida al inicio a unos 2 s al final de las 700 corridas de `plan-e1@1` (805 s en total). La causa probable es que cada propuesta valida el expediente completo (SPEC-001, etapa 9), pero no se ha medido. No afecta a la corrección de los resultados. | Pendiente de investigación posterior; por decisión del investigador, no se optimiza ni se modifica el software durante el ejercicio |
+
 ## Incidencias del entorno (no son defectos del laboratorio)
 
 | Fecha | Descripción |

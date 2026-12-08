@@ -63,3 +63,14 @@ Siguiente parada: revisión del plan por el investigador. No se pidió E2.
 - Software sin cambios respecto de `c95babe`. Defectos del laboratorio: ninguno.
 
 Siguiente parada: el investigador decide si confirma la necesidad y pide E2. No se pidió E2.
+
+## Sesión 7 · Necesidad confirmada y solicitud de E2 (revisión 739 → 741)
+
+- Autorización explícita del investigador (22:48).
+- `dec-necesidad-e2@2`, propuesta por la función LLM: incorpora el resultado estructural (E2 puede acotar la capacidad limitante pero no distinguir MAQ de PER bajo la formulación actual sin intervención) y conserva la posibilidad de que ninguna hipótesis reproduzca las observaciones. Deriva de las dos evaluaciones de E1 y de `plan-e1@1`.
+- `dec-confirma-e2@1`, decisión del investigador que confirma `dec-necesidad-e2@2`.
+- Precondición de E2 (SPEC-005 R05): cumplida.
+- La observación de rendimiento queda en `REGISTRO_DE_DEFECTOS.md` como O1, pendiente de investigación posterior; no se modifica el software.
+- Instrucciones del investigador para después de E2: determinar, además del estado de cada hipótesis, el conjunto completo de combinaciones paramétricas exploradas compatibles con E2, con simetría entre las rivales; todo plan posterior condicionado a E2 conserva `plan-e1@1` y distingue la calibración dentro de la muestra de la predicción experimental; no generar todavía predicciones experimentales definitivas.
+
+Siguiente parada: el investigador entrega la solicitud de E2 al custodio.
