@@ -75,6 +75,20 @@ def manifiesto(modelo: dict) -> dict:
     return {v["id"]: v for v in modelo["contenido"]["variables"]}
 
 
+def variables_delta(modelo: dict, vista) -> dict:
+    """[R08] Variables de delta declaradas: las que `representa`n un fenómeno cuyo nombre es una
+    métrica. Devuelve {métrica: nombre de la variable}. La compuerta de modelos (SPEC-002 R01)
+    usa este mismo criterio para decidir si un modelo es pareado."""
+    deltas = {}
+    for v in modelo["contenido"]["variables"]:
+        for corr in v.get("correspondencias", []):
+            fen = vista.por_clave.get(corr["fenomeno_ref"])
+            if (corr["relacion"] == "representa" and fen and fen["tipo"] == "fenomeno"
+                    and fen["contenido"]["nombre"] in METRICAS):
+                deltas[fen["contenido"]["nombre"]] = v["nombre"]
+    return deltas
+
+
 # --------------------------------------------------------------------------
 # Contrato de SPEC-003 dentro del registro [R06, R09]
 # --------------------------------------------------------------------------
@@ -219,13 +233,7 @@ class Ejecutor:
 
     def _pareado(self, modelo_py, modelo: dict, parametros: dict, neutros: dict) -> None:
         """[R08] Variables de delta con su métrica y corrida de neutralidad."""
-        vista = self.registro.vista()
-        deltas = {}
-        for v in modelo["contenido"]["variables"]:
-            for corr in v.get("correspondencias", []):
-                fen = vista.por_clave.get(corr["fenomeno_ref"])
-                if corr["relacion"] == "representa" and fen and fen["contenido"]["nombre"] in METRICAS:
-                    deltas[fen["contenido"]["nombre"]] = v["nombre"]
+        deltas = variables_delta(modelo, self.registro.vista())
         faltan = [m for m in METRICAS if m not in deltas]
         if faltan:
             _error("SPEC003-PAREADO", "modelo", f"faltan variables de delta para: {', '.join(faltan)}")

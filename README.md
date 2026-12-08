@@ -23,6 +23,8 @@ El documento rector es *Buffalo-MX — Arquitectura de investigación*. Este rep
 | `buffalo_lab/registro.py` | Registro local del expediente según SPEC-001 v0.3 |
 | `tests/test_registro.py` | Criterios de aceptación A01 a A31 de SPEC-001 |
 | `buffalo_lab/conformidad/` | Batería de conformidad de PySD: semántica pública del contrato y modelo pareado de prueba |
+| `buffalo_lab/compuerta_modelos.py` | Compuerta mínima de modelos según SPEC-002 (se instala con `instalar(registro)`) |
+| `tests/test_compuerta_modelos.py` | Criterios de aceptación E01 a E14 de SPEC-002 |
 | `buffalo_lab/ejecutor.py` | Ejecutor local de corridas según SPEC-003 v0.2 |
 | `tests/test_ejecutor.py` | Criterios de aceptación D01 a D14 de SPEC-003 |
 | `tests/test_conformidad_pysd.py` | Conformidad temporal de PySD (requiere `pip install pysd`) |

@@ -520,7 +520,8 @@ class Registro:
             return rechazar([diag(d.codigo, d.lugar, d.mensaje) for d in estructurales])
         errores, avisos = self._contratos_entrada(lote, actor)
         for contrato in self.contratos_extra:
-            errores.extend(contrato(self, lote, actor))
+            for d in contrato(self, lote, actor):
+                (avisos if d.get("nivel") == "aviso" else errores).append(d)
         if errores:
             return rechazar(errores + avisos)
 
