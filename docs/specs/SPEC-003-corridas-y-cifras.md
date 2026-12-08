@@ -2,13 +2,15 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Aprobada |
-| Versión | 0.2 |
+| Estado | Aprobada 0.2; 0.3 en revisión |
+| Versión | 0.3 |
 | Depende de | SPEC-001 (registro), SPEC-005 (contrato del mundo y forma de las predicciones) |
 | Corte vertical A | Pasos 2, 4 y 5 |
 | Principios de arquitectura | 2 (el software garantiza), 4 (integridad computacional distinta de validez empírica) |
 
-**Cambios respecto de 0.1 (revisión del commit badbb18):** la conformidad exige pruebas ejecutadas y aprobadas (R01); C5 verifica también escenario y unidad (R09); el código ejecutado corresponde al archivo identificado por su hash (R10); se separa la conformidad del motor de la de cada modelo (sección 3); se documentan los 60 intervalos y 61 estados (R11).
+**Cambios 0.3 (los pide SPEC-006 R02):** contexto de plan opcional en la corrida (R12, `SPEC003-PLAN`, D15 a D17). El ejecutor comprueba que la corrida es la que el plan prevé para el escenario citado, agrega el plan al `derivado_de` y guarda el plan y el escenario en el artefacto de resultados. Efecto sobre los hashes: el contexto forma parte del artefacto y, por tanto, de su hash (R04, R07); una corrida sin contexto no lleva el campo y conserva el hash que tenía con 0.2. Es aditivo: no cambia ninguna otra regla.
+
+**Cambios 0.2 (revisión del commit badbb18):** la conformidad exige pruebas ejecutadas y aprobadas (R01); C5 verifica también escenario y unidad (R09); el código ejecutado corresponde al archivo identificado por su hash (R10); se separa la conformidad del motor de la de cada modelo (sección 3); se documentan los 60 intervalos y 61 estados (R11).
 
 ## 1. Propósito
 
@@ -75,7 +77,7 @@ Una jornada tiene 60 intervalos de operación (minutos 0 a 59) y 61 estados (t =
 
 **R03. Modelo identificado por su contenido.** El archivo `.mdl` de un modelo se guarda en el directorio del expediente, en `artefactos/<sha256>`, y su hash es el `artefacto.sha256` del elemento `modelo`. Los nombres del manifiesto de variables deben existir en el archivo; si no, `SPEC003-MANIFIESTO`.
 
-**R04. Resultados reproducibles.** Los resultados de una corrida se guardan como un JSON en `artefactos/<sha256>`, con: hash del modelo, versión del motor, configuración, valor y origen de cada parámetro, cada serie de entrada con su origen, y la salida de cada variable del manifiesto en cada tiempo. Su hash es el `resultados.sha256` de la `corrida`.
+**R04. Resultados reproducibles.** Los resultados de una corrida se guardan como un JSON en `artefactos/<sha256>`, con: hash del modelo, versión del motor, configuración, valor y origen de cada parámetro, cada serie de entrada con su origen, y la salida de cada variable del manifiesto en cada tiempo. Si la corrida tiene contexto de plan (R12), el artefacto guarda además `plan` con la referencia al plan y el identificador del escenario; en una corrida sin contexto el campo no existe (no se escribe vacío ni nulo). Su hash es el `resultados.sha256` de la `corrida`.
 
 ### Corridas
 
@@ -83,7 +85,7 @@ Una jornada tiene 60 intervalos de operación (minutos 0 a 59) y 61 estados (t =
 
 **R06. Canal.** Solo el canal del ejecutor (`motor`, id `pysd`) registra corridas y cifras simuladas. Una función LLM puede pedir una corrida, pero no registrarla ni escribir su resultado (`SPEC003-CANAL`).
 
-**R07. Determinismo.** Repetir una corrida con el mismo modelo, parámetros y entradas produce un artefacto de resultados con el mismo hash. Si no, `SPEC003-DETERMINISMO` y la corrida no se registra.
+**R07. Determinismo.** Repetir una corrida con el mismo modelo, parámetros, entradas y contexto de plan (o sin él) produce un artefacto de resultados con el mismo hash. La misma corrida con contexto de plan y sin él produce hashes distintos, porque el contexto es parte del artefacto. Si no, `SPEC003-DETERMINISMO` y la corrida no se registra.
 
 ### Modelo pareado
 
@@ -102,6 +104,14 @@ Una discrepancia se rechaza con `C5`. El contrato se aplica a toda propuesta, ve
 
 **R10. El código ejecutado es el del archivo identificado.** Antes de cada corrida, el ejecutor lee el `.mdl` desde `artefactos/<sha256>`, comprueba que su contenido tiene ese hash y lo traduce de nuevo con PySD en un directorio temporal propio. No reutiliza traducciones previas ni archivos `.py` que existan junto al modelo. Si el contenido no coincide con el hash, `SPEC003-ARTEFACTO`.
 
+**R12. Contexto de plan.** Una corrida puede pedirse con un contexto de plan: la referencia a una `decision` registrada que actúa como plan y el identificador de uno de sus escenarios. El plan identifica su artefacto JSON en el campo estructurado `contenido.artefacto` de la `decision` (esquema 0.2.0; ver SPEC-006, sección 7), guardado en `artefactos/<sha256>` con una lista `escenarios`; el ejecutor no extrae el hash del texto del enunciado. Una `decision` sin ese campo no sirve como plan (`SPEC003-PLAN`). En el artefacto, para este requisito, cada escenario declara al menos `id`, `modelo_ref`, el valor de cada parámetro y, para cada serie de entrada, la fuente, el observable y la jornada. Otras especificaciones (SPEC-006 R01) pueden añadir campos. Con contexto, el ejecutor:
+
+1. lee el artefacto que indica `contenido.artefacto` y comprueba su hash (`SPEC003-ARTEFACTO` si no coincide);
+2. comprueba que el escenario existe y que la corrida pedida es exactamente la que declara: el mismo modelo, los mismos parámetros con los mismos valores, ni más ni menos, y las mismas fuente, observable y jornada para cada serie. Si no, `SPEC003-PLAN` y la corrida no se registra;
+3. agrega el plan al `derivado_de` de la corrida y guarda el plan y el identificador de escenario en el artefacto de resultados (R04).
+
+Así, quien lea la corrida puede confiar en que corresponde al escenario que dice, sin volver a compararla con el plan.
+
 **R11. Intervalos y estados en los resultados.** El artefacto de resultados guarda los flujos con 60 valores (t = 0 a 59) y las demás variables con 61 valores (t = 0 a 60). No guarda flujos en t = 60, porque no hay operación en ese instante.
 
 ## 5. Diagnósticos
@@ -117,6 +127,7 @@ Una discrepancia se rechaza con `C5`. El contrato se aplica a toda propuesta, ve
 | `SPEC003-CANAL` | Corrida o cifra simulada registrada fuera del canal del ejecutor |
 | `SPEC003-DETERMINISMO` | Dos ejecuciones iguales con resultados distintos |
 | `SPEC003-PAREADO` | Modelo pareado incompleto o con entradas distintas por brazo |
+| `SPEC003-PLAN` | Corrida con contexto de plan cuyo escenario no existe o que no coincide con lo que el escenario declara |
 | `C5` | Cifra simulada que no coincide con su corrida |
 
 ## 6. Criterios de aceptación
@@ -140,6 +151,9 @@ Con datos fabricados para desarrollo.
 | D12 | Un modelo registrado | Se altera su archivo en `artefactos/`; y, por separado, se corren dos modelos de contenido distinto | `SPEC003-ARTEFACTO` en el primero; en el segundo, cada corrida refleja su propio contenido | R10 |
 | D13 | Un modelo con capacidad fraccionaria cuyos conteos no son enteros | Se corre | Se registra: SPEC-003 no juzga la conformidad del modelo | Sección 3 |
 | D14 | Una corrida registrada | Se leen sus resultados | Flujos con 60 valores y demás variables con 61; el estado en t = 60 es el cierre del minuto 59 calculado con la semántica de referencia | R11 |
+| D15 | El modelo, parámetros y entradas de D06, y el hash de resultados que produce la implementación 0.2, fijado en la prueba | Se corre sin contexto de plan con la implementación 0.3 | El artefacto no tiene el campo `plan` y su hash es el fijado | R04, R07, R12 |
+| D16 | Un plan registrado y uno de sus escenarios | Se corre dos veces con ese contexto | Mismo hash las dos veces; el plan está en `derivado_de` y el escenario en el artefacto; el hash difiere del de la misma corrida sin contexto | R07, R12 |
+| D17 | Un plan registrado con un escenario válido | Se pide con ese identificador una corrida con un parámetro de otro valor, otra con un parámetro de más, otra con otra jornada, otra con otro modelo, otra con un identificador inexistente, y otra cuyo plan es una `decision` sin `contenido.artefacto` | `SPEC003-PLAN` en las seis y ninguna se registra; con el artefacto del plan alterado, `SPEC003-ARTEFACTO` | R12 |
 
 ## 7. Preguntas abiertas
 
