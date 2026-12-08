@@ -86,3 +86,15 @@ Siguiente parada: el investigador entrega la solicitud de E2 al custodio.
 - Limitaciones L1 y L2 registradas. Software sin cambios. Defectos: ninguno.
 
 Siguiente parada: autorización del investigador para las propuestas de revisión. No se ejecutó un plan nuevo ni se generaron predicciones.
+
+## Sesión 9 · Propuestas derivadas de E2 (revisión 743 → 748)
+
+- Autorización explícita del investigador (23:01) para registrar las propuestas como formulaciones de la función LLM.
+- `analisis-compatibilidad-e2@1`: fuente derivada (clase registro) con el análisis complementario de la sesión 8, identificado como no nativo de SPEC-006 R04; incluye la reducción corregida: 28 → 4 combinaciones (85,7 %), 2,807 bits sobre las combinaciones enumeradas y 2,585 bits al descontar la equivalencia 6/20; no es entropía probabilística. Deriva de E2, `plan-e1@1` y las dos evaluaciones de E2. La compuerta de SPEC-005 la reconoce como no entrega.
+- `sup-maq-capacidad-maquina@4` y `sup-per-capacidad-personal@4`: intervalo [3, 3], calibración dentro de la muestra condicionada al modelo; derivan también del análisis complementario.
+- `mod-maq@4` y `mod-per@4`: mismas ecuaciones; citan el supuesto calibrado. Compuerta de SPEC-002: integridad y conformidad «pasa».
+- Todo queda pendiente de confirmación. Sin diagnósticos ni rechazos.
+- Observación de trazabilidad: como la calibración deriva de `plan-e1@1`, que incluye a ambas hipótesis, el cierre de cada modelo v4 incluye también los supuestos de la rival (como limitación de tipo «supuesto»). Es simétrico entre las rivales y refleja que la capacidad se calibró con un plan conjunto.
+- `plan-e2` sigue en borrador; sus referencias se actualizarán tras las confirmaciones. Software sin cambios.
+
+Siguiente parada: confirmación del investigador (análisis, supuestos y modelos).
