@@ -148,3 +148,14 @@ Siguiente parada: confirmación del investigador del experimento.
 - L4 actualizada en `REGISTRO_DE_DEFECTOS.md`. Sin envolventes nuevas, sin corridas, sin cambios de software.
 
 Siguiente parada: autorización del investigador para generar y sellar la solicitud.
+
+## Sesión 15 · Generación de solicitud.json (revisión 866 → 867)
+
+- Autorización explícita del investigador (23:54) para generar la solicitud con el procedimiento nativo, usando solo `exp-01@3`, `pred-hip-maq@2` y `pred-hip-per@2` (comprobado antes de generar).
+- `mundo.generar_solicitud` produjo `solicitud/solicitud.json` (258 bytes, sin modificaciones) y registró `fuente-solicitud-1@1` (motor/solicitud, derivada de los tres elementos, cobertura «intervalos separados»).
+- SHA-256: 555feea882e72c5710f8dec47c7591454f6b3fb46acddcd4110c8091d6d7e28b.
+- Verificaciones: serialización del custodio exacta; hash igual al artefacto registrado; `validar_solicitud` sin diagnósticos; predicciones anteriores a la solicitud en la cadena; presupuesto intacto (ninguna decisión de intervención en el historial).
+- Los límites aparecen como números con decimal (0.0, 89.0, 50.0) porque así los guardan las envolventes; la serialización es determinista y el hash corresponde a esos bytes.
+- No se registró la decisión de intervención, no se entregó la solicitud y no se pidió E4. Software sin cambios.
+
+Siguiente parada: decisión irreversible del investigador sobre la aprobación de la solicitud.
