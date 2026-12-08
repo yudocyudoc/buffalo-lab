@@ -1,0 +1,11 @@
+{
+  "version_esquema": "0.2.0",
+  "id": "caf-411eee5c4607",
+  "titulo": "Investigación A: cafetería sintética",
+  "creado_en": "2026-12-08T03:43:44Z",
+  "madurez": {
+    "nivel_actual": 1,
+    "nivel_objetivo": 4,
+    "afecta_personas": false
+  }
+}
