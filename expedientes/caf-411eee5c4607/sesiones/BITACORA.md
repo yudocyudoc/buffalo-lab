@@ -31,3 +31,17 @@ Siguiente parada: revisión del investigador del paso 2. No se pidió E1 ni E2.
 - Observación: `hip-maq@2` y `hip-per@2` citan como rival la versión 1 de la otra hipótesis (`rivales_refs` se fijó al proponerlas). No afecta a admisión ni a limitaciones; se corregirá si el investigador lo pide.
 
 Siguiente parada: el investigador pide E1 al custodio. No se pidió E2 ni se formuló el plan definitivo.
+
+## Sesión 4 · E1 (revisión 35 → 36)
+
+- Autorización explícita del investigador (22:15) para importar E1 por el procedimiento de SPEC-005.
+- SHA-256 calculado al recibir: 4ebbea00…96bf43, igual al declarado por el custodio. El archivo original se conserva en `entregas/E1_pos.csv`.
+- Importación: formato conforme (R02); `fuente-e1-pos@1` y `so-fuente-e1-pos-pedidos-aceptados@1` admitidos por la conformidad de la entrega. Sin diagnósticos.
+- Software sin cambios respecto de `c95babe` (comprobado con git diff).
+- Caracterización: 5 jornadas, 1299 pedidos aceptados (252 a 269 por jornada); 2 a 6 por minuto; tramo bajo en los minutos 0 a 9, tramo alto en los minutos 10 a 49 y tramo bajo en los minutos 50 a 59, en todas las jornadas.
+- Cota de exploración: el supuesto [1, 20] no se modifica, porque E1 no informa la capacidad. El borrador del plan explora 1 a 6 y 20; la equivalencia de capacidades de 6 o más (sin cola en los perfiles observados) se comprobó con la semántica pública del laboratorio para 7, 8, 12, 20 y 22.
+- Borrador del plan (`propuestas/plan_e1.json`, `propuestas/plan_e1_decision.json`): 700 escenarios; `validar_plan` sin diagnósticos en una copia temporal del expediente. No registrado.
+- Aporte de E1 calculado sin registrar (R03): ningún observable distingue hipótesis; `pedidos_aceptados` solo corresponde a la entrada de los modelos.
+- Defectos del laboratorio: ninguno.
+
+Siguiente parada: revisión del plan por el investigador. No se pidió E2.

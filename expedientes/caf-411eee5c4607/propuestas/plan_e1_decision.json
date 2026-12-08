@@ -1,0 +1,20 @@
+{
+ "id": "plan-e1",
+ "tipo": "decision",
+ "clase": "avance",
+ "enunciado": "Plan de exploración sobre los perfiles de E1: 700 corridas (140 de reproducción y 560 de predicción).",
+ "justificacion": "Modelos mod-maq@3 y mod-per@3 (todas las rivales). Capacidad limitante: enteros 1 a 6 y el extremo 20 del supuesto (SPEC-006 R01); los valores 7 a 20 no se exploran porque, con los perfiles observados (máximo 6 pedidos por minuto), toda capacidad de 6 o más no forma cola en ninguna intervención y produce trayectorias idénticas a 6: es una equivalencia de comportamiento condicionada a estos perfiles, no una estimación de la capacidad; la corrida con 20 debe coincidir con la de 6 y sirve de comprobación. Los enteros 1 a 5 se exploran todos porque las capacidades se toman enteras y omitir uno podría contradecir una hipótesis por un escenario faltante. Holgura: representantes 1 y 2 (equivalencia bajo el menú, incremento efectivo min(2, h)). Perfiles: las cinco jornadas de E1. Intervenciones: REF, MAQ, PER y AMB. Tolerancia 0: las entregas son censos exactos.",
+ "derivado_de": [
+  "fuente-e1-pos@1",
+  "mod-maq@3",
+  "mod-per@3",
+  "sup-cambio-maquina@2",
+  "sup-cambio-personal@2",
+  "sup-maq-capacidad-maquina@3",
+  "sup-maq-holgura-personal@3",
+  "sup-per-capacidad-personal@3",
+  "sup-per-holgura-maquina@3"
+ ],
+ "artefacto": "propuestas/plan_e1.json",
+ "estado": "borrador; no registrado; pendiente de revisión del investigador"
+}
