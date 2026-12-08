@@ -291,6 +291,17 @@ class RegresionesSPEC002(_BaseSPEC002):
                 _, estado, v = self.admitir(PERSONA, self.modelo(f"mod-{nombre}", texto, variables=vs, colas=colas))
                 self.assertEqual(estado, "rechazado")
                 self.assertIn("roles", v["modelo_conformidad"]["detalle"])
+        alias = vs + [var("pend_ref_bis", "Pendientes ref", "stock"),
+                      var("ent_ref_bis", "Entregados ref", "flujo", unidad="pedidos/minuto")]
+        dos_ids = [COLAS[0], {"mecanismo": "cola_de_servicio",
+                              "roles": {"pendientes": "pend_ref_bis", "aceptados": "aceptados", "entregados": "ent_ref_bis"}}]
+        with self.subTest(caso="ref-con-otros-identificadores"):
+            _, estado, v = self.admitir(PERSONA, self.modelo("mod-ref-alias", texto, variables=alias, colas=dos_ids))
+            self.assertEqual(estado, "rechazado")
+            self.assertIn("misma variable del archivo", v["modelo_conformidad"]["detalle"])
+        _, estado, v = self.admitir(PERSONA, self.modelo("mod-pareado-int3", texto, variables=vs))
+        self.assertEqual(estado, "rechazado")  # con las dos colas correctas se detecta el brazo intervenido
+        self.assertIn("condición inicial", v["modelo_conformidad"]["detalle"])
         _, estado, _ = self.admitir(PERSONA, self.modelo("mod-pareado-ok", variables=vs))
         self.assertEqual(estado, "admitido")
 
@@ -300,6 +311,14 @@ class RegresionesSPEC002(_BaseSPEC002):
               var("pend", "Pendientes", "stock"), var("ent", "Entregados", "flujo", unidad="pedidos/minuto")]
         colas = [{"mecanismo": "cola_de_servicio", "roles": {"pendientes": "pend", "aceptados": "aceptados", "entregados": "ent"}}]
         _, estado, v = self.admitir(PERSONA, self.modelo("mod-simple", SIMPLE, variables=vs, colas=colas,
+                                                         supuestos=["sup-cap-m@1"]))
+        self.assertEqual(estado, "admitido", v)
+        # Una relación distinta de `representa` con una métrica no declara un delta (SPEC-003 R08).
+        lote = [dict(fenomeno("fen-m-pf"), contenido={"nombre": "pendientes_final", "descripcion": "pendientes_final"})]
+        self.assertEqual(self.proponer(PERSONA, lote)["resultado"], "registrado")
+        relacionada = copy.deepcopy(vs)
+        relacionada[2]["correspondencias"] = [{"fenomeno_ref": "fen-m-pf@1", "relacion": "relacionada"}]
+        _, estado, v = self.admitir(PERSONA, self.modelo("mod-simple-rel", SIMPLE, variables=relacionada, colas=colas,
                                                          supuestos=["sup-cap-m@1"]))
         self.assertEqual(estado, "admitido", v)
 

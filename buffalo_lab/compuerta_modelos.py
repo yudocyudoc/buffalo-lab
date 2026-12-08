@@ -15,7 +15,7 @@ from dataclasses import replace
 from pathlib import Path
 
 from .conformidad import bateria
-from .ejecutor import Almacen, Ejecutor, ErrorDeEjecucion, manifiesto
+from .ejecutor import METRICAS, Almacen, Ejecutor, ErrorDeEjecucion, manifiesto, variables_delta
 from .registro import Compuerta, diag
 
 TOLERANCIA = 1e-9
@@ -39,17 +39,10 @@ def _es_entero(x: float) -> bool:
     return abs(x - round(x)) <= TOLERANCIA
 
 
-METRICAS = ("entregados_total", "pendientes_final", "pendientes_maximo")
-
-
 def es_pareado(modelo: dict, vista) -> bool:
-    """Un modelo es pareado si declara variables de delta de las métricas (SPEC-003 R08)."""
-    for v in modelo["contenido"]["variables"]:
-        for corr in v.get("correspondencias", []):
-            fen = vista.por_clave.get(corr["fenomeno_ref"])
-            if fen and fen["tipo"] == "fenomeno" and fen["contenido"]["nombre"] in METRICAS:
-                return True
-    return False
+    """Un modelo es pareado si declara variables de delta de las métricas, con el mismo criterio
+    que el ejecutor (SPEC-003 R08): relación `representa`. Otras relaciones no declaran deltas."""
+    return bool(variables_delta(modelo, vista))
 
 
 def colas(modelo: dict) -> list:
@@ -181,14 +174,17 @@ class _Evaluacion:
                     return f"roles: {rol} debe apuntar a una variable de tipo {tipo}"
             if man[r["aceptados"]]["nombre"] not in constantes:
                 return f"roles: aceptados ({man[r['aceptados']]['nombre']}) no es una constante del archivo"
+        # Se compara la variable del archivo a la que resuelve cada rol, no el identificador del
+        # manifiesto: dos identificadores con el mismo nombre son la misma variable de PySD.
+        archivo = {r_id: man[r_id]["nombre"] for r in roles for r_id in r.values()}
         for rol in ("pendientes", "entregados"):
-            usados = [r[rol] for r in roles]
+            usados = [archivo[r[rol]] for r in roles]
             if len(set(usados)) != len(usados):
-                return f"roles: dos colas declaran la misma variable de {rol}"
+                return f"roles: dos colas resuelven {rol} a la misma variable del archivo"
         if pareado:
             if len(roles) != 2:
                 return f"roles: un modelo pareado declara exactamente dos colas, una por brazo; hay {len(roles)}"
-            if roles[0]["aceptados"] != roles[1]["aceptados"]:
+            if archivo[roles[0]["aceptados"]] != archivo[roles[1]["aceptados"]]:
                 return "roles: las dos colas de un modelo pareado deben compartir aceptados"
         return None
 

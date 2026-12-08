@@ -3,10 +3,12 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Aprobada |
-| Versión | 0.1.1 |
+| Versión | 0.1.2 |
 | Depende de | SPEC-001 (registro y admisión), SPEC-003 (motor, artefactos y conformidad del motor), SPEC-005 (semántica declarada del mundo) |
 | Corte vertical A | Paso 2 (y, a través de la admisión de los modelos, pasos 4 y 5) |
 | Principios de arquitectura | 2 (el software garantiza), 3 (las compuertas controlan admisibilidad, no cómo se construye), 4 (integridad, especificación y validez empírica son garantías distintas) |
+
+**Cambios 0.1.2 (segunda revisión del PR #7):** los roles se comparan por la variable del archivo a la que resuelven, no por el identificador del manifiesto, de modo que dos identificadores con el mismo nombre no cuentan como dos colas (R01); un modelo es pareado solo si declara variables de delta con la relación `representa`, el mismo criterio del ejecutor (SPEC-003 R08), y otra relación con una métrica no lo convierte en pareado (R01). Criterio E16 ampliado.
 
 **Cambios 0.1.1 (revisión retrospectiva del PR #7):** precisiones que la implementación necesitaba para cumplir 0.1. Un modelo es pareado si declara variables de delta (SPEC-003 R08), y entonces declara exactamente dos colas distintas que comparten `aceptados` (R01); dos colas no pueden declarar la misma variable de `pendientes` o `entregados` (R01); el rol `aceptados` debe ser una constante real del archivo (R01); cada admisión y cada reevaluación vuelve a leer y verificar el artefacto (R05); una salida no finita en una cola rechaza la corrida con `SPEC002-NO-FINITO` (R08).
 
@@ -54,7 +56,7 @@ Por ejemplo, un modelo en el que lo aceptado en un minuto no puede servirse hast
 | `aceptados` | `constante` (la serie de pedidos aceptados que recibe la corrida) |
 | `entregados` | `flujo` |
 
-Un modelo es pareado si declara variables de delta de las métricas (SPEC-003 R08); entonces declara exactamente dos colas, una por brazo, con el mismo `aceptados`. Un modelo simple puede declarar una sola cola. Dos colas no pueden declarar la misma variable de `pendientes` ni de `entregados`, y la variable de rol `aceptados` debe ser una constante del archivo, no una variable calculada. Cualquier incumplimiento hace fallar la verificación de conformidad.
+Un modelo es pareado si declara variables de delta de las métricas con el mismo criterio que el ejecutor (SPEC-003 R08): una variable con correspondencia `representa` a un fenómeno cuyo nombre es una métrica. Otras relaciones (`aproxima`, `agrega`, `relacionada`) no declaran un delta. Un modelo pareado declara exactamente dos colas, una por brazo, con el mismo `aceptados`. Un modelo simple puede declarar una sola cola. Los roles se comparan por la variable del archivo a la que resuelven, no por el identificador del manifiesto: dos colas no pueden resolver `pendientes` ni `entregados` a la misma variable del archivo, y la variable de rol `aceptados` debe ser una constante del archivo, no una variable calculada. Cualquier incumplimiento hace fallar la verificación de conformidad.
 
 **R02. Manifiesto completo.** Todas las variables de nivel (stocks) del archivo deben estar en el manifiesto. Un stock no declarado hace fallar la verificación de integridad: nada que acumule estado puede quedar fuera de lo que el expediente describe.
 
@@ -130,7 +132,7 @@ Con modelos y sondas fabricados para desarrollo; ningún dato del mundo.
 | E13 | Un modelo admitido y parámetros no enteros | El ejecutor registra una corrida | Se registra con el aviso `SPEC002-CONTEO` | R08 |
 | E14 | Cualquiera de los anteriores | Se revisa el expediente | Ninguna corrida de sonda aparece como corrida registrada; sus resultados solo constan en las verificaciones | R04 |
 | E15 | Un modelo propuesto por la función LLM y pendiente | Se altera su archivo y la persona lo reevalúa | `rechazado` | R05 |
-| E16 | Un modelo pareado cuyo brazo intervenido empieza con pendientes | Se declara solo la cola de referencia, o la misma cola dos veces | `rechazado` por roles; con las dos colas correctas, el archivo correcto queda admitido; un modelo simple con una cola también | R01 |
+| E16 | Un modelo pareado cuyo brazo intervenido empieza con pendientes | Se declara solo la cola de referencia, la misma cola dos veces, o una segunda cola con identificadores distintos que resuelven a las variables de referencia | `rechazado` por roles en los tres casos; con las dos colas correctas, `rechazado` por condición inicial; el archivo correcto queda admitido. Un modelo simple con una cola queda admitido, también si una de sus variables tiene una relación `relacionada` con una métrica | R01 |
 | E17 | Un modelo cuyo `aceptados` es una variable calculada en el archivo | Se propone | `rechazado` por roles | R01 |
 | E18 | Un modelo admitido que produce un valor no finito con un parámetro intermedio | El ejecutor corre con ese parámetro | `rechazado_en_entrada`, `SPEC002-NO-FINITO`, sin excepción | R08 |
 
