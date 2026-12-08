@@ -13,6 +13,13 @@ Sin defectos registrados.
 | --- | --- | --- | --- | --- |
 | O1 | 2026-12-07 | Plan de E1 | El costo de registrar una corrida crece con el tamaño del expediente: de unos 0,4 s por corrida al inicio a unos 2 s al final de las 700 corridas de `plan-e1@1` (805 s en total). La causa probable es que cada propuesta valida el expediente completo (SPEC-001, etapa 9), pero no se ha medido. No afecta a la corrección de los resultados. | Pendiente de investigación posterior; por decisión del investigador, no se optimiza ni se modifica el software durante el ejercicio |
 
+## Limitaciones detectadas (no son defectos: el software cumple sus especificaciones)
+
+| # | Fecha | Paso | Limitación | Cómo se atendió |
+| --- | --- | --- | --- | --- |
+| L1 | 2026-12-07 | Contraste de E2 | SPEC-006 R04 registra el estado de cada hipótesis y la desviación del mejor conjunto de parámetros, pero no el conjunto completo de combinaciones compatibles. | Se calculó en `sesiones/sesion_08_e2.py` con el mismo criterio de R04 (`_desviacion`, tolerancia 0) y se guardó en `sesion_08_resultado.json`; no está en el expediente |
+| L2 | 2026-12-07 | Contraste de E2 | Las envolventes de SPEC-006 deben cubrir el plan completo (R07), así que no pueden restringirse al subconjunto compatible de `plan-e1@1`. Restringirlas exige un plan nuevo con supuestos calibrados, que cuenta como calibración dentro de la muestra. | Se propone `plan-e2` (borrador) sin modificar el software |
+
 ## Incidencias del entorno (no son defectos del laboratorio)
 
 | Fecha | Descripción |

@@ -1,0 +1,499 @@
+{
+ "evaluaciones": {
+  "hip-maq@2": {
+   "ref": "eval-plan-e1-fuente-e2-flujo-hip-maq@1",
+   "estado": "compatible",
+   "discriminante": false,
+   "nota": "Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin."
+  },
+  "hip-per@2": {
+   "ref": "eval-plan-e1-fuente-e2-flujo-hip-per@1",
+   "estado": "compatible",
+   "discriminante": false,
+   "nota": "Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin."
+  }
+ },
+ "observables_comparados": [
+  "entregados",
+  "pendientes_fin"
+ ],
+ "combinaciones": [
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 1,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 120.0,
+   "desviacion_por_jornada": {
+    "1": 118.0,
+    "2": 117.0,
+    "3": 120.0,
+    "4": 116.0,
+    "5": 118.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 1,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 120.0,
+   "desviacion_por_jornada": {
+    "1": 118.0,
+    "2": 117.0,
+    "3": 120.0,
+    "4": 116.0,
+    "5": 118.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 20,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 20,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 2,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 60.0,
+   "desviacion_por_jornada": {
+    "1": 58.0,
+    "2": 57.0,
+    "3": 60.0,
+    "4": 56.0,
+    "5": 58.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 2,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 60.0,
+   "desviacion_por_jornada": {
+    "1": 58.0,
+    "2": 57.0,
+    "3": 60.0,
+    "4": 56.0,
+    "5": 58.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 0.0,
+   "desviacion_por_jornada": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "reproduce": true
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 0.0,
+   "desviacion_por_jornada": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "reproduce": true
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 4,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 51.0,
+   "desviacion_por_jornada": {
+    "1": 50.0,
+    "2": 50.0,
+    "3": 51.0,
+    "4": 50.0,
+    "5": 50.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 4,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 51.0,
+   "desviacion_por_jornada": {
+    "1": 50.0,
+    "2": 50.0,
+    "3": 51.0,
+    "4": 50.0,
+    "5": 50.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 5,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 86.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 5,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 86.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 6,
+    "Holgura personal": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-maq@3",
+   "hipotesis": "hip-maq@2",
+   "parametros": {
+    "Capacidad maquina": 6,
+    "Holgura personal": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 1,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 120.0,
+   "desviacion_por_jornada": {
+    "1": 118.0,
+    "2": 117.0,
+    "3": 120.0,
+    "4": 116.0,
+    "5": 118.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 1,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 120.0,
+   "desviacion_por_jornada": {
+    "1": 118.0,
+    "2": 117.0,
+    "3": 120.0,
+    "4": 116.0,
+    "5": 118.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 20,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 20,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 2,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 60.0,
+   "desviacion_por_jornada": {
+    "1": 58.0,
+    "2": 57.0,
+    "3": 60.0,
+    "4": 56.0,
+    "5": 58.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 2,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 60.0,
+   "desviacion_por_jornada": {
+    "1": 58.0,
+    "2": 57.0,
+    "3": 60.0,
+    "4": 56.0,
+    "5": 58.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 0.0,
+   "desviacion_por_jornada": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "reproduce": true
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 0.0,
+   "desviacion_por_jornada": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0,
+    "5": 0.0
+   },
+   "reproduce": true
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 4,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 51.0,
+   "desviacion_por_jornada": {
+    "1": 50.0,
+    "2": 50.0,
+    "3": 51.0,
+    "4": 50.0,
+    "5": 50.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 4,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 51.0,
+   "desviacion_por_jornada": {
+    "1": 50.0,
+    "2": 50.0,
+    "3": 51.0,
+    "4": 50.0,
+    "5": 50.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 5,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 86.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 5,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 86.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 6,
+    "Holgura maquina": 1
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  },
+  {
+   "modelo": "mod-per@3",
+   "hipotesis": "hip-per@2",
+   "parametros": {
+    "Capacidad personal": 6,
+    "Holgura maquina": 2
+   },
+   "desviacion_maxima": 90.0,
+   "desviacion_por_jornada": {
+    "1": 87.0,
+    "2": 77.0,
+    "3": 90.0,
+    "4": 77.0,
+    "5": 84.0
+   },
+   "reproduce": false
+  }
+ ],
+ "revision": 743
+}

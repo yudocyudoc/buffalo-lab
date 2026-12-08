@@ -1,0 +1,64 @@
+[
+ {
+  "id": "sup-maq-capacidad-maquina",
+  "tipo": "supuesto",
+  "motivo": "Calibración con E2 (propuesta; pendiente del investigador)",
+  "atributos": {
+   "incertidumbre": {
+    "forma": "intervalo",
+    "minimo": 3,
+    "maximo": 3,
+    "descripcion": "Calibración dentro de la muestra: entre las combinaciones exploradas en plan-e1@1, solo la capacidad limitante 3 reproduce E2 (desviación 0 en las cinco jornadas, para ambas hipótesis y ambas holguras). El valor está condicionado al modelo, a la semántica declarada y al supuesto de capacidades enteras; no es una medición directa de la capacidad. Las evaluaciones que usen este supuesto contra E2 son reproducción dentro de la muestra, no validación."
+   },
+   "procedencia": {
+    "tipo": "derivado",
+    "derivado_de": [
+     "eval-plan-e1-fuente-e2-flujo-hip-maq@1",
+     "eval-plan-e1-fuente-e2-flujo-hip-per@1",
+     "fen-capacidad-maquina@2",
+     "fuente-e2-flujo@1",
+     "plan-e1@1"
+    ]
+   },
+   "soporte": {
+    "estado": "BOUNDED"
+   }
+  },
+  "contenido": {
+   "enunciado": "Según MAQ, calibrada dentro de la muestra con E2, es 3 pedidos/minuto.",
+   "fenomeno_ref": "fen-capacidad-maquina@2",
+   "unidad": "pedidos/minuto"
+  }
+ },
+ {
+  "id": "sup-per-capacidad-personal",
+  "tipo": "supuesto",
+  "motivo": "Calibración con E2 (propuesta; pendiente del investigador)",
+  "atributos": {
+   "incertidumbre": {
+    "forma": "intervalo",
+    "minimo": 3,
+    "maximo": 3,
+    "descripcion": "Calibración dentro de la muestra: entre las combinaciones exploradas en plan-e1@1, solo la capacidad limitante 3 reproduce E2 (desviación 0 en las cinco jornadas, para ambas hipótesis y ambas holguras). El valor está condicionado al modelo, a la semántica declarada y al supuesto de capacidades enteras; no es una medición directa de la capacidad. Las evaluaciones que usen este supuesto contra E2 son reproducción dentro de la muestra, no validación."
+   },
+   "procedencia": {
+    "tipo": "derivado",
+    "derivado_de": [
+     "eval-plan-e1-fuente-e2-flujo-hip-maq@1",
+     "eval-plan-e1-fuente-e2-flujo-hip-per@1",
+     "fen-capacidad-personal@2",
+     "fuente-e2-flujo@1",
+     "plan-e1@1"
+    ]
+   },
+   "soporte": {
+    "estado": "BOUNDED"
+   }
+  },
+  "contenido": {
+   "enunciado": "Según PER, calibrada dentro de la muestra con E2, es 3 pedidos/minuto.",
+   "fenomeno_ref": "fen-capacidad-personal@2",
+   "unidad": "pedidos/minuto"
+  }
+ }
+]

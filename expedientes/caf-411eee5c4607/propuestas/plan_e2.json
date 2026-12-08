@@ -1,0 +1,2152 @@
+{
+ "brazos": {
+  "mod-maq@4": {
+   "intervencion": {
+    "entregados": "v_ent_int",
+    "pendientes": "v_pend_int"
+   },
+   "referencia": {
+    "entregados": "v_ent_ref",
+    "pendientes": "v_pend_ref"
+   }
+  },
+  "mod-per@4": {
+   "intervencion": {
+    "entregados": "v_ent_int",
+    "pendientes": "v_pend_int"
+   },
+   "referencia": {
+    "entregados": "v_ent_ref",
+    "pendientes": "v_pend_ref"
+   }
+  }
+ },
+ "conteo": {
+  "prediccion": 80,
+  "reproduccion": 20
+ },
+ "escenarios": [
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c0-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p0-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p0-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p0-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c0-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p1-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p1-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p1-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c0-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p2-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p2-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p2-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c0-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p3-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p3-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p3-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c0-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p4-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p4-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c0-p4-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c1-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p0-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p0-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p0-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c1-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p1-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p1-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p1-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c1-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p2-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p2-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p2-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c1-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p3-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p3-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p3-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "repr-mod-maqv4-c1-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p4-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p4-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-maq@2",
+   "id": "pred-mod-maqv4-c1-p4-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-maq@4",
+   "parametros": {
+    "Capacidad maquina": 3,
+    "Holgura personal": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c0-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p0-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p0-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p0-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c0-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p1-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p1-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p1-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c0-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p2-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p2-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p2-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c0-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p3-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p3-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p3-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c0-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p4-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p4-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c0-p4-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 1,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c1-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p0-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p0-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p0-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p0-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 1,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c1-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p1-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p1-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p1-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p1-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 2,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c1-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p2-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p2-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p2-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p2-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 3,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c1-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p3-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p3-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p3-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p3-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 4,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "repr-mod-perv4-c1-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "reproduccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p4-ref",
+   "intervencion": "REF",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p4-maq",
+   "intervencion": "MAQ",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 0
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p4-per",
+   "intervencion": "PER",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 0,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  },
+  {
+   "hipotesis_ref": "hip-per@2",
+   "id": "pred-mod-perv4-c1-p4-amb",
+   "intervencion": "AMB",
+   "modelo_ref": "mod-per@4",
+   "parametros": {
+    "Capacidad personal": 3,
+    "Holgura maquina": 2,
+    "Incremento maquina": 2,
+    "Incremento personal": 2
+   },
+   "series": {
+    "Aceptados": {
+     "fuente_ref": "fuente-e1-pos@1",
+     "jornada": 5,
+     "observable_id": "pedidos_aceptados"
+    }
+   },
+   "tipo": "prediccion"
+  }
+ ],
+ "intervenciones": [
+  "REF",
+  "MAQ",
+  "PER",
+  "AMB"
+ ],
+ "modelos": {
+  "mod-maq@4": {
+   "entrada": "Aceptados",
+   "hipotesis_ref": "hip-maq@2",
+   "intervencion": {
+    "origenes": {
+     "Incremento maquina": "sup-cambio-maquina@2",
+     "Incremento personal": "sup-cambio-personal@2"
+    },
+    "valores": {
+     "AMB": {
+      "Incremento maquina": 2,
+      "Incremento personal": 2
+     },
+     "MAQ": {
+      "Incremento maquina": 2,
+      "Incremento personal": 0
+     },
+     "PER": {
+      "Incremento maquina": 0,
+      "Incremento personal": 2
+     },
+     "REF": {
+      "Incremento maquina": 0,
+      "Incremento personal": 0
+     }
+    }
+   },
+   "parametros": {
+    "Capacidad maquina": {
+     "origen": "sup-maq-capacidad-maquina@4",
+     "valores": [
+      3
+     ]
+    },
+    "Holgura personal": {
+     "origen": "sup-maq-holgura-personal@3",
+     "valores": [
+      1,
+      2
+     ]
+    }
+   }
+  },
+  "mod-per@4": {
+   "entrada": "Aceptados",
+   "hipotesis_ref": "hip-per@2",
+   "intervencion": {
+    "origenes": {
+     "Incremento maquina": "sup-cambio-maquina@2",
+     "Incremento personal": "sup-cambio-personal@2"
+    },
+    "valores": {
+     "AMB": {
+      "Incremento maquina": 2,
+      "Incremento personal": 2
+     },
+     "MAQ": {
+      "Incremento maquina": 2,
+      "Incremento personal": 0
+     },
+     "PER": {
+      "Incremento maquina": 0,
+      "Incremento personal": 2
+     },
+     "REF": {
+      "Incremento maquina": 0,
+      "Incremento personal": 0
+     }
+    }
+   },
+   "parametros": {
+    "Capacidad personal": {
+     "origen": "sup-per-capacidad-personal@4",
+     "valores": [
+      3
+     ]
+    },
+    "Holgura maquina": {
+     "origen": "sup-per-holgura-maquina@3",
+     "valores": [
+      1,
+      2
+     ]
+    }
+   }
+  }
+ },
+ "perfiles": [
+  {
+   "fuente_ref": "fuente-e1-pos@1",
+   "jornada": 1,
+   "observable_id": "pedidos_aceptados"
+  },
+  {
+   "fuente_ref": "fuente-e1-pos@1",
+   "jornada": 2,
+   "observable_id": "pedidos_aceptados"
+  },
+  {
+   "fuente_ref": "fuente-e1-pos@1",
+   "jornada": 3,
+   "observable_id": "pedidos_aceptados"
+  },
+  {
+   "fuente_ref": "fuente-e1-pos@1",
+   "jornada": 4,
+   "observable_id": "pedidos_aceptados"
+  },
+  {
+   "fuente_ref": "fuente-e1-pos@1",
+   "jornada": 5,
+   "observable_id": "pedidos_aceptados"
+  }
+ ],
+ "tolerancia": 0
+}

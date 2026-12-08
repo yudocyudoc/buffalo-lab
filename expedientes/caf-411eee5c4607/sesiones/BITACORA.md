@@ -74,3 +74,15 @@ Siguiente parada: el investigador decide si confirma la necesidad y pide E2. No 
 - Instrucciones del investigador para después de E2: determinar, además del estado de cada hipótesis, el conjunto completo de combinaciones paramétricas exploradas compatibles con E2, con simetría entre las rivales; todo plan posterior condicionado a E2 conserva `plan-e1@1` y distingue la calibración dentro de la muestra de la predicción experimental; no generar todavía predicciones experimentales definitivas.
 
 Siguiente parada: el investigador entrega la solicitud de E2 al custodio.
+
+## Sesión 8 · E2 (revisión 741 → 743)
+
+- Autorización explícita del investigador (22:55) para importar E2 y contrastar sobre `plan-e1@1` con las corridas registradas.
+- SHA-256 calculado 828915a5…eebd1f, igual al declarado. Original en `entregas/E2_flujo.csv`. Importación: formato (R02) y coherencia física con E1 (R15) conformes; fuente y dos sistemas de observación admitidos.
+- Contraste (SPEC-006 R04): `hip-maq@2` compatible y `hip-per@2` compatible, `discriminante: false` en ambas; observables comparados: entregados y pendientes_fin; desviación del mejor conjunto: 0.
+- Conjunto completo (L1): reproducen E2 solo capacidad limitante 3 con holgura 1 o 2, en ambas hipótesis (4 de 28 combinaciones). Desviaciones máximas de las demás: capacidad 1, 120; 2, 60; 4, 51; 5, 6 y 20, 90; iguales en ambas hipótesis.
+- Exploración no registrada con capacidad 3 sobre corridas de `plan-e1@1`: MAQ separa (MAQ [50, 89] en entregados; PER 0), PER separa de forma simétrica, AMB no separa, REF da 0. No es una predicción.
+- Borradores condicionados a E2 (no registrados): supuestos calibrados dentro de la muestra (capacidad limitante [3, 3]), modelos v4 que los citan (compuerta de SPEC-002 aprobada en una copia temporal) y `plan-e2` de 100 escenarios (`validar_plan` sin diagnósticos en la copia).
+- Limitaciones L1 y L2 registradas. Software sin cambios. Defectos: ninguno.
+
+Siguiente parada: autorización del investigador para las propuestas de revisión. No se ejecutó un plan nuevo ni se generaron predicciones.
