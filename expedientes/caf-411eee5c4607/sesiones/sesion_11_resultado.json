@@ -1,0 +1,273 @@
+{
+ "plan_ref": "plan-e2@1",
+ "escenarios": 100,
+ "registradas": 100,
+ "rechazadas": 0,
+ "diagnosticos": {},
+ "duracion_corridas_s": 243.4,
+ "duracion_total_s": 254.6,
+ "cpu_usuario_s": 251.1,
+ "memoria_maxima_mb": 193.6,
+ "disco_antes_mb": 7.07,
+ "disco_despues_mb": 8.08,
+ "contraste_e2": {
+  "hip-maq@2": {
+   "ref": "eval-plan-e2-fuente-e2-flujo-hip-maq@1",
+   "estado": "compatible",
+   "discriminante": false,
+   "nota": "Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin. Algún parámetro procede de un supuesto derivado de la misma fuente: la reproducción es dentro de la muestra."
+  },
+  "hip-per@2": {
+   "ref": "eval-plan-e2-fuente-e2-flujo-hip-per@1",
+   "estado": "compatible",
+   "discriminante": false,
+   "nota": "Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin. Algún parámetro procede de un supuesto derivado de la misma fuente: la reproducción es dentro de la muestra."
+  }
+ },
+ "envolventes_registradas": [
+  "env-plan-e2-hip-maq-ref-entregados_total@1",
+  "env-plan-e2-hip-maq-ref-pendientes_final@1",
+  "env-plan-e2-hip-maq-ref-pendientes_maximo@1",
+  "env-plan-e2-hip-maq-maq-entregados_total@1",
+  "env-plan-e2-hip-maq-maq-pendientes_final@1",
+  "env-plan-e2-hip-maq-maq-pendientes_maximo@1",
+  "env-plan-e2-hip-maq-per-entregados_total@1",
+  "env-plan-e2-hip-maq-per-pendientes_final@1",
+  "env-plan-e2-hip-maq-per-pendientes_maximo@1",
+  "env-plan-e2-hip-maq-amb-entregados_total@1",
+  "env-plan-e2-hip-maq-amb-pendientes_final@1",
+  "env-plan-e2-hip-maq-amb-pendientes_maximo@1",
+  "env-plan-e2-hip-per-ref-entregados_total@1",
+  "env-plan-e2-hip-per-ref-pendientes_final@1",
+  "env-plan-e2-hip-per-ref-pendientes_maximo@1",
+  "env-plan-e2-hip-per-maq-entregados_total@1",
+  "env-plan-e2-hip-per-maq-pendientes_final@1",
+  "env-plan-e2-hip-per-maq-pendientes_maximo@1",
+  "env-plan-e2-hip-per-per-entregados_total@1",
+  "env-plan-e2-hip-per-per-pendientes_final@1",
+  "env-plan-e2-hip-per-per-pendientes_maximo@1",
+  "env-plan-e2-hip-per-amb-entregados_total@1",
+  "env-plan-e2-hip-per-amb-pendientes_final@1",
+  "env-plan-e2-hip-per-amb-pendientes_maximo@1"
+ ],
+ "omitidas": [],
+ "tabla": [
+  {
+   "intervencion": "REF",
+   "metrica": "entregados_total",
+   "costo": 0,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-ref-entregados_total@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-ref-entregados_total@1"
+    }
+   },
+   "separadas": false
+  },
+  {
+   "intervencion": "REF",
+   "metrica": "pendientes_final",
+   "costo": 0,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-ref-pendientes_final@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-ref-pendientes_final@1"
+    }
+   },
+   "separadas": false
+  },
+  {
+   "intervencion": "REF",
+   "metrica": "pendientes_maximo",
+   "costo": 0,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-ref-pendientes_maximo@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-ref-pendientes_maximo@1"
+    }
+   },
+   "separadas": false
+  },
+  {
+   "intervencion": "MAQ",
+   "metrica": "entregados_total",
+   "costo": 3,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 50.0,
+     "maximo": 89.0,
+     "cifra_ref": "env-plan-e2-hip-maq-maq-entregados_total@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-maq-entregados_total@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "MAQ",
+   "metrica": "pendientes_final",
+   "costo": 3,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": -89.0,
+     "maximo": -50.0,
+     "cifra_ref": "env-plan-e2-hip-maq-maq-pendientes_final@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-maq-pendientes_final@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "MAQ",
+   "metrica": "pendientes_maximo",
+   "costo": 3,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": -82.0,
+     "maximo": -40.0,
+     "cifra_ref": "env-plan-e2-hip-maq-maq-pendientes_maximo@1"
+    },
+    "hip-per@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-per-maq-pendientes_maximo@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "PER",
+   "metrica": "entregados_total",
+   "costo": 1,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-per-entregados_total@1"
+    },
+    "hip-per@2": {
+     "minimo": 50.0,
+     "maximo": 89.0,
+     "cifra_ref": "env-plan-e2-hip-per-per-entregados_total@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "PER",
+   "metrica": "pendientes_final",
+   "costo": 1,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-per-pendientes_final@1"
+    },
+    "hip-per@2": {
+     "minimo": -89.0,
+     "maximo": -50.0,
+     "cifra_ref": "env-plan-e2-hip-per-per-pendientes_final@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "PER",
+   "metrica": "pendientes_maximo",
+   "costo": 1,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 0.0,
+     "maximo": 0.0,
+     "cifra_ref": "env-plan-e2-hip-maq-per-pendientes_maximo@1"
+    },
+    "hip-per@2": {
+     "minimo": -82.0,
+     "maximo": -40.0,
+     "cifra_ref": "env-plan-e2-hip-per-per-pendientes_maximo@1"
+    }
+   },
+   "separadas": true
+  },
+  {
+   "intervencion": "AMB",
+   "metrica": "entregados_total",
+   "costo": 4,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": 76.0,
+     "maximo": 89.0,
+     "cifra_ref": "env-plan-e2-hip-maq-amb-entregados_total@1"
+    },
+    "hip-per@2": {
+     "minimo": 76.0,
+     "maximo": 89.0,
+     "cifra_ref": "env-plan-e2-hip-per-amb-entregados_total@1"
+    }
+   },
+   "separadas": false
+  },
+  {
+   "intervencion": "AMB",
+   "metrica": "pendientes_final",
+   "costo": 4,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": -89.0,
+     "maximo": -76.0,
+     "cifra_ref": "env-plan-e2-hip-maq-amb-pendientes_final@1"
+    },
+    "hip-per@2": {
+     "minimo": -89.0,
+     "maximo": -76.0,
+     "cifra_ref": "env-plan-e2-hip-per-amb-pendientes_final@1"
+    }
+   },
+   "separadas": false
+  },
+  {
+   "intervencion": "AMB",
+   "metrica": "pendientes_maximo",
+   "costo": 4,
+   "envolventes": {
+    "hip-maq@2": {
+     "minimo": -82.0,
+     "maximo": -74.0,
+     "cifra_ref": "env-plan-e2-hip-maq-amb-pendientes_maximo@1"
+    },
+    "hip-per@2": {
+     "minimo": -82.0,
+     "maximo": -74.0,
+     "cifra_ref": "env-plan-e2-hip-per-amb-pendientes_maximo@1"
+    }
+   },
+   "separadas": false
+  }
+ ],
+ "revision": 860
+}

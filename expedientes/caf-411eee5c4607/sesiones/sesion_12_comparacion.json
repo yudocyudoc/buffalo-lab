@@ -1,0 +1,566 @@
+[
+ {
+  "intervencion": "REF",
+  "metrica": "entregados_total",
+  "costo": 0,
+  "separadas": false,
+  "brecha": 0.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "REF",
+  "metrica": "pendientes_final",
+  "costo": 0,
+  "separadas": false,
+  "brecha": 0.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "REF",
+  "metrica": "pendientes_maximo",
+  "costo": 0,
+  "separadas": false,
+  "brecha": 0.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "MAQ",
+  "metrica": "entregados_total",
+  "costo": 3,
+  "separadas": true,
+  "brecha": 50.0,
+  "envolventes": {
+   "hip-maq@2": [
+    50.0,
+    89.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 39.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     50.0,
+     51.0
+    ],
+    "2": [
+     76.0,
+     89.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "MAQ",
+  "metrica": "pendientes_final",
+  "costo": 3,
+  "separadas": true,
+  "brecha": 50.0,
+  "envolventes": {
+   "hip-maq@2": [
+    -89.0,
+    -50.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 39.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     -51.0,
+     -50.0
+    ],
+    "2": [
+     -89.0,
+     -76.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "MAQ",
+  "metrica": "pendientes_maximo",
+  "costo": 3,
+  "separadas": true,
+  "brecha": 40.0,
+  "envolventes": {
+   "hip-maq@2": [
+    -82.0,
+    -40.0
+   ],
+   "hip-per@2": [
+    0.0,
+    0.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 42.0,
+   "hip-per@2": 0.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     -43.0,
+     -40.0
+    ],
+    "2": [
+     -82.0,
+     -74.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 8.0,
+   "hip-per@2": 0.0
+  }
+ },
+ {
+  "intervencion": "PER",
+  "metrica": "entregados_total",
+  "costo": 1,
+  "separadas": true,
+  "brecha": 50.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    50.0,
+    89.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 39.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     50.0,
+     51.0
+    ],
+    "2": [
+     76.0,
+     89.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 13.0
+  }
+ },
+ {
+  "intervencion": "PER",
+  "metrica": "pendientes_final",
+  "costo": 1,
+  "separadas": true,
+  "brecha": 50.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    -89.0,
+    -50.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 39.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     -51.0,
+     -50.0
+    ],
+    "2": [
+     -89.0,
+     -76.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 13.0
+  }
+ },
+ {
+  "intervencion": "PER",
+  "metrica": "pendientes_maximo",
+  "costo": 1,
+  "separadas": true,
+  "brecha": 40.0,
+  "envolventes": {
+   "hip-maq@2": [
+    0.0,
+    0.0
+   ],
+   "hip-per@2": [
+    -82.0,
+    -40.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 42.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     0.0,
+     0.0
+    ],
+    "2": [
+     0.0,
+     0.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     -43.0,
+     -40.0
+    ],
+    "2": [
+     -82.0,
+     -74.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 0.0,
+   "hip-per@2": 8.0
+  }
+ },
+ {
+  "intervencion": "AMB",
+  "metrica": "entregados_total",
+  "costo": 4,
+  "separadas": false,
+  "brecha": -13.0,
+  "envolventes": {
+   "hip-maq@2": [
+    76.0,
+    89.0
+   ],
+   "hip-per@2": [
+    76.0,
+    89.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 13.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     76.0,
+     89.0
+    ],
+    "2": [
+     76.0,
+     89.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     76.0,
+     89.0
+    ],
+    "2": [
+     76.0,
+     89.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 13.0
+  }
+ },
+ {
+  "intervencion": "AMB",
+  "metrica": "pendientes_final",
+  "costo": 4,
+  "separadas": false,
+  "brecha": -13.0,
+  "envolventes": {
+   "hip-maq@2": [
+    -89.0,
+    -76.0
+   ],
+   "hip-per@2": [
+    -89.0,
+    -76.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 13.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     -89.0,
+     -76.0
+    ],
+    "2": [
+     -89.0,
+     -76.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     -89.0,
+     -76.0
+    ],
+    "2": [
+     -89.0,
+     -76.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 13.0,
+   "hip-per@2": 13.0
+  }
+ },
+ {
+  "intervencion": "AMB",
+  "metrica": "pendientes_maximo",
+  "costo": 4,
+  "separadas": false,
+  "brecha": -8.0,
+  "envolventes": {
+   "hip-maq@2": [
+    -82.0,
+    -74.0
+   ],
+   "hip-per@2": [
+    -82.0,
+    -74.0
+   ]
+  },
+  "amplitud": {
+   "hip-maq@2": 8.0,
+   "hip-per@2": 8.0
+  },
+  "por_holgura": {
+   "hip-maq@2": {
+    "1": [
+     -82.0,
+     -74.0
+    ],
+    "2": [
+     -82.0,
+     -74.0
+    ]
+   },
+   "hip-per@2": {
+    "1": [
+     -82.0,
+     -74.0
+    ],
+    "2": [
+     -82.0,
+     -74.0
+    ]
+   }
+  },
+  "amplitud_por_perfiles_con_holgura_fija": {
+   "hip-maq@2": 8.0,
+   "hip-per@2": 8.0
+  }
+ }
+]

@@ -18,6 +18,7 @@ Sin defectos registrados.
 | # | Fecha | Paso | Limitación | Cómo se atendió |
 | --- | --- | --- | --- | --- |
 | L1 | 2026-12-07 | Contraste de E2 | SPEC-006 R04 registra el estado de cada hipótesis y la desviación del mejor conjunto de parámetros, pero no el conjunto completo de combinaciones compatibles. | Se calculó en `sesiones/sesion_08_e2.py` con el mismo criterio de R04 (`_desviacion`, tolerancia 0) y se guardó en `sesion_08_resultado.json`; no está en el expediente |
+| L3 | 2026-12-07 | Envolventes de plan-e2 | La envolvente de SPEC-006 es el intervalo [mínimo, máximo] de las corridas. Con dos clases de holgura, la hipótesis que responde a la intervención produce dos grupos estrechos (por ejemplo, [50, 51] y [76, 89] en Δentregados_total), y el intervalo [50, 89] incluye un hueco (52 a 75) que ninguna combinación explorada produce. Con intervalos cerrados (SPEC-005 R13), un delta en el hueco contaría como «compatible» aunque no lo reproduzca ninguna combinación explorada. | Se documenta en la comparación de la sesión 12 y en la recomendación; no se modifica el software |
 | L2 | 2026-12-07 | Contraste de E2 | Las envolventes de SPEC-006 deben cubrir el plan completo (R07), así que no pueden restringirse al subconjunto compatible de `plan-e1@1`. Restringirlas exige un plan nuevo con supuestos calibrados, que cuenta como calibración dentro de la muestra. | Se propone `plan-e2` (borrador) sin modificar el software |
 
 ## Incidencias del entorno (no son defectos del laboratorio)

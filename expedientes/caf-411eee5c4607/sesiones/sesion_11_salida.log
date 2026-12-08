@@ -1,0 +1,36 @@
+Batería: pasa
+Plan: registrado ['plan-e2@1'] []
+Corridas: 100/100; rechazadas 0; 243 s
+Contraste: registrado []
+  eval-plan-e2-fuente-e2-flujo-hip-maq@1: hip-maq@2 compatible discriminante=False
+    nota: Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin. Algún parámetro procede de un supuesto derivado de la misma fuente: la reproducción es dentro de la muestra.
+  eval-plan-e2-fuente-e2-flujo-hip-per@1: hip-per@2 compatible discriminante=False
+    nota: Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin. Algún parámetro procede de un supuesto derivado de la misma fuente: la reproducción es dentro de la muestra.
+Envolventes: registrado | omitidas: []
+{
+ "plan_ref": "plan-e2@1",
+ "escenarios": 100,
+ "registradas": 100,
+ "rechazadas": 0,
+ "diagnosticos": {},
+ "duracion_corridas_s": 243.4,
+ "duracion_total_s": 254.6,
+ "cpu_usuario_s": 251.1,
+ "memoria_maxima_mb": 193.6,
+ "disco_antes_mb": 7.07,
+ "disco_despues_mb": 8.08,
+ "omitidas": [],
+ "revision": 860
+}
+  REF (costo 0) entregados_total: hip-maq@2 [0, 0]; hip-per@2 [0, 0] | separadas=False
+  REF (costo 0) pendientes_final: hip-maq@2 [0, 0]; hip-per@2 [0, 0] | separadas=False
+  REF (costo 0) pendientes_maximo: hip-maq@2 [0, 0]; hip-per@2 [0, 0] | separadas=False
+  MAQ (costo 3) entregados_total: hip-maq@2 [50, 89]; hip-per@2 [0, 0] | separadas=True
+  MAQ (costo 3) pendientes_final: hip-maq@2 [-89, -50]; hip-per@2 [0, 0] | separadas=True
+  MAQ (costo 3) pendientes_maximo: hip-maq@2 [-82, -40]; hip-per@2 [0, 0] | separadas=True
+  PER (costo 1) entregados_total: hip-maq@2 [0, 0]; hip-per@2 [50, 89] | separadas=True
+  PER (costo 1) pendientes_final: hip-maq@2 [0, 0]; hip-per@2 [-89, -50] | separadas=True
+  PER (costo 1) pendientes_maximo: hip-maq@2 [0, 0]; hip-per@2 [-82, -40] | separadas=True
+  AMB (costo 4) entregados_total: hip-maq@2 [76, 89]; hip-per@2 [76, 89] | separadas=False
+  AMB (costo 4) pendientes_final: hip-maq@2 [-89, -76]; hip-per@2 [-89, -76] | separadas=False
+  AMB (costo 4) pendientes_maximo: hip-maq@2 [-82, -74]; hip-per@2 [-82, -74] | separadas=False

@@ -110,3 +110,20 @@ Siguiente parada: confirmación del investigador (análisis, supuestos y modelos
 - Sin diagnósticos ni rechazos. Software sin cambios.
 
 Siguiente parada: autorización del investigador para registrar y ejecutar `plan-e2`.
+
+## Sesión 11 · plan-e2 (revisión 757 → 860)
+
+- Autorización explícita del investigador (23:28) para registrar `plan-e2` (borrador del commit cb5ef2d) y ejecutar sus 100 corridas.
+- `plan-e2@1` registrado por la función LLM. Corridas: 100/100; 0 rechazadas; sin diagnósticos; 243 s (2,4 s por corrida, coherente con O1); CPU 251 s; memoria máxima 194 MB; expediente de 7,1 a 8,1 MB.
+- Contraste de E2 sobre `plan-e2@1`: compatible en ambas, `discriminante: false`; la nota declara automáticamente «reproducción dentro de la muestra» (los supuestos de capacidad derivan de E2). No es validación independiente.
+- Envolventes de SPEC-006 registradas (2 hipótesis × 4 intervenciones × 3 métricas); ninguna omitida. Tabla de discriminabilidad derivada.
+
+## Sesión 12 · Comparación de intervenciones y métricas (solo lectura)
+
+- REF y AMB no separan; MAQ y PER separan de forma simétrica (brecha 50 en entregados_total y pendientes_final; 40 en pendientes_maximo).
+- Δentregados_total = −Δpendientes_final en las 80 corridas de predicción: ambas métricas aportan la misma información.
+- La amplitud la domina la holgura: con holgura 1, [50, 51]; con holgura 2, [76, 89] (entregados_total, hipótesis que responde). Sensibilidad a los perfiles con holgura fija: ≤ 13 (entregados) y ≤ 8 (pendientes_maximo). La hipótesis que no responde predice exactamente 0, sin depender de holgura ni perfiles.
+- Limitación L3 registrada (hueco dentro de la envolvente).
+- Recomendación presentada al investigador (no registrada): intervención PER y métrica entregados_total. Sin predicciones definitivas, sin solicitud.json y sin pedir E4. Software sin cambios.
+
+Siguiente parada: decisión del investigador sobre la intervención y la métrica.
