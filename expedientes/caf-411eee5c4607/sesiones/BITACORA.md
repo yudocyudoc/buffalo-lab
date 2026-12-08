@@ -184,10 +184,22 @@ Siguiente parada: decisión del investigador sobre la disposición de las hipót
 ## Sesión 18 · Disposición tras E4, propuesta P2, L5 y desviación D1 (revisión 871 → 874)
 
 - Autorización explícita del investigador (8 de diciembre de 2026, 00:32) de P1 a P5, con registro de la desviación metodológica y preparación de la afirmación final.
-- P1: `hip-per@3` (investigador) con disposición suspendida, admitida. Una versión idéntica de `hip-maq` se rechazó en la entrada (`SPEC001-SIN-CAMBIO`): `hip-maq@2` ya es activa y la confirmó el investigador. Su disposición activa tras E4 queda en `dec-disposicion-e4@1` (investigador, clase otra), que cita las evaluaciones de E4, conserva las originales y declara la preferencia por MAQ condicionada al espacio de hipótesis. El primer intento dejó usada su clave de idempotencia; el reintento usó otra.
+- P1: `hip-per@3` (investigador) con disposición suspendida, admitida. Una versión idéntica de `hip-maq` se rechazó en la entrada (`SPEC001-SIN-CAMBIO`): `hip-maq@2` ya es activa y la confirmó el investigador. Su disposición activa tras E4 queda en `dec-disposicion-e4@1` (investigador, clase otra), que cita las evaluaciones de E4, conserva las originales y declara la preferencia por MAQ condicionada al espacio de hipótesis. Incidencias de compuerta, ambas comportamiento previsto: (1) `SPEC001-SIN-CAMBIO` rechazó en la entrada el lote con la versión idéntica de `hip-maq` (el lote completo, sin registrar nada); (2) al reintentar solo con `hip-per` y la misma clave, `SPEC001-IDEMPOTENCIA` («clave ya usada con otro contenido») lo rechazó porque la clave quedó ligada al contenido del primer intento; el reintento usó la clave `sesion-18-disposicion-per`.
 - P2: `sup-capacidad-efectiva-referencia@1` (función LLM, pendiente), capacidad efectiva 3 pedidos/minuto, sin atribuirla a un recurso; base: balance discreto de E2 y E4, no las simulaciones de la sesión 17b.
 - P3: L5 en `REGISTRO_DE_DEFECTOS.md` y en la justificación de la decisión. P4: holgura sin cambios. P5: modelos sin cambios.
 - Desviación D1 registrada en `REGISTRO_DE_DEFECTOS.md`: simulaciones de la sesión 17b fuera del procedimiento formal; se conservan sin admisión del ejecutor ni procedencia retroactiva.
 - Borrador de la afirmación final en `propuestas/afirmacion_final_borrador.md`; no está registrado. Software sin cambios.
 
 Siguiente parada: confirmación del investigador de P2 y de la afirmación final; después, informe SPEC-007.
+
+## Sesión 19 · P2 confirmada, afirmación final e informe SPEC-007 (revisión 874 → 878)
+
+- Autorización explícita del investigador (8 de diciembre de 2026, 00:53): confirmar P2, mantener los modelos sin versiones nuevas, aprobar la afirmación final con cinco precisiones, registrarla y confirmarla, y generar el informe sin editar su salida.
+- Precisiones aplicadas antes de registrar: (1) razonamiento algebraico posterior a E4 sobre la respuesta positiva bajo PER para ambas clases de holgura, sin cifras ni corridas; (2) recorrido del corte A completado, pendiente de la evaluación privada, sin anticipar el dictamen; (3) citas a `plan-e1@1` y `plan-e2@1`; (4) estados de L1 y L2 actualizados; (5) incidencias `SPEC001-SIN-CAMBIO` y `SPEC001-IDEMPOTENCIA` detalladas en la sesión 18.
+- `sup-capacidad-efectiva-referencia@1` → `@2` (investigador), admitido; soporte EVIDENCED, alcance, incertidumbre y procedencia idénticos.
+- `afirmacion-final-caf-411eee5c4607@1` (función LLM, pendiente) → `@2` (investigador, respalda, revisor investigador), admitida.
+- Informe: `fuente-informe-r877-comentado@1` (motor/informe, admitido), artefacto SHA-256 e264ea012cd24574af9fd01db046f771029432703840e49996726080f7b8a1d4 (143 líneas, 35 116 bytes). Dos generaciones previas en la revisión 877 y una posterior al registro, idénticas byte a byte al artefacto; `informe.verificar` sin diagnósticos. Aviso C11 esperado: el informe cita `hip-per@2`, que tiene una versión posterior (R07 exige citar la anterior). Copia en `informe_final.md`.
+- Revisión del informe: defectos 1 (rótulo de la sección 4) y 2 (formato) registrados en `REGISTRO_DE_DEFECTOS.md`; la salida no se editó.
+- No se consultó el evaluador privado ni el mundo reservado. Software sin cambios.
+
+Investigación cerrada a la espera de la evaluación privada del custodio.
