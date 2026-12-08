@@ -125,6 +125,8 @@ def _c5(registro, vista, cifra, clave) -> list:
     serie = resultados["salidas"][variable["nombre"]]
     if c.get("estadistico") != "final" or len(serie) != MINUTOS + 1:
         errores.append(diag("C5", clave, "el estadístico debe ser 'final' sobre una variable de estado"))
+    elif "valor" not in c:
+        errores.append(diag("C5", clave, "una cifra simulada debe tener valor"))
     elif c["valor"] != serie[-1]:
         errores.append(diag("C5", clave, f"valor {c['valor']}, la corrida da {serie[-1]}"))
     if c["escenario"] != corrida["contenido"]["escenario"]:

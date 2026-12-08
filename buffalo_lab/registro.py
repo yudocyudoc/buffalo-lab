@@ -16,7 +16,7 @@ from typing import Callable
 
 from .validacion import clave_de, referencias_declaradas, validar, valores_en
 
-VERSION_ESQUEMA = "0.1.0"
+VERSION_ESQUEMA = "0.2.0"
 FORMATO_EXPORTACION = "buffalo-lab/exportacion"
 VERSION_FORMATO = "0.1"
 HASH_INICIAL = hashlib.sha256(b"").hexdigest()

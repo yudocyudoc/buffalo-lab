@@ -1,4 +1,4 @@
-"""Validación estructural del expediente: esquema v0.1.0 y contratos C1 a C3 y C12 a C15.
+"""Validación estructural del expediente: esquema v0.2.0 y contratos C1 a C3 y C12 a C15.
 
 Cada diagnóstico es (código, lugar, mensaje).
 """

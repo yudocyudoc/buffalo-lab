@@ -1,4 +1,6 @@
-# Esquema del expediente, versión 0.1.0
+# Esquema del expediente, versión 0.2.0
+
+**Cambios 0.2.0 (aditivos, aprobados en SPEC-005 y SPEC-006):** una `cifra` puede omitir `valor` cuando `atributos.incertidumbre.forma = intervalo`, para no inventar un valor central en envolventes y predicciones de intervalo; una `decision` puede llevar un `artefacto` opcional, con la definición común de artefacto, para que el plan de exploración de SPEC-006 se identifique por un campo estructurado y no por el texto. Todo documento válido en 0.1.0 lo es en 0.2.0 salvo por el valor de `version_esquema`.
 
 Borrador para revisión. Implementa las decisiones del documento *Buffalo-MX — Arquitectura de investigación* que afectan a la estructura del expediente. No define almacenamiento, runtime ni cálculo del ATMS.
 
@@ -36,7 +38,7 @@ Las variables y los observables no son elementos completos del expediente, para 
 
 **8. El sistema de observación es un elemento propio.** Relaciona un fenómeno con un observable. Su operador puede ser formal (`y_t = H(x_t) + e_t`, con la expresión escrita) o cualitativo (con su descripción), y siempre lista al menos una limitación.
 
-**9. Las cifras son trazables.** Toda cifra declara valor, unidad, escenario y periodo, y se refiere a exactamente una de tres cosas: una variable de un modelo, un observable de una fuente o un fenómeno. Si es simulada, se refiere a una variable y su procedencia nombra la corrida, que debe haber usado ese mismo modelo.
+**9. Las cifras son trazables.** Toda cifra declara unidad, escenario y periodo, y un valor salvo cuando su incertidumbre es un intervalo (0.2.0), y se refiere a exactamente una de tres cosas: una variable de un modelo, un observable de una fuente o un fenómeno. Si es simulada, se refiere a una variable y su procedencia nombra la corrida, que debe haber usado ese mismo modelo.
 
 **10. El estado de una hipótesis tiene tres dimensiones con responsables distintos.**
 
@@ -84,7 +86,7 @@ El soporte lógico de una hipótesis no es lo mismo que `atributos.soporte`: est
 | `experimento` | Ámbito, intervención, hipótesis que pretende separar, criterios de valor de información; revisión ética si es de campo |
 | `prediccion` | Experimento, hipótesis, enunciado, si está sellada |
 | `resultado` | Experimento y descripción; cifras, fuentes, si fue inesperado |
-| `decision` | Clase (avance, regreso, abstención, intervención, cambio de motor, descarte), enunciado y justificación; un regreso declara de qué nivel a qué nivel y qué afecta |
+| `decision` | Clase (avance, regreso, abstención, intervención, cambio de motor, descarte), enunciado y justificación; un regreso declara de qué nivel a qué nivel y qué afecta; opcionalmente, un artefacto estructurado (0.2.0) |
 
 ## Qué valida el esquema y qué no
 
