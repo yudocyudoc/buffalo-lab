@@ -571,10 +571,19 @@ def contrastar_e4(registro) -> dict:
 # Contrato y compuerta dentro del registro [R01, R10, R16]
 # --------------------------------------------------------------------------
 
+TITULOS_ENTREGA = ("SPEC-005-CONTRATO-PUBLICO.md", "E0_compromiso.json", "E1_pos.csv", "E2_flujo.csv", "E4_resultado.json",
+                   "E4_experimento.csv", "respuesta no_disponible")
+
+
 def _dice_ser_entrega(el: dict) -> bool:
+    """[R01] Una fuente se presenta como entrega del custodio por su identificador, por el nombre de un
+    archivo de entrega o por la marca de hash del importador. Mencionar el caso no basta: los documentos
+    derivados del expediente, como el informe de SPEC-007, pueden nombrarlo sin ser entregas."""
     if el["tipo"] != "fuente":
         return False
-    return el["id"].startswith(PREFIJOS_ENTREGA) or CASE_ID in el["contenido"].get("cobertura", "")
+    c = el["contenido"]
+    return (el["id"].startswith(PREFIJOS_ENTREGA) or c.get("titulo") in TITULOS_ENTREGA
+            or COBERTURA_HASH in c.get("cobertura", ""))
 
 
 def contrato_spec005(registro, lote: list, actor: dict) -> list:

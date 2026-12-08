@@ -2,11 +2,18 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Borrador |
-| Versión | 0.1 |
+| Estado | Aprobada |
+| Versión | 0.1.1 |
 | Depende de | SPEC-001 (registro, consultas por revisión, limitaciones), SPEC-005 (R06 y R14), SPEC-006 (evaluaciones y envolventes) |
 | Corte vertical A | Paso 7 |
 | Principios de arquitectura | 2 (el LLM propone; el software garantiza), 4 (garantías distintas), 5 (abstenerse es válido) |
+
+**Precisiones de la aprobación (0.1.1):**
+
+1. La lista de expresiones prohibidas (R06) es una protección complementaria, no una garantía semántica. Las afirmaciones verificadas proceden de plantillas deterministas aplicadas a campos del expediente (R03).
+2. El comentario (R04) es un elemento `afirmacion` registrado y versionado antes del informe: conserva el autor de su primera versión, cita en `derivado_de` y en cada párrafo, y su confirmación es la revisión del respaldo por una persona (estado `respalda` o `respalda_parcialmente`, con revisor). El informe muestra quién lo propuso y quién lo confirmó. Una confirmación humana no equivale a una validación computacional, y el informe lo dice.
+3. El informe es una `fuente` derivada (`procedencia.tipo = derivado`, soporte `NO_APLICA`, identificador `fuente-informe-…`, cobertura "informe derivado del expediente…; no es una entrega del custodio"), distinta de las entregas del custodio. SPEC-005 R01 identifica una entrega por su identificador, por el nombre de un archivo de entrega o por la marca de hash del importador; mencionar el caso no basta, de modo que un documento derivado puede nombrarlo.
+4. Formato Markdown.
 
 ## 1. Propósito
 
@@ -69,4 +76,4 @@ Con un expediente fabricado para desarrollo; ningún dato del mundo.
 
 ## 7. Preguntas abiertas
 
-1. **Formato del informe.** Esta versión propone Markdown, porque se cita línea por línea y se compara byte a byte. Otro formato no cambia los requisitos.
+1. **Formato del informe.** Resuelta: Markdown (precisión 4).

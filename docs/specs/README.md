@@ -22,6 +22,6 @@ Cada capacidad de Buffalo-MX se especifica antes de implementarse. Una especific
 | [SPEC-003](SPEC-003-corridas-y-cifras.md) | Corridas locales con PySD, modelo pareado y contrato C5 | 2, 4, 5 | Aprobada 0.3; implementación mínima en `buffalo_lab/ejecutor.py` |
 | [SPEC-002](SPEC-002-compuerta-de-modelos.md) | Compuerta mínima de modelos | 2 | Aprobada 0.1 (precisiones 0.1.2); implementación mínima en `buffalo_lab/compuerta_modelos.py` |
 | [SPEC-006](SPEC-006-discriminabilidad.md) | Discriminabilidad, envolventes y contraste de reproducción | 4, 5 | Aprobada 0.3; implementación mínima en `buffalo_lab/analisis.py` |
-| [SPEC-007](SPEC-007-explicacion-minima.md) | Explicación mínima de lo aprendido | 7 | Borrador 0.1 |
+| [SPEC-007](SPEC-007-explicacion-minima.md) | Explicación mínima de lo aprendido | 7 | Aprobada 0.1.1; implementación mínima en `buffalo_lab/informe.py` |
 
 SPEC-004 no se escribirá: su contenido quedó en SPEC-005, porque el custodio ya sella la solicitud.
