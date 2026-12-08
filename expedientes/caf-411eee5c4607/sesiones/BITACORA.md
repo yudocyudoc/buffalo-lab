@@ -180,3 +180,14 @@ Siguiente parada: el investigador entrega la solicitud al custodio; después, im
 - Disposición de las hipótesis sin cambios, a la espera del investigador. Software sin cambios.
 
 Siguiente parada: decisión del investigador sobre la disposición de las hipótesis y las propuestas de revisión.
+
+## Sesión 18 · Disposición tras E4, propuesta P2, L5 y desviación D1 (revisión 871 → 874)
+
+- Autorización explícita del investigador (8 de diciembre de 2026, 00:32) de P1 a P5, con registro de la desviación metodológica y preparación de la afirmación final.
+- P1: `hip-per@3` (investigador) con disposición suspendida, admitida. Una versión idéntica de `hip-maq` se rechazó en la entrada (`SPEC001-SIN-CAMBIO`): `hip-maq@2` ya es activa y la confirmó el investigador. Su disposición activa tras E4 queda en `dec-disposicion-e4@1` (investigador, clase otra), que cita las evaluaciones de E4, conserva las originales y declara la preferencia por MAQ condicionada al espacio de hipótesis. El primer intento dejó usada su clave de idempotencia; el reintento usó otra.
+- P2: `sup-capacidad-efectiva-referencia@1` (función LLM, pendiente), capacidad efectiva 3 pedidos/minuto, sin atribuirla a un recurso; base: balance discreto de E2 y E4, no las simulaciones de la sesión 17b.
+- P3: L5 en `REGISTRO_DE_DEFECTOS.md` y en la justificación de la decisión. P4: holgura sin cambios. P5: modelos sin cambios.
+- Desviación D1 registrada en `REGISTRO_DE_DEFECTOS.md`: simulaciones de la sesión 17b fuera del procedimiento formal; se conservan sin admisión del ejecutor ni procedencia retroactiva.
+- Borrador de la afirmación final en `propuestas/afirmacion_final_borrador.md`; no está registrado. Software sin cambios.
+
+Siguiente parada: confirmación del investigador de P2 y de la afirmación final; después, informe SPEC-007.
