@@ -125,7 +125,7 @@ class ImportacionSPEC005(unittest.TestCase):
         self.imp.importar_e0(CONTRATO, COMPROMISO_BYTES)
 
     def proponer(self, actor, elementos):
-        return self.reg.proponer(actor, self.reg.cabecera["id"], self.reg.revision, f"k{next(_claves)}", elementos)
+        return self.reg.proponer(actor, self.reg.cabecera["id"], self.reg.revision, f"m{next(_claves)}", elementos)
 
     def listo_para_e1(self):
         self.assertEqual(self.proponer(PERSONA, preparar(self.reg) + hipotesis())["resultado"], "registrado")
@@ -342,7 +342,7 @@ class SolicitudYContrasteSPEC005(unittest.TestCase):
                                                                   "justificacion": justificacion},
                {"procedencia": {"tipo": "derivado", "derivado_de": [fuente_ref]}, "incertidumbre": {"forma": "no_aplica"},
                 "soporte": {"estado": "NO_APLICA"}})
-        return x.reg.proponer(actor, x.reg.cabecera["id"], x.reg.revision, f"k{next(_claves)}", [d])
+        return x.reg.proponer(actor, x.reg.cabecera["id"], x.reg.revision, f"m{next(_claves)}", [d])
 
     def entregada(self, codigo="MAQ"):
         x = self.copia(codigo)
@@ -416,7 +416,7 @@ class SolicitudYContrasteSPEC005(unittest.TestCase):
             nueva = {k: c[k] for k in ("tipo", "motivo", "atributos", "contenido")}
             nueva["id"] = "env-otro-periodo"
             nueva["contenido"] = dict(nueva["contenido"], periodo={"inicio": 0, "fin": 30, "unidad_tiempo": "minuto"})
-            self.assertEqual(x.reg.proponer(analisis.ACTOR, x.reg.cabecera["id"], x.reg.revision, f"k{next(_claves)}", [nueva])["resultado"], "registrado")
+            self.assertEqual(x.reg.proponer(analisis.ACTOR, x.reg.cabecera["id"], x.reg.revision, f"m{next(_claves)}", [nueva])["resultado"], "registrado")
             p = x.reg.elemento("pred-hip-per@1")
             nuevo = {k: p[k] for k in ("id", "tipo", "motivo", "atributos", "contenido")}
             nuevo["contenido"] = dict(nuevo["contenido"], cifra_ref="env-otro-periodo@1")
