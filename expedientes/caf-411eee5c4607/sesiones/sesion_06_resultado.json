@@ -1,0 +1,21 @@
+{
+ "equivalencia_6_20": {
+  "pares_comparados": 100,
+  "pares_distintos": [],
+  "pares_sin_corridas": 0,
+  "variables_comparadas": [
+   "Entregados ref",
+   "Entregados int",
+   "Pendientes ref",
+   "Pendientes int",
+   "Delta entregados total",
+   "Delta pendientes final",
+   "Delta pendientes maximo"
+  ]
+ },
+ "evaluaciones_e1": [
+  "eval-plan-e1-fuente-e1-pos-hip-maq@1",
+  "eval-plan-e1-fuente-e1-pos-hip-per@1"
+ ],
+ "revision": 739
+}

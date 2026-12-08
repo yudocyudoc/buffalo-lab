@@ -1,0 +1,31 @@
+Batería: pasa
+Plan: registrado ['plan-e1@1'] []
+  50/700 corridas registradas; 0 rechazadas; 19 s
+  100/700 corridas registradas; 0 rechazadas; 43 s
+  150/700 corridas registradas; 0 rechazadas; 75 s
+  200/700 corridas registradas; 0 rechazadas; 112 s
+  250/700 corridas registradas; 0 rechazadas; 157 s
+  300/700 corridas registradas; 0 rechazadas; 207 s
+  350/700 corridas registradas; 0 rechazadas; 263 s
+  400/700 corridas registradas; 0 rechazadas; 323 s
+  450/700 corridas registradas; 0 rechazadas; 387 s
+  500/700 corridas registradas; 0 rechazadas; 458 s
+  550/700 corridas registradas; 0 rechazadas; 536 s
+  600/700 corridas registradas; 0 rechazadas; 621 s
+  650/700 corridas registradas; 0 rechazadas; 708 s
+  700/700 corridas registradas; 0 rechazadas; 805 s
+{
+ "plan_ref": "plan-e1@1",
+ "escenarios": 700,
+ "registradas": 700,
+ "rechazadas": 0,
+ "diagnosticos": {},
+ "duracion_corridas_s": 805.0,
+ "duracion_total_s": 808.2,
+ "cpu_usuario_s": 797.7,
+ "cpu_sistema_s": 1.1,
+ "memoria_maxima_mb": 189.2,
+ "disco_expediente_antes_mb": 0.4,
+ "disco_expediente_despues_mb": 6.92,
+ "revision": 737
+}

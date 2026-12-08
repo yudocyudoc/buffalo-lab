@@ -45,3 +45,21 @@ Siguiente parada: el investigador pide E1 al custodio. No se pidió E2 ni se for
 - Defectos del laboratorio: ninguno.
 
 Siguiente parada: revisión del plan por el investigador. No se pidió E2.
+
+## Sesión 5 · Plan de exploración (revisión 36 → 737)
+
+- Autorización explícita del investigador (22:25) para registrar el plan del commit 4e87c91 y ejecutar sus 700 corridas.
+- `plan-e1@1` registrado por la función LLM, sin diagnósticos; su justificación conserva que las capacidades positivas y enteras y el intervalo [1, 20] son supuestos de modelado.
+- Corridas: 700 de 700 registradas por motor/pysd; 0 rechazadas; sin diagnósticos. Duración de las corridas: 805 s (808 s en total); CPU de usuario 797,7 s; memoria máxima 189 MB; expediente de 0,4 MB a 6,9 MB. El ritmo bajó de unos 0,4 s por corrida al inicio a unos 2 s al final: cada registro valida un expediente que crece (observación de rendimiento, no defecto funcional). Detalle en `sesion_05_resultado.json`.
+- Ningún escenario se corrigió ni se excluyó.
+
+## Sesión 6 · Equivalencia, aporte de E1 y necesidad (revisión 737 → 739)
+
+- Equivalencia de capacidades 6 y 20: 100 pares de escenarios comparados (reproducción y predicción, ambos modelos, ambas holguras, cinco jornadas, cuatro intervenciones); 0 diferencias en entregados, pendientes y los tres deltas.
+- Aporte de E1 por SPEC-006 R03 (motor/analisis): «insuficiente» para `hip-maq@2` y `hip-per@2`, `discriminante: false`.
+- Necesidad de información `dec-necesidad-e2@1`, formulada por la función LLM y derivada de las dos evaluaciones: faltan observaciones del flujo de servicio y de la cola. Queda sin confirmar; la precondición de E2 no se cumple todavía (`SPEC005-ORDEN`: falta la confirmación de una persona).
+- Resultado estructural de las corridas: en el brazo de referencia, MAQ y PER producen trayectorias idénticas en 70 de 70 pares con la misma capacidad limitante, holgura y jornada. Es una consecuencia de la formulación: sin intervención, ambos modelos sirven al ritmo de su capacidad limitante. Por tanto, observaciones sin intervención (como E2) pueden acotar la capacidad limitante, pero no pueden distinguir MAQ de PER; la discriminación depende del experimento.
+- No se generaron envolventes.
+- Software sin cambios respecto de `c95babe`. Defectos del laboratorio: ninguno.
+
+Siguiente parada: el investigador decide si confirma la necesidad y pide E2. No se pidió E2.
