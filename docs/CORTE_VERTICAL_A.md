@@ -62,3 +62,7 @@ Sobre el ATMS hay una diferencia con el documento de arquitectura, que juzgaba e
 6. SPEC-007, explicación mínima.
 
 Las entregas E1 y E2 se piden durante la investigación, cuando estas capacidades estén listas, no durante su desarrollo.
+
+## Estado
+
+Implementación funcional completada el 7 de diciembre de 2026: ver [REGISTRO_CORTE_A.md](REGISTRO_CORTE_A.md). La primera investigación se conducirá con [PROCEDIMIENTO_INVESTIGACION_A.md](PROCEDIMIENTO_INVESTIGACION_A.md).

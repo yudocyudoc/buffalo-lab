@@ -275,7 +275,10 @@ class Recorrido:
         self.r["delta"] = self.reg.elemento("cifra-e4-delta@1")["contenido"]["valor"]
 
     def paso7(self):
-        """El investigador suspende la hipótesis contradicha y revisa el modelo de la compatible; se informa."""
+        """El investigador suspende la hipótesis contradicha, registra una versión nueva del modelo de la
+        compatible y se informa. La versión nueva solo cambia un campo declarativo (`rama`) y conserva
+        ecuaciones, supuestos y parámetros: demuestra versionado y readmisión por la compuerta de SPEC-002,
+        no una revisión matemática sustantiva del modelo."""
         V, contradicha, compatible = self.V, None, None
         for hip_ref, c in self.r["e4"].items():
             if c["estado"] == "contradicho":
@@ -288,7 +291,7 @@ class Recorrido:
         mod_id = {V["hip-maq"]: "mod-maq", V["hip-per"]: "mod-per"}[compatible]
         anterior = self.reg.elemento(V[mod_id])
         nuevo = self.modelo(mod_id, compatible, anterior["contenido"]["supuesto_refs"][:2], rama="poc")
-        self.r["modelo_revisado"] = self.proponer(PERSONA, [nuevo])[0]
+        self.r["modelo_versionado"] = self.proponer(PERSONA, [nuevo])[0]
         self.r["informe"] = informe.registrar(self.reg)
 
 
@@ -325,17 +328,20 @@ class CorteA(unittest.TestCase):
         self.assertEqual(r.r["e4"][hip[verdadera]]["estado"], "compatible")
         self.assertEqual(r.r["e4"][hip[rival]]["estado"], "contradicho")
         self.assertTrue(all(c["discriminante"] for c in r.r["e4"].values()))
-        # Paso 7: versiones anteriores disponibles e informe con cada afirmación citada.
+        # Paso 7: versiones anteriores disponibles, versionado y readmisión del modelo (no una revisión
+        # matemática) e informe con cada afirmación citada.
         self.assertEqual(reg.elemento(r.r["suspendida"])["contenido"]["disposicion"], "suspendida")
         self.assertEqual(reg.elemento(hip[rival])["contenido"]["disposicion"], "activa")  # la versión anterior sigue ahí
-        self.assertEqual(reg.admision(r.r["modelo_revisado"]), "admitido")
+        self.assertEqual(reg.admision(r.r["modelo_versionado"]), "admitido")
+        nuevo, viejo = reg.elemento(r.r["modelo_versionado"]), reg.historial(r.r["modelo_versionado"].split("@")[0])[0]
+        self.assertEqual({k for k in nuevo["contenido"] if nuevo["contenido"][k] != viejo["contenido"].get(k)}, {"rama"})
         texto = r.r["informe"]["texto"]
         self.assertEqual(reg.admision(r.r["informe"]["fuente_ref"]), "admitido")
         self.assertEqual([l[3:] for l in texto.splitlines() if l.startswith("## ")], list(informe.SECCIONES))
         self.assertEqual(informe.verificar(texto, reg.vista(), reg.revision), [])
         seccion7 = texto.split("## 7.")[1]
         self.assertIn(f"pasa a {r.r['suspendida']}", seccion7)
-        self.assertIn(f"pasa a {r.r['modelo_revisado']}", seccion7)
+        self.assertIn(f"pasa a {r.r['modelo_versionado']}", seccion7)
         # Garantías transversales.
         self.assertEqual(abrir(r.dir, self.certificado).revision, reg.revision)  # la cadena se verifica al abrir
         vista = reg.vista()

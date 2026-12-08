@@ -69,6 +69,11 @@ class _Redactor:
         self.lineas.append(t)
 
 
+def _plano(texto: str) -> str:
+    """Texto de un campo en una sola línea, para citarlo sin alterarlo."""
+    return " ".join(str(texto).split())
+
+
 def _seccion(r, titulo, contenido):
     r.texto(f"## {titulo}")
     r.texto()
@@ -135,6 +140,8 @@ def generar(registro, revision: int | None = None, comentario_ref: str | None = 
             fuentes = [b for b in c.get("base_refs", []) if (vista.por_clave.get(b) or {}).get("tipo") == "fuente"]
             r.afirmar(f"Evaluación empírica de {c['hipotesis_ref']}: {c['estado']}, discriminante "
                       f"{str(c.get('discriminante', False)).lower()}.", _ref(e), c["hipotesis_ref"], *fuentes)
+            if c.get("nota"):
+                r.afirmar(f"Nota metodológica de {_ref(e)}: {_plano(c['nota'])}", _ref(e))
             hechas = True
         evals_refs = {_ref(e) for e in evals}
         for d in _vigentes(vista, "decision"):
@@ -149,8 +156,12 @@ def generar(registro, revision: int | None = None, comentario_ref: str | None = 
             if c["autor"] == {"clase": "motor", "id": "analisis"} and inc.get("forma") == "intervalo":
                 r.afirmar(f"Envolvente {c['contenido']['escenario']} de {c['contenido']['variable']['variable_id']} "
                           f"en {c['contenido']['variable']['modelo_ref']}: [{inc['minimo']:g}, {inc['maximo']:g}].", _ref(c))
+                if inc.get("descripcion"):
+                    r.afirmar(f"Limitaciones de la envolvente {_ref(c)}: {_plano(inc['descripcion'])}", _ref(c))
         for x in _vigentes(vista, "experimento"):
             r.afirmar(f"Experimento {x['id']}: intervención {x['contenido']['intervencion']}.", _ref(x))
+            for nombre, crit in sorted(x["contenido"]["criterios"].items()):
+                r.afirmar(f"Criterio {nombre} de {_ref(x)}: {crit['nivel']}; {_plano(crit.get('nota', 'sin nota'))}", _ref(x))
         for p in _vigentes(vista, "prediccion"):
             refs = [_ref(p), p["contenido"]["hipotesis_ref"]] + ([p["contenido"]["cifra_ref"]] if p["contenido"].get("cifra_ref") else [])
             r.afirmar(f"Predicción de {p['contenido']['hipotesis_ref']} con la cifra {p['contenido'].get('cifra_ref', 'ninguna')}.", *refs)
@@ -170,6 +181,8 @@ def generar(registro, revision: int | None = None, comentario_ref: str | None = 
             c = e["contenido"]
             r.afirmar(f"Contraste de {c['hipotesis_ref']}: {c['estado']}, discriminante "
                       f"{str(c.get('discriminante', False)).lower()}.", _ref(e), *c.get("base_refs", []))
+            if c.get("nota"):
+                r.afirmar(f"Justificación del contraste {_ref(e)}: {_plano(c['nota'])}", _ref(e))
         if e4:
             r.texto(COBERTURA_MUNDO)
 

@@ -112,6 +112,25 @@ class CriteriosSPEC007(unittest.TestCase):
         self.assertEqual({d["codigo"] for d in informe.verificar(posterior, vista, n)}, {"SPEC007-CITA"})
         self.assertEqual(informe.verificar(texto, vista, n), [])
 
+    def test_G09_notas_limitaciones_y_justificacion(self):
+        """Precisión del cierre: el informe conserva notas metodológicas, limitaciones de las envolventes y
+        la justificación del contraste experimental, cada una con su cita."""
+        texto, _ = informe.generar(self.reg)
+        s4 = texto.split("## 4.")[1].split("## 5.")[0]
+        s5 = texto.split("## 5.")[1].split("## 6.")[0]
+        s6 = texto.split("## 6.")[1].split("## 7.")[0]
+        self.assertIn("Nota metodológica de", s4)
+        self.assertIn("no identifica el mecanismo", s4)
+        self.assertIn("solo corresponden a entradas", s4)
+        self.assertIn("Limitaciones de la envolvente", s5)
+        self.assertIn("no un intervalo de confianza", s5)
+        self.assertIn("si la jornada 6 presenta un perfil fuera de los explorados", s5)
+        self.assertIn("Criterio capacidad_discriminante de exp-01@", s5)
+        self.assertIn("Aprobación de la solicitud", s5)
+        self.assertIn("Justificación del contraste", s6)
+        self.assertIn("no demuestra por sí sola que el mecanismo sea falso", s6)
+        self.assertEqual(informe.verificar(texto, self.reg.vista(), self.reg.revision), [])
+
     # G04 [R05]
     def test_G04_limitacion_ficticio_visible(self):
         sup = el("sup-ficticio", "supuesto", {"enunciado": "Valor puesto para correr", "unidad": "pedidos/minuto", "valor": 1},
