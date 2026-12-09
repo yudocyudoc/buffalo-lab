@@ -3,19 +3,34 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Borrador para revisión |
-| Versión | 0.1 |
-| Depende de | SPEC-001 0.3.1 (registro, limitaciones, vistas por revisión), SPEC-003 0.3 (corridas y contexto de plan), SPEC-005 0.2 → 0.3 (entregas, predicciones selladas, R13), SPEC-006 0.3 → 0.4 (planes, reproducción, envolventes), SPEC-007 0.1.1 → 0.2 (informe), esquema del expediente 0.2.0 → 0.3.0 (cambios aditivos) |
+| Versión | 0.2 |
+| Depende de | SPEC-001 0.3.1 → 0.3.2, SPEC-003 0.3 → 0.3.1, SPEC-005 0.2 → 0.3, SPEC-006 0.3 → 0.4, SPEC-007 0.1.1 → 0.2, esquema del expediente 0.2.0 → 0.3.0. Todos los cambios son aditivos; los deltas están en [`docs/propuestas/deltas/`](../propuestas/deltas/) |
 | Corte vertical | Corrige los pasos 4, 6 y 7 del corte A; prepara el corte B (modelos parciales y dinámica, T2/T3) |
-| Principios de arquitectura | 4 (compatibilidad observacional no es validez), 5 (abstenerse es válido), 6 (rivales vivas hasta que la evidencia las separe) y los principios rectores del investigador del 8 de diciembre de 2026 (ver sección 1) |
-| Origen | Hallazgos de la investigación `caf-411eee5c4607` (L4, L5, L6, D1, defectos 3 y 4, corrección de L3) y auditorías independientes de Astra, fases 1 a 3 |
+| Principios de arquitectura | 4 (compatibilidad observacional no es validez), 5 (abstenerse es válido), 6 (rivales vivas hasta que la evidencia las separe) y los principios rectores del investigador del 8 de diciembre de 2026 (sección 1) |
+| Origen | Registro de defectos de la investigación `caf-411eee5c4607` (rama `investigacion-caf-411eee5c4607`, commit `d931a34`): L1–L6, D1, O1, O2, defectos 1–4. Auditorías independientes de Astra, fases 1 a 3 (C1–C6, contraejemplo de E4). Trazabilidad completa en [`T0_T1_TRAZABILIDAD.md`](../propuestas/T0_T1_TRAZABILIDAD.md) |
+
+**Cambios 0.1 → 0.2 (9 de diciembre de 2026).** Revisión con las tres decisiones ratificadas por el investigador, las correcciones de la sección 6 del documento de continuidad del 8 de diciembre y los cuatro cambios de redacción aceptados por el investigador el mismo día (nombre `valores_alcanzados`, testigos sin cambio de esquema, precedencia de E1 sobre E6 con G04/G04b, justificación matemática de las condiciones de G05 y G06). Las cifras de C1–C6 y G08 fueron verificadas por un revisor contra el paquete original de Astra (anexo, sección 3):
+
+1. *Testigos (decisión D-1, ratificada).* El rol `testigo` lo asigna el compromiso a un modelo existente; no es una propiedad del modelo ni una clase nueva, ni una hipótesis rival ficticia. Se especifica qué declara cada testigo y se distinguen rivales compatibles de testigos compatibles (R01, R10). El esquema ya admite un modelo sin `hipotesis_refs`; la restricción está en SPEC-006 R01, que se adapta para planes de diagnóstico (delta de SPEC-006).
+2. *Condiciones informativas (D-2, ratificada).* Se separan declaración, justificación matemática y comprobación de cumplimiento (R11, R11a). El vocabulario de T0/T1 es mínimo, no un límite arquitectónico. G05 y G06 usan condiciones distintas con alcances distintos.
+3. *Costo (D-3, ratificada).* Presupuesto operativo provisional de 600 s para G02; no es criterio de validez y agotarlo no descarta modelos (R19).
+4. *Soporte y envolvente.* Cuatro nociones separadas: valores alcanzados por el plan, realización compatible en el contexto observado, exclusión de puntos explorados y exclusión exhaustiva. E3 puede favorecer una predicción; nunca identifica un mecanismo por sí sola (R07, R14).
+5. *Cobertura de realizaciones.* Independiente de la cobertura de filas. El dominio declara si es finito y exhaustivo o una muestra. «Sin supervivientes» en búsqueda incompleta no es dominio vacío. Se separa «ninguna rival compatible» de «ninguna realización compatible» (R08, R09). La contradicción conjunta se certifica con vectores y residuos, sin exigir una fila imposible para todos.
+6. *Dependencias entre evaluaciones.* Tabla de qué se calcula aunque falle otra evaluación y qué uso científico queda autorizado (R04a). Un fallo de huella externa no impide el diagnóstico matemático; impide presentar el dato como empírico autenticado.
+7. *E5 estructurado.* El alcance de la conclusión (`preferencia_condicionada`, `identificada_frente_a_testigos`) es un campo, no solo una nota (R10, R11).
+8. *Temporalidad.* Momentos separados de predicción, compromiso, regla adjudicadora y diagnóstico; el orden del registro no acredita desconocimiento previo (R15a).
+9. *Estados y precedencia.* Se resuelve K03 frente a R08/R13; máscara explícitamente parcial; contradicción demostrada en un subconjunto; precedencia de estados y de fallos operativos (R04, R13).
+10. *Linaje.* Ruta transitiva versionada por fuente; advertencia de posible reutilización, sin afirmar dependencia estadística (R17).
+11. *Nombre del campo de soporte.* `incertidumbre.soporte` (0.1) chocaba con el `soporte` del esquema (estado lógico ATMS). Pasa a `incertidumbre.valores_alcanzados`.
+12. *Identificadores de regresión.* Las regresiones de historia pasan de H01–H03 a **HX01–HX03** para no confundirlas con los hallazgos H01–H12 de Astra, que se citan como `AST-H01`… Se añaden K08–K16.
 
 ## 1. Propósito
 
 En el corte A, una sola marca (`compatible` / `contradicho` / `discriminante`) mezcló preguntas distintas: si la entrega es íntegra, si es físicamente coherente, si el número observado cayó en el intervalo sellado, si los modelos reproducen lo observado, si la evidencia identifica la explicación, si favorece a una rival y si la conclusión se aplica fuera de la jornada observada. Esta especificación separa esas preguntas y obliga a que cada conclusión declare **qué afirma, sobre qué observables y con qué condiciones**.
 
-No es una corrección universal hacia «contrastar toda la trayectoria». Una predicción escalar puede acertar aunque el modelo falle como explicación estructural, y eso debe poder registrarse tal cual. Lo que esta especificación prohíbe es que una evaluación diga más de lo que su alcance comprometió, y que lo recibido y no evaluado quede invisible.
+No es una corrección universal hacia «contrastar toda la trayectoria». Una predicción escalar puede acertar aunque el modelo falle como explicación estructural, y eso debe poder registrarse tal cual. Lo que esta especificación prohíbe es que una evaluación diga más de lo que su alcance comprometió, y que lo recibido y no evaluado quede invisible. Las observaciones y el acierto escalar se conservan aunque caiga el modelo.
 
-Principios rectores del proyecto que esta especificación debe respetar (decisión del investigador; no dependen de T1):
+Principios rectores del proyecto (decisión del investigador; no dependen de T1):
 
 1. Buffalo-Lab construye, investiga, contrasta, proyecta y revisa modelos de sistemas.
 2. No es obligatorio construir modelos completos, pero se intenta al menos un modelo mínimo cuando sea científicamente justificable.
@@ -24,21 +39,21 @@ Principios rectores del proyecto que esta especificación debe respetar (decisi�
 5. El LLM y los componentes deterministas participan de forma complementaria.
 6. El conocimiento válido sobrevive a la revisión de los modelos que contribuyeron a obtenerlo.
 
-T0/T1 implementa una parte pequeña de estos principios (3, 5 y 6, en el alcance del corte A). La representación de modelos parciales, la composición, los motores matemáticos, el ATMS, las justificaciones tipadas y la persistencia quedan fuera (sección 2) y deberán justificarse con sus propias pruebas.
+T0/T1 implementa una parte pequeña de estos principios (3, 5 y 6, en el alcance del corte A). T1 no demuestra identificación general ni transporte a otros contextos.
 
 ## 2. Alcance
 
 **Dentro:**
 
 - un **compromiso científico** mínimo (T0) que declara afirmaciones con alcance antes de una adjudicación;
-- una **adjudicación** que emite siete evaluaciones separadas por afirmación;
-- cobertura esperada, recibida y evaluada por observable;
+- una **adjudicación** que emite siete evaluaciones separadas por afirmación: integridad, coherencia física, coincidencia predictiva, adecuación, identificabilidad frente a testigos, atribución condicionada y aplicabilidad;
+- cobertura de filas (esperadas, recibidas, evaluadas) y cobertura de realizaciones (esperadas, ejecutadas, fallidas, pendientes);
 - adecuación con parámetros compartidos cuando el compromiso lo declara;
-- distinción entre acierto prospectivo y diagnóstico retrospectivo;
-- condiciones informativas declaradas, comprobadas sobre lo observado, y abstención;
+- momentos separados de predicción, compromiso, regla y diagnóstico;
+- condiciones informativas declaradas, justificadas y comprobadas, y abstención;
 - tratamiento explícito del dominio compatible vacío, conservando el dato;
 - linaje de calibración directo e indirecto a nivel de fuente;
-- soporte alcanzado distinto de la envolvente;
+- valores alcanzados distintos de la envolvente;
 - regresiones con E4 original, E4 alterado, C1–C6 y controles de interfaz;
 - compatibilidad de lectura con el expediente cerrado y sus vistas históricas.
 
@@ -48,24 +63,29 @@ T0/T1 implementa una parte pequeña de estos principios (3, 5 y 6, en el alcance
 | --- | --- |
 | Modelos parciales (regiones desconocidas, funciones parcialmente conocidas, realizaciones finitas) | T2 |
 | Extensión dinámica mínima (stock en varios períodos, función compartida desconocida, dependencia del estado) | T2/T3 |
-| Derivación automática de condiciones informativas y búsqueda de testigos de identificabilidad | T2 (motor finito) y T4 |
-| Linaje por filas, roles de uso de datos y retractación con revisión de justificaciones | T3 |
+| Derivación automática de condiciones informativas y búsqueda de testigos | T2 (motor finito) y T4 |
+| Vocabulario de condiciones más allá de los tres agregados de un brazo | Versión nueva justificada por un caso de aceptación |
+| Linaje por filas, transformaciones, roles de uso de datos y retractación con revisión de justificaciones | T3 |
+| Optimización del costo del registro (O1) | T3 |
 | Composición de modelos, IR común, análisis estructural antes de simular | T4 |
-| Medición de la contribución del LLM frente a comparadores | T5 (el LLM participa como proponente desde T2; ver la propuesta, sección 8) |
+| Medición de la contribución del LLM frente a comparadores | T5 (el LLM participa como proponente desde T2) |
 | Transporte a otros contextos, ruido, leyes probabilísticas | T4–T6 |
-| Persistencia indexada y costo del registro (O1) | T3 |
 
 ## 3. Definiciones
 
 - **Compromiso.** Documento estructurado registrado en el expediente que declara las afirmaciones que se adjudicarán, su alcance y sus reglas. Puede proponerlo la función LLM; lo confirma una persona (SPEC-001 R11).
-- **Afirmación.** Proposición con un **tipo** (`prediccion_escalar`, `adecuacion` o `atribucion`), un conjunto de **observables comprometidos** y, si corresponde, una **condición informativa**.
-- **Observable comprometido.** Par (observable de una fuente, máscara) donde la máscara fija brazos, jornadas y minutos que la afirmación promete explicar. Lo que no está en la máscara está fuera del alcance de esa afirmación.
-- **Cobertura.** Para cada observable comprometido, tres conjuntos de filas: **esperadas** (la máscara), **recibidas** (presentes en la fuente) y **evaluadas** (efectivamente comparadas). Además, **recibidas fuera de alcance**: filas presentes que ninguna afirmación compromete.
-- **Vector compartido.** Asignación única de valores a los parámetros de un modelo que debe satisfacer a la vez todas las filas evaluadas de una afirmación (todas las jornadas y brazos declarados). Un compromiso puede declarar explícitamente parámetros **libres por jornada**; entonces la adecuación se etiqueta así.
-- **Momento.** `prospectivo` si el elemento que se contrasta (predicción o compromiso) se registró en una revisión anterior a la importación de la fuente; `retrospectivo` en otro caso. Se calcula del orden de revisiones; no se declara.
-- **Soporte alcanzado.** Conjunto finito de valores que producen los escenarios de un plan. La **envolvente** es [mínimo, máximo] de ese conjunto.
-- **Testigo declarado.** Modelo adicional, que no es rival, registrado para mostrar que una alternativa reproduce lo mismo y difiere en la conclusión (por ejemplo, la colimitación de L5).
-- **Dominio compatible vacío.** Ninguna realización declarada (rivales y testigos, con los valores del plan) satisface las filas evaluadas de una afirmación de adecuación o atribución.
+- **Afirmación.** Proposición con un **tipo** (`prediccion_escalar`, `adecuacion` o `atribucion`), un conjunto de **observables comprometidos** y, si es de atribución, una o más **condiciones informativas**.
+- **Observable comprometido.** Par (observable de una fuente, máscara) donde la máscara fija brazos, jornadas y minutos que la afirmación promete explicar. Lo que no está en la máscara está fuera del alcance de esa afirmación. Una máscara puede ser **explícitamente parcial** (no cubre toda la fuente); eso es legítimo, pero la conclusión no se extiende a lo no enmascarado.
+- **Cobertura de filas.** Por observable comprometido: filas **esperadas** (la máscara), **recibidas** (presentes en la fuente) y **evaluadas** (efectivamente comparadas). Además, **recibidas fuera de alcance**: filas presentes que ninguna afirmación compromete.
+- **Realización.** Un modelo de la familia (rival o testigo) con un vector de valores de sus parámetros.
+- **Cobertura de realizaciones.** Por afirmación: realizaciones **esperadas** (las del dominio declarado), **ejecutadas** (con corrida registrada), **fallidas** (rechazadas o con error operativo) y **pendientes** (sin corrida). Es independiente de la cobertura de filas.
+- **Dominio de búsqueda.** Conjunto de vectores que se exploran, con su **alcance**: `finito_exhaustivo` (el dominio declarado es finito y se recorre completo) o `muestra` (subconjunto de un dominio mayor o no enumerado).
+- **Vector compartido.** Asignación única de valores a los parámetros de un modelo que debe satisfacer a la vez todas las filas evaluadas de una afirmación. Un compromiso puede declarar parámetros **libres por jornada**; entonces la adecuación se etiqueta así.
+- **Momentos.** Para cada elemento que interviene (predicción, compromiso, regla adjudicadora, corrida de diagnóstico): `prospectivo` si se registró en una revisión anterior a la importación de la fuente contrastada, `retrospectivo` en otro caso. Se calculan del orden de revisiones (R15a).
+- **Valores alcanzados.** Conjunto finito de valores que producen los escenarios de un plan para una cifra. La **envolvente** es [mínimo, máximo] de ese conjunto. Ninguna de las dos es una garantía prospectiva ni el conjunto de valores posibles del sistema.
+- **Testigo.** Rol que un compromiso asigna a un modelo registrado (con o sin hipótesis asociada) para mostrar que una alternativa reproduce los observables comprometidos y difiere en la conclusión examinada (por ejemplo, la colimitación de L5). El rol pertenece al compromiso, no al modelo: el mismo modelo puede ser testigo en un compromiso y no en otro. Un testigo no es una rival y no entra en la regla de rivales de SPEC-006 R01.
+- **Condición informativa.** Tres partes separadas: un **predicado** estructurado sobre lo observado, una **justificación matemática** con premisas y alcance, y la **comprobación** de que el predicado se cumple. Solo el conjunto hace informativa una evaluación.
+- **Dominio compatible vacío.** Con cobertura de realizaciones completa sobre un dominio `finito_exhaustivo`, ninguna realización de la familia (rivales y testigos) satisface las filas evaluadas de una afirmación de adecuación o atribución.
 
 ## 4. Requisitos
 
@@ -76,17 +96,19 @@ T0/T1 implementa una parte pequeña de estos principios (3, 5 y 6, en el alcance
 | Campo | Contenido |
 | --- | --- |
 | `pregunta` | Texto y referencia a la `ficha_problema` que la contiene |
-| `familia` | Referencias exactas a las hipótesis rivales y a sus modelos (`id@version`); referencias opcionales a testigos declarados |
+| `familia` | `rivales`: referencias exactas a las hipótesis rivales y a sus modelos (`id@version`). `testigos` (opcional): lista según R01a |
 | `contexto_comun` | Entradas impuestas comunes a todas las realizaciones (por ejemplo, la serie de aceptados), estado inicial y reloj (paso, horizonte, correspondencia flujo/estado de SPEC-006 R04) |
-| `afirmaciones` | Lista; cada una con `id`, `tipo`, `observables` (con máscara), `parametros` (`compartidos` o `libres_por_jornada`), `prediccion_ref` cuando es escalar y `condicion_informativa` cuando es de atribución |
+| `afirmaciones` | Lista; cada una con `id`, `tipo`, `observables` (con máscara), `parametros` (`compartidos` o `libres_por_jornada`), `dominio` (vectores y alcance `finito_exhaustivo` o `muestra`), `prediccion_refs` cuando es escalar y `condiciones_informativas` cuando es de atribución (R11a) |
 | `regla_aceptacion` | Tolerancia por observable (0 por defecto en censos exactos) e intervalos cerrados |
 | `fuentes` | Fuentes que se adjudicarán y, si existe, la huella declarada por un tercero (por ejemplo, el custodio) |
 | `roles_datos` | Para cada fuente: si se usó para calibrar, para seleccionar candidatos o solo para contrastar |
 | `aplicabilidad` | Predicados declarados (por ejemplo, «llegadas idénticas en ambos brazos», «sin pendientes al inicio») con la forma de comprobarlos, o `desconocido` |
 
-Un campo obligatorio ausente o con referencias inexistentes se rechaza con `SPEC008-COMPROMISO`. Un campo que exija interpretación verbal para resolverse es un defecto de la especificación, no del compromiso (criterio T0).
+Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con referencias inexistentes se rechaza con `SPEC008-COMPROMISO`. Un campo que exija interpretación verbal para resolverse es un defecto de la especificación, no del compromiso (criterio T0). Si la revisión de G01–G12 exige más de unos 12 campos obligatorios, se revisa el diseño antes del PR 4 (propuesta, sección 7).
 
-**R02. Afirmaciones con alcance.** Cada tipo de afirmación exige un subconjunto de evaluaciones (sección 4.2). Una evaluación no exigida por ninguna afirmación se registra como `fuera_de_alcance`, nunca como `cumple`. El contraste completo de trayectorias **no** es una condición universal: una `prediccion_escalar` se adjudica con E1–E3 aunque la trayectoria esté disponible; las filas recibidas y no comprometidas aparecen como «recibidas fuera de alcance».
+**R01a. Declaración de un testigo.** Cada testigo declara: `modelo_ref` (`id@version`, un modelo registrado que pasó la compuerta de SPEC-002), `afirmacion_ref` (la afirmación cuya conclusión examina), `observables` (subconjunto de los observables comprometidos de esa afirmación; un testigo no amplía el alcance), `dominio` (vectores y alcance), `conclusion_diferente` (qué diría la afirmación si el testigo fuera la explicación) y `base` (`equivalencia` si se aporta una prueba de equivalencia observacional en esos observables, o `contraejemplo` si se aporta un vector concreto; con referencia a la justificación o al artefacto). Un testigo cuyo `modelo_ref` sea también el modelo de una rival se rechaza con `SPEC008-COMPROMISO`.
+
+**R02. Afirmaciones con alcance.** Cada tipo de afirmación exige un subconjunto de evaluaciones. Una evaluación no exigida por ninguna afirmación se registra como `fuera_de_alcance`, nunca como `cumple`. El contraste completo de trayectorias **no** es una condición universal: una `prediccion_escalar` se adjudica con E1–E3 aunque la trayectoria esté disponible; las filas recibidas y no comprometidas aparecen como «recibidas fuera de alcance».
 
 | Tipo | Evaluaciones exigidas | Evaluaciones posibles |
 | --- | --- | --- |
@@ -94,131 +116,186 @@ Un campo obligatorio ausente o con referencias inexistentes se rechaza con `SPEC
 | `adecuacion` | E1, E2, E4 | E5, E7 |
 | `atribucion` | E1, E2, E3 o E4 según sus observables, E6 | E5, E7 |
 
-**R03. Autoría y canal.** La función LLM puede proponer el compromiso con el canal `funcion_llm`; queda pendiente hasta que una persona lo confirme. La adjudicación la registra solo `motor/adjudicacion`. Ninguna regla de adjudicación lee nombres de mecanismos (`MAQ`, `PER`) para decidir estados (ver R16).
+**R03. Autoría y canal.** La función LLM puede proponer el compromiso con el canal `funcion_llm`; queda pendiente hasta que una persona lo confirme. Ningún campo presupone un autor humano. La adjudicación la registra solo `motor/adjudicacion`. Ninguna regla de adjudicación lee nombres de mecanismos (`MAQ`, `PER`) ni constantes del caso para decidir estados (R16).
 
-### 4.2 Las siete evaluaciones
+### 4.2 Vocabulario, precedencia y dependencias
 
-**R04. Vocabulario común.** Cada evaluación registra `estado`, `momento`, `cobertura`, `base_refs` y `nota`. Estados:
+**R04. Vocabulario común.** Cada evaluación registra `estado`, `momentos`, `cobertura_filas`, `cobertura_realizaciones` (cuando aplica), `uso_autorizado`, `base_refs` y `nota`. Estados:
 
 | Estado | Significado |
 | --- | --- |
-| `cumple` | La propiedad se comprobó en todas las filas exigidas |
-| `no_cumple` | Se comprobó y falla; se registra al menos una fila o un testigo que lo muestra |
-| `parcial` | Faltan filas exigidas (cobertura incompleta); nunca se resume como `cumple` |
-| `abstencion` | La condición que hace informativa la evaluación no se cumplió, o falta declararla |
-| `no_evaluado` | Exigida pero no calculada (por ejemplo, corridas ausentes); la nota dice por qué |
+| `cumple` | La propiedad se comprobó en todas las filas exigidas y, cuando aplica, en todas las realizaciones del dominio |
+| `no_cumple` | Se comprobó y falla; se registra el certificado (fila con residuo, vector o testigo) que lo muestra. Puede emitirse con cobertura incompleta si el fallo está demostrado en las filas evaluadas; entonces `cobertura_completa: false` y la nota no afirma nada sobre las filas no evaluadas |
+| `parcial` | Faltan filas o realizaciones exigidas y no hay fallo demostrado; nunca se resume como `cumple` |
+| `abstencion` | La condición que hace informativa la evaluación falta, no está justificada, no es evaluable o no se cumple |
+| `no_evaluado` | Exigida pero sin ninguna base para calcularla: ninguna fila exigida recibida, o ninguna corrida ejecutada; la nota dice por qué |
 | `fuera_de_alcance` | Ninguna afirmación la exige |
 | `fuera_de_capacidad` | T1 no puede calcularla con lo declarado (por ejemplo, identificabilidad sin testigos); no equivale a «sin contraejemplos» |
 
-Un error de ejecución, un dato mal formado o un tiempo agotado son salidas operativas separadas (`SPEC008-OPERACION`), no estados científicos.
+*Precedencia.* Para una evaluación exigida se aplica la primera fila que corresponda: (1) `fuera_de_capacidad`; (2) `no_evaluado` si no hay ninguna fila o realización evaluada; (3) `abstencion` (solo E6, o E5/E7 cuando su condición falta); (4) `no_cumple` si hay un certificado de fallo en lo evaluado; (5) `parcial` si la cobertura de filas o de realizaciones es incompleta; (6) `cumple`.
 
-**R05. E1 · Integridad documental.** Por fuente: el SHA-256 de los bytes coincide con `artefacto.sha256` (SPEC-005 R03) y, si el compromiso registra una huella declarada por un tercero, también con ella. Sin huella externa, `cumple` con nota «solo integridad interna». La comparación con una huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo generó esos datos.
+*Fallos operativos.* Un error de ejecución, un dato mal formado o un tiempo agotado son salidas `SPEC008-OPERACION`, no estados científicos. Dejan las realizaciones afectadas como `fallidas` o `pendientes` y, por la precedencia, la evaluación queda en `parcial` o `no_evaluado`; nunca en `no_cumple` por esa causa (R19).
 
-**R06. E2 · Coherencia física.** Por fuente y brazo: las reglas de SPEC-005 R15 (conservación, no negatividad, entregas no mayores que lo disponible, estado inicial declarado, agregados del recibo iguales a los del CSV, entradas idénticas entre brazos cuando el contexto común lo declara). E2 no comprueba capacidad ni ninguna ley de un modelo: una serie puede ser coherente y no reproducible por ningún modelo (L6).
+*Máscara explícitamente parcial.* La cobertura se mide contra la máscara, no contra la fuente. Una máscara parcial con cobertura completa puede dar `cumple`; la nota indica que la conclusión no se extiende a las filas recibidas fuera de alcance.
 
-**R07. E3 · Coincidencia con la predicción sellada.** Por predicción citada en una afirmación: dos resultados separados, `en_envolvente` (intervalo cerrado, como SPEC-005 R13) y `en_soporte` (el valor observado pertenece al soporte alcanzado del plan, R14). El estado es `cumple` si está en la envolvente; la nota dice si además está en el soporte. Si la predicción se registró después de la fuente, `momento = retrospectivo` y la nota lo dice: no es un acierto prospectivo.
+**R04a. Dependencias entre evaluaciones.** Cada evaluación se calcula aunque otra falle, salvo lo indicado; lo que cambia es el uso científico autorizado (`uso_autorizado`):
 
-**R08. E4 · Adecuación a los observables comprometidos.** Por hipótesis y testigo de la familia: existe un vector compartido de valores del plan de diagnóstico (R12) con el que las corridas reproducen, dentro de la tolerancia, **todas** las filas evaluadas de los observables comprometidos, en todas las jornadas y brazos de la máscara. Se registra el **conjunto completo** de vectores compatibles (resuelve L1) y, para los que fallan, al menos una fila con su residuo. Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si alguna fila esperada no se recibió o no se evaluó, el estado es `parcial`, nunca `cumple`.
+| Si… | Se sigue calculando | Uso autorizado / efecto |
+| --- | --- | --- |
+| E1 `no_cumple` frente a la huella externa | E2–E7 sobre los bytes recibidos | `diagnostico_matematico`: los resultados no pueden presentarse como evidencia empírica autenticada; E6 queda `abstencion` con motivo «dato no autenticado». Los resultados matemáticos (E2–E5, dominio vacío, certificados) se conservan íntegros: un fixture sintético puede demostrar insuficiencia estructural de la familia sin presentarse como observación |
+| E1 `cumple` solo con integridad interna | E2–E7 | `empirico_sin_huella_externa`; la nota lo dice |
+| E2 `no_cumple` (incoherencia física o premisa del contexto violada) | E3, E4, E5, E7 | E4 puede encontrar vectores que ajustan, pero el ajuste no borra el incumplimiento; E6 queda `abstencion` con la regla o premisa violada |
+| E4 con `dominio_compatible_vacio` | E3 (conserva su resultado), E7 | E6 `no_cumple` (R09) |
+| E5 `no_cumple` (testigo indistinguible) | E6 | E6 solo puede dar `cumple` con `alcance: preferencia_condicionada` (R11) |
+| E3 o E4 `parcial` / `no_evaluado` | E1, E2, E5, E7 | E6 queda `parcial` (o `no_evaluado`) si depende de esa evaluación; nunca `cumple` |
 
-**R09. Dominio compatible vacío.** Si en una afirmación de `adecuacion` o `atribucion` ninguna realización de la familia es compatible en E4, la adjudicación registra `dominio_compatible_vacio: true`. Entonces:
+### 4.3 Las siete evaluaciones
+
+**R05. E1 · Integridad documental.** Por fuente: el SHA-256 de los bytes coincide con `artefacto.sha256` (SPEC-005 R03) y, si el compromiso registra una huella declarada por un tercero, también con ella. Sin huella externa, `cumple` con nota «solo integridad interna». La comparación con una huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo generó esos datos, ni detecta una copia sintética físicamente admisible que nunca fue observación (L6).
+
+**R06. E2 · Coherencia física.** Por fuente y brazo: las reglas de SPEC-005 R15 (conservación, no negatividad, entregas no mayores que lo disponible, estado inicial declarado, agregados del recibo iguales a los del CSV, entradas idénticas entre brazos cuando el contexto común lo declara). E2 no comprueba capacidad ni ninguna ley de un modelo: una serie puede ser coherente y no reproducible por ningún modelo (L6). E2 tampoco confunde frontera, política y capacidad física (C6).
+
+**R07. E3 · Coincidencia con la predicción sellada.** Por predicción citada: dos resultados separados, `en_envolvente` (intervalo cerrado, como SPEC-005 R13) y `en_valores_alcanzados` (el valor observado pertenece a los valores alcanzados del plan, R14). El estado es `cumple` si está en la envolvente; la nota dice si además está entre los valores alcanzados. Estar fuera de la envolvente da `no_cumple` para esa predicción y excluye solo dentro del dominio del plan que la produjo. E3 informa **preferencia predictiva** entre predicciones; nunca afirma que exista una realización compatible en el contexto observado (eso es E4) ni identifica un mecanismo. Su momento es el de la predicción (R15a).
+
+**R08. E4 · Adecuación a los observables comprometidos.** Por realización del dominio de cada rival y testigo: las corridas reproducen, dentro de la tolerancia, **todas** las filas evaluadas de los observables comprometidos, en todas las jornadas y brazos de la máscara, con un vector compartido (o por jornada si así se declaró). Se registra:
+
+- el **conjunto completo** de vectores compatibles por modelo (resuelve L1);
+- para cada vector incompatible, al menos una fila con su residuo. La contradicción conjunta se certifica así, vector por vector; no se exige una fila que ninguna realización reproduzca (C2);
+- la cobertura de filas y la de realizaciones, con el alcance del dominio.
+
+Estados por modelo: `cumple` si hay al menos un vector compatible y la cobertura de filas es completa; `no_cumple` si todos los vectores del dominio se ejecutaron y todos fallan, o si un fallo demostrado basta para la conclusión de la afirmación; `parcial` si quedan filas o realizaciones sin evaluar y ningún vector ejecutado es compatible. Con `muestra` como alcance, un `no_cumple` dice «en los puntos explorados» y no excluye el modelo fuera de ellos. Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si un observable comprometido no se recibió en absoluto, el estado es `no_evaluado` con motivo «no recibido».
+
+La evaluación agrega dos indicadores separados: `rival_compatible` (alguna rival tiene vector compatible) y `realizacion_compatible` (alguna rival o testigo lo tiene). Un testigo compatible sin rival compatible no favorece a ninguna rival.
+
+**R09. Dominio compatible vacío.** `dominio_compatible_vacio: true` solo si, para una afirmación de `adecuacion` o `atribucion`, el dominio de todas las realizaciones (rivales y testigos) es `finito_exhaustivo`, todas se ejecutaron y ninguna es compatible. Si ninguna realización ejecutada es compatible pero quedan realizaciones fallidas o pendientes, o el alcance es `muestra`, se registra `sin_supervivientes_en_busqueda_incompleta: true` y `dominio_compatible_vacio: false`: no es dominio vacío. Los modelos con todas sus realizaciones ejecutadas pueden quedar `no_cumple` («en los puntos explorados» si es una muestra); los que tienen realizaciones pendientes quedan `parcial`; E6 no puede dar `cumple`. Con dominio vacío:
 
 - la fuente y sus cifras conservan su admisión y no se modifican;
 - E3 conserva su resultado (el acierto escalar puede seguir siendo cierto);
-- E6 vale `no_cumple` con motivo «familia declarada sin realización compatible»; ninguna rival se favorece por menor error;
-- la nota enumera las filas que ninguna realización reproduce y propone revisar familia, sensor, intervención o datos.
+- E6 vale `no_cumple` con motivo «familia declarada sin realización compatible», salvo que E1 sea `no_cumple` frente a una huella externa, en cuyo caso prevalece la `abstencion` de R04a y el dominio vacío queda como diagnóstico matemático; ninguna rival se favorece por menor error;
+- la nota enumera los certificados de incompatibilidad y propone revisar familia, sensor, intervención o datos.
 
-Ninguna conclusión se deriva de un dominio vacío por verdad vacía.
+Ninguna conclusión se deriva de un dominio vacío por verdad vacía (A06 de Astra).
 
-**R10. E5 · Identificabilidad frente a testigos declarados.** Si el compromiso declara testigos: un testigo que cumple E4 en las mismas filas y difiere de la hipótesis favorecida en la conclusión de la afirmación da `no_cumple` («no identificado frente a `testigo@v`»); si ningún testigo lo logra, `cumple` con la nota «frente a los testigos declarados». Sin testigos declarados, `fuera_de_capacidad`. T1 no busca testigos por sí mismo.
+**R10. E5 · Identificabilidad frente a testigos declarados.** Sin testigos declarados para la afirmación, `fuera_de_capacidad`. Con testigos: un testigo que cumple E4 en los mismos observables comprometidos y cuya `conclusion_diferente` contradice la de la afirmación da `no_cumple` con `testigos_indistinguibles: [testigo@v…]`; si ningún testigo lo logra, `cumple` con `alcance: identificada_frente_a_testigos` («frente a los testigos declarados», nunca identificación general). Un testigo `parcial` en E4 hace a E5 `parcial`. T1 no busca testigos por sí mismo. Un testigo no se evalúa en observables fuera de la afirmación (R01a).
 
-**R11. E6 · Atribución dentro de la familia.** Solo para afirmaciones de `atribucion`. Requiere, en este orden:
+**R11. E6 · Atribución condicionada dentro de la familia.** Solo para afirmaciones de `atribucion`. Requiere, en este orden:
 
-1. una `condicion_informativa` declarada; si falta, `abstencion`;
-2. que la condición se cumpla sobre lo observado; si no, `abstencion` (resuelve L4 y C1);
-3. según los observables comprometidos: separación en E3 (la predicción de una rival en su envolvente y la de las demás fuera) o en E4 (una rival compatible y las demás no), o ambas si se comprometieron ambas;
-4. `dominio_compatible_vacio` falso.
+1. una condición informativa declarada para cada vía de separación que use la afirmación (R11a); si falta, `abstencion`;
+2. su justificación matemática registrada y válida (premisas listadas, cada una `verificada` o `asumida`); si falta o es inválida, `abstencion`;
+3. la comprobación del predicado sobre lo observado: si no se cumple o no es evaluable, `abstencion` (resuelve L4 y C1);
+4. ninguna premisa `verificada` refutada por E2 o E7; si alguna lo está, `abstencion` con la premisa en la nota;
+5. separación según los observables comprometidos: en E3 (la predicción de una rival en su envolvente y las de las demás fuera) o en E4 (una rival compatible y las demás `no_cumple`), o en ambas si se comprometieron ambas;
+6. `dominio_compatible_vacio` falso y las restricciones de R04a.
 
-Si se cumple, `cumple` con la nota «favorable a `hip@v` condicionado a la familia declarada, a la condición `<predicado>` y a E5». Si E5 es `no_cumple`, la nota lo antepone. E6 no cambia la disposición de ninguna hipótesis (SPEC-001 R11, C15).
+La relajación de SPEC-006 R01 para incluir testigos sin hipótesis se limita a los planes de diagnóstico que cita un compromiso; los planes de predicción conservan íntegros sus requisitos (todas las rivales, extremos de supuestos acotados, producto cartesiano).
+
+Si se cumple, `cumple` con campos estructurados: `favorece` (`hip@v`), `condicionada_a` (familia, condiciones, premisas asumidas) y `alcance`: `preferencia_condicionada` si E5 es `no_cumple`, `parcial` o `fuera_de_capacidad`, o si la separación es solo por E3; `identificada_frente_a_testigos` solo si E5 es `cumple` y la separación incluye E4. Un predicado verdadero sin justificación no autoriza ninguna conclusión causal. E6 no cambia la disposición de ninguna hipótesis (SPEC-001 R11, C15).
+
+**R11a. Condición informativa.** Cada condición declara:
+
+- **Predicado** (estructurado; sin expresiones libres ni evaluación de código): `observable` (identificador), `brazo`, `ambito_temporal` (jornada y tramo de minutos, o «jornada completa»), `operador` (`>`, `>=`, `=`, `!=`), `valor`, `unidad`. El vocabulario mínimo de T0/T1 son los agregados de un brazo `entregados_total`, `pendientes_final` y `pendientes_maximo`. Es un mínimo para este corte, no un límite de la arquitectura: un agregado u operador nuevo se añade con una versión de la especificación y un caso de aceptación que demuestre la necesidad.
+- **Justificación** (`justificacion_ref` a un elemento `justificacion` o al anexo): el enunciado matemático que hace informativa la evaluación bajo el predicado, su **alcance** (qué vía de separación cubre: E3 sobre un agregado, o E4 sobre trayectorias) y sus **premisas**, cada una marcada `verificada` (con la comprobación que la verifica sobre los datos o el contexto común) o `asumida`.
+- **Comprobación**: el motor evalúa el predicado sobre la fuente y registra el valor observado y el resultado (`se_cumple`, `no_se_cumple`, `no_evaluable`).
+
+Una condición de una vía no sirve para otra: la condición del total no es una condición universal. Ejemplos normativos (justificaciones en el anexo de trazabilidad, sección 4):
+
+- *Vía E3 sobre Δentregados_total (G05):* `pendientes_final` del brazo de referencia `> 0`. Premisas: mismas entradas y estado inicial en ambos brazos; servicio codicioso; la intervención no reduce la capacidad efectiva. Bajo ellas, Δentregados_total = pendientes_final_ref − pendientes_final_int, de modo que con saldo final de referencia cero el total no puede responder (L4, AST-H01).
+- *Vía E4 sobre trayectorias (G06):* `pendientes_maximo` del brazo de referencia `> 0`. Premisas: capacidad constante, servicio codicioso, mismas entradas y estado inicial, aumento efectivo de capacidad bajo la intervención (holgura positiva). Bajo ellas, si en algún cierre de la referencia queda cola, la trayectoria del brazo intervenido difiere (O2, AST-H06). Es condición suficiente, no necesaria.
 
 **R12. E7 · Aplicabilidad.** Cada predicado declarado en `aplicabilidad` con forma de comprobación sobre los datos se evalúa (`cumple`/`no_cumple`); los demás quedan `desconocido` dentro de una evaluación `parcial`. El transporte a contextos no observados es `fuera_de_capacidad` en T1. Un perfil de entradas distinto de los del plan se señala aquí (C4).
 
-### 4.3 Cobertura, momento y diagnóstico posterior
+### 4.4 Cobertura, valores alcanzados, diagnóstico y tiempo
 
-**R13. Cobertura por observable.** La adjudicación registra, por afirmación y observable, las cuatro listas de la sección 3 de forma compacta (rangos por brazo y jornada). Una jornada o una fila de la fuente que no se evaluó aparece explícitamente. Si las recibidas no cubren las esperadas, las evaluaciones que dependen de ellas son `parcial` (resuelve el defecto 4 y C2).
+**R13. Cobertura de filas.** La adjudicación registra, por afirmación y observable, las cuatro listas de la sección 3 de forma compacta (rangos por brazo y jornada). Una jornada o fila recibida y no evaluada aparece explícitamente. Casos: ninguna fila exigida recibida → `no_evaluado` (K03); recibidas que no cubren las esperadas → `parcial` (defecto 4, C2), salvo fallo demostrado en lo evaluado → `no_cumple` con `cobertura_completa: false` (K15); filas fuera de la máscara → «recibidas fuera de alcance», sin efecto en ningún estado (K04).
 
-**R14. Soporte y envolvente.** Toda envolvente de SPEC-006 0.4 lleva su soporte alcanzado (esquema 0.3.0, `incertidumbre.soporte`). E3 informa ambas pertenencias (R07). Un valor en la envolvente fuera del soporte es «coincidencia con la envolvente sin soporte alcanzado» (resuelve el sobrealcance de L3 y C4).
+**R14. Valores alcanzados, envolvente y exclusión.** Toda envolvente de SPEC-006 0.4 lleva sus valores alcanzados (esquema 0.3.0, `incertidumbre.valores_alcanzados`). La adjudicación distingue y nombra por separado:
 
-**R15. Diagnóstico posterior formal.** Las corridas que necesita E4 sobre una fuente ya recibida se registran con un **plan de diagnóstico** de SPEC-006 0.4 (escenarios de tipo `diagnostico`, cuyas entradas proceden de esa fuente) y con el ejecutor de SPEC-003. Sus resultados son `momento = retrospectivo`, no reescriben la solicitud ni las predicciones y no cambian disposiciones. Lo que en el corte A fue la desviación D1 pasa a ser un procedimiento registrado.
+| Noción | Qué dice | Quién la produce |
+| --- | --- | --- |
+| Valores alcanzados del plan | Qué valores produjo el plan finito | SPEC-006 0.4 |
+| Realización compatible en el contexto observado | Existe un vector que reproduce lo observado con las entradas observadas | E4 (plan de diagnóstico) |
+| Exclusión de puntos explorados | Los vectores ejecutados no reproducen | E4 con `muestra` |
+| Exclusión exhaustiva | Ningún vector del dominio finito reproduce | E4 con `finito_exhaustivo` completo |
 
-### 4.4 Linaje, simetría e historia
+Un valor dentro de la envolvente y fuera de los valores alcanzados es «coincidencia con la envolvente sin valor alcanzado» (corrección de L3, C4, G10). Ninguna de estas nociones es una garantía prospectiva.
+
+**R15. Diagnóstico posterior formal.** Las corridas que necesita E4 sobre una fuente ya recibida se registran con un **plan de diagnóstico** de SPEC-006 0.4 (escenarios de tipo `diagnostico`, cuyas entradas proceden de esa fuente, que pueden incluir modelos con rol de testigo) y con el ejecutor de SPEC-003. No reescriben la solicitud ni las predicciones y no cambian disposiciones. Lo que en el corte A fue la desviación D1 pasa a ser un procedimiento registrado; las simulaciones de D1 no se admiten retroactivamente.
+
+**R15a. Momentos.** Cada evaluación registra por separado `momento_prediccion` (E3), `momento_compromiso`, `momento_regla` (la versión de la regla adjudicadora o del plan de diagnóstico) y `diagnostico: true|false`. Reglas:
+
+- una predicción anterior a la fuente con un compromiso posterior da E3 `prospectivo` en la predicción, pero la atribución de E6 es `retrospectiva` (K11);
+- E4 con plan de diagnóstico es siempre `retrospectivo`;
+- E6 es `prospectiva` solo si predicción, compromiso y regla son anteriores a la fuente;
+- el orden de revisiones del registro no acredita desconocimiento previo de los datos ni una fecha externa; la nota de toda evaluación `prospectiva` lo dice. El fechado externo independiente queda fuera de alcance.
+
+### 4.5 Linaje, simetría, historia y costo
 
 **R16. Simetría.** Intercambiar las etiquetas de las hipótesis, el orden de los brazos en la fuente o el orden de los modelos en el compromiso debe producir resultados intercambiados de forma correspondiente, sin otro cambio. Una regla que dependa de un nombre de mecanismo se rechaza en revisión (heredado de SPEC-006 R10).
 
-**R17. Linaje de calibración.** Para cada parámetro de cada modelo evaluado, el motor recorre la procedencia (`fuente_ref` y `derivado_de`, transitivamente, sin ciclos) de su origen. Si alcanza una fuente contrastada en la misma afirmación, la evaluación lleva «dentro de la muestra», con `directo` (un salto) o `indirecto` (más de uno) y la ruta. Esto resuelve el defecto 3 y C3. La granularidad es la fuente: si se calibró con unas jornadas y se contrasta con otras de la misma fuente, T1 marca «dentro de la muestra» de forma conservadora y lo dice; el linaje por filas es de T3.
+**R17. Linaje de calibración.** Para cada parámetro de cada modelo evaluado, el motor recorre la procedencia (`fuente_ref` y `derivado_de`, transitivamente, sin ciclos) de su origen y registra la **ruta versionada** (`id@version` de cada salto). Si alcanza una fuente contrastada en la misma afirmación, la evaluación lleva la advertencia «posible reutilización dentro de la muestra», con `directo` (un salto) o `indirecto` (más de uno). Resuelve el defecto 3 y C3. La advertencia es conservadora y documental: no afirma dependencia estadística por coincidencia de referencias, ni presume independencia por identificadores distintos. La granularidad es la fuente; filas, transformaciones, justificaciones y retractación son de T3.
 
 **R18. Historia y compatibilidad.** La adjudicación es aditiva:
 
 - no modifica ni versiona elementos existentes (evaluaciones de SPEC-005 R13 o SPEC-006 R04, predicciones, decisiones, informes);
-- un expediente válido con esquema 0.2.0 sigue siendo válido con 0.3.0 y se abre con la misma revisión y el mismo hash de estado;
+- un expediente válido con esquema 0.2.0 sigue siendo válido con 0.3.0 y se abre con la misma revisión y el mismo hash de estado, sin diagnósticos nuevos por el mero cambio de versión;
 - la vista de una revisión anterior a la adjudicación es idéntica a la de antes;
 - los informes ya registrados se regeneran byte a byte con la plantilla con que se generaron (SPEC-007 0.2, R08 nueva).
+
+**R19. Presupuesto operativo (O1).** La adjudicación de G02 con su plan de diagnóstico tiene, en el entorno de referencia, un presupuesto operativo provisional de **600 s** de reloj. El doble del tiempo de la sesión 17 de la investigación se usa solo como advertencia si las cargas son comparables. La medición se desglosa en ejecución, validación, persistencia y adjudicación. El presupuesto no es un criterio de validez científica: agotarlo produce `SPEC008-OPERACION`, deja las realizaciones no ejecutadas como `pendientes` y no permite descartar ningún modelo pendiente de evaluación. Superarlo no autoriza optimizar el registro dentro de T1 (eso es T3).
 
 ## 5. Diagnósticos
 
 | Código | Cuándo |
 | --- | --- |
-| `SPEC008-COMPROMISO` | Compromiso incompleto, con referencias inexistentes o con una afirmación sin observables |
-| `SPEC008-ALCANCE` | Una evaluación registrada con estado distinto de `fuera_de_alcance` sin afirmación que la exija, o `cumple` con cobertura incompleta |
+| `SPEC008-COMPROMISO` | Compromiso incompleto, con referencias inexistentes, con una afirmación sin observables, con un testigo mal declarado o que amplía el alcance, o con una condición informativa fuera del vocabulario |
+| `SPEC008-ALCANCE` | Una evaluación con estado distinto de `fuera_de_alcance` sin afirmación que la exija, o `cumple` con cobertura de filas o de realizaciones incompleta |
 | `SPEC008-SIMETRIA` | Resultado no correspondiente al permutar etiquetas u orden |
 | `SPEC008-CANAL` | Adjudicación registrada por un canal distinto de `motor/adjudicacion` |
 | `SPEC008-HISTORIA` | Una operación de adjudicación modifica un elemento existente o altera una vista histórica |
-| `SPEC008-OPERACION` | Fallo operativo (ejecución, datos mal formados, tiempo); no es un estado científico |
+| `SPEC008-OPERACION` | Fallo operativo (ejecución, datos mal formados, presupuesto agotado); no es un estado científico |
 
 ## 6. Criterios de aceptación (regresiones)
 
-Los resultados esperados los calcula un **oráculo independiente** (recurrencia entera en Python estándar, sin importar `buffalo_lab`) antes de implementar, y otra persona revisa sus salidas. La implementación debe coincidir con el oráculo. Los fixtures sintéticos se marcan como tales y nunca se presentan como observaciones históricas.
+La matriz completa, con resultados esperados, fuentes y requisitos cubiertos, está en [`T0_T1_REGRESIONES.md`](../propuestas/T0_T1_REGRESIONES.md). Los resultados esperados son requisitos hasta que el oráculo independiente los ejecute: recurrencia entera en Python estándar, sin importar `buffalo_lab`, escrita antes de la implementación y revisada por otra persona. Si el oráculo discrepa de esta tabla, se corrige primero la especificación. Los fixtures sintéticos se marcan como tales y nunca se presentan como observaciones históricas.
 
-| ID | Entrada | Afirmación | Resultado esperado |
-| --- | --- | --- | --- |
-| G01 | E4 original (bytes de la entrega) sobre copia de desarrollo en r871 | escalar Δentregados_total con `pred-hip-maq@2` y `pred-hip-per@2` | E1 cumple (huella del custodio); E2 cumple; E3 MAQ cumple, PER no_cumple, `momento = prospectivo`; E4–E6 fuera_de_alcance; filas de trayectoria «recibidas fuera de alcance» |
-| G02 | E4 original | atribución con observables {Δentregados_total, ambos brazos completos}, condición `referencia.pendientes_final > 0`, testigo EMPATE | E4 MAQ cumple (vectores {c=3, h=1}, {c=3, h=2}), PER no_cumple (57 de 60 minutos del brazo intervenido); E4 `retrospectivo`; E5 no_cumple frente a EMPATE; E6 cumple con E5 antepuesto; dominio no vacío |
-| G03 | E4 alterado (minutos 0 y 1 del brazo intervenido: 2/2 y 4/1) | como G01 | E1 no_cumple frente a la huella del custodio (cumple solo interna si no hay huella); E2 cumple; E3 igual que G01 |
-| G04 | E4 alterado | como G02 | E4: ninguna realización cumple (MAQ falla en los minutos 0 y 1; PER en 57 de 60); `dominio_compatible_vacio: true`; E3 conserva el acierto de MAQ; E6 no_cumple por familia vacía; fuente y cifras intactas |
-| G05 | C1: llegadas 6 en el minuto 0 y 0 después; capacidades 3 y 4; intervención +2 sobre el recurso limitante real | atribución solo con Δentregados_total | E3 MAQ cumple, PER no_cumple; E6 `abstencion` (la referencia termina sin pendientes) |
-| G06 | C1 | atribución con ambos brazos completos | E4 MAQ no_cumple en el brazo intervenido, PER con holgura 1 cumple; E6 cumple a favor de PER condicionado. Muestra que el alcance comprometido cambia la conclusión |
-| G07 | C2: fuente de dos jornadas, una a capacidad 2 y otra a 3; plan con solo la primera | adecuación con parámetros compartidos | E4 `parcial` (jornada 2 recibida, no evaluada); nunca compatible-discriminante |
-| G08 | C2 con ambas jornadas | ídem | E4 no_cumple para la familia de capacidad constante; dominio vacío si no hay otra realización |
-| G09 | C3: parámetro que cita un resumen derivado de la fuente contrastada | adecuación | Nota «dentro de la muestra (indirecto)» con la ruta |
-| G10 | C4: soporte {50, 51, 76, 77, 84, 89}; observación +60 (perfil de 4 por minuto) | escalar | E3 `en_envolvente` sí, `en_soporte` no; E7 señala un perfil fuera del plan |
-| G11 | C5: datos de E4 con testigo (3, 3) | atribución | E5 no_cumple frente al testigo; sin testigo, `fuera_de_capacidad` |
-| G12 | C6: llegadas de E4 con estados iniciales 0, 1 y 5 | adecuación con estado inicial declarado 0 | Con inicial 1 o 5, E2 no_cumple en la primera fila (estado inicial distinto del declarado); los totales coinciden (180) y los pendientes finales difieren (83, 84, 88) |
-| K01 | Dos jornadas que se ajustan cada una con una capacidad distinta | adecuación `compartidos` | no_cumple: ningún vector compartido |
-| K02 | Ídem | adecuación `libres_por_jornada` | cumple etiquetado «parámetros por jornada»; una atribución que lo use da E6 `abstencion` |
-| K03 | Observable comprometido que la fuente no trae | adecuación | E4 `no_evaluado`, motivo «no recibido» |
-| K04 | Filas fuera de la máscara presentes en la fuente | escalar | Aparecen como «recibidas fuera de alcance»; no cambian ningún estado |
-| K05 | G02 con MAQ y PER intercambiados en todo el expediente | ídem | Resultados intercambiados; ningún otro cambio |
-| K06 | G02 con los brazos en orden inverso en el CSV | ídem | Resultados idénticos |
-| K07 | Compromiso y predicción registrados después de la fuente | escalar | E3 `momento = retrospectivo`; la nota niega acierto prospectivo |
-| H01 | Expediente cerrado en r878 | apertura con esquema 0.3.0 | Misma revisión (878) y mismo hash de estado; cero diagnósticos nuevos |
-| H02 | Informe `fuente-informe-r877-comentado@1` | regeneración con la plantilla 0.1.1 | SHA-256 e264ea012cd24574af9fd01db046f771029432703840e49996726080f7b8a1d4 |
-| H03 | Vista en r871 de una copia adjudicada después | consulta histórica | Idéntica a la vista sin adjudicación |
+Resumen:
+
+| ID | Entrada | Lo que comprueba |
+| --- | --- | --- |
+| G01 | E4 original, afirmación escalar | E1–E3 con momento prospectivo; trayectoria recibida fuera de alcance |
+| G02 | E4 original, atribución con Δ y trayectorias, testigo de colimitación | E4 con conjunto de vectores, E5 `no_cumple`, E6 `preferencia_condicionada` |
+| G03 | E4 alterado, escalar | E1 frente a huella; E3 igual a G01 |
+| G04 | E4 alterado, atribución | Dominio vacío exhaustivo; E3 conserva el acierto; E6 `no_cumple` |
+| G04b | E4 alterado con huella del custodio | Dominio vacío como diagnóstico matemático; E6 `abstencion` por dato no autenticado |
+| G05 | C1, atribución solo con Δ | E6 `abstencion` por `pendientes_final` de referencia = 0 |
+| G06 | C1, atribución con trayectorias | E6 a favor de PER condicionado por `pendientes_maximo` de referencia > 0 |
+| G07 / G08 | C2, una o dos jornadas | `parcial` frente a contradicción conjunta certificada |
+| G09 | C3 | Linaje indirecto con ruta |
+| G10 | C4 (+60) | Dentro de la envolvente, fuera de los valores alcanzados |
+| G11 | C5 | E5 con y sin testigo |
+| G12 | C6 | Estado inicial distinto del declarado |
+| K01–K07 | Controles v0.1 | Vector compartido, por jornada, no recibido, fuera de máscara, simetría, orden, retrospectivo |
+| K08–K16 | Controles v0.2 | Corrida faltante, presupuesto agotado, búsqueda por muestra, momentos mixtos, E1 falla en fixture, máscara parcial, condición sin justificación, contradicción en subconjunto, testigo compatible sin rival |
+| HX01–HX03 | Expediente cerrado | Apertura en r878, informe histórico, vista en r871 |
 
 Además, cada requisito de la sección 4 tiene al menos una mutación del código que la batería debe detectar (como en `docs/REGISTRO_CORTE_A.md`).
 
 ## 7. Lo que esta especificación exige a otras
 
-| Especificación | Cambio |
-| --- | --- |
-| Esquema 0.3.0 | `decision.clase` admite `compromiso`; nuevo tipo `adjudicacion`; `incertidumbre.soporte` opcional cuando `forma = intervalo`. Todo aditivo |
-| SPEC-006 0.4 | Escenarios `diagnostico` (R15); cobertura de R04 frente a las jornadas de la fuente; linaje transitivo (R17); soporte en envolventes (R14) |
-| SPEC-005 0.3 | R13 se conserva para lectura histórica; un contraste nuevo de E4 se registra como adjudicación de SPEC-008 con una afirmación escalar mínima; L4 queda resuelta por E6 |
-| SPEC-007 0.2 | La sección 6 muestra las siete evaluaciones con alcance y cobertura; se corrigen los defectos 1 y 2; plantillas versionadas para regenerar informes antiguos |
-
-El detalle, con versiones actuales y regresiones, está en `docs/propuestas/PROPUESTA_T0_T1.md`, sección 2.
+| Especificación | Cambio | Delta |
+| --- | --- | --- |
+| Esquema 0.3.0 | `decision.clase` admite `compromiso`; tipo nuevo `adjudicacion`; `incertidumbre.valores_alcanzados` opcional cuando `forma = intervalo` | [`ESQUEMA-0.3.0.md`](../propuestas/deltas/ESQUEMA-0.3.0.md) |
+| SPEC-001 0.3.2 | Contratos y campos de dependencia de los tipos nuevos; canal `motor/adjudicacion` | [`SPEC-001-0.3.2.md`](../propuestas/deltas/SPEC-001-0.3.2.md) |
+| SPEC-003 0.3.1 | Contexto de plan con escenarios `diagnostico` | [`SPEC-003-0.3.1.md`](../propuestas/deltas/SPEC-003-0.3.1.md) |
+| SPEC-005 0.3 | R13 se conserva para lectura histórica; un contraste nuevo de E4 se registra como adjudicación | [`SPEC-005-0.3.md`](../propuestas/deltas/SPEC-005-0.3.md) |
+| SPEC-006 0.4 | Escenarios `diagnostico` con testigos; cobertura de R04 frente a la fuente; linaje transitivo; valores alcanzados en envolventes | [`SPEC-006-0.4.md`](../propuestas/deltas/SPEC-006-0.4.md) |
+| SPEC-007 0.2 | Siete evaluaciones en el informe; defectos 1 y 2; plantillas versionadas | [`SPEC-007-0.2.md`](../propuestas/deltas/SPEC-007-0.2.md) |
+| SPEC-002 | Sin cambio: los testigos pasan la misma compuerta de modelos | — |
 
 ## 8. Preguntas abiertas
 
-1. **Representación de los testigos.** Propuesta: hipótesis auxiliares con `mecanismo_propuesto` fuera del contrato y rol `testigo` en el compromiso, excluidas de la regla de rivales de SPEC-006 R01. Alternativa: modelos sin hipótesis. Decidir en la revisión de esta especificación.
-2. **Vocabulario de condiciones informativas.** T1 propone comparaciones sobre agregados de un brazo (`>`, `>=`, `=`, `!=` sobre `entregados_total`, `pendientes_final`, `pendientes_maximo`). Ampliarlo exige una versión nueva.
-3. **¿Sustituye `adjudicacion` a `evaluacion_hipotesis` a largo plazo?** En T1 conviven: las evaluaciones existentes se leen; las nuevas conclusiones se registran como adjudicaciones. Decidir tras T3.
-4. **Umbral de costo** de la adjudicación con plan de diagnóstico (O1): ver la propuesta, sección 7.
+Resueltas en 0.2 por decisión del investigador: representación de testigos (D-1), vocabulario de condiciones (D-2), umbral de costo (D-3). Quedan:
+
+1. **¿Sustituye `adjudicacion` a `evaluacion_hipotesis` a largo plazo?** En T1 conviven: las evaluaciones existentes se leen; las nuevas conclusiones se registran como adjudicaciones. Decidir tras T3.
+2. **Forma de la justificación de una condición.** Propuesta: elemento `justificacion` existente del esquema, con `antecedentes` hacia las premisas verificadas. Alternativa: sección del artefacto del compromiso. Decidir en la revisión del PR 2 (esquema), con G05 y G06 como casos.
+3. **Precedencia de `no_cumple` con cobertura incompleta en E4.** La sección 4.2 la permite cuando el fallo está demostrado; queda por confirmar con el oráculo que ninguna regresión necesita la regla contraria.

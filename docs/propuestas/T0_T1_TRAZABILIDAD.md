@@ -1,0 +1,91 @@
+# T0/T1 · Anexo de trazabilidad de SPEC-008 0.2
+
+Documento de revisión, 9 de diciembre de 2026. Vincula cada requisito y regresión de [SPEC-008 0.2](../specs/SPEC-008-adjudicacion-con-alcance.md) con su fuente verificable. No duplica las auditorías: las cita.
+
+## 1. Fuentes
+
+| Fuente | Ubicación | Estado de verificación |
+| --- | --- | --- |
+| Registro de defectos de la investigación `caf-411eee5c4607` | `expedientes/caf-411eee5c4607/REGISTRO_DE_DEFECTOS.md`, rama `investigacion-caf-411eee5c4607`, commit `d931a34` | Leído el 2026-12-09 |
+| Cierre de la investigación (r878) | Commit `0ae4aa6593d517dc510c41b7ba0438c7562e4238` de la misma rama | Referenciado; no modificado |
+| Datos de E4 | `expedientes/caf-411eee5c4607/entregas/E4_experimento.csv`, commit `d931a34` | Agregados y filas recalculados el 2026-12-09 (sección 3) |
+| Software del corte A | `main`, commit `c95babee0fd55aadfe7726c8cb113af93011cc53` | Versiones de las SPEC confirmadas el 2026-12-09 |
+| Propuesta de Astra, fase 3 | `buffalo-lab-propuesta-fase-3.zip`, SHA-256 `9b1e7e5bce2798b6feda47e2daa8162b5f4a393de0bec2f1645c772ecb877e00`; contiene A–E, LEEME, datos, guiones, `evidencia/fase2.zip` y dentro `fase1/auditoria-publica.zip` | No está en este repositorio. El hash procede del documento de continuidad del 8 de diciembre. El revisor del investigador recuperó el paquete de la fase 1 incluido en la fase 2, comprobó los 25 archivos de su manifiesto SHA-256 y contrastó C1–C6 contra el informe, los guiones y las salidas originales (sección 3). El ZIP completo de la fase 3 no se reverificó en esta revisión |
+| Documento de continuidad | `BUFFALO_LAB_CONTINUIDAD_T0_T1.md` (8 de diciembre de 2026), entregado por el investigador | Resumen de traspaso; las fuentes originales prevalecen |
+
+Los mundos de transferencia, el caso D y los demostradores de Astra no son validaciones ciegas. Los hallazgos de Dot sobre el artículo de sciforum y Zenodo (M34, LateReranking) son material reportado y parcialmente recontado en la fase 3; son contexto para T2/T3, no validación ni alcance de T1.
+
+## 2. Hallazgos y su efecto en SPEC-008
+
+| ID | Qué dice (resumen) | Fuente | Requisitos | Regresiones |
+| --- | --- | --- | --- | --- |
+| L1 | R04 no publica el conjunto completo de parámetros compatibles | Registro, L1 | R08 | G02 |
+| L2 | Las envolventes cubren el plan completo; restringirlas exige un plan nuevo calibrado | Registro, L2 | R14 (sin cambio normativo; se conserva la procedencia de la selección) | — |
+| L3 (+ corrección) | Valores alcanzados de PER {50, 51, 76, 77, 84, 89}: 34 de 40 enteros de [50, 89] no alcanzados | Registro, L3 y su corrección; AST-H05/C4 | R07, R14 | G10 |
+| L4 | Δentregados_total = pendientes_final_ref − pendientes_final_int; sin saldo final de referencia, Δ = 0 bajo cualquier mecanismo | Registro, L4; AST-H01/C1 | R11, R11a | G05 |
+| L5 | MAQ estricta y colimitación (3, 3) son equivalentes bajo +personal | Registro, L5; AST-H02/C5 | R01a, R10, R11 | G02, G11 |
+| L6 | Un E4 alterado en dos minutos con iguales agregados pasa importador, R13 y criterio (b) | Registro, L6; contraejemplo de fase 2 | R05, R06, R08, R09 | G03, G04, G04b |
+| D1 | Cuatro simulaciones directas fuera del procedimiento, posteriores a E4 | Registro, D1 | R15 | G02 (canal de diagnóstico) |
+| Defecto 1 | Rótulo de disposición en la sección 4 del informe | Registro, defecto 1 | Delta SPEC-007 (2) | HX02 |
+| Defecto 2 | Formato de plantillas (punto doble, párrafos) | Registro, defecto 2 | Delta SPEC-007 (3) | HX02 |
+| Defecto 3 | Linaje directo pierde la advertencia con un salto intermedio | Registro, defecto 3; AST-H04/C3 | R17 | G09 |
+| Defecto 4 | R04 cubre el plan, no la entrega | Registro, defecto 4; AST-H03/C2 | R08, R13 | G07, G08 |
+| O1 | Costo de registro creciente (805 s para 700 corridas) | Registro, O1; AST-H07 | R19 | K09 |
+| O2 | `pendientes_maximo` responde si hubo cola en algún cierre; el total solo si queda cola al final | Registro, O2; AST-H06 | R11a | G06 |
+| AST-H12 | CRLF alteró diez artefactos en Windows; con `core.autocrlf=false` se restituyen los 813 hashes | Registro, incidencias del entorno | R18 (portabilidad separada de corrección) | K12, HX01–HX03 |
+| C6 | Estados iniciales 0/1/5: 180 entregados, saldos 83/84/88; frontera, política y capacidad física no se confunden | Continuidad §4 (fase 1, INFORME §10) | R06 | G12 |
+| A02, A06 (Astra, documento E) | Siete evaluaciones y cobertura; soporte exacto o cota etiquetada; prohibido concluir por dominio vacío | Continuidad §3; propuesta, sección 1 | R02, R04, R09, R14 | G04 |
+
+## 3. Verificaciones y su naturaleza
+
+Se distinguen tres clases de comprobación. Ninguna sustituye al oráculo independiente del PR 1, y nadie ha reejecutado el canal nativo completo de Buffalo-Lab para estas cifras.
+
+| Clase | Qué significa |
+| --- | --- |
+| **R-ind** | Recálculo independiente con una recurrencia entera, sin usar `buffalo_lab` |
+| **D-arch** | Comprobación documental contra salidas nativas archivadas (informes, guiones, salidas de Astra o del expediente), sin reejecutarlas |
+| **M** | Integridad de bytes contra un manifiesto SHA-256 |
+
+| Verificación | Clase | Quién | Resultado |
+| --- | --- | --- | --- |
+| Paquete de Astra fase 1 (dentro de fase 2): 25 archivos del manifiesto | M | Revisor del investigador | Coinciden |
+| E4 original: 263 aceptados, 180 entregados, saldo final 83, máximo 84 en ambos brazos; brazo intervenido reproducido con capacidad 3 en 60 filas; capacidades 4 y 5 fallan en 57 | R-ind | Redactor (guion local no versionado, sobre `E4_experimento.csv` en `d931a34`) | Confirmado |
+| E4 alterado (entregados 2 y 4 en los minutos 0 y 1; saldos 2 y 1): mismos agregados; capacidad 3 falla en 2 filas, 4 y 5 en 57 | R-ind | Redactor | Confirmado |
+| C1: seis llegadas iniciales; capacidades efectivas 3 y 4; seis entregados por brazo; pendientes finales 0; máximos 3 y 2 | R-ind | Redactor y revisor | Confirmado |
+| C3: construcción de procedencia indirecta y omisión del aviso «dentro de la muestra» | D-arch | Revisor | Confirmado en la salida original archivada |
+| C4: valores alcanzados {50, 51, 76, 77, 84, 89}; perfil de cuatro llegadas por minuto produce +60 | R-ind (y contraste con el informe de fase 1) | Revisor | Confirmado |
+| C5: MAQ estricta y colimitación mantienen capacidad efectiva 3 bajo PER, con trayectorias observacionalmente equivalentes | R-ind | Revisor | Confirmado |
+| C6: colas iniciales 0, 1 y 5 → 180 entregados; pendientes finales 83, 84 y 88 | R-ind | Redactor y revisor | Confirmado |
+| G08 (C2): desviaciones por capacidad (2: 0/60; 3: 60/0; 4: 119/42; 5: 126/42); mejor conjunta MAQ 60, PER 119; ningún vector compartido reproduce ambas jornadas | R-ind con el fixture de `tests/test_analisis.py` en `c95babe` | Revisor | Confirmado |
+| C1–C6 frente al informe, los guiones y las salidas de la fase 1 | D-arch | Revisor | Coinciden |
+
+## 4. Justificación de las condiciones informativas de G05 y G06
+
+Premisas comunes (P1–P4): (P1) mismas llegadas aₜ y mismo estado inicial Q₀ en ambos brazos; (P2) servicio codicioso dₜ = min(Qₜ + aₜ, c); (P3) capacidad constante en cada brazo durante la jornada; (P4) la intervención no reduce la capacidad efectiva: c′ ≥ c.
+
+**Lema de monotonía.** Bajo P1–P4, Q′ₜ ≤ Qₜ para todo t. Por inducción: Q′₀ = Q₀; si Q′ₜ ≤ Qₜ, entonces Q′ₜ₊₁ = max(Q′ₜ + aₜ − c′, 0) ≤ max(Qₜ + aₜ − c, 0) = Qₜ₊₁.
+
+**Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se verifica en los datos (E7/E2); P2–P4 son supuestos de la familia declarada, marcados `asumida`.
+
+**Condición de G06 (vía E4 sobre trayectorias): `pendientes_maximo` de referencia > 0, con c′ > c (P5: aumento efectivo de capacidad, holgura positiva).** Sea t* el primer minuto cuyo cierre de referencia es positivo. Antes de t*, todos los cierres de referencia son 0 y, por el lema, también los del brazo intervenido; en t* ambos brazos parten de la misma cola Q_{t*} = Q′_{t*} = 0, con aₜ* > c porque el cierre es positivo. La referencia entrega c y el intervenido min(aₜ*, c′) > c: las trayectorias difieren en t*. Recíprocamente, si ningún cierre de referencia es positivo, ambos brazos entregan aₜ en cada minuto y las trayectorias coinciden. Bajo P1–P5 la condición es suficiente (y también necesaria); fuera de esas premisas no se afirma nada. En G06, P5 es parte de la hipótesis PER examinada (holgura h ≥ 1), no un hecho verificado; se marca `asumida`.
+
+Ninguna de las dos condiciones se generaliza a ruido, abandono, capacidad variable ni a otras políticas de servicio (O2).
+
+## 5. Decisiones ratificadas por el investigador
+
+Ratificadas el 9 de diciembre de 2026, con estas precisiones del investigador. La ratificación no aprueba la especificación completa ni autoriza implementar.
+
+| ID | Decisión | Precisión del investigador | Requisitos |
+| --- | --- | --- | --- |
+| D-1 | Testigos: referencia a un modelo existente con rol `testigo` en el compromiso; sin clase ontológica nueva ni hipótesis rival ficticia | El rol pertenece al compromiso científico, no al modelo de manera permanente | R01, R01a, R10; delta SPEC-006 (d) |
+| D-2 | Condiciones informativas: comparaciones estructuradas (`>`, `>=`, `=`, `!=`) sobre `entregados_total`, `pendientes_final`, `pendientes_maximo` de un brazo; sin evaluación de expresiones libres | Es el vocabulario mínimo de T0/T1, no una limitación arquitectónica permanente. Es obligatorio distinguir declaración, justificación matemática y comprobación de cumplimiento | R11, R11a |
+| D-3 | O1: 600 s de presupuesto operativo provisional para G02 | No es un criterio de validez científica. Agotarlo no permite descartar modelos pendientes de evaluación | R04, R19 |
+
+## 6. Cambios de redacción aceptados por el investigador (9 de diciembre de 2026)
+
+| # | Cambio | Precisión del investigador | Dónde |
+| --- | --- | --- | --- |
+| 1 | `incertidumbre.valores_alcanzados` en lugar de `incertidumbre.soporte` | Evita la colisión semántica con el soporte epistemológico y ATMS | SPEC-008 R14; delta del esquema |
+| 2 | Testigos sin modificar el esquema | La relajación de SPEC-006 R01 se limita a los planes de diagnóstico correspondientes, sin debilitar los requisitos de los planes de predicción | SPEC-008 R11 (párrafo final); delta SPEC-006 (d) |
+| 3 | Precedencia de E1 sobre E6; separación G04/G04b | El fixture sintético íntegro debe poder demostrar insuficiencia estructural sin presentarse como observación empírica autenticada; los resultados matemáticos se conservan aunque E1 impida la atribución empírica | SPEC-008 R04a, R09; matriz G04, G04b |
+| 4 | Justificación matemática de las condiciones de G05 y G06 | Conservar su alcance, premisas y condiciones de aplicabilidad | SPEC-008 R11a; sección 4 de este anexo |
