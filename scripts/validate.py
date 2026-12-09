@@ -279,6 +279,114 @@ POSITIVAS += [
 ]
 
 
+# --------------------------------------------------------------------------
+# Esquema 0.3.0 (SPEC-008): compromiso, adjudicación y valores alcanzados
+# --------------------------------------------------------------------------
+
+ADJUDICADOR = {"clase": "motor", "id": "adjudicacion"}
+SIN_ATRIBUTOS = {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                 "soporte": {"estado": "NO_APLICA"}}
+
+
+def compromiso(eid="dec-compromiso", **contenido):
+    c = {"clase": "compromiso", "enunciado": "Compromiso científico de prueba",
+         "justificacion": "Declarar afirmaciones con alcance antes de adjudicar",
+         "artefacto": {"localizador": "artefactos/" + "b" * 64, "sha256": "b" * 64, "formato": "json"}}
+    c.update(contenido)
+    return {"id": eid, "version": 1, "tipo": "decision", "registrado_en": "2026-12-07T11:10:00Z",
+            "autor": PERSONA, "motivo": "Compromiso",
+            "atributos": dict(SIN_ATRIBUTOS, procedencia={"tipo": "derivado",
+                                                          "derivado_de": ["hip-maquina@1", "fuente-pos@1"]}),
+            "admision": {"estado": "admitido", "verificaciones": [
+                {"garantia": "especificacion", "verificador": "confirmacion_persona", "resultado": "pasa"}]},
+            "contenido": c}
+
+
+def adjudicacion(eid="adj-1", compromiso_ref="dec-compromiso@1", **contenido):
+    evals = {f"E{i}": {"estado": "fuera_de_alcance", "uso_autorizado": "empirico_autenticado"} for i in range(1, 8)}
+    evals["E1"] = {"estado": "cumple", "uso_autorizado": "empirico_autenticado", "base_refs": ["fuente-pos@1"],
+                   "nota": "Huella del custodio"}
+    c = {"compromiso_ref": compromiso_ref, "afirmacion_id": "af-1", "evaluaciones": evals,
+         "origenes": [{"fuente_ref": "fuente-pos@1", "origen": "empirico"}]}
+    c.update(contenido)
+    return {"id": eid, "version": 1, "tipo": "adjudicacion", "registrado_en": "2026-12-07T11:20:00Z",
+            "autor": ADJUDICADOR, "motivo": "Adjudicación de prueba", "atributos": copy.deepcopy(SIN_ATRIBUTOS),
+            "admision": {"estado": "solo_registro"}, "contenido": c}
+
+
+def _con_adjudicacion(adj=None, comp=None):
+    def fn(d):
+        d["elementos"].append(comp or compromiso())
+        d["elementos"].append(adj or adjudicacion())
+    return fn
+
+
+def _evaluacion(adj, clave, **campos):
+    adj["contenido"]["evaluaciones"][clave] = dict(campos)
+    return adj
+
+
+def _envolvente(**incertidumbre):
+    def fn(d):
+        el = copy.deepcopy(ENVOLVENTE)
+        el["atributos"]["incertidumbre"].update(incertidumbre)
+        d["elementos"].append(el)
+    return fn
+
+
+NEGATIVAS += [
+    ("Esquema 0.3.0: versión de esquema desconocida",
+     lambda d: d.__setitem__("version_esquema", "0.4.0"),
+     [("ESQUEMA", "version_esquema", "is not one of ['0.2.0', '0.3.0']")]),
+    ("Esquema 0.3.0: compromiso sin artefacto",
+     lambda d: d["elementos"].append(dict(compromiso(), contenido={
+         k: v for k, v in compromiso()["contenido"].items() if k != "artefacto"})),
+     [("ESQUEMA", "dec-compromiso@1/contenido", "'artefacto' is a required property")]),
+    ("Esquema 0.3.0: adjudicación con un estado fuera del vocabulario",
+     _con_adjudicacion(_evaluacion(adjudicacion(), "E4", estado="discriminante", uso_autorizado="empirico_autenticado")),
+     [("ESQUEMA", "adj-1@1/contenido/evaluaciones/E4/estado", "'discriminante' is not one of")]),
+    ("Esquema 0.3.0: adjudicación sin una de las siete evaluaciones",
+     _con_adjudicacion((lambda a: (a["contenido"]["evaluaciones"].pop("E7"), a)[1])(adjudicacion())),
+     [("ESQUEMA", "adj-1@1/contenido/evaluaciones", "'E7' is a required property")]),
+    ("Esquema 0.3.0: evaluación no_evaluado sin nota",
+     _con_adjudicacion(_evaluacion(adjudicacion(), "E2", estado="no_evaluado", uso_autorizado="ninguno")),
+     [("ESQUEMA", "adj-1@1/contenido/evaluaciones/E2", "'nota' is a required property")]),
+    ("Esquema 0.3.0: dominio vacío con una realización compatible",
+     _con_adjudicacion(adjudicacion(dominio_compatible_vacio=True, realizacion_compatible=True)),
+     [("ESQUEMA", "adj-1@1/contenido/realizacion_compatible", "False was expected")]),
+    ("Esquema 0.3.0: adjudicación que cita una decisión que no es un compromiso",
+     _con_adjudicacion(adjudicacion(compromiso_ref="dec-experimento@1")),
+     [("SPEC008-COMPROMISO", "adj-1@1", "dec-experimento@1 es una decisión de clase")]),
+    ("Esquema 0.3.0: adjudicación que favorece un modelo en lugar de una hipótesis",
+     _con_adjudicacion(_evaluacion(adjudicacion(), "E6", estado="cumple", uso_autorizado="empirico_autenticado",
+                                   favorece="mod-h1@1", alcance="preferencia_condicionada")),
+     [("C3", "adj-1@1/contenido/evaluaciones/E6/favorece", "es modelo, se esperaba hipotesis")]),
+    ("Esquema 0.3.0: valores alcanzados con forma distinta de intervalo",
+     lambda d: buscar(d, "sup-llegadas@1")["atributos"]["incertidumbre"].__setitem__("valores_alcanzados", [1, 2]),
+     [("ESQUEMA", "sup-llegadas@1/atributos/incertidumbre/forma", "'intervalo' was expected")]),
+    ("Esquema 0.3.0: valores alcanzados fuera del intervalo",
+     _envolvente(valores_alcanzados=[0, 2, 5]),
+     [("C19", "cifra-envolvente-h1@1", "valores alcanzados fuera de [0, 4]: [5]")]),
+]
+
+POSITIVAS_030 = [
+    ("Esquema 0.3.0: expediente con cabecera 0.3.0",
+     lambda d: d.__setitem__("version_esquema", "0.3.0"), []),
+    ("Esquema 0.3.0: compromiso y adjudicación mínima",
+     _con_adjudicacion(), []),
+    ("Esquema 0.3.0: adjudicación con dominio vacío y campos estructurados de E5 y E6",
+     _con_adjudicacion(_evaluacion(_evaluacion(adjudicacion(dominio_compatible_vacio=True, rival_compatible=False,
+                                                            realizacion_compatible=False,
+                                                            sin_supervivientes_en_busqueda_incompleta=False),
+                                               "E6", estado="no_cumple", uso_autorizado="diagnostico_matematico",
+                                               nota="familia declarada sin realización compatible"),
+                                   "E5", estado="parcial", uso_autorizado="diagnostico_matematico",
+                                   testigos_no_excluidos=["mod-h2@1"])), []),
+    ("Esquema 0.3.0: envolvente con sus valores alcanzados",
+     _envolvente(valores_alcanzados=[0, 1, 4]), []),
+]
+
+
 def _elementos_con(fn):
     def aplicar(base):
         d = copy.deepcopy(base)
@@ -305,6 +413,9 @@ ROBUSTEZ = [
     ("Manifiesto de variables con entradas que no son objetos", _elementos_con(lambda d: buscar(d, "mod-h1@1")["contenido"]["variables"].append("var_x"))),
     ("Id repetido y elemento mal formado a la vez", _elementos_con(lambda d: d["elementos"].extend([copy.deepcopy(d["elementos"][0]), {"id": "x"}]))),
 ]
+
+
+POSITIVAS += POSITIVAS_030
 
 
 def coincide(diag, esperado):

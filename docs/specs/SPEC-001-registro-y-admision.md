@@ -3,14 +3,16 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Aprobada |
-| Versión | 0.3.1 |
-| Depende de | Esquema del expediente v0.1.0 (`schema/expediente.schema.json`) |
+| Versión | 0.3.2 |
+| Depende de | Esquema del expediente v0.3.0 (`schema/expediente.schema.json`); SPEC-008 0.2.2 (tipo `adjudicacion` y decisiones de clase `compromiso`) |
 | Corte vertical A | Sostiene los siete pasos: todo lo que el corte registra entra por aquí (ver sección 9) |
 | Principios de arquitectura | 1 (el expediente es el núcleo), 2 (el LLM propone, el software garantiza), 3 (compuertas de admisibilidad), 5 (abstenerse es válido), 8 (rigor proporcional) |
 
 **Cambios respecto de 0.1:** se separa la comprobación de dependencias (necesaria) de la admisión (suficiente); se definen los usos permitidos de lo pendiente y de lo que es solo registro; se separan las revisiones de contenido de los dictámenes de admisión; la identidad del autor viene del contexto y no de la propuesta; se aclara la relación entre reloj, determinismo y cadena de hashes, con un contenedor de exportación aparte del expediente; se corrigen los criterios A01, A10, A13 y A16; se agrega una compuerta de confirmación por persona; la importación queda diferida.
 
 **Cambio 0.3.1:** solo documental; la referencia a SPEC-004 pasa a SPEC-005, que absorbió su contenido.
+
+**Cambios 0.3.2 (SPEC-008, PR 2 de T0/T1):** contratos C16 (canal de adjudicación), C17 (aditividad del lote) y C18 (compromiso con confirmación humana válida y vigente) en R08; la decisión de clase `compromiso` pasa a ser admisible por la compuerta de confirmación por persona (R09, R11) y cuenta como concluyente a efectos de `SPEC001-FUNDAMENTO` (R14); campos de dependencia de `adjudicacion` (6.2). Los expedientes nuevos se crean con `version_esquema` 0.3.0; abrir uno con cabecera 0.2.0 no lo migra ni reescribe. Un expediente sin compromisos ni adjudicaciones se comporta exactamente igual que en 0.3.1 (HX01–HX03).
 
 **Cambios respecto de 0.2 (cierre de la revisión):** una confirmación humana vale para el contenido y una reevaluación sin persona no la revoca (R11); orden explícito de procesamiento, y las compuertas solo reciben propuestas estructuralmente válidas (R06); los concluyentes exigen fundamentos declarados y la falta de limitaciones formales deja de llamarse "firme" (R14); la admisión y las limitaciones se consultan también en una revisión histórica (R20); el contenido de un elemento ya no incluye `motivo`; operación `crear`.
 
@@ -22,7 +24,7 @@ Existe para que ninguna regla de integridad dependa de que quien propone la resp
 
 ## 2. Alcance
 
-**Incluye:** recepción de propuestas, validación estructural, compuertas mínimas, asignación de versión, fecha y autor, registro inmutable, bitácora de entrada, dictámenes de admisión, usos permitidos y limitaciones heredadas, recibos, concurrencia, idempotencia, consultas, exportación, y los contratos C4, C6 (orden), C7, C8, C9, C10 y C11 del esquema.
+**Incluye:** recepción de propuestas, validación estructural, compuertas mínimas, asignación de versión, fecha y autor, registro inmutable, bitácora de entrada, dictámenes de admisión, usos permitidos y limitaciones heredadas, recibos, concurrencia, idempotencia, consultas, exportación, y los contratos C4, C6 (orden), C7, C8, C9, C10 y C11 del esquema, más C16, C17 y C18 (SPEC-008).
 
 **No incluye:**
 
@@ -144,6 +146,9 @@ Un error en las etapas 3, 5, 6, 8 o 9 rechaza el lote en la entrada: el expedien
 - **C9:** `retractado_por` apunta a un elemento registrado después del retractado. Diagnóstico `C9`.
 - **C10:** si `madurez.afecta_personas` es verdadero, un experimento de campo no puede declarar revisión ética `no_requerida`. Diagnóstico `C10`.
 - **C11:** una referencia a una versión que tiene una sucesora de contenido distinto produce un aviso, no un error. No hay aviso si la sucesora es un dictamen.
+- **C16 (canal de adjudicación):** un elemento `adjudicacion` solo lo registra el actor `motor/adjudicacion`. Diagnóstico `SPEC008-CANAL`.
+- **C17 (aditividad):** un lote que contiene una `adjudicacion` no puede contener versiones nuevas (versión mayor que 1) de elementos existentes de otros tipos. Sí puede contener elementos nuevos. Diagnóstico `SPEC008-HISTORIA`.
+- **C18 (compromiso confirmado):** una `adjudicacion` solo puede citar en `compromiso_ref` una decisión de clase `compromiso` que, en la revisión en que se registra la adjudicación, cumpla las tres condiciones: (a) es **vigente**: la serie citada es la última de su id, sin una versión posterior de contenido distinto; (b) su admisión vigente es `admitido`; (c) una persona confirmó ese contenido (la compuerta de confirmación por persona devolvió `pasa` en algún dictamen de la serie). No basta con que la admisión no sea `pendiente`: un compromiso `rechazado` también cumpliría esa condición. Es un contrato de la etapa 8 de R06, porque depende de la admisión. Diagnóstico `C18`. Que `compromiso_ref` apunte a una decisión de otra clase lo detecta el validador con `SPEC008-COMPROMISO`.
 
 ### Admisión
 
@@ -151,7 +156,8 @@ Un error en las etapas 3, 5, 6, 8 o 9 rechaza el lote en la entrada: el expedien
 
 | Tipos | Estado |
 | --- | --- |
-| `justificacion`, `nogood`, `corrida`, `cifra`, `evaluacion_hipotesis`, `prediccion`, `resultado`, `decision` | `solo_registro` |
+| `justificacion`, `nogood`, `corrida`, `cifra`, `evaluacion_hipotesis`, `prediccion`, `resultado`, `decision` salvo la de clase `compromiso`, `adjudicacion` | `solo_registro` |
+| `decision` de clase `compromiso` | Admisible (desde 0.3.2, para que C18 pueda exigir una confirmación humana) |
 | Todos los demás | Según las compuertas, como sigue |
 
 Para un tipo admisible:
@@ -168,7 +174,7 @@ Si una compuerta obligatoria de admisión devuelve `falla`, el elemento queda `r
 
 | Compuerta | Tipos | Garantía | Pasa cuando |
 | --- | --- | --- | --- |
-| Confirmación por persona | `fenomeno`, `ficha_sistema`, `ficha_problema`, `fuente`, `sistema_observacion`, `supuesto`, `hipotesis`, `experimento` | especificación | El actor de la operación (proponer o reevaluar) es una persona, o una persona ya confirmó ese mismo contenido en una versión anterior de la serie. En otro caso devuelve `no_evaluado` |
+| Confirmación por persona | `fenomeno`, `ficha_sistema`, `ficha_problema`, `fuente`, `sistema_observacion`, `supuesto`, `hipotesis`, `experimento`, `decision` de clase `compromiso` | especificación | El actor de la operación (proponer o reevaluar) es una persona, o una persona ya confirmó ese mismo contenido en una versión anterior de la serie. En otro caso devuelve `no_evaluado` |
 | Respaldo revisado | `afirmacion` | especificación | `respaldo.estado` es distinto de `no_revisado` (C8 garantiza que lo registró una persona) |
 
 La confirmación es una propiedad del contenido: una reevaluación hecha por un actor que no es persona no puede repetirla, pero tampoco la revoca. La confirmación acredita que el elemento representa lo que una persona declaró, no que sea correcto sobre el mundo. Los modelos no tienen compuerta de admisión hasta SPEC-002 y quedan `pendiente`. En consecuencia, una hipótesis propuesta por una función LLM queda `pendiente` hasta que una persona la reevalúe. *(C15; principio 5)*
@@ -196,6 +202,8 @@ La confirmación es una propiedad del contenido: una reevaluación hecha por un 
 - cualquier presentación de un concluyente debe mostrar su condición y, si es provisional, sus limitaciones. El registro las entrega en el recibo y en `limitaciones()`.
 
 "Sin limitaciones formales" significa solo que el registro no encontró ninguna de las limitaciones de 6.3; no equivale a validez empírica. Por eso, un concluyente cuyo cierre no contiene ningún elemento con soporte EVIDENCED recibe la limitación `sin_evidencia` y queda provisional.
+
+Una decisión de clase `compromiso` no es concluyente, pero desde 0.3.2 también debe declarar sus fundamentos (`procedencia.tipo = derivado` y `derivado_de` no vacío); sin ellos se rechaza con `SPEC001-FUNDAMENTO`. `SPEC001-USO` y `sin_evidencia` no se le aplican.
 
 *(Permite trabajar con supuestos y datos ficticios sin presentar como conclusión lo que depende de ellos)*
 
@@ -230,6 +238,9 @@ La confirmación es una propiedad del contenido: una reevaluación hecha por un 
 | `SPEC001-CICLO` | Ciclo de dependencias dentro de un lote |
 | `SPEC001-REEVALUACION` | `reevaluar` sobre un contenido superado o de un tipo sin admisión |
 | `C6` a `C10` | Contratos incorporados en R08 |
+| `SPEC008-CANAL` | Adjudicación registrada por un actor distinto de `motor/adjudicacion` (C16) |
+| `SPEC008-HISTORIA` | Lote con una adjudicación que versiona elementos existentes de otros tipos (C17) |
+| `C18` | Adjudicación que cita un compromiso no vigente, no admitido o sin confirmación de una persona |
 | `C11` | Aviso de referencia a una versión con contenido superado |
 
 ### 6.2 Campos de dependencia
@@ -246,6 +257,9 @@ Subconjunto de los campos de referencia que indican "esto se apoya en aquello". 
 | `cifra` | `variable.modelo_ref`, `observable.fuente_ref` |
 | `evaluacion_hipotesis` | `base_refs` |
 | `resultado` | `cifra_refs`, `fuente_refs` |
+| `adjudicacion` | `compromiso_ref`, `evaluaciones.*.base_refs`, `origenes.*.fuente_ref` |
+
+Una `decision` de clase `compromiso` declara en `procedencia.derivado_de` los elementos que cita su artefacto (rivales, testigos, fuentes, predicciones); así sus limitaciones llegan a la adjudicación por el cierre de dependencias.
 
 ### 6.3 Limitaciones heredadas
 
@@ -299,6 +313,14 @@ Parten del expediente `examples/cafeteria-a-minimo.json`, registrado lote a lote
 | A29 | Cualquiera | Se propone una decisión de descarte sin `derivado_de` | `rechazado_en_entrada`, `SPEC001-FUNDAMENTO` | R14 |
 | A30 | Una cifra simulada sin limitaciones salvo que nada en su cierre está evidenciado | Se registra una evaluación empírica `contradicho` basada solo en ella | Queda provisional con la limitación `sin_evidencia`, nunca "sin limitaciones formales" | R14 |
 | A31 | Una decisión registrada en la revisión *r* que depende de un supuesto pendiente | En *r+1* una persona confirma el supuesto con `reevaluar` | `limitaciones(decisión, r)` sigue listando `pendiente`; `limitaciones(decisión)` en la revisión actual ya no; el recibo original no cambia | R20 |
+| A32 | `crear` | Se crea un expediente nuevo | Cabecera `version_esquema` 0.3.0; un expediente con cabecera 0.2.0 se abre sin reescribirla (HX01) | 4.0 |
+| A33 | Hipótesis y fuente admitidas | La persona propone un compromiso derivado de ellas; después `motor/adjudicacion` registra una adjudicación que lo cita | Compromiso `admitido` por confirmación de persona; adjudicación registrada como `solo_registro`; su cierre incluye el compromiso y lo que este cita | R09, R11, C18 |
+| A34 | Un compromiso propuesto por la función LLM | Una persona lo reevalúa y después se registra la adjudicación | Primero `pendiente`; tras el dictamen, la adjudicación se registra | R11, R12, C18 |
+| A35 | Un compromiso confirmado | Una persona, la función LLM, otro motor o `motor/registro` proponen una adjudicación | `rechazado_en_entrada`, `SPEC008-CANAL` | C16 |
+| A36 | Un compromiso confirmado | `motor/adjudicacion` propone una adjudicación junto con una versión nueva de un elemento existente | `rechazado_en_entrada`, `SPEC008-HISTORIA`; si el elemento que acompaña es nuevo, el lote se registra | C17 |
+| A37 | Un compromiso pendiente, uno rechazado (depende de un elemento rechazado), uno superado por una versión posterior distinta, o uno propuesto en el mismo lote | Se propone una adjudicación que lo cita | `rechazado_en_entrada`, `C18` en los cuatro casos (control negativo del compromiso rechazado) | C18 |
+| A38 | Una decisión de clase distinta de `compromiso` | Se propone una adjudicación que la cita | `rechazado_en_entrada`, `SPEC008-COMPROMISO` | Esquema 0.3.0 |
+| A39 | Una adjudicación registrada | Una persona pide `reevaluar` | `rechazado_en_entrada`, `SPEC001-REEVALUACION` | R09, R12 |
 
 ## 8. Preguntas abiertas
 

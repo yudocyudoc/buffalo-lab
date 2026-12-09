@@ -1,4 +1,4 @@
-"""Registro local y persistente del expediente (SPEC-001 v0.3).
+"""Registro local y persistente del expediente (SPEC-001 v0.3.2).
 
 Implementación mínima: un solo proceso, archivos JSON en un directorio, sin servicios.
 Cada requisito citado entre corchetes ([R06]) remite a docs/specs/SPEC-001-registro-y-admision.md.
@@ -16,14 +16,19 @@ from typing import Callable
 
 from .validacion import clave_de, referencias_declaradas, validar, valores_en
 
-VERSION_ESQUEMA = "0.2.0"
+# Versión con que se crean los expedientes nuevos. Un expediente creado con 0.2.0 se abre sin
+# reescribir su cabecera: abrir no es migrar (SPEC-008 R18).
+VERSION_ESQUEMA = "0.3.0"
 FORMATO_EXPORTACION = "buffalo-lab/exportacion"
 VERSION_FORMATO = "0.1"
 HASH_INICIAL = hashlib.sha256(b"").hexdigest()
 
 TIPOS_SOLO_REGISTRO = {
     "justificacion", "nogood", "corrida", "cifra", "evaluacion_hipotesis", "prediccion", "resultado", "decision",
+    "adjudicacion",
 }
+# SPEC-008: canal único de las adjudicaciones (C16).
+MOTOR_ADJUDICACION = {"clase": "motor", "id": "adjudicacion"}
 CAMPOS_RESERVADOS = ("version", "registrado_en", "autor", "admision")
 MOTOR_REGISTRO = {"clase": "motor", "id": "registro"}
 
@@ -43,6 +48,10 @@ DEPENDENCIAS = [
     ("evaluacion_hipotesis", "contenido/base_refs/*"),
     ("resultado", "contenido/cifra_refs/*"),
     ("resultado", "contenido/fuente_refs/*"),
+    # SPEC-001 0.3.2 (SPEC-008).
+    ("adjudicacion", "contenido/compromiso_ref"),
+    ("adjudicacion", "contenido/evaluaciones/*/base_refs/*"),
+    ("adjudicacion", "contenido/origenes/*/fuente_ref"),
 ]
 
 
@@ -71,6 +80,17 @@ def ahora_utc() -> str:
 
 def diag(codigo: str, lugar: str, mensaje: str, nivel: str = "error") -> dict:
     return {"codigo": codigo, "lugar": lugar, "mensaje": mensaje, "nivel": nivel}
+
+
+def es_compromiso(el: dict) -> bool:
+    return el.get("tipo") == "decision" and isinstance(el.get("contenido"), dict) \
+        and el["contenido"].get("clase") == "compromiso"
+
+
+def es_solo_registro(el: dict) -> bool:
+    """Tipos que no pasan por admisión. Excepción (SPEC-001 0.3.2): una decisión de clase compromiso
+    es admisible, porque una adjudicación exige que una persona la haya confirmado (C18)."""
+    return isinstance(el.get("tipo"), str) and el["tipo"] in TIPOS_SOLO_REGISTRO and not es_compromiso(el)
 
 
 def es_concluyente(el: dict) -> bool:
@@ -120,7 +140,7 @@ def _respaldo_revisado(el, ctx):
 COMPUERTAS_V01 = [
     Compuerta("confirmacion_persona",
               {"fenomeno", "ficha_sistema", "ficha_problema", "fuente", "sistema_observacion", "supuesto",
-               "hipotesis", "experimento"},
+               "hipotesis", "experimento", "decision"},  # decision: solo llega aquí un compromiso
               "especificacion", True, True, _confirmacion_persona),
     Compuerta("respaldo_revisado", {"afirmacion"}, "especificacion", True, True, _respaldo_revisado),
 ]
@@ -191,7 +211,7 @@ class Vista:
         cierre = self.cierre(el)
         for dep in cierre:
             ref = clave_de(dep)
-            if dep["tipo"] not in TIPOS_SOLO_REGISTRO:
+            if not es_solo_registro(dep):
                 estado = self.admision(ref)
                 if estado in ("pendiente", "rechazado"):
                     lims.append({"limitacion": estado, "origen": ref})
@@ -362,7 +382,7 @@ class Registro:
 
     def _admitir(self, el: dict, actor: dict, vista: Vista) -> dict:
         """[R09, R10, R11] Devuelve la admisión del elemento."""
-        if el["tipo"] in TIPOS_SOLO_REGISTRO:
+        if es_solo_registro(el):
             return {"estado": "solo_registro"}
         verificaciones = []
         rechazados = [r for _, r in valores_en(el, ["atributos", "procedencia", "derivado_de", "*"])
@@ -425,9 +445,12 @@ class Registro:
             if (self.cabecera["madurez"]["afecta_personas"] and el["tipo"] == "experimento"
                     and c["ambito"] == "campo" and c.get("revision_etica", {}).get("nivel") == "no_requerida"):
                 errores.append(diag("C10", clave, "la investigación afecta a personas"))
-            if (el["tipo"] == "decision" and c["clase"] in ("intervencion", "descarte")
+            if (el["tipo"] == "decision" and c["clase"] in ("intervencion", "descarte", "compromiso")
                     and el["atributos"]["procedencia"]["tipo"] != "derivado"):
                 errores.append(diag("SPEC001-FUNDAMENTO", clave, f"una decisión de {c['clase']} debe declarar derivado_de"))
+            # C16 (SPEC-001 0.3.2): solo motor/adjudicacion registra adjudicaciones.
+            if el["tipo"] == "adjudicacion" and actor != MOTOR_ADJUDICACION:
+                errores.append(diag("SPEC008-CANAL", clave, "una adjudicación solo la registra motor/adjudicacion"))
             for ruta, ref, _ in referencias_declaradas(el):
                 destino = vista.por_clave.get(ref)
                 if destino is None:
@@ -435,6 +458,12 @@ class Registro:
                 posteriores = [v for v in vista.versiones[destino["id"]] if v["version"] > destino["version"]]
                 if any(contenido_comparable(v) != contenido_comparable(destino) for v in posteriores):
                     avisos.append(diag("C11", f"{clave}{ruta}", f"{ref} tiene una versión posterior con otro contenido", "aviso"))
+        # C17 (SPEC-001 0.3.2): un lote con una adjudicación no versiona elementos existentes de otros tipos.
+        if any(e["tipo"] == "adjudicacion" for e in lote):
+            for el in lote:
+                if el["tipo"] != "adjudicacion" and el["version"] > 1:
+                    errores.append(diag("SPEC008-HISTORIA", clave_de(el),
+                                        "un lote con una adjudicación no puede versionar elementos existentes"))
         return errores, avisos
 
     def _orden_lote(self, lote: list):
@@ -455,6 +484,24 @@ class Registro:
                 hechos.add(k)
                 orden.append(claves[k])
         return orden, []
+
+    @staticmethod
+    def _compromiso_confirmado(el: dict, vista: Vista) -> list:
+        """C18 (SPEC-001 0.3.2): la adjudicación cita un compromiso con confirmación humana válida y vigente.
+        No basta que su admisión no sea pendiente: un compromiso rechazado tampoco está confirmado."""
+        clave, ref = clave_de(el), el["contenido"]["compromiso_ref"]
+        dec = vista.por_clave.get(ref)
+        if dec is None or not es_compromiso(dec):
+            return []  # C3 y SPEC008-COMPROMISO ya lo reportan
+        serie = vista.serie(ref)
+        if serie[-1] is not vista.versiones[dec["id"]][-1]:
+            return [diag("C18", clave, f"{ref} no está vigente: tiene una versión posterior con otro contenido")]
+        estado = serie[-1]["admision"]["estado"]
+        if estado != "admitido":
+            return [diag("C18", clave, f"{ref} no está confirmado por una persona: admisión {estado}")]
+        if not _Contexto({}, vista).serie_confirmada(dec):
+            return [diag("C18", clave, f"{ref} está admitido sin confirmación de una persona")]
+        return []
 
     # ---------------- operaciones ----------------
 
@@ -509,9 +556,7 @@ class Registro:
                     el["version"] = siguiente[el["id"]]
                 el["registrado_en"] = instante
                 el["autor"] = copy.deepcopy(actor)
-                tipo = el.get("tipo")
-                solo_registro = isinstance(tipo, str) and tipo in TIPOS_SOLO_REGISTRO
-                el["admision"] = {"estado": "solo_registro" if solo_registro else "pendiente"}
+                el["admision"] = {"estado": "solo_registro" if es_solo_registro(el) else "pendiente"}
             lote.append(el)
 
         # Etapa 5: validación previa [R06].
@@ -542,6 +587,8 @@ class Registro:
                 for ref in el["contenido"]["antecedentes"]:
                     if vista.admision(ref) == "rechazado":
                         errores.append(diag("C7", clave, f"antecedente rechazado: {ref}"))
+            if el["tipo"] == "adjudicacion":
+                errores.extend(self._compromiso_confirmado(el, vista))
             if es_concluyente(el):
                 rechazados = [clave_de(d) for d in vista.cierre(el) if vista.admision(clave_de(d)) == "rechazado"]
                 if rechazados:
@@ -574,7 +621,7 @@ class Registro:
         if el is None or expediente_id != self.cabecera["id"]:
             return self._rechazar(actor, clave_idempotencia, huella, ref, [diag("C3", str(ref), "referencia sin resolver")])
         serie = vista.serie(ref)
-        if el["tipo"] in TIPOS_SOLO_REGISTRO or serie[-1] is not vista.versiones[el["id"]][-1]:
+        if es_solo_registro(el) or serie[-1] is not vista.versiones[el["id"]][-1]:
             return self._rechazar(actor, clave_idempotencia, huella, ref,
                                   [diag("SPEC001-REEVALUACION", ref, "solo se reevalúa el contenido vigente de un tipo admisible")])
         actual = serie[-1]

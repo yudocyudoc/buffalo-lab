@@ -1,4 +1,4 @@
-"""Criterios de aceptación de SPEC-001 v0.3 (A01 a A31).
+"""Criterios de aceptación de SPEC-001 v0.3 (A01 a A31) y de su delta 0.3.2 para SPEC-008 (C16 a C18).
 
 Uso: python -m unittest discover -s tests -v
 """
@@ -523,6 +523,159 @@ class Persistencia(Base):
         self.plan(reg)
         self.assertEqual(validar(reg.documento()), [])
         self.assertEqual(len(reg.documento()["elementos"]), len(EJEMPLO["elementos"]))
+
+
+# --------------------------------------------------------------------------
+# SPEC-001 0.3.2 (SPEC-008): compromiso, adjudicación, C16 a C18
+# --------------------------------------------------------------------------
+
+ADJUDICADOR = {"clase": "motor", "id": "adjudicacion"}
+SIN_ATRIBUTOS = {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                 "soporte": {"estado": "NO_APLICA"}}
+
+
+def compromiso(eid="dec-compromiso", derivado=("hip-maquina@1", "fuente-pos@1"), enunciado="Compromiso de prueba"):
+    procedencia = {"tipo": "derivado", "derivado_de": list(derivado)} if derivado else {"tipo": "declarado"}
+    return {"id": eid, "tipo": "decision", "motivo": "Compromiso científico",
+            "atributos": dict(SIN_ATRIBUTOS, procedencia=procedencia),
+            "contenido": {"clase": "compromiso", "enunciado": enunciado, "justificacion": "Prueba",
+                          "artefacto": {"localizador": "artefactos/" + "c" * 64, "sha256": "c" * 64, "formato": "json"}}}
+
+
+def adjudicacion(compromiso_ref="dec-compromiso@1", eid="adj-1"):
+    evals = {f"E{i}": {"estado": "fuera_de_alcance", "uso_autorizado": "empirico_autenticado"} for i in range(1, 8)}
+    evals["E1"] = {"estado": "cumple", "uso_autorizado": "empirico_autenticado", "base_refs": ["fuente-pos@1"]}
+    return {"id": eid, "tipo": "adjudicacion", "motivo": "Adjudicación de prueba", "atributos": copy.deepcopy(SIN_ATRIBUTOS),
+            "contenido": {"compromiso_ref": compromiso_ref, "afirmacion_id": "af-1", "evaluaciones": evals,
+                          "origenes": [{"fuente_ref": "fuente-pos@1", "origen": "empirico"}]}}
+
+
+def veto(nombre):
+    """Compuerta de prueba que rechaza un elemento concreto y deja pasar a los demás."""
+    return Compuerta("veto", {"supuesto"}, "especificacion", True, True,
+                     lambda el, ctx: ("falla", "vetado") if el["id"] == nombre else ("pasa", "sin veto"))
+
+
+def supuesto(eid):
+    return {"id": eid, "tipo": "supuesto", "motivo": "Supuesto de prueba",
+            "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                          "soporte": {"estado": "ASSUMED"}},
+            "contenido": {"enunciado": f"Supuesto {eid}"}}
+
+
+class Adjudicacion032(Base):
+    """SPEC-001 0.3.2: contratos C16 a C18 y campos de dependencia de la adjudicación."""
+
+    def preparado(self, **kw):
+        reg = self.nuevo(**kw)
+        self.plan(reg, hasta=4)
+        return reg
+
+    def registrado(self, recibo):
+        self.assertEqual(recibo["resultado"], "registrado", recibo["diagnosticos"])
+        return recibo
+
+    def test_expediente_nuevo_se_crea_con_esquema_030(self):
+        reg = self.nuevo()
+        self.assertEqual(reg.cabecera["version_esquema"], "0.3.0")
+
+    def test_compromiso_confirmado_y_adjudicacion_registrada(self):
+        reg = self.preparado()
+        r = self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        self.assertEqual(r["elementos"][0]["admision"], "admitido")
+        r = self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion()]))
+        self.assertEqual(r["elementos"][0]["admision"], "solo_registro")
+        self.assertEqual(validar(reg.documento()), [])
+        # Campos de dependencia: la adjudicación alcanza el compromiso, su fuente y lo que el compromiso cita.
+        vista = reg.vista()
+        cierre = {f"{e['id']}@{e['version']}" for e in vista.cierre(vista.por_clave["adj-1@1"])}
+        self.assertTrue({"dec-compromiso@1", "fuente-pos@1", "hip-maquina@1"} <= cierre, cierre)
+
+    def test_compromiso_confirmado_despues_por_una_persona(self):
+        reg = self.preparado()
+        self.assertEqual(self.registrado(self.proponer(reg, LLM, [compromiso()]))["elementos"][0]["admision"], "pendiente")
+        self.registrado(self.reevaluar(reg, PERSONA, "dec-compromiso@1"))
+        self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion()]))
+
+    def test_compromiso_sin_fundamentos(self):
+        reg = self.preparado()
+        self.rechazado_con(self.proponer(reg, PERSONA, [compromiso(derivado=None)]), "SPEC001-FUNDAMENTO")
+
+    def test_C16_adjudicacion_por_otro_actor(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        for actor in (PERSONA, LLM, SIMLIN, {"clase": "motor", "id": "registro"}):
+            self.rechazado_con(self.proponer(reg, actor, [adjudicacion()]), "SPEC008-CANAL")
+
+    def test_C17_lote_mixto_que_versiona_otro_elemento(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        cambio = prop("fp-colas@2")
+        cambio["motivo"] = "Versión nueva dentro del lote de la adjudicación"
+        cambio["contenido"] = dict(cambio["contenido"], preguntas=["¿Cambia la pregunta?"])
+        recibo = self.proponer(reg, ADJUDICADOR, [adjudicacion(), cambio])
+        self.rechazado_con(recibo, "SPEC008-HISTORIA")
+        lugares = {d["lugar"] for d in recibo["diagnosticos"] if d["codigo"] == "SPEC008-HISTORIA"}
+        self.assertEqual(lugares, {"fp-colas@3"})
+
+    def test_C17_permite_elementos_nuevos_en_el_lote(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion(), adjudicacion(eid="adj-2")]))
+
+    def test_C18_compromiso_pendiente(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, LLM, [compromiso()]))
+        self.rechazado_con(self.proponer(reg, ADJUDICADOR, [adjudicacion()]), "C18")
+
+    def test_C18_compromiso_rechazado(self):
+        # Un compromiso rechazado no es «no pendiente» en el sentido de C18: no tiene confirmación válida.
+        reg = self.nuevo(compuertas=list(COMPUERTAS_V01) + [veto("sup-vetado")])
+        self.plan(reg, hasta=4)
+        self.registrado(self.proponer(reg, PERSONA, [supuesto("sup-vetado")]))
+        self.assertEqual(reg.admision("sup-vetado@1"), "rechazado")
+        r = self.registrado(self.proponer(reg, PERSONA, [compromiso(derivado=("fuente-pos@1", "sup-vetado@1"))]))
+        self.assertEqual(r["elementos"][0]["admision"], "rechazado")
+        recibo = self.proponer(reg, ADJUDICADOR, [adjudicacion()])
+        self.rechazado_con(recibo, "C18")
+        self.assertTrue(any("admisión rechazado" in d["mensaje"] for d in recibo["diagnosticos"]), recibo["diagnosticos"])
+
+    def test_C18_compromiso_no_vigente(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        self.registrado(self.proponer(reg, LLM, [compromiso(enunciado="Compromiso reformulado sin confirmar")]))
+        recibo = self.proponer(reg, ADJUDICADOR, [adjudicacion("dec-compromiso@1")])
+        self.rechazado_con(recibo, "C18")
+        self.assertTrue(any("no está vigente" in d["mensaje"] for d in recibo["diagnosticos"]), recibo["diagnosticos"])
+
+    def test_C18_compromiso_admitido_por_otra_compuerta_sin_persona(self):
+        # Un registro configurado con otra compuerta de admisión para decisiones puede admitir un compromiso
+        # sin que una persona lo confirme; C18 exige la confirmación humana, no solo la admisión.
+        persona_sin_decision = Compuerta("confirmacion_persona", COMPUERTAS_V01[0].tipos - {"decision"},
+                                         "especificacion", True, True, COMPUERTAS_V01[0].evaluar)
+        automatica = Compuerta("prueba_decisiones", {"decision"}, "especificacion", True, True,
+                               lambda el, ctx: ("pasa", "compuerta de prueba"))
+        reg = self.preparado(compuertas=[persona_sin_decision, automatica] + COMPUERTAS_V01[1:])
+        r = self.registrado(self.proponer(reg, LLM, [compromiso()]))
+        self.assertEqual(r["elementos"][0]["admision"], "admitido")
+        recibo = self.proponer(reg, ADJUDICADOR, [adjudicacion()])
+        self.rechazado_con(recibo, "C18")
+        self.assertTrue(any("sin confirmación de una persona" in d["mensaje"] for d in recibo["diagnosticos"]), recibo["diagnosticos"])
+
+    def test_C18_compromiso_en_el_mismo_lote_no_esta_confirmado(self):
+        reg = self.preparado()
+        self.rechazado_con(self.proponer(reg, ADJUDICADOR, [compromiso(), adjudicacion()]), "C18")
+
+    def test_adjudicacion_que_cita_una_decision_que_no_es_compromiso(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [decision("dec-otra", "otra")]))
+        self.rechazado_con(self.proponer(reg, ADJUDICADOR, [adjudicacion("dec-otra@1")]), "SPEC008-COMPROMISO")
+
+    def test_adjudicacion_no_se_reevalua(self):
+        reg = self.preparado()
+        self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
+        self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion()]))
+        self.rechazado_con(self.reevaluar(reg, PERSONA, "adj-1@1"), "SPEC001-REEVALUACION")
 
 
 if __name__ == "__main__":
