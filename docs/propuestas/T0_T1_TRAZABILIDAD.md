@@ -147,4 +147,14 @@ Los dictámenes y los informes de revisión se conservan dentro del paquete (`DI
 
 Se conservan HX01–HX03, los 73 controles del validador y la integridad del oráculo r3 (38 archivos, 76 entradas byte a byte, 56 pruebas). Las 18 mutaciones dirigidas siguen detectadas.
 
-**Lo que sigue pendiente.** Las mutaciones del código de producción de los PR siguientes, el presupuesto real de O1 y la integración (PR 3–8).
+**PR 3 (SPEC-006 0.4, parte 1).** El investigador aprobó el plan del PR 3 (P1–P5) con estas precisiones:
+
+- **P1.** Los datos fabricados se ajustan sin cambiar los resultados esperados de F01–F14. Se añade un control negativo: una fuente con tres jornadas y un plan que solo evalúa dos.
+- **P2.** `insuficiente` ante cobertura incompleta, solo en SPEC-006 y no en E4. Se distinguen jornadas recibidas, completas y evaluadas, y una jornada parcial sigue visible (con su control). La compatibilidad es existencial y no combina vectores.
+- **P3.** Linaje en anchura, coincidencia por id, control de ciclos, y una nota con la fuente alcanzada y la contrastada versionadas.
+- **P4.** `sorted(set(deltas))` con igualdad exacta, obligatorio al registrar cualquiera que sea la cabecera y tolerado en lectura histórica.
+- **P5.** SPEC-006 0.4 con los cambios a–e; d y e quedan pendientes del PR 5.
+
+Los controles G07-S6 a G10-S6 son de SPEC-006 y no implementan E3, E4 ni E7.
+
+**Lo que sigue pendiente.** Las mutaciones del código de producción de los PR siguientes, el presupuesto real de O1 y la integración (PR 4–8).

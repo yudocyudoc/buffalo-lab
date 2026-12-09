@@ -1,4 +1,4 @@
-"""Discriminabilidad, envolventes y contraste de reproducción (SPEC-006 v0.3).
+"""Discriminabilidad, envolventes y contraste de reproducción (SPEC-006 v0.4, cambios a-c).
 
 Procedimientos generales sobre un plan de exploración registrado: ninguna regla menciona un
 mecanismo concreto, y todas son simétricas ante el intercambio de etiquetas de las hipótesis
@@ -22,6 +22,7 @@ from .registro import diag
 ACTOR = {"clase": "motor", "id": "analisis"}
 FRASE = ("si la jornada 6 presenta un perfil fuera de los explorados, el delta puede quedar fuera de la "
          "envolvente aun con el mecanismo correcto")
+FRASE_ALCANZADOS = "un valor dentro del intervalo puede no estar entre los valores alcanzados por las corridas"
 TOLERANCIA_NUMERICA = 1e-9
 
 
@@ -66,6 +67,20 @@ def serie_de_fuente(almacen: Almacen, fuente: dict, observable_id: str, jornada)
     if [m for m, _ in datos] != list(range(60)):
         return None
     return [v for _, v in datos]
+
+
+def _orden_jornada(j: str):
+    return (0, int(j), "") if j.lstrip("-").isdigit() else (1, 0, j)
+
+
+def cobertura_de_fuente(almacen: Almacen, fuente: dict, observables) -> dict:
+    """[R04, 0.4a] Jornadas de la fuente contrastada: recibidas (alguna fila con valor de algún observable que
+    distingue) y completas (serie de 60 minutos de cada uno). Una jornada parcial sigue siendo recibida."""
+    observables = list(observables)
+    recibidas = {str(f.get("jornada")) for f in _filas_fuente(almacen, fuente)
+                 if any(f.get(o) not in (None, "") for o in observables)}
+    completas = {j for j in recibidas if all(serie_de_fuente(almacen, fuente, o, j) is not None for o in observables)}
+    return {"recibidas": sorted(recibidas, key=_orden_jornada), "completas": sorted(completas, key=_orden_jornada)}
 
 
 # --------------------------------------------------------------------------
@@ -430,15 +445,54 @@ def _desviacion(registro, almacen, vista, corrida: dict, variables: dict, contra
     return peor
 
 
-def _dentro_de_la_muestra(vista, datos: dict, modelos: list, fuente_ref: str) -> bool:
+def ruta_a_fuente(por_clave: dict, origen_ref: str, fuente_ref: str) -> list | None:
+    """[R05, 0.4b] Ruta versionada más corta desde `origen_ref` hasta alguna versión de la fuente contrastada,
+    recorriendo `procedencia.fuente_ref` y `procedencia.derivado_de` en anchura y sin repetir nodos (ciclos)."""
+    objetivo = _sin_version(fuente_ref)
+    pendientes, visitados = [[origen_ref]], {origen_ref}
+    while pendientes:
+        ruta = pendientes.pop(0)
+        el = por_clave.get(ruta[-1])
+        if el is None:
+            continue
+        if el.get("tipo") == "fuente" and el.get("id") == objetivo:
+            return ruta
+        proc = el.get("atributos", {}).get("procedencia", {})
+        vecinos = ([proc["fuente_ref"]] if proc.get("fuente_ref") else []) + list(proc.get("derivado_de", []))
+        for v in vecinos:
+            if v not in visitados:
+                visitados.add(v)
+                pendientes.append(ruta + [v])
+    return None
+
+
+def linaje_de_muestra(vista, datos: dict, modelos: list, fuente_ref: str) -> list:
+    """[R05, 0.4b] Orígenes de parámetros e intervención cuyo linaje alcanza la fuente contrastada."""
+    origenes = set()
     for modelo_ref in modelos:
         cfg = datos["modelos"][modelo_ref]
-        origenes = [p["origen"] for p in cfg["parametros"].values()] + list(cfg["intervencion"]["origenes"].values())
-        for ref in origenes:
-            proc = vista.por_clave[ref]["atributos"]["procedencia"]
-            if proc.get("fuente_ref") == fuente_ref or fuente_ref in proc.get("derivado_de", []):
-                return True
-    return False
+        origenes |= {p["origen"] for p in cfg["parametros"].values()} | set(cfg["intervencion"]["origenes"].values())
+    hallazgos = []
+    for origen in sorted(origenes):
+        ruta = ruta_a_fuente(vista.por_clave, origen, fuente_ref)
+        if ruta is None:
+            continue
+        hallazgos.append({"origen": origen, "ruta": ruta, "alcanzada": ruta[-1], "contrastada": fuente_ref,
+                          "alcance": "directo" if len(ruta) <= 2 else "indirecto",
+                          "coincidencia": "exacta" if ruta[-1] == fuente_ref else "otra_version"})
+    return hallazgos
+
+
+def _nota_linaje(hallazgos: list) -> str:
+    partes = []
+    for h in hallazgos:
+        version = ("coincidencia exacta de versión" if h["coincidencia"] == "exacta"
+                   else "coincidencia de fuente entre versiones distintas")
+        partes.append(f"Posible reutilización dentro de la muestra ({h['alcance']}; {version}): el origen {h['origen']} "
+                      f"alcanza la fuente {h['alcanzada']}, y la fuente contrastada es {h['contrastada']}; ruta "
+                      f"{' → '.join(h['ruta'])}.")
+    partes.append("La advertencia es conservadora: no afirma dependencia estadística ni presume independencia.")
+    return " ".join(partes)
 
 
 def evaluar_reproduccion(registro, plan_ref: str, fuente_ref: str, fallos: dict | None = None) -> dict:
@@ -448,6 +502,8 @@ def evaluar_reproduccion(registro, plan_ref: str, fuente_ref: str, fallos: dict 
     if not distinguen:
         _error("SPEC006-PLAN", fuente_ref, "la fuente no tiene observables que distingan: corresponde R03")
     contrastada = vista.por_clave[fuente_ref]
+    cobertura = cobertura_de_fuente(almacen, contrastada, sorted(distinguen))
+    recibidas, completas = set(cobertura["recibidas"]), set(cobertura["completas"])
     corridas = corridas_del_plan(registro, plan_ref)
     fallos = fallos or {}
     tol = datos["tolerancia"] + TOLERANCIA_NUMERICA
@@ -460,6 +516,7 @@ def evaluar_reproduccion(registro, plan_ref: str, fuente_ref: str, fallos: dict 
                 base = tuple(sorted((n, e["parametros"][n]) for n in cfg["parametros"]))
                 grupos.setdefault((e["modelo_ref"], base), []).append(e)
         reproduce, sin_evaluar, mejor, usadas = False, [], None, []
+        cobertura_incompleta, evaluadas_por_grupo, evaluadas_reproductor = False, [], None
         for (modelo_ref, base), escenarios in sorted(grupos.items(), key=lambda kv: json.dumps(kv[0])):
             faltan = [e for e in escenarios if e["id"] not in corridas]
             for e in faltan:
@@ -470,18 +527,41 @@ def evaluar_reproduccion(registro, plan_ref: str, fuente_ref: str, fallos: dict 
             if faltan:
                 continue
             variables = {obs: por_modelo[modelo_ref] for obs, por_modelo in distinguen.items()}
-            desv = max(_desviacion(registro, almacen, vista, corridas[e["id"]], variables, contrastada,
-                                   next(iter(e["series"].values()))["jornada"]) for e in escenarios)
-            mejor = desv if mejor is None else min(mejor, desv)
-            reproduce = reproduce or desv <= tol
+            # [0.4a] Un mismo conjunto de parámetros debe reproducir todas las jornadas recibidas de la fuente.
+            # Una jornada recibida pero incompleta no se puede evaluar; una ausente de la fuente es un error del plan.
+            desviaciones, evaluadas = [], set()
+            for e in escenarios:
+                jornada = str(next(iter(e["series"].values()))["jornada"])
+                if jornada in recibidas and jornada not in completas:
+                    continue
+                desviaciones.append(_desviacion(registro, almacen, vista, corridas[e["id"]], variables, contrastada,
+                                                next(iter(e["series"].values()))["jornada"]))
+                evaluadas.add(jornada)
+            evaluadas_por_grupo.append(evaluadas)
+            cubre = recibidas <= evaluadas
+            cobertura_incompleta = cobertura_incompleta or not cubre
+            if desviaciones:
+                desv = max(desviaciones)
+                mejor = desv if mejor is None else min(mejor, desv)
+                if cubre and desv <= tol and not reproduce:
+                    reproduce, evaluadas_reproductor = True, evaluadas
         if reproduce:
-            estado = "compatible"
-        elif sin_evaluar:
+            estado = "compatible"  # existencial: basta un conjunto compartido que reproduzca todas las jornadas
+        elif sin_evaluar or cobertura_incompleta:
             estado = "insuficiente"
         else:
             estado = "contradicho"
+        if evaluadas_reproductor is not None:
+            jornadas_evaluadas = evaluadas_reproductor
+        elif evaluadas_por_grupo:
+            jornadas_evaluadas = set.intersection(*evaluadas_por_grupo)
+        else:
+            jornadas_evaluadas = set()
         estados[hip_ref] = {"estado": estado, "sin_evaluar": sin_evaluar, "mejor_desviacion": mejor,
-                            "corridas": sorted(usadas), "modelos": modelos}
+                            "corridas": sorted(usadas), "modelos": modelos,
+                            "jornadas_recibidas": cobertura["recibidas"], "jornadas_completas": cobertura["completas"],
+                            "jornadas_evaluadas": sorted(jornadas_evaluadas, key=_orden_jornada),
+                            "jornadas_no_evaluadas": sorted(recibidas - jornadas_evaluadas, key=_orden_jornada)}
     compatibles = [h for h, s in estados.items() if s["estado"] == "compatible"]
     contradichas = [h for h, s in estados.items() if s["estado"] == "contradicho"]
     discriminante = len(compatibles) == 1 and len(contradichas) == len(estados) - 1
@@ -502,8 +582,16 @@ def contrastar(registro, plan_ref: str, fuente_ref: str, fallos: dict | None = N
         if s["sin_evaluar"]:
             partes.append("Una corrida fallida, inválida o pendiente no es evidencia en contra. Escenarios sin evaluar: "
                           + "; ".join(s["sin_evaluar"]) + ".")
-        if _dentro_de_la_muestra(vista, datos, s["modelos"], fuente_ref):
-            partes.append("Algún parámetro procede de un supuesto derivado de la misma fuente: la reproducción es dentro de la muestra.")
+        lista = lambda js: ", ".join(js) or "ninguna"  # noqa: E731
+        partes.append(f"Jornadas de {fuente_ref}: recibidas {lista(s['jornadas_recibidas'])}; completas "
+                      f"{lista(s['jornadas_completas'])}; evaluadas {lista(s['jornadas_evaluadas'])}.")
+        if s["jornadas_no_evaluadas"]:
+            detalle = [j if j in s["jornadas_completas"] else f"{j} (recibida incompleta)" for j in s["jornadas_no_evaluadas"]]
+            partes.append("Jornadas recibidas y no evaluadas: " + ", ".join(detalle)
+                          + "; impiden concluir 'compatible' con cobertura completa.")
+        hallazgos = linaje_de_muestra(vista, datos, s["modelos"], fuente_ref)
+        if hallazgos:
+            partes.append(_nota_linaje(hallazgos))
         elementos.append({
             "id": _id_seguro("eval", _sin_version(plan_ref), _sin_version(fuente_ref), _sin_version(hip_ref)),
             "tipo": "evaluacion_hipotesis", "motivo": "Contraste de reproducción (SPEC-006 R04)",
@@ -569,7 +657,8 @@ def calcular_envolventes(registro, plan_ref: str) -> tuple:
                 variable = _variable_metrica(vista, modelos[0], metrica)
                 descripcion = (f"Envolvente de {len(usadas)} corridas del plan {plan_ref} (perfiles: jornadas "
                                f"{', '.join(jornadas)}). Es una envolvente condicionada a esos escenarios, no un intervalo "
-                               f"de confianza; {FRASE}.")
+                               f"de confianza; {FRASE}. Los valores alcanzados son los deltas finales de esas corridas; "
+                               f"{FRASE_ALCANZADOS}.")
                 if conteo:
                     descripcion += " Aviso SPEC002-CONTEO: alguna corrida tiene conteos no enteros."
                 cifras.append({
@@ -577,6 +666,7 @@ def calcular_envolventes(registro, plan_ref: str) -> tuple:
                     "tipo": "cifra", "motivo": f"Envolvente de {metrica} para {codigo} (SPEC-006 R06)",
                     "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [plan_ref] + refs},
                                   "incertidumbre": {"forma": "intervalo", "minimo": min(valores), "maximo": max(valores),
+                                                    "valores_alcanzados": sorted(set(valores)),
                                                     "descripcion": descripcion},
                                   "soporte": {"estado": "SIMULATED"}},
                     "contenido": {"unidad": "pedidos", "variable": {"modelo_ref": modelos[0], "variable_id": variable["id"]},
@@ -660,7 +750,12 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
         if el["tipo"] == "evaluacion_hipotesis":
             evaluaciones.setdefault(citados[0], []).append(el)
         else:
-            errores += verificar_envolvente(registro, vista, el, clave, citados[0], plan_de(citados[0]))
+            problemas = verificar_envolvente(registro, vista, el, clave, citados[0], plan_de(citados[0]))
+            if not problemas and "valores_alcanzados" not in el["atributos"]["incertidumbre"]:
+                # [R06, 0.4c] Obligatorio al registrar una envolvente nueva, sea cual sea la cabecera del expediente.
+                problemas = [diag("SPEC006-ENVOLVENTE", clave,
+                                  "una envolvente nueva debe registrar sus valores alcanzados (SPEC-006 0.4, R06)")]
+            errores += problemas
 
     for plan_ref, evals in evaluaciones.items():
         esperadas = {_sin_version(h) for h in _hipotesis_del_plan(plan_de(plan_ref))}
@@ -725,6 +820,14 @@ def verificar_envolvente(registro, vista, cifra, clave, plan_ref, datos) -> list
     if inc.get("minimo") != min(valores) or inc.get("maximo") != max(valores):
         return mal(f"límites [{inc.get('minimo')}, {inc.get('maximo')}] distintos de los de las corridas "
                    f"[{min(valores)}, {max(valores)}]")
+    # [R07, 0.4c] Si la envolvente declara sus valores alcanzados (las históricas no los tienen), deben ser
+    # exactamente el conjunto ordenado y sin duplicados de los deltas finales de sus corridas.
+    if "valores_alcanzados" in inc:
+        alcanzados, esperados = inc["valores_alcanzados"], sorted(set(valores))
+        if (not isinstance(alcanzados, list) or any(isinstance(v, bool) for v in alcanzados)
+                or alcanzados != esperados):
+            return mal(f"valores alcanzados {alcanzados} distintos de los deltas de las corridas {esperados} "
+                       f"(conjunto ordenado, sin duplicados)")
     descripcion = inc.get("descripcion", "")
     if FRASE not in descripcion:
         return mal("la descripción no contiene la frase obligatoria sobre la jornada 6")
@@ -733,6 +836,7 @@ def verificar_envolvente(registro, vista, cifra, clave, plan_ref, datos) -> list
     return []
 
 
-__all__ = ["ACTOR", "FRASE", "ErrorDeAnalisis", "aporte", "calcular_envolventes", "construir_plan", "contrastar",
-           "contrato_spec006", "correr_plan", "corridas_del_plan", "envolventes", "evaluar_reproduccion",
-           "observables_que_distinguen", "rivales", "tabla", "validar_plan", "verificar_envolvente"]
+__all__ = ["ACTOR", "FRASE", "FRASE_ALCANZADOS", "ErrorDeAnalisis", "aporte", "calcular_envolventes", "cobertura_de_fuente",
+           "construir_plan", "contrastar", "contrato_spec006", "correr_plan", "corridas_del_plan", "envolventes",
+           "evaluar_reproduccion", "linaje_de_muestra", "observables_que_distinguen", "rivales", "ruta_a_fuente", "tabla",
+           "validar_plan", "verificar_envolvente"]
