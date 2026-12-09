@@ -621,7 +621,15 @@ class Adjudicacion032(Base):
     def test_C17_permite_elementos_nuevos_en_el_lote(self):
         reg = self.preparado()
         self.registrado(self.proponer(reg, PERSONA, [compromiso()]))
-        self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion(), adjudicacion(eid="adj-2")]))
+        # Una adjudicación junto con un elemento nuevo de otro tipo (una justificación): C17 lo permite.
+        just = {"id": "just-adj", "tipo": "justificacion", "motivo": "Dependencia declarada de la adjudicación",
+                "atributos": copy.deepcopy(SIN_ATRIBUTOS),
+                "contenido": {"antecedentes": ["dec-compromiso@1", "fuente-pos@1"], "consecuente": "adj-1@1"}}
+        r = self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion(), just]))
+        self.assertEqual({e["ref"]: e["admision"] for e in r["elementos"]}, {"adj-1@1": "solo_registro", "just-adj@1": "solo_registro"})
+        self.assertEqual(validar(reg.documento()), [])
+        # Y varias adjudicaciones nuevas en el mismo lote.
+        self.registrado(self.proponer(reg, ADJUDICADOR, [adjudicacion(eid="adj-2"), adjudicacion(eid="adj-3")]))
 
     def test_C18_compromiso_pendiente(self):
         reg = self.preparado()
