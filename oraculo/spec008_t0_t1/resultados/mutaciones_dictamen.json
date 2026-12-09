@@ -1,0 +1,128 @@
+[
+  {
+    "mutacion": "D1_autenticar_K06",
+    "prueba": "test_K06",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_K06 (__main__.Regresiones.test_K06) ... FAIL\n\n======================================================================\nFAIL: test_K06 (__main__.Regresiones.test_K06)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp0qr3aw_k/pruebas.py\", line 53, in test_K06\n    self.assertEqual(R[c]['E1']['origen'],'sintetico');self.assertEqual(R[c]['E1']['uso_autorizado'],'diagnostico_matematico')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'empirico' != 'sintetico'\n- empirico\n+ sintetico\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.011s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D2_flag_demasiado_amplio",
+    "prueba": "test_D2_busqueda_incompleta",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D2_busqueda_incompleta (__main__.Regresiones.test_D2_busqueda_incompleta) ... FAIL\n\n======================================================================\nFAIL: test_D2_busqueda_incompleta (__main__.Regresiones.test_D2_busqueda_incompleta)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp05ntahoj/pruebas.py\", line 82, in test_D2_busqueda_incompleta\n    self.assertFalse(R[c]['E4']['sin_supervivientes_en_busqueda_incompleta'],c);self.assertFalse(empty(c),c)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false : G07\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D4_ignorar_perfil",
+    "prueba": "test_D4_entradas_contexto",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D4_entradas_contexto (__main__.Regresiones.test_D4_entradas_contexto) ... FAIL\n\n======================================================================\nFAIL: test_D4_entradas_contexto (__main__.Regresiones.test_D4_entradas_contexto)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp1ceunf7t/pruebas.py\", line 93, in test_D4_entradas_contexto\n    self.assertEqual(state('A08_perfil_incorrecto','E2'),FAIL);self.assertTrue(any(x[-1]=='entrada distinta' for x in R['A08_perfil_incorrecto']['E2']['fallos']))\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'no_cumple'\n- cumple\n+ no_cumple\n? +++\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D4_ignorar_igualdad_brazos",
+    "prueba": "test_D4_entradas_contexto",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D4_entradas_contexto (__main__.Regresiones.test_D4_entradas_contexto) ... FAIL\n\n======================================================================\nFAIL: test_D4_entradas_contexto (__main__.Regresiones.test_D4_entradas_contexto)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpjosdkzyr/pruebas.py\", line 92, in test_D4_entradas_contexto\n    self.assertEqual(state('A08','E2'),FAIL);self.assertEqual(state('A08','E6'),ABST);self.assertIn([6,0,'entradas distintas entre brazos'],R['A08']['E2']['fallos']);self.assertEqual(state('A08_contexto_libre','E2'),PASS)\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'no_cumple'\n- cumple\n+ no_cumple\n? +++\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D4_origen_solo_importado",
+    "prueba": "test_D4_origen",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D4_origen (__main__.Regresiones.test_D4_origen) ... FAIL\n\n======================================================================\nFAIL: test_D4_origen (__main__.Regresiones.test_D4_origen)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpj9xyb_yl/pruebas.py\", line 96, in test_D4_origen\n    c='A09_'+suffix;self.assertEqual(state(c,'E1'),PASS);self.assertEqual(R[c]['E1']['origen'],'simulado' if suffix=='simulado_heredado' else 'sintetico');self.assertEqual(R[c]['E1']['uso_autorizado'],'diagnostico_matematico');self.assertEqual(R[c]['E3']['por_rival'],R['K19a']['E3']['por_rival'])\n                                                         ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'empirico' != 'sintetico'\n- empirico\n+ sintetico\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D4_temporalidad_E4",
+    "prueba": "test_D4_temporalidad",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D4_temporalidad (__main__.Regresiones.test_D4_temporalidad) ... FAIL\n\n======================================================================\nFAIL: test_D4_temporalidad (__main__.Regresiones.test_D4_temporalidad)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpc1v0lhbu/pruebas.py\", line 100, in test_D4_temporalidad\n    self.assertEqual(R['A10_E4']['momentos']['atribucion'],'retrospectivo');self.assertEqual(R['A10_E3']['momentos']['atribucion'],'prospectivo')\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'prospectivo' != 'retrospectivo'\n- prospectivo\n? ^\n+ retrospectivo\n? ^^^\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D4_premisas",
+    "prueba": "test_D4_premisa",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D4_premisa (__main__.Regresiones.test_D4_premisa) ... FAIL\n\n======================================================================\nFAIL: test_D4_premisa (__main__.Regresiones.test_D4_premisa)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpqgizk0x3/pruebas.py\", line 102, in test_D4_premisa\n    self.assertEqual(state('A11','E2'),PASS);self.assertTrue(R['A11']['condiciones'][1]['premisas_refutadas']);self.assertTrue(R['A11']['condiciones'][1]['se_cumple']);self.assertEqual(state('A11','E6'),ABST)\n                                                                                                                                                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'abstencion'\n- cumple\n+ abstencion\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "D3_condiciones_antes_vacio",
+    "prueba": "test_D3_precedencias",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_D3_precedencias (__main__.Regresiones.test_D3_precedencias) ... FAIL\n\n======================================================================\nFAIL: test_D3_precedencias (__main__.Regresiones.test_D3_precedencias)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp6fegxfvz/pruebas.py\", line 87, in test_D3_precedencias\n    self.assertTrue(empty(c));self.assertEqual(state(c,'E6'),FAIL);self.assertEqual(R[c]['E6']['motivo'],'familia declarada sin realización compatible')\n                              ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'abstencion' != 'no_cumple'\n- abstencion\n+ no_cumple\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N16_huella_empirica",
+    "prueba": "test_N16_huella_empirica",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N16_huella_empirica (__main__.Regresiones.test_N16_huella_empirica) ... FAIL\n\n======================================================================\nFAIL: test_N16_huella_empirica (__main__.Regresiones.test_N16_huella_empirica)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmptg9wklaa/pruebas.py\", line 104, in test_N16_huella_empirica\n    c='K12_empirico';r=R[c];self.assertEqual(r['E1']['origen'],'empirico');self.assertTrue(r['E1']['integridad_interna']);self.assertFalse(r['E1']['huella_externa']);self.assertEqual(state(c,'E1'),FAIL);self.assertEqual(r['E1']['uso_autorizado'],'diagnostico_matematico');self.assertEqual(state(c,'E6'),ABST);self.assertEqual(r['E6']['motivo'],'dato no autenticado');self.assertEqual(r['E6']['uso_autorizado'],'diagnostico_matematico');self.assertEqual(state(c,'E2'),PASS)\n                                                                                                                                                                                                           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'empirico_autenticado' != 'diagnostico_matematico'\n- empirico_autenticado\n+ diagnostico_matematico\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N9_ignorar_recibo",
+    "prueba": "test_N9_recibo",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N9_recibo (__main__.Regresiones.test_N9_recibo) ... FAIL\n\n======================================================================\nFAIL: test_N9_recibo (__main__.Regresiones.test_N9_recibo)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp__21inir/pruebas.py\", line 106, in test_N9_recibo\n    c='A15_recibo';self.assertEqual(state(c,'E1'),PASS);self.assertEqual(state(c,'E2'),FAIL);self.assertEqual(R[c]['E2']['fallos'],[['referencia:6','recibo no coincide']]);self.assertEqual(state(c,'E6'),ABST)\n                                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'no_cumple'\n- cumple\n+ no_cumple\n? +++\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N15_ignorar_negatividad",
+    "prueba": "test_N15_negatividad",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N15_negatividad (__main__.Regresiones.test_N15_negatividad) ... FAIL\n\n======================================================================\nFAIL: test_N15_negatividad (__main__.Regresiones.test_N15_negatividad)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmptgmn190g/pruebas.py\", line 108, in test_N15_negatividad\n    c='A16_negatividad';self.assertEqual(state(c,'E2'),FAIL);self.assertEqual(R[c]['E2']['fallos'],[['referencia:6',0,'negatividad']]);self.assertEqual(state(c,'E6'),ABST)\n                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'no_cumple'\n- cumple\n+ no_cumple\n? +++\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N13_dos_rivales",
+    "prueba": "test_N13_rivales_multiples",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N13_rivales_multiples (__main__.Regresiones.test_N13_rivales_multiples) ... FAIL\n\n======================================================================\nFAIL: test_N13_rivales_multiples (__main__.Regresiones.test_N13_rivales_multiples)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmptgr1x4my/pruebas.py\", line 110, in test_N13_rivales_multiples\n    c='A17_dos_rivales';self.assertEqual(m(c,'rival_a')['estado'],PASS);self.assertEqual(m(c,'rival_b')['estado'],PASS);self.assertEqual(state(c,'E6'),ABST);self.assertIsNone(win(c))\n                                                                                                                        ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'parcial' != 'abstencion'\n- parcial\n+ abstencion\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N14_conflicto_vias",
+    "prueba": "test_N14_conflicto",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N14_conflicto (__main__.Regresiones.test_N14_conflicto) ... FAIL\n\n======================================================================\nFAIL: test_N14_conflicto (__main__.Regresiones.test_N14_conflicto)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpoy2ok31b/pruebas.py\", line 112, in test_N14_conflicto\n    c='A18_conflicto_vias';self.assertEqual(R[c]['E3']['por_rival']['MAQ']['estado'],PASS);self.assertEqual(R[c]['E3']['por_rival']['PER']['estado'],FAIL);self.assertEqual(m(c,'PER')['estado'],PASS);self.assertTrue(m(c,'MAQ')['exclusion_exhaustiva']);self.assertTrue(all(x['se_cumple'] for x in R[c]['condiciones']));self.assertEqual(state(c,'E6'),ABST);self.assertIsNone(win(c))\n                                                                                                                                                                                                                                                                                                                             ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'abstencion'\n- cumple\n+ abstencion\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.002s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N4_testigos_mixtos",
+    "prueba": "test_N4_testigos_mixtos",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N4_testigos_mixtos (__main__.Regresiones.test_N4_testigos_mixtos) ... FAIL\n\n======================================================================\nFAIL: test_N4_testigos_mixtos (__main__.Regresiones.test_N4_testigos_mixtos)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpqj6k448j/pruebas.py\", line 114, in test_N4_testigos_mixtos\n    c='A19_testigos_mixtos';self.assertEqual(m(c,'EMPATE')['estado'],PASS);self.assertEqual(m(c,'testigo_pendiente')['pendientes'],['v']);self.assertEqual(state(c,'E5'),FAIL);self.assertEqual(R[c]['E5']['testigos_indistinguibles'],['EMPATE']);self.assertEqual(scope(c),'preferencia_condicionada')\n                                                                                                                                          ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'parcial' != 'no_cumple'\n- parcial\n+ no_cumple\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N8_prediccion_unica",
+    "prueba": "test_N8_prediccion_unica",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N8_prediccion_unica (__main__.Regresiones.test_N8_prediccion_unica) ... FAIL\n\n======================================================================\nFAIL: test_N8_prediccion_unica (__main__.Regresiones.test_N8_prediccion_unica)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp46elletz/pruebas.py\", line 116, in test_N8_prediccion_unica\n    c='A20_prediccion_unica';self.assertEqual(state(c,'E3'),PASS);self.assertEqual(state(c,'E6'),ABST);self.assertIsNone(win(c))\n                                                                  ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'cumple' != 'abstencion'\n- cumple\n+ abstencion\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N11_ignorar_tolerancia",
+    "prueba": "test_N11_tolerancia",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N11_tolerancia (__main__.Regresiones.test_N11_tolerancia) ... FAIL\n\n======================================================================\nFAIL: test_N11_tolerancia (__main__.Regresiones.test_N11_tolerancia)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp6gs3qnkk/pruebas.py\", line 118, in test_N11_tolerancia\n    c='A21_tolerancia';self.assertEqual(m(c,'MAQ')['estado'],PASS);self.assertEqual(m(c,'MAQ')['vectores_compatibles'],['h1','h2']);self.assertTrue(all(not v['certificados'] for v in m(c,'MAQ')['vectores']));self.assertEqual(m('G06','MAQ')['estado'],FAIL)\n                       ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: 'no_cumple' != 'cumple'\n- no_cumple\n? ---\n+ cumple\n\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N2_vacuidad_ejecutadas",
+    "prueba": "test_N2_todo_pendiente",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N2_todo_pendiente (__main__.Regresiones.test_N2_todo_pendiente) ... FAIL\n\n======================================================================\nFAIL: test_N2_todo_pendiente (__main__.Regresiones.test_N2_todo_pendiente)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmpwjfa6nzz/pruebas.py\", line 120, in test_N2_todo_pendiente\n    c='A22_todo_pendiente';self.assertFalse(empty(c));self.assertFalse(R[c]['E4']['sin_supervivientes_en_busqueda_incompleta']);self.assertEqual(m(c,'A')['pendientes'],['v'])\n                                                      ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  },
+  {
+    "mutacion": "N3_certificado_no_universal",
+    "prueba": "test_N3_mixto",
+    "detectada": true,
+    "returncode": 1,
+    "log": "test_N3_mixto (__main__.Regresiones.test_N3_mixto) ... FAIL\n\n======================================================================\nFAIL: test_N3_mixto (__main__.Regresiones.test_N3_mixto)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tmp/tmp0o4j4_7e/pruebas.py\", line 122, in test_N3_mixto\n    c='A23_certificado_indeterminado';self.assertFalse(empty(c));self.assertFalse(R[c]['E4']['sin_supervivientes_en_busqueda_incompleta']);self.assertEqual({v['id']:v['estado'] for v in m(c,'A')['vectores']},{'c2':'incompatible','c3':'indeterminado','c4':'pendiente'})\n                                                                 ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: True is not false\n\n----------------------------------------------------------------------\nRan 1 test in 0.001s\n\nFAILED (failures=1)\n"
+  }
+]

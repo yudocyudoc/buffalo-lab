@@ -148,3 +148,7 @@ Cada PR se fusiona solo con aprobación explícita y con la batería completa en
 ## 12. Corrección documental 0.2.1 (9 de diciembre de 2026)
 
 Tras la revisión favorable de SPEC-008 0.2 (commit `74538fd`), seis ajustes puntuales: exclusión incompleta de una rival, existencia frente a enumeración, origen de los datos separado de la integridad, testigos con cobertura, demostración de G06 con estados iniciales no nulos y regresiones G06b, G10b y K17–K21. El detalle está en el changelog de SPEC-008 y en el [anexo de trazabilidad](T0_T1_TRAZABILIDAD.md), sección 7. Con esta corrección concluye la revisión documental; el siguiente paso es el oráculo independiente (PR 1).
+
+## 13. Oráculo independiente (PR 1) y corrección documental 0.2.2 (9 de diciembre de 2026)
+
+El PR 1 incorpora el oráculo independiente en `oraculo/spec008_t0_t1/` (revisión r3, construido por GPT tras agotarse la cuota de Astra, revisado por Claude en tres rondas) y la corrección documental SPEC-008 0.2.2 con las seis decisiones de contrato que el investigador ratificó sobre sus precisiones P1–P7. Sin código de producción. El detalle está en el [anexo de trazabilidad](T0_T1_TRAZABILIDAD.md), sección 8. PR 2–8 no comienzan hasta la aprobación del PR 1.

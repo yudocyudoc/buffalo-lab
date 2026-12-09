@@ -1,10 +1,10 @@
-# T0/T1 · Matriz de regresiones de SPEC-008 0.2.1
+# T0/T1 · Matriz de regresiones de SPEC-008 0.2.2
 
-Documento de revisión, 9 de diciembre de 2026. Acompaña a [`SPEC-008`](../specs/SPEC-008-adjudicacion-con-alcance.md) 0.2.1, sección 6. Actualizada en la corrección 0.2.1 con G06b, G10b y K17–K21.
+Documento de revisión, 9 de diciembre de 2026. Acompaña a [`SPEC-008`](../specs/SPEC-008-adjudicacion-con-alcance.md) 0.2.2, sección 6. Actualizada en la corrección 0.2.1 con G06b, G10b y K17–K21, y en la 0.2.2 con las decisiones ratificadas sobre el oráculo (K06, K12_empirico, K15, controles A01–A23).
 
 **Origen de los fixtures (R04a).** E4 original importado por el canal importador es de origen `empirico`. El E4 alterado y los casos C1–C6 son de origen `sintetico`: sus resultados llevan `uso_autorizado: diagnostico_matematico` aunque E1 sea `cumple`, y se conservan como resultados matemáticos sin presentarse como observaciones.
 
-**Estatus.** Los resultados esperados son **requisitos**, no resultados verificados por un oráculo. El oráculo independiente (PR 1) debe recalcularlos sin importar `buffalo_lab`; si discrepa, se corrige primero la especificación. Las cifras marcadas «comprobado 2026-12-09» se recalcularon con la recurrencia de la sección 1 sobre `E4_experimento.csv` de la rama `investigacion-caf-411eee5c4607` (commit `d931a34`). Las marcadas «revisor 2026-12-09» las recalculó el revisor del investigador con una recurrencia entera independiente (anexo, sección 3). Ninguna de las dos comprobaciones reemplaza al oráculo.
+**Estatus (0.2.2).** Los resultados esperados de G01–G12, G04b, G06b, G10b y K01–K21 los ejecuta el oráculo independiente de [`oraculo/spec008_t0_t1/`](../../oraculo/spec008_t0_t1/) (revisión r3: 76 entradas, 56 pruebas, manifiesto SHA-256), sin importar `buffalo_lab`. Las cifras marcadas «comprobado 2026-12-09» y «revisor 2026-12-09» coinciden con el oráculo y con un recálculo independiente del revisor del oráculo (anexo, sección 8). Los resultados del oráculo son una referencia para comparar el código futuro, no una prueba de su conformidad. HX01–HX03 y las mutaciones del código de producción siguen pendientes.
 
 **Identificadores.** HX01–HX03 son regresiones de historia de esta especificación. Los hallazgos de Astra se citan como `AST-H01`…`AST-H12`, para no confundirlos (en 0.1 las regresiones de historia se llamaban H01–H03).
 
@@ -44,19 +44,19 @@ Columnas: **Req.** = requisitos de SPEC-008 0.2 que cubre; **Fuente** = hallazgo
 | --- | --- | --- | --- | --- |
 | K01 | Dos jornadas que se ajustan cada una con una capacidad distinta | `adecuacion` `compartidos` | `no_cumple`: ningún vector compartido; certificado por vector | R08 |
 | K02 | Ídem | `adecuacion` `libres_por_jornada` | `cumple` etiquetado «parámetros por jornada»; una atribución que lo use da E6 `abstencion` | R08, R11 |
-| K03 | Observable comprometido que la fuente no trae | `adecuacion` | E4 `no_evaluado`, motivo «no recibido» | R04, R13 |
+| K03 | Observable comprometido que la fuente no trae | `adecuacion` | E4 `no_evaluado`, motivo «no recibido»; `sin_supervivientes_en_busqueda_incompleta: false` (0.2.2) | R04, R08, R13 |
 | K04 | Filas fuera de la máscara presentes en la fuente | escalar | Aparecen como «recibidas fuera de alcance»; no cambian ningún estado | R13 |
 | K05 | G02 con MAQ y PER intercambiados en todo el expediente | ídem | Resultados intercambiados; ningún otro cambio | R16 |
-| K06 | G02 con los brazos en orden inverso en el CSV | ídem | Resultados idénticos | R16 |
+| K06 | G02 con los brazos en orden inverso en el CSV (reserialización: origen `sintetico`, sin huella externa) | ídem | E2–E5 idénticos en sus cálculos a G02; E1 y E6 según R04a (0.2.2: E1 `cumple` solo integridad interna, `uso_autorizado: diagnostico_matematico`, E6 `cumple` a favor de `hip-maq` con `preferencia_condicionada`). Variante con la huella del custodio: E1 `no_cumple`, E6 `abstencion`. Una permutación no es una certificación externa | R16, R04a |
 | K07 | Compromiso y predicción registrados después de la fuente | escalar | E3 `momento_prediccion = retrospectivo`; la nota niega acierto prospectivo | R15a |
 | K08 | G02 con una corrida del dominio ausente (por ejemplo, PER h = 2 sin corrida) y las demás incompatibles salvo MAQ | `atribucion` | PER `parcial` (realización pendiente), no `no_cumple`; E6 no puede dar `cumple` (queda `parcial`) | R04, R08 |
 | K09 | G02 con presupuesto agotado tras ejecutar solo una parte del dominio | ídem | `SPEC008-OPERACION`; realizaciones restantes `pendientes`; ningún modelo `no_cumple` por esa causa; medición desglosada | R04, R19 |
 | K10 | Dominio declarado `muestra`; todos los vectores explorados de una rival fallan | `adecuacion` | Rival `no_cumple` «en los puntos explorados»; `sin_supervivientes_en_busqueda_incompleta: true` si ninguna realización sobrevive; `dominio_compatible_vacio: false` | R08, R09, R14 |
 | K11 | Predicción registrada antes de la fuente; compromiso y regla después | `atribucion` | E3 `momento_prediccion = prospectivo`; E6 `retrospectiva`; nota sobre el orden del registro | R15a |
-| K12 | G02 sobre una copia del CSV con finales de línea CRLF (mismos valores, otros bytes) | ídem | E1 `no_cumple` frente a la huella; E2–E5 idénticos a G02; `uso_autorizado: diagnostico_matematico`; E6 `abstencion` «dato no autenticado» | R04a, R05 |
+| K12 | G02 sobre una copia del CSV con finales de línea CRLF (mismos valores, otros bytes): (a) fixture declarado, origen `sintetico`; (b) `K12_empirico`: los mismos bytes recibidos por el canal importador, origen `empirico` (fila 3 de la tabla de uso de R04a) | ídem | En ambas: E1 `no_cumple` frente a la huella; E2–E5 idénticos a G02; `uso_autorizado: diagnostico_matematico`; E6 `abstencion` «dato no autenticado». En (b) nunca `empirico_autenticado` | R04a, R05 |
 | K13 | E4 original; máscara explícitamente parcial (brazo intervenido, minutos 0–29) | `adecuacion` | MAQ `cumple` con cobertura completa respecto de la máscara; minutos 30–59 «recibidos fuera de alcance»; la nota no extiende la conclusión a la fuente completa | R04, R13 |
 | K14 | G02 con la condición vía E4 declarada sin justificación (predicado verdadero) | ídem | E6 `abstencion` «condición sin justificación» | R11, R11a |
-| K15 | E4 alterado sin los minutos 30–59 del brazo intervenido | `atribucion` como G04 | Todas las realizaciones `no_cumple` con `cobertura_completa: false` (fallo demostrado en minutos 0 y 1 o anteriores al 30); certificados conservados; la nota no proclama cobertura completa | R04, R08, R13 |
+| K15 | E4 alterado sin los minutos 30–59 del brazo intervenido | `atribucion` como G04 | Todas las realizaciones `no_cumple` con `cobertura_completa: false` (fallo demostrado en minutos 0 y 1 o anteriores al 30); certificados conservados; la nota no proclama cobertura completa. `dominio_compatible_vacio: true`; E3 `no_evaluado` (falta el total del brazo intervenido); E6 `no_cumple` «familia declarada sin realización compatible» (precedencia en E6, 0.2.2) | R04, R04a, R08, R09, R13 |
 | K16 | Fixture del PR 1 donde ninguna rival reproduce y un testigo sí | `atribucion` | `rival_compatible: false`, `realizacion_compatible: true`, `dominio_compatible_vacio: false`; E6 `no_cumple` «ninguna rival compatible»; ninguna rival favorecida; E5 `no_evaluado` («ninguna rival compatible»), nunca identificación | R08, R09, R11 |
 | K17 | G02 con el dominio de PER declarado `muestra` (h ∈ {1, 2} como muestra de h ≥ 1) | ídem | PER `no_cumple` «en los puntos explorados» (exclusión no exhaustiva); MAQ `cumple`. E6 `parcial` con `alcance: relativa_a_puntos_explorados`, `favorece: hip-maq` limitado a los escenarios examinados y PER en la lista de rivales no excluidas; nunca `preferencia_condicionada` estructural ni identificación. Contraste: en G02 PER está excluida exhaustivamente | R08, R11 |
 | K18 | G02 sin la corrida de MAQ h = 2 (pendiente); el resto como G02 | ídem | MAQ `cumple` (existencia demostrada con {c=3, h=1}); vectores compatibles informados como enumeración parcial por `cobertura_realizaciones`; sin `SPEC008-ALCANCE`. PER excluida exhaustivamente, de modo que E6 puede dar `cumple` (`preferencia_condicionada`). Contraste: K08 (pendiente en la rival que se excluye) da E6 `parcial` | R04, R08 |
@@ -74,19 +74,43 @@ Columnas: **Req.** = requisitos de SPEC-008 0.2 que cubre; **Fuente** = hallazgo
 
 Los tres deben ejecutarse con `core.autocrlf=false` (AST-H12); un fallo por finales de línea es de portabilidad, no de corrección.
 
+### 2.4 Controles adversariales del oráculo (0.2.2)
+
+Entradas adicionales del oráculo que fijan las precedencias ratificadas en 0.2.2 y reglas que las regresiones G/K no ejercitan. Todas son sintéticas o metadatos de prueba; ninguna es una observación histórica. Detalle y aserciones en [`oraculo/spec008_t0_t1/`](../../oraculo/spec008_t0_t1/) (`pruebas.py`).
+
+| Entrada | Qué fija | Resultado esperado | Req. |
+| --- | --- | --- | --- |
+| A01, A13_indeterminado, A23 | Filas insuficientes o vectores sin certificado no son exclusión | E4 `parcial`; ni dominio vacío ni `sin_supervivientes_en_busqueda_incompleta` | R08, R09 |
+| A13_pendiente | Búsqueda incompleta con todo lo ejecutado certificado | `sin_supervivientes_en_busqueda_incompleta: true`; dominio no vacío | R09 |
+| A22 | Todas las realizaciones pendientes | Sin dominio vacío ni indicador de búsqueda sin supervivientes; E6 `parcial` | R04, R09 |
+| A02 | Corrida fallida de una rival | Rival `parcial`; E6 `parcial` con `relativa_a_puntos_explorados`; `SPEC008-OPERACION` | R04, R11 |
+| A03, A04 | E2 `no_cumple` (y huella fallida en A04) con dominio vacío | E6 `abstencion`; vacío conservado como diagnóstico | R04a, R09 |
+| A12_ausente, A12_falsa | Dominio vacío con condición ausente o incumplida | E6 `no_cumple` «familia declarada sin realización compatible» | R04a, R09, R11 |
+| A06, A19 | Testigo fallido o pendiente; en A19 otro testigo compatible | A06: E5 `parcial`; A19: E5 `no_cumple`. E6 `preferencia_condicionada`, nunca identificación | R10, R11 |
+| A07 | Un observable ausente; otro excluye una rival | La rival certificada `no_cumple`; las demás `no_evaluado` («no recibido»); dominio no vacío | R04, R08 |
+| A08, A08_contexto_libre, A08_perfil_incorrecto | Entradas distintas entre brazos; perfil declarado distinto del recibido | E2 `no_cumple` y E6 `abstencion` cuando el contexto declara igualdad o el perfil no coincide; E2 `cumple` sin esa declaración | R06 |
+| A15_recibo, A16_negatividad | Recibo discrepante; entrega negativa con balance conservado | E2 `no_cumple` por esa regla; E6 `abstencion` | R06, R04a |
+| A09 (5 variantes) | Origen: canal, soporte, `ficticio` directo o heredado, simulación heredada | Origen `sintetico` (o `simulado`); `uso_autorizado: diagnostico_matematico` | R04a |
+| A10_E3, A10_E4 | Predicción, compromiso y regla anteriores a la fuente | E6 `prospectiva` por la vía E3; `retrospectiva` si usa E4 | R15a |
+| A11 | Premisa declarada refutada (inyectada) | E6 `abstencion`. Prueba la propagación de R11.4, no la derivación de la refutación desde E2 o E7 | R11 |
+| A05, A20 | Ambas predicciones en su envolvente; una sola predicción | E6 `abstencion` (sin separación predictiva) | R11 |
+| A17_dos_rivales | Dos rivales compatibles | E6 `abstencion`; ninguna favorecida | R11 |
+| A18_conflicto_vias | E3 favorece una rival y E4 otra | E6 `abstencion` | R11 |
+| A21_tolerancia | Tolerancia 1 declarada | MAQ compatible en C1 (frente a `no_cumple` con tolerancia 0 en G06) | R01, R08 |
+
 ## 3. Contrastes que deben distinguirse
 
 | Distinción | Pares de regresiones |
 | --- | --- |
 | Exclusión exhaustiva frente a exclusión de puntos explorados | G02 / K17; G08 / K10 |
 | Compatibilidad existencial frente a enumeración completa | G02 / K18; K18 / K08 |
-| Integridad frente a origen sintético | K19 (a) / K19 (b); G04 / G04b; K20 |
+| Integridad frente a origen sintético | K19 (a) / K19 (b); G04 / G04b; K12 / K12_empirico; K06; K20 |
 | Identificación relativa frente a búsqueda incompleta de testigos | G06b / K21; G11; K16 |
 | Pertenencia al intervalo frente a adecuación estructural | G10, G10b |
 
-## 4. Puntos que el oráculo debe decidir o confirmar
+## 4. Puntos que el oráculo debía decidir o confirmar (resueltos en 0.2.2)
 
-1. **G04 frente a G04b.** La precedencia propuesta es: con E1 `no_cumple` frente a huella, E6 queda `abstencion` aunque el dominio sea vacío; el dominio vacío se registra igual como diagnóstico matemático. El revisor del oráculo debe confirmar esta precedencia.
-2. **Predicciones fixture de C1 (G05).** El PR 1 debe fijar intervalos concretos y documentar que son sintéticos.
-3. **G08.** Resuelto: el revisor recalculó la desviación conjunta (MAQ 60, PER 119); el oráculo debe reproducirla.
-4. **K16.** Requiere diseñar un fixture; no hay contraejemplo previo en las fuentes.
+1. **G04 frente a G04b.** La precedencia propuesta es: con E1 `no_cumple` frente a huella, E6 queda `abstencion` aunque el dominio sea vacío; el dominio vacío se registra igual como diagnóstico matemático. El revisor del oráculo debe confirmar esta precedencia. *Confirmada* y ampliada a E2 `no_cumple` (SPEC-008 R04a, precedencia en E6).
+2. **Predicciones fixture de C1 (G05).** El PR 1 debe fijar intervalos concretos y documentar que son sintéticos. *Resuelto:* MAQ [0, 0] y PER [1, 2], intervalos sintéticos que solo ejemplifican la separación numérica no informativa; no son predicciones de un plan sobre C1.
+3. **G08.** Resuelto: el revisor recalculó la desviación conjunta (MAQ 60, PER 119); el oráculo debe reproducirla. *Reproducida* por el oráculo y por el recálculo independiente de su revisor.
+4. **K16.** Requiere diseñar un fixture; no hay contraejemplo previo en las fuentes. *Resuelto:* dos rivales con capacidades efectivas constantes 2 y 4 y un testigo de capacidad 3, sobre las trayectorias de E4 declaradas como fixture sintético; ninguna rival sobrevive, el testigo sí.

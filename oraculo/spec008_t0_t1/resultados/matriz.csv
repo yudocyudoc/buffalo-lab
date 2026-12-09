@@ -1,0 +1,63 @@
+id_normativo,entradas,requisitos,prueba,estado
+G01,G01,R02 R05 R07 R13 R15a,test_G01,ejecutado_en_referencia
+G02,G02,R08 R10 R11 R11a R15,test_G02,ejecutado_en_referencia
+G03,G03,R04a R05 R06 R07,test_G03,ejecutado_en_referencia
+G04,G04,R08 R09,test_G04,ejecutado_en_referencia
+G04b,G04b,R04a R09,test_G04b,ejecutado_en_referencia
+G05,G05,R07 R11 R11a,test_G05,ejecutado_en_referencia
+G06,G06,R08 R10 R11 R11a,test_G06,ejecutado_en_referencia
+G06b,G06b,R10 R11,test_G06b,ejecutado_en_referencia
+G07,G07,R08 R13,test_G07,ejecutado_en_referencia
+G08,G08,R08 R09,test_G08,ejecutado_en_referencia
+G09,G09,R17,test_G09,ejecutado_en_referencia
+G10,G10,R07 R12 R14,test_G10,ejecutado_en_referencia
+G10b,G10b,R07 R11 R14,test_G10b,ejecutado_en_referencia
+G11,G11;G11_sin_testigo,R10,test_G11,ejecutado_en_referencia
+G12,G12_q0;G12_q1;G12_q5,R06,test_G12,ejecutado_en_referencia
+K01,K01,R08,test_K01,ejecutado_en_referencia
+K02,K02;K02_atribucion,R08 R11,test_K02,ejecutado_en_referencia
+K03,K03,R04 R13,test_K03,ejecutado_en_referencia
+K04,K04,R13,test_K04,ejecutado_en_referencia
+K05,K05,R16,test_K05,ejecutado_en_referencia
+K06,K06;K06_hash_original,R05 R16,test_K06,ejecutado_en_referencia
+K07,K07,R15a,test_K07,ejecutado_en_referencia
+K08,K08,R04 R08,test_K08,ejecutado_en_referencia
+K09,K09,R04 R19,test_K09,ejecutado_en_referencia
+K10,K10,R08 R09 R14,test_K10,ejecutado_en_referencia
+K11,K11,R15a,test_K11,ejecutado_en_referencia
+K12,K12,R04a R05,test_K12,ejecutado_en_referencia
+K13,K13,R04 R13,test_K13,ejecutado_en_referencia
+K14,K14,R11 R11a,test_K14,ejecutado_en_referencia
+K15,K15,R04 R08 R13,test_K15,ejecutado_en_referencia
+K16,K16,R08 R09 R10 R11,test_K16,ejecutado_en_referencia
+K17,K17,R08 R11,test_K17,ejecutado_en_referencia
+K18,K18,R04 R08,test_K18,ejecutado_en_referencia
+K19,K19a;K19b,R04a R05,test_K19,ejecutado_en_referencia
+K20,K20,R04a R05,test_K20,ejecutado_en_referencia
+K21,K21a;K21b;K21c,R10 R11,test_K21,ejecutado_en_referencia
+HX01,,R18,,pendiente_integracion
+HX02,,R18,,pendiente_integracion
+HX03,,R18,,pendiente_integracion
+A01,A01,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A02,A02,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A03,A03,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A04,A04,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A05,A05,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A06,A06,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+A07,A07,R04a R08 R09 R10 R11,test_adversariales,ejecutado_en_referencia
+D2,G07;A01;K03;A07;K10;A13_pendiente;A13_indeterminado,R08 R09,test_D2_busqueda_incompleta,ejecutado_en_referencia
+D3,A12_ausente;A12_falsa;K15;A03;A04;G04b;A07,R04 R04a R09 R11,test_D3_precedencias,ejecutado_en_referencia
+D4a,A08;A08_contexto_libre;A08_perfil_incorrecto,R06,test_D4_entradas_contexto,ejecutado_en_referencia
+D4b,A09_canal;A09_soporte;A09_ficticio;A09_ficticio_heredado;A09_simulado_heredado,R04a R05,test_D4_origen,ejecutado_en_referencia
+D4c,A10_E4;A10_E3,R15a,test_D4_temporalidad,ejecutado_en_referencia
+D4d,A11,R11,test_D4_premisa,ejecutado_en_referencia
+N16,K12_empirico,R04a R05 R11,test_N16_huella_empirica,ejecutado_en_referencia
+N9,A15_recibo,R06,test_N9_recibo,ejecutado_en_referencia
+N15,A16_negatividad,R06,test_N15_negatividad,ejecutado_en_referencia
+N13,A17_dos_rivales,R11,test_N13_rivales_multiples,ejecutado_en_referencia
+N14,A18_conflicto_vias,R11,test_N14_conflicto,ejecutado_en_referencia
+N4,A19_testigos_mixtos,R10,test_N4_testigos_mixtos,ejecutado_en_referencia
+N8,A20_prediccion_unica,R07 R11,test_N8_prediccion_unica,ejecutado_en_referencia
+N11,A21_tolerancia,R08,test_N11_tolerancia,ejecutado_en_referencia
+N2,A22_todo_pendiente,R09,test_N2_todo_pendiente,ejecutado_en_referencia
+N3,A23_certificado_indeterminado,R09,test_N3_mixto,ejecutado_en_referencia

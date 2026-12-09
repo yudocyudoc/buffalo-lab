@@ -1,0 +1,1 @@
+{"case_id":"caf-411eee5c4607","experiment_id":"exp-01","intervencion":"PER","metrica":"entregados_total","predicciones":[{"hipotesis_id":"hip-maq@2","max":0.0,"mecanismo":"MAQ","min":0.0},{"hipotesis_id":"hip-per@2","max":89.0,"mecanismo":"PER","min":50.0}]}
