@@ -78,12 +78,12 @@ Cada PR se fusiona solo con aprobación explícita y con la batería completa en
 | PR | Contenido | Puerta |
 | --- | --- | --- |
 | 0 | Esta propuesta, SPEC-008 0.2, matriz de regresiones, anexo de trazabilidad y deltas de SPEC-001/003/005/006/007 y del esquema como borradores | Aprobación de la especificación |
-| 1 | Fixtures (E4 original, E4 alterado, C1–C6, K01–K16) y oráculo independiente con sus resultados esperados. Sin código de producción | Revisión del oráculo por una segunda persona |
+| 1 | Fixtures (E4 original, E4 alterado, C1–C6, K01–K21) y oráculo independiente con sus resultados esperados. Sin código de producción | Revisión del oráculo por una segunda persona |
 | 2 | Esquema 0.3.0 y validador; prueba de compatibilidad HX01–HX03 | HX01–HX03 en verde; los 59 casos actuales sin cambios |
 | 3 | SPEC-006 0.4, parte 1: cobertura de R04, linaje transitivo y soporte en envolventes | G07–G10; F01–F11 actuales |
-| 4 | `adjudicacion.py`: validación del compromiso (T0), E1–E3, cobertura, momento, vocabulario de estados | G01, G03, G10, K03, K04, K07, K11, K12, K13 |
-| 5 | Plan de diagnóstico (SPEC-003 0.3.1, SPEC-006 0.4 d) y E4 con vectores compartidos y dominio vacío | G02 (E4), G04, G04b, G07, G08, K01, K02, K08, K09, K10, K15 |
-| 6 | E5 (testigos declarados), E6 (condición informativa) y E7 (predicados) | G02, G05, G06, G11, G12, K05, K06, K14, K16 |
+| 4 | `adjudicacion.py`: validación del compromiso (T0), E1–E3, cobertura, momento, vocabulario de estados | G01, G03, G10, K03, K04, K07, K11, K12, K13, K19, K20 |
+| 5 | Plan de diagnóstico (SPEC-003 0.3.1, SPEC-006 0.4 d) y E4 con vectores compartidos y dominio vacío | G02 (E4), G04, G04b, G07, G08, K01, K02, K08, K09, K10, K15, K17, K18 |
+| 6 | E5 (testigos declarados), E6 (condición informativa) y E7 (predicados) | G02, G05, G06, G06b, G10b, G11, G12, K05, K06, K14, K16, K21 |
 | 7 | SPEC-005 0.3 (contraste de E4 como adjudicación) y SPEC-007 0.2 (sección 6, defectos 1 y 2, plantillas versionadas) | HX02; informe nuevo de G02 y G04 |
 | 8 | Mutaciones por requisito, repetición del caso cerrado en una copia de desarrollo y registro del corte (como `REGISTRO_CORTE_A.md`) | Todas las mutaciones detectadas; registro aprobado |
 
@@ -144,3 +144,7 @@ Cada PR se fusiona solo con aprobación explícita y con la batería completa en
 - Secuencia de PR: K08–K16 y G04b repartidos en los PR 4 a 6.
 - Riesgo de costo: umbral ratificado de 600 s (D-3).
 - Divergencias abiertas que debe resolver la revisión del oráculo: precedencia de E1 frente a dominio vacío (G04/G04b), predicciones fixture de C1 y diseño del fixture de K16 (matriz, sección 3). La desviación conjunta de G08 (MAQ 60, PER 119) y las cifras de C1–C6 quedaron verificadas por el revisor (anexo de trazabilidad, sección 3).
+
+## 12. Corrección documental 0.2.1 (9 de diciembre de 2026)
+
+Tras la revisión favorable de SPEC-008 0.2 (commit `74538fd`), seis ajustes puntuales: exclusión incompleta de una rival, existencia frente a enumeración, origen de los datos separado de la integridad, testigos con cobertura, demostración de G06 con estados iniciales no nulos y regresiones G06b, G10b y K17–K21. El detalle está en el changelog de SPEC-008 y en el [anexo de trazabilidad](T0_T1_TRAZABILIDAD.md), sección 7. Con esta corrección concluye la revisión documental; el siguiente paso es el oráculo independiente (PR 1).

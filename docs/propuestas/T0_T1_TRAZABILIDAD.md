@@ -67,7 +67,13 @@ Premisas comunes (P1–P4): (P1) mismas llegadas aₜ y mismo estado inicial Q�
 
 **Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se verifica en los datos (E7/E2); P2–P4 son supuestos de la familia declarada, marcados `asumida`.
 
-**Condición de G06 (vía E4 sobre trayectorias): `pendientes_maximo` de referencia > 0, con c′ > c (P5: aumento efectivo de capacidad, holgura positiva).** Sea t* el primer minuto cuyo cierre de referencia es positivo. Antes de t*, todos los cierres de referencia son 0 y, por el lema, también los del brazo intervenido; en t* ambos brazos parten de la misma cola Q_{t*} = Q′_{t*} = 0, con aₜ* > c porque el cierre es positivo. La referencia entrega c y el intervenido min(aₜ*, c′) > c: las trayectorias difieren en t*. Recíprocamente, si ningún cierre de referencia es positivo, ambos brazos entregan aₜ en cada minuto y las trayectorias coinciden. Bajo P1–P5 la condición es suficiente (y también necesaria); fuera de esas premisas no se afirma nada. En G06, P5 es parte de la hipótesis PER examinada (holgura h ≥ 1), no un hecho verificado; se marca `asumida`.
+**Condición de G06 (vía E4 sobre trayectorias): `pendientes_maximo` de referencia > 0, con c′ > c (P5: aumento efectivo de capacidad, holgura positiva).** Definición usada: `pendientes_maximo` es el máximo de los cierres Qₜ₊₁, t = 0…59; no incluye el estado inicial Q₀. P1 exige Q₀ = Q′₀, nulo o no.
+
+Por P2, el cierre de referencia del minuto t es positivo si y solo si Qₜ + aₜ > c (el servicio se satura). Sea t* el primer minuto saturado de la referencia. Para t < t*, la referencia entrega todo lo disponible y cierra en 0; por el lema, el brazo intervenido también cierra en 0. Por tanto, al abrir t* las dos colas son iguales: Q₀ = Q′₀ si t* = 0 (por P1), y 0 = 0 si t* > 0. Con la misma cola de apertura Q y las mismas llegadas a, la referencia entrega c y el intervenido min(Q + a, c′) > c, porque Q + a > c y c′ > c: las trayectorias difieren en t*.
+
+Recíprocamente, si ningún minuto de la referencia se satura, la referencia entrega Qₜ + aₜ en cada minuto y cierra en 0; el intervenido, con capacidad mayor y la misma cola de apertura (Q₀ en t = 0 y 0 después, por el lema), entrega lo mismo. Las trayectorias coinciden.
+
+Bajo P1–P5 la condición es suficiente (y también necesaria) para que las trayectorias difieran, con estados iniciales iguales nulos o no nulos. El resultado esperado de G06 no cambia (en C1, Q₀ = 0). Fuera de esas premisas no se afirma nada. En G06, P5 es parte de la hipótesis PER examinada (holgura h ≥ 1), no un hecho verificado; se marca `asumida`.
 
 Ninguna de las dos condiciones se generaliza a ruido, abandono, capacidad variable ni a otras políticas de servicio (O2).
 
@@ -83,9 +89,24 @@ Ratificadas el 9 de diciembre de 2026, con estas precisiones del investigador. L
 
 ## 6. Cambios de redacción aceptados por el investigador (9 de diciembre de 2026)
 
+Ver también la sección 7 para la corrección 0.2.1.
+
 | # | Cambio | Precisión del investigador | Dónde |
 | --- | --- | --- | --- |
 | 1 | `incertidumbre.valores_alcanzados` en lugar de `incertidumbre.soporte` | Evita la colisión semántica con el soporte epistemológico y ATMS | SPEC-008 R14; delta del esquema |
 | 2 | Testigos sin modificar el esquema | La relajación de SPEC-006 R01 se limita a los planes de diagnóstico correspondientes, sin debilitar los requisitos de los planes de predicción | SPEC-008 R11 (párrafo final); delta SPEC-006 (d) |
 | 3 | Precedencia de E1 sobre E6; separación G04/G04b | El fixture sintético íntegro debe poder demostrar insuficiencia estructural sin presentarse como observación empírica autenticada; los resultados matemáticos se conservan aunque E1 impida la atribución empírica | SPEC-008 R04a, R09; matriz G04, G04b |
 | 4 | Justificación matemática de las condiciones de G05 y G06 | Conservar su alcance, premisas y condiciones de aplicabilidad | SPEC-008 R11a; sección 4 de este anexo |
+
+## 7. Corrección documental 0.2.1 (9 de diciembre de 2026)
+
+Ajustes pedidos por el investigador tras la revisión favorable de 0.2. No cambian el alcance ni añaden motores, servicios u ontología.
+
+| # | Ajuste | Dónde | Regresiones que lo distinguen |
+| --- | --- | --- | --- |
+| 1 | Exclusión de puntos explorados no es exclusión exhaustiva para E6 | SPEC-008 R08, R11, `SPEC008-ALCANCE` | K17 frente a G02 (PER excluida exhaustivamente) |
+| 2 | Existencia de una realización compatible frente a enumeración completa | SPEC-008 R04, R08, `SPEC008-ALCANCE` | K18 frente a G02 |
+| 3 | Integridad documental frente a origen (`empirico`, `simulado`, `sintetico`), derivado de procedencia, soporte y limitación `ficticio`; fallo de integridad interna | SPEC-008 R04a, R05 | K19 frente a G04; K20 |
+| 4 | Testigos: exclusión comprobada de todos frente a «ninguno encontrado»; sin rival compatible no hay identificación | SPEC-008 R10, R11 | G06b frente a K21; K16 |
+| 5 | Demostración de G06 con estados iniciales iguales nulos o no | Sección 4 | G06 (resultado sin cambio) |
+| 6 | Envolvente: prohibición de inferir adecuación estructural | SPEC-008 R07, R14 | G10, G10b |

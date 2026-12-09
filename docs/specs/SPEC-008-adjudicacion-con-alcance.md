@@ -3,11 +3,20 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Borrador para revisión |
-| Versión | 0.2 |
+| Versión | 0.2.1 |
 | Depende de | SPEC-001 0.3.1 → 0.3.2, SPEC-003 0.3 → 0.3.1, SPEC-005 0.2 → 0.3, SPEC-006 0.3 → 0.4, SPEC-007 0.1.1 → 0.2, esquema del expediente 0.2.0 → 0.3.0. Todos los cambios son aditivos; los deltas están en [`docs/propuestas/deltas/`](../propuestas/deltas/) |
 | Corte vertical | Corrige los pasos 4, 6 y 7 del corte A; prepara el corte B (modelos parciales y dinámica, T2/T3) |
 | Principios de arquitectura | 4 (compatibilidad observacional no es validez), 5 (abstenerse es válido), 6 (rivales vivas hasta que la evidencia las separe) y los principios rectores del investigador del 8 de diciembre de 2026 (sección 1) |
 | Origen | Registro de defectos de la investigación `caf-411eee5c4607` (rama `investigacion-caf-411eee5c4607`, commit `d931a34`): L1–L6, D1, O1, O2, defectos 1–4. Auditorías independientes de Astra, fases 1 a 3 (C1–C6, contraejemplo de E4). Trazabilidad completa en [`T0_T1_TRAZABILIDAD.md`](../propuestas/T0_T1_TRAZABILIDAD.md) |
+
+**Cambios 0.2 → 0.2.1 (9 de diciembre de 2026, corrección documental tras la revisión favorable de 0.2).** Seis ajustes puntuales, sin motores, servicios ni ontología nueva:
+
+1. *Exclusión incompleta de una rival.* Una rival `no_cumple` solo en los puntos explorados de una muestra no cuenta como excluida para E6: E6 queda `parcial` con `alcance: relativa_a_puntos_explorados` (R08, R11; K17).
+2. *Existencia frente a enumeración.* Se distinguen propiedades existenciales (una realización compatible basta) y universales (exclusión, identificación, dominio vacío). La completitud del conjunto de vectores compatibles se deriva de `cobertura_realizaciones`; no se añade campo (R04, R08, `SPEC008-ALCANCE`; K18).
+3. *Origen de los datos.* La integridad documental (E1) se separa del origen (`empirico`, `simulado`, `sintetico`), derivado de la procedencia, el soporte y las limitaciones existentes. `empirico_sin_huella_externa` solo se asigna a fuentes de origen empírico. Se precisa el fallo de integridad interna (R04a, R05; K19, K20).
+4. *Testigos y cobertura.* E5 solo es `cumple` si todos los testigos declarados quedan excluidos de forma comprobada y exhaustiva en los observables de la afirmación; se distingue «ningún testigo compatible encontrado» de «todos los testigos excluidos». Sin rival compatible, E5 no emite identificación (R10; G06b, K21).
+5. *Justificación de G06.* La demostración del anexo cubre estados iniciales iguales, nulos o no; se declara que `pendientes_maximo` es el máximo sobre los cierres (anexo, sección 4).
+6. *Regresiones.* Nuevas G06b, G10b, K17–K21; G10 comprueba la prohibición de inferir adecuación estructural desde la envolvente; los fixtures sintéticos llevan `uso_autorizado: diagnostico_matematico`.
 
 **Cambios 0.1 → 0.2 (9 de diciembre de 2026).** Revisión con las tres decisiones ratificadas por el investigador, las correcciones de la sección 6 del documento de continuidad del 8 de diciembre y los cuatro cambios de redacción aceptados por el investigador el mismo día (nombre `valores_alcanzados`, testigos sin cambio de esquema, precedencia de E1 sobre E6 con G04/G04b, justificación matemática de las condiciones de G05 y G06). Las cifras de C1–C6 y G08 fueron verificadas por un revisor contra el paquete original de Astra (anexo, sección 3):
 
@@ -124,7 +133,7 @@ Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con
 
 | Estado | Significado |
 | --- | --- |
-| `cumple` | La propiedad se comprobó en todas las filas exigidas y, cuando aplica, en todas las realizaciones del dominio |
+| `cumple` | La propiedad se comprobó en todas las filas exigidas. Si la propiedad es **existencial** (E4 por modelo: «existe un vector compatible»), basta una realización con cobertura de filas completa. Si es **universal** (exclusión de un modelo, E5 identificada, dominio vacío), se exige además cobertura de realizaciones completa sobre un dominio `finito_exhaustivo` |
 | `no_cumple` | Se comprobó y falla; se registra el certificado (fila con residuo, vector o testigo) que lo muestra. Puede emitirse con cobertura incompleta si el fallo está demostrado en las filas evaluadas; entonces `cobertura_completa: false` y la nota no afirma nada sobre las filas no evaluadas |
 | `parcial` | Faltan filas o realizaciones exigidas y no hay fallo demostrado; nunca se resume como `cumple` |
 | `abstencion` | La condición que hace informativa la evaluación falta, no está justificada, no es evaluable o no se cumple |
@@ -132,18 +141,37 @@ Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con
 | `fuera_de_alcance` | Ninguna afirmación la exige |
 | `fuera_de_capacidad` | T1 no puede calcularla con lo declarado (por ejemplo, identificabilidad sin testigos); no equivale a «sin contraejemplos» |
 
-*Precedencia.* Para una evaluación exigida se aplica la primera fila que corresponda: (1) `fuera_de_capacidad`; (2) `no_evaluado` si no hay ninguna fila o realización evaluada; (3) `abstencion` (solo E6, o E5/E7 cuando su condición falta); (4) `no_cumple` si hay un certificado de fallo en lo evaluado; (5) `parcial` si la cobertura de filas o de realizaciones es incompleta; (6) `cumple`.
+*Precedencia.* Para una evaluación exigida se aplica la primera fila que corresponda: (1) `fuera_de_capacidad`; (2) `no_evaluado` si no hay ninguna fila o realización evaluada; (3) `abstencion` (solo E6, o E5/E7 cuando su condición falta); (4) `no_cumple` si hay un certificado de fallo en lo evaluado; (5) `parcial` si la cobertura de filas es incompleta sin fallo demostrado, o si la propiedad es universal y quedan realizaciones pendientes o fallidas; (6) `cumple`. Sobre un dominio `muestra` ejecutado completo, un `no_cumple` se emite como exclusión de los puntos explorados (R08), y una propiedad universal positiva (E5 identificada, dominio vacío) no puede darse por `cumple`. Una propiedad existencial demostrada no pasa a `parcial` por quedar realizaciones pendientes: lo pendiente se informa en `cobertura_realizaciones`.
 
 *Fallos operativos.* Un error de ejecución, un dato mal formado o un tiempo agotado son salidas `SPEC008-OPERACION`, no estados científicos. Dejan las realizaciones afectadas como `fallidas` o `pendientes` y, por la precedencia, la evaluación queda en `parcial` o `no_evaluado`; nunca en `no_cumple` por esa causa (R19).
 
 *Máscara explícitamente parcial.* La cobertura se mide contra la máscara, no contra la fuente. Una máscara parcial con cobertura completa puede dar `cumple`; la nota indica que la conclusión no se extiende a las filas recibidas fuera de alcance.
 
-**R04a. Dependencias entre evaluaciones.** Cada evaluación se calcula aunque otra falle, salvo lo indicado; lo que cambia es el uso científico autorizado (`uso_autorizado`):
+**R04a. Origen, integridad y dependencias entre evaluaciones.**
+
+*Origen.* La adjudicación deriva, sin que nadie lo declare, el `origen` de cada fuente a partir de campos existentes: `empirico` si la registró el canal importador (SPEC-005 R01) con `procedencia.tipo = importado` y soporte EVIDENCED, y su cierre de dependencias no tiene la limitación `ficticio`; `simulado` si su procedencia o su cierre incluye corridas (`procedencia.tipo = simulado`); `sintetico` en cualquier otro caso (fixtures declarados, copias alteradas, fuentes marcadas `ficticio`). Integridad y origen son independientes: un fixture íntegro sigue siendo sintético.
+
+*Uso autorizado.* Se calcula de origen y E1:
+
+| Origen | E1 | `uso_autorizado` |
+| --- | --- | --- |
+| `empirico` | `cumple` con huella externa | `empirico_autenticado` |
+| `empirico` | `cumple` solo con integridad interna | `empirico_sin_huella_externa` |
+| `empirico` | `no_cumple` frente a la huella externa | `diagnostico_matematico`; E6 `abstencion` «dato no autenticado» |
+| `simulado` o `sintetico` | `cumple` (interna o externa) | `diagnostico_matematico` |
+| `simulado` o `sintetico` | `no_cumple` frente a una huella externa que el compromiso le atribuye | `diagnostico_matematico`; E6 `abstencion` «dato no autenticado» (G04b) |
+| cualquiera | `no_cumple` en integridad interna | ninguno (ver abajo) |
+
+Con `diagnostico_matematico`, los resultados de E2–E6 (incluidos certificados, dominio vacío y una E6 `cumple` o `no_cumple`) se conservan íntegros como resultados matemáticos sobre esos datos, pero no se presentan como evidencia empírica. Un fixture sintético íntegro puede así demostrar insuficiencia estructural de una familia sin adquirir condición de observación. La excepción es una fuente que falla frente a la huella externa que el compromiso le atribuye: los bytes no son los que se dicen, y E6 queda en `abstencion`; sus demás resultados se conservan como diagnóstico matemático.
+
+*Fallo de integridad interna.* Si los bytes no coinciden con su propio `artefacto.sha256`, no se sabe qué datos se están evaluando: E1 `no_cumple` («integridad interna»), E2–E7 `no_evaluado` con ese motivo, salida `SPEC008-OPERACION`, y ningún resultado matemático se conserva. El registro de SPEC-001 ya se niega a abrir un expediente alterado; este caso cubre artefactos leídos de una copia o fuera del registro.
+
+*Dependencias.* Cada evaluación se calcula aunque otra falle, salvo lo indicado:
 
 | Si… | Se sigue calculando | Uso autorizado / efecto |
 | --- | --- | --- |
-| E1 `no_cumple` frente a la huella externa | E2–E7 sobre los bytes recibidos | `diagnostico_matematico`: los resultados no pueden presentarse como evidencia empírica autenticada; E6 queda `abstencion` con motivo «dato no autenticado». Los resultados matemáticos (E2–E5, dominio vacío, certificados) se conservan íntegros: un fixture sintético puede demostrar insuficiencia estructural de la familia sin presentarse como observación |
-| E1 `cumple` solo con integridad interna | E2–E7 | `empirico_sin_huella_externa`; la nota lo dice |
+| E1 `no_cumple` frente a la huella externa | E2–E7 sobre los bytes recibidos | Según la tabla de uso autorizado |
+| E1 `no_cumple` en integridad interna | Nada | E2–E7 `no_evaluado`; `SPEC008-OPERACION` |
 | E2 `no_cumple` (incoherencia física o premisa del contexto violada) | E3, E4, E5, E7 | E4 puede encontrar vectores que ajustan, pero el ajuste no borra el incumplimiento; E6 queda `abstencion` con la regla o premisa violada |
 | E4 con `dominio_compatible_vacio` | E3 (conserva su resultado), E7 | E6 `no_cumple` (R09) |
 | E5 `no_cumple` (testigo indistinguible) | E6 | E6 solo puede dar `cumple` con `alcance: preferencia_condicionada` (R11) |
@@ -151,7 +179,7 @@ Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con
 
 ### 4.3 Las siete evaluaciones
 
-**R05. E1 · Integridad documental.** Por fuente: el SHA-256 de los bytes coincide con `artefacto.sha256` (SPEC-005 R03) y, si el compromiso registra una huella declarada por un tercero, también con ella. Sin huella externa, `cumple` con nota «solo integridad interna». La comparación con una huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo generó esos datos, ni detecta una copia sintética físicamente admisible que nunca fue observación (L6).
+**R05. E1 · Integridad documental.** Por fuente: el SHA-256 de los bytes coincide con `artefacto.sha256` (SPEC-005 R03) y, si el compromiso registra una huella declarada por un tercero, también con ella. Sin huella externa, `cumple` con nota «solo integridad interna». E1 no dice nada del origen de los datos (R04a). La comparación con una huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo generó esos datos, ni detecta una copia sintética físicamente admisible que nunca fue observación (L6).
 
 **R06. E2 · Coherencia física.** Por fuente y brazo: las reglas de SPEC-005 R15 (conservación, no negatividad, entregas no mayores que lo disponible, estado inicial declarado, agregados del recibo iguales a los del CSV, entradas idénticas entre brazos cuando el contexto común lo declara). E2 no comprueba capacidad ni ninguna ley de un modelo: una serie puede ser coherente y no reproducible por ningún modelo (L6). E2 tampoco confunde frontera, política y capacidad física (C6).
 
@@ -163,11 +191,17 @@ Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con
 - para cada vector incompatible, al menos una fila con su residuo. La contradicción conjunta se certifica así, vector por vector; no se exige una fila que ninguna realización reproduzca (C2);
 - la cobertura de filas y la de realizaciones, con el alcance del dominio.
 
-Estados por modelo: `cumple` si hay al menos un vector compatible y la cobertura de filas es completa; `no_cumple` si todos los vectores del dominio se ejecutaron y todos fallan, o si un fallo demostrado basta para la conclusión de la afirmación; `parcial` si quedan filas o realizaciones sin evaluar y ningún vector ejecutado es compatible. Con `muestra` como alcance, un `no_cumple` dice «en los puntos explorados» y no excluye el modelo fuera de ellos. Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si un observable comprometido no se recibió en absoluto, el estado es `no_evaluado` con motivo «no recibido».
+Estados por modelo:
+
+- `cumple` (existencial): al menos un vector con cobertura de filas completa reproduce. Si quedan realizaciones pendientes o fallidas, o el dominio es una `muestra`, la lista de vectores compatibles es una enumeración parcial: se informa así, derivado de `cobertura_realizaciones`, y no infringe `SPEC008-ALCANCE`. Solo con cobertura de realizaciones completa sobre un dominio `finito_exhaustivo` la lista es el conjunto completo de L1;
+- `no_cumple`: todos los vectores del dominio se ejecutaron y todos fallan (con certificado por vector). Es **exclusión exhaustiva** si el dominio es `finito_exhaustivo`, y **exclusión de los puntos explorados** si es una `muestra`; la nota dice cuál, derivado del alcance del dominio, y la segunda no excluye el modelo fuera de esos puntos;
+- `parcial`: ningún vector ejecutado reproduce y quedan filas o realizaciones sin evaluar.
+
+Un fallo demostrado en cualquier fila evaluada excluye ese vector aunque falten otras filas, porque más filas no pueden deshacerlo (K15). Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si un observable comprometido no se recibió en absoluto, el estado es `no_evaluado` con motivo «no recibido».
 
 La evaluación agrega dos indicadores separados: `rival_compatible` (alguna rival tiene vector compatible) y `realizacion_compatible` (alguna rival o testigo lo tiene). Un testigo compatible sin rival compatible no favorece a ninguna rival.
 
-**R09. Dominio compatible vacío.** `dominio_compatible_vacio: true` solo si, para una afirmación de `adecuacion` o `atribucion`, el dominio de todas las realizaciones (rivales y testigos) es `finito_exhaustivo`, todas se ejecutaron y ninguna es compatible. Si ninguna realización ejecutada es compatible pero quedan realizaciones fallidas o pendientes, o el alcance es `muestra`, se registra `sin_supervivientes_en_busqueda_incompleta: true` y `dominio_compatible_vacio: false`: no es dominio vacío. Los modelos con todas sus realizaciones ejecutadas pueden quedar `no_cumple` («en los puntos explorados» si es una muestra); los que tienen realizaciones pendientes quedan `parcial`; E6 no puede dar `cumple`. Con dominio vacío:
+**R09. Dominio compatible vacío.** `dominio_compatible_vacio: true` solo si, para una afirmación de `adecuacion` o `atribucion`, el dominio de todas las realizaciones (rivales y testigos) es `finito_exhaustivo`, todas se ejecutaron y ninguna es compatible. Si ninguna realización ejecutada es compatible pero quedan realizaciones fallidas o pendientes, o el alcance es `muestra`, se registra `sin_supervivientes_en_busqueda_incompleta: true` y `dominio_compatible_vacio: false`: no es dominio vacío. Los modelos con todas sus realizaciones ejecutadas pueden quedar `no_cumple` («en los puntos explorados» si es una muestra); los que tienen realizaciones pendientes quedan `parcial`; E6 no puede dar `cumple` (R11). Con dominio vacío:
 
 - la fuente y sus cifras conservan su admisión y no se modifican;
 - E3 conserva su resultado (el acierto escalar puede seguir siendo cierto);
@@ -176,7 +210,15 @@ La evaluación agrega dos indicadores separados: `rival_compatible` (alguna riva
 
 Ninguna conclusión se deriva de un dominio vacío por verdad vacía (A06 de Astra).
 
-**R10. E5 · Identificabilidad frente a testigos declarados.** Sin testigos declarados para la afirmación, `fuera_de_capacidad`. Con testigos: un testigo que cumple E4 en los mismos observables comprometidos y cuya `conclusion_diferente` contradice la de la afirmación da `no_cumple` con `testigos_indistinguibles: [testigo@v…]`; si ningún testigo lo logra, `cumple` con `alcance: identificada_frente_a_testigos` («frente a los testigos declarados», nunca identificación general). Un testigo `parcial` en E4 hace a E5 `parcial`. T1 no busca testigos por sí mismo. Un testigo no se evalúa en observables fuera de la afirmación (R01a).
+**R10. E5 · Identificabilidad frente a testigos declarados.** En este orden:
+
+1. sin testigos declarados para la afirmación, `fuera_de_capacidad`;
+2. si ninguna rival es compatible en E4, `no_evaluado` con motivo «ninguna rival compatible: no hay conclusión que identificar»; E5 nunca emite una identificación positiva en ese caso;
+3. si algún testigo cumple E4 en los observables comprometidos y su `conclusion_diferente` contradice la de la afirmación, `no_cumple` con `testigos_indistinguibles: [testigo@v…]`;
+4. si algún testigo no está **excluido de forma comprobada** (tiene realizaciones pendientes o fallidas, su dominio es una `muestra`, o su evaluación tiene cobertura de filas incompleta en los observables comprometidos sin un fallo demostrado en cada vector), `parcial` con `testigos_no_excluidos: [testigo@v…]` y la nota «ningún testigo compatible encontrado en lo explorado»; esto no es exclusión;
+5. si todos los testigos declarados están excluidos exhaustivamente (`no_cumple` en E4 sobre un dominio `finito_exhaustivo` con cobertura de realizaciones completa), `cumple` con `alcance: identificada_frente_a_testigos` («frente a los testigos declarados», nunca identificación general).
+
+T1 no busca testigos por sí mismo. Un testigo no se evalúa en observables fuera de la afirmación (R01a).
 
 **R11. E6 · Atribución condicionada dentro de la familia.** Solo para afirmaciones de `atribucion`. Requiere, en este orden:
 
@@ -184,12 +226,12 @@ Ninguna conclusión se deriva de un dominio vacío por verdad vacía (A06 de Ast
 2. su justificación matemática registrada y válida (premisas listadas, cada una `verificada` o `asumida`); si falta o es inválida, `abstencion`;
 3. la comprobación del predicado sobre lo observado: si no se cumple o no es evaluable, `abstencion` (resuelve L4 y C1);
 4. ninguna premisa `verificada` refutada por E2 o E7; si alguna lo está, `abstencion` con la premisa en la nota;
-5. separación según los observables comprometidos: en E3 (la predicción de una rival en su envolvente y las de las demás fuera) o en E4 (una rival compatible y las demás `no_cumple`), o en ambas si se comprometieron ambas;
+5. separación según los observables comprometidos: en E3 (la predicción de una rival en su envolvente y las de las demás fuera) o en E4 (una rival compatible y todas las demás con **exclusión exhaustiva**), o en ambas si se comprometieron ambas. Si en la vía E4 alguna otra rival solo está excluida en los puntos explorados de una muestra, o queda `parcial`, E6 es `parcial` con `alcance: relativa_a_puntos_explorados`, `favorece` limitado a los escenarios examinados y la lista de rivales no excluidas; no es atribución estructural ni identificación;
 6. `dominio_compatible_vacio` falso y las restricciones de R04a.
 
 La relajación de SPEC-006 R01 para incluir testigos sin hipótesis se limita a los planes de diagnóstico que cita un compromiso; los planes de predicción conservan íntegros sus requisitos (todas las rivales, extremos de supuestos acotados, producto cartesiano).
 
-Si se cumple, `cumple` con campos estructurados: `favorece` (`hip@v`), `condicionada_a` (familia, condiciones, premisas asumidas) y `alcance`: `preferencia_condicionada` si E5 es `no_cumple`, `parcial` o `fuera_de_capacidad`, o si la separación es solo por E3; `identificada_frente_a_testigos` solo si E5 es `cumple` y la separación incluye E4. Un predicado verdadero sin justificación no autoriza ninguna conclusión causal. E6 no cambia la disposición de ninguna hipótesis (SPEC-001 R11, C15).
+Si se cumple, `cumple` con campos estructurados: `favorece` (`hip@v`), `condicionada_a` (familia, condiciones, premisas asumidas) y `alcance`: `preferencia_condicionada` si E5 es `no_cumple`, `parcial`, `no_evaluado` o `fuera_de_capacidad`, o si la separación es solo por E3; `identificada_frente_a_testigos` solo si E5 es `cumple` y la separación incluye E4 con exclusión exhaustiva de las demás rivales. El `uso_autorizado` de R04a acompaña siempre a E6. Un predicado verdadero sin justificación no autoriza ninguna conclusión causal. E6 no cambia la disposición de ninguna hipótesis (SPEC-001 R11, C15).
 
 **R11a. Condición informativa.** Cada condición declara:
 
@@ -248,7 +290,7 @@ Un valor dentro de la envolvente y fuera de los valores alcanzados es «coincide
 | Código | Cuándo |
 | --- | --- |
 | `SPEC008-COMPROMISO` | Compromiso incompleto, con referencias inexistentes, con una afirmación sin observables, con un testigo mal declarado o que amplía el alcance, o con una condición informativa fuera del vocabulario |
-| `SPEC008-ALCANCE` | Una evaluación con estado distinto de `fuera_de_alcance` sin afirmación que la exija, o `cumple` con cobertura de filas o de realizaciones incompleta |
+| `SPEC008-ALCANCE` | Una evaluación con estado distinto de `fuera_de_alcance` sin afirmación que la exija; `cumple` con cobertura de filas incompleta; `cumple` de una propiedad universal (exclusión, E5 identificada, dominio vacío) con cobertura de realizaciones incompleta o dominio `muestra`; o E6 con `alcance` distinto de `relativa_a_puntos_explorados` apoyada en una exclusión no exhaustiva |
 | `SPEC008-SIMETRIA` | Resultado no correspondiente al permutar etiquetas u orden |
 | `SPEC008-CANAL` | Adjudicación registrada por un canal distinto de `motor/adjudicacion` |
 | `SPEC008-HISTORIA` | Una operación de adjudicación modifica un elemento existente o altera una vista histórica |
@@ -269,13 +311,16 @@ Resumen:
 | G04b | E4 alterado con huella del custodio | Dominio vacío como diagnóstico matemático; E6 `abstencion` por dato no autenticado |
 | G05 | C1, atribución solo con Δ | E6 `abstencion` por `pendientes_final` de referencia = 0 |
 | G06 | C1, atribución con trayectorias | E6 a favor de PER condicionado por `pendientes_maximo` de referencia > 0 |
+| G06b | C1 con testigo de colimitación excluido exhaustivamente | E5 `cumple`; E6 `identificada_frente_a_testigos`, con uso `diagnostico_matematico` |
 | G07 / G08 | C2, una o dos jornadas | `parcial` frente a contradicción conjunta certificada |
 | G09 | C3 | Linaje indirecto con ruta |
-| G10 | C4 (+60) | Dentro de la envolvente, fuera de los valores alcanzados |
+| G10 | C4 (+60) | Dentro de la envolvente, fuera de los valores alcanzados; no se infiere adecuación estructural |
+| G10b | C4, atribución solo con Δ | E6 a lo sumo `preferencia_condicionada`; E4 `fuera_de_alcance` |
 | G11 | C5 | E5 con y sin testigo |
 | G12 | C6 | Estado inicial distinto del declarado |
 | K01–K07 | Controles v0.1 | Vector compartido, por jornada, no recibido, fuera de máscara, simetría, orden, retrospectivo |
 | K08–K16 | Controles v0.2 | Corrida faltante, presupuesto agotado, búsqueda por muestra, momentos mixtos, E1 falla en fixture, máscara parcial, condición sin justificación, contradicción en subconjunto, testigo compatible sin rival |
+| K17–K21 | Controles v0.2.1 | Exclusión de puntos explorados frente a exhaustiva, existencia frente a enumeración, integridad frente a origen, fallo de integridad interna, búsqueda incompleta de testigos |
 | HX01–HX03 | Expediente cerrado | Apertura en r878, informe histórico, vista en r871 |
 
 Además, cada requisito de la sección 4 tiene al menos una mutación del código que la batería debe detectar (como en `docs/REGISTRO_CORTE_A.md`).
