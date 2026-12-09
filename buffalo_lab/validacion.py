@@ -1,4 +1,5 @@
-"""Validación estructural del expediente: esquema v0.2.0 y contratos C1 a C3 y C12 a C15.
+"""Validación estructural del expediente: esquema v0.3.0 (acepta expedientes creados con 0.2.0)
+y contratos C1 a C3, C12 a C15, C19 y la referencia de una adjudicación a un compromiso (SPEC-008).
 
 Cada diagnóstico es (código, lugar, mensaje).
 """
@@ -57,7 +58,15 @@ DESTINOS = {
     ("resultado", "/contenido/cifra_refs/*"): {"cifra"},
     ("resultado", "/contenido/fuente_refs/*"): {"fuente"},
     ("decision", "/contenido/afecta_refs/*"): CUALQUIERA,
+    # Esquema 0.3.0 (SPEC-008).
+    ("adjudicacion", "/contenido/compromiso_ref"): {"decision"},
+    ("adjudicacion", "/contenido/origenes/*/fuente_ref"): {"fuente"},
 }
+for _e in ("E1", "E2", "E3", "E4", "E5", "E6", "E7"):
+    DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/base_refs/*")] = CUALQUIERA
+    DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/favorece")] = {"hipotesis"}
+    DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/testigos_indistinguibles/*")] = {"modelo"}
+    DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/testigos_no_excluidos/*")] = {"modelo"}
 
 
 def rutas_de_referencia(nodo, ruta=""):
@@ -164,7 +173,7 @@ def observables_de(fuente):
 
 
 def contratos(doc):
-    """Devuelve (errores, avisos) de los contratos C1 a C3 y C12 a C15.
+    """Devuelve (errores, avisos) de los contratos C1 a C3, C12 a C15, C19 y SPEC008-COMPROMISO.
     Precondición: el documento es válido contra el esquema (ver validar)."""
     errores, avisos = [], []
     claves = {}
@@ -223,6 +232,19 @@ def contratos(doc):
             f = del_tipo(c["observable"]["fuente_ref"], "fuente")
             if f and c["observable"]["observable_id"] not in observables_de(f):
                 errores.append(Diagnostico("C12", clave, f"observable {c['observable']['observable_id']} no declarado en {c['observable']['fuente_ref']}"))
+
+        # C19 (0.3.0): los valores alcanzados de un intervalo están dentro de sus cotas.
+        inc = el["atributos"]["incertidumbre"]
+        fuera = [v for v in inc.get("valores_alcanzados", []) if not inc["minimo"] <= v <= inc["maximo"]]
+        if fuera:
+            errores.append(Diagnostico("C19", clave, f"valores alcanzados fuera de [{inc['minimo']}, {inc['maximo']}]: {fuera}"))
+
+        # SPEC-008: una adjudicación cita una decisión de clase compromiso.
+        if el["tipo"] == "adjudicacion":
+            dec = del_tipo(c["compromiso_ref"], "decision")
+            if dec and dec["contenido"]["clase"] != "compromiso":
+                errores.append(Diagnostico("SPEC008-COMPROMISO", clave,
+                                           f"{c['compromiso_ref']} es una decisión de clase {dec['contenido']['clase']}, no un compromiso"))
 
         # C13: una cifra simulada se refiere al modelo de su corrida.
         if el["tipo"] == "cifra" and el["atributos"]["procedencia"]["tipo"] == "simulado" and "variable" in c:

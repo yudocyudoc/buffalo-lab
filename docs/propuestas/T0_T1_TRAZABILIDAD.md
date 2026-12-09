@@ -140,4 +140,11 @@ Los dictámenes y los informes de revisión se conservan dentro del paquete (`DI
 
 **Aprobación del PR 1 (9 de diciembre de 2026).** El investigador aprobó el candidato definitivo (PR #11, commit `fe5d53b`). GPT recalculó los identificadores Git de los 39 archivos del paquete r3 y coinciden con los del repositorio. Ratificó expresamente: (1) el punto 7 del changelog de 0.2.2; (2) versionar `resultados/salidas.json` como referencia experimental congelada; (3) la protección de los artefactos del oráculo mediante `.gitattributes`; (4) las seis decisiones anteriores. Con ello concluye la revisión técnica y normativa del oráculo; la batería no se amplía salvo que aparezca una discrepancia material durante la implementación.
 
-**Lo que sigue pendiente.** HX01–HX03, las mutaciones del código de producción, el presupuesto real de O1 y la integración (PR 2–8).
+**Aprobación del PR 2 (9 de diciembre de 2026).** GPT emitió dictamen favorable sobre el PR #12 (commit `8f5d2c2`). El investigador ratificó que la decisión de clase `compromiso` sea admisible por la compuerta de confirmación por persona (SPEC-001 0.3.2): es una consecuencia necesaria de C18 y conserva el comportamiento de las decisiones ordinarias. La confirmación humana del compromiso no constituye validación científica de sus conclusiones futuras. Antes de fusionar pidió dos comprobaciones, ya hechas:
+
+1. `test_C17_permite_elementos_nuevos_en_el_lote` registra una adjudicación junto con una justificación nueva, además de dos adjudicaciones en el mismo lote.
+2. Se ejecutó la batería completa con PySD 3.15.0 (la versión registrada en las corridas del expediente histórico), en un entorno virtual aislado y sin cambiar las dependencias del producto: 151 pruebas superadas, ninguna omitida y ningún fallo. `test_mundo` superó sus 20 pruebas y `test_analisis` sus 22. Las 53 omisiones anteriores se debían todas a `skipIf(pysd is None)`.
+
+Se conservan HX01–HX03, los 73 controles del validador y la integridad del oráculo r3 (38 archivos, 76 entradas byte a byte, 56 pruebas). Las 18 mutaciones dirigidas siguen detectadas.
+
+**Lo que sigue pendiente.** Las mutaciones del código de producción de los PR siguientes, el presupuesto real de O1 y la integración (PR 3–8).

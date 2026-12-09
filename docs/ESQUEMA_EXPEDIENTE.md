@@ -1,4 +1,6 @@
-# Esquema del expediente, versión 0.2.0
+# Esquema del expediente, versión 0.3.0
+
+**Cambios 0.3.0 (aditivos, SPEC-008 0.2.2; delta `docs/propuestas/deltas/ESQUEMA-0.3.0.md`):** `version_esquema` admite `0.2.0` y `0.3.0` (los expedientes nuevos se crean con 0.3.0; abrir uno con cabecera 0.2.0 no lo migra ni la reescribe); `decision` admite la clase `compromiso`, que exige `artefacto`; tipo nuevo `adjudicacion`; `incertidumbre.valores_alcanzados`, solo con `forma = intervalo`. Todo documento válido en 0.2.0 sigue siéndolo en 0.3.0, sin cambiar su cabecera. El esquema solo da forma a la adjudicación: no calcula E1–E7.
 
 **Cambios 0.2.0 (aditivos, aprobados en SPEC-005 y SPEC-006):** una `cifra` puede omitir `valor` cuando `atributos.incertidumbre.forma = intervalo`, para no inventar un valor central en envolventes y predicciones de intervalo; una `decision` puede llevar un `artefacto` opcional, con la definición común de artefacto, para que el plan de exploración de SPEC-006 se identifique por un campo estructurado y no por el texto. Todo documento válido en 0.1.0 lo es en 0.2.0 salvo por el valor de `version_esquema`.
 
@@ -86,7 +88,8 @@ El soporte lógico de una hipótesis no es lo mismo que `atributos.soporte`: est
 | `experimento` | Ámbito, intervención, hipótesis que pretende separar, criterios de valor de información; revisión ética si es de campo |
 | `prediccion` | Experimento, hipótesis, enunciado, si está sellada |
 | `resultado` | Experimento y descripción; cifras, fuentes, si fue inesperado |
-| `decision` | Clase (avance, regreso, abstención, intervención, cambio de motor, descarte), enunciado y justificación; un regreso declara de qué nivel a qué nivel y qué afecta; opcionalmente, un artefacto estructurado (0.2.0) |
+| `decision` | Clase (avance, regreso, abstención, intervención, cambio de motor, descarte, compromiso), enunciado y justificación; un regreso declara de qué nivel a qué nivel y qué afecta; opcionalmente, un artefacto estructurado (0.2.0); un compromiso exige su artefacto (0.3.0) |
+| `adjudicacion` | (0.3.0) Compromiso citado, id de la afirmación, las siete evaluaciones `E1`…`E7` (cada una con estado y uso autorizado; `no_evaluado` exige nota; campos estructurados opcionales de cobertura, momentos, alcance, testigos, envolvente y condición), el origen de cada fuente (empírico, simulado, sintético) y las marcas de dominio compatible vacío, búsqueda incompleta sin supervivientes, rival compatible y realización compatible. Un dominio vacío no admite realización ni rival compatibles ni la marca de búsqueda incompleta; un rival compatible implica una realización compatible |
 
 ## Qué valida el esquema y qué no
 
@@ -101,10 +104,14 @@ JSON Schema valida la forma de cada elemento y las reglas que dependen de campos
 - **C13. Cifra y corrida.** Una cifra simulada se refiere a una variable del mismo modelo que usó su corrida.
 - **C14. Continuidad de variables.** Un id de variable conserva su tipo entre versiones del mismo modelo; si representa otra cosa necesita un id nuevo. Un cambio de unidad se reporta como aviso.
 - **C15. Disposición.** Una versión de hipótesis registrada por una función LLM o por un motor tiene disposición activa y no está admitida. Solo una persona cambia la disposición entre versiones, incluida la reactivación.
+- **C19. Valores alcanzados (0.3.0).** Cada número de `incertidumbre.valores_alcanzados` está dentro de `[minimo, maximo]` del mismo intervalo.
+- **SPEC008-COMPROMISO (0.3.0).** El `compromiso_ref` de una adjudicación apunta a una decisión de clase `compromiso`; C3 ya garantiza que es una decisión.
+
+Los contratos de canal, aditividad y confirmación del compromiso (C16–C18) dependen del registro y de la admisión; están en SPEC-001 0.3.2, R08.
 
 El esquema, por su parte, exige que el soporte lógico lo escriba un motor y que el soporte empírico no lo escriba una función LLM.
 
-La validación tiene dos fases: los contratos solo se evalúan si el esquema no dio errores, de modo que una entrada mal formada produce diagnósticos y no una excepción. El script aplica 30 pruebas negativas, 8 positivas y 15 de robustez con entradas mal formadas. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
+La validación tiene dos fases: los contratos solo se evalúan si el esquema no dio errores, de modo que una entrada mal formada produce diagnósticos y no una excepción. El script aplica 42 pruebas negativas, 14 positivas y 15 de robustez con entradas mal formadas. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
 
 ### Contratos pendientes
 

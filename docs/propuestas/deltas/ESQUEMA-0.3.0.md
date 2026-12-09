@@ -1,5 +1,7 @@
 # Delta · Esquema del expediente 0.2.0 → 0.3.0
 
+**Aplicado en el PR 2 de T0/T1** (`schema/expediente.schema.json` 0.3.0, `docs/ESQUEMA_EXPEDIENTE.md`). Además de S1–S3, el PR 2 añade el contrato C19 (valores alcanzados dentro del intervalo) y la comprobación SPEC008-COMPROMISO, y el enum `version_esquema` 0.2.0/0.3.0 (decisión A de Enrique). Se conserva como registro del cambio propuesto.
+
 Borrador documental, 9 de diciembre de 2026. Requerido por [SPEC-008 0.2](../../specs/SPEC-008-adjudicacion-con-alcance.md), sección 7. No modifica `schema/expediente.schema.json` en esta rama: describe el cambio que hará el PR 2.
 
 **Versión de partida confirmada:** `schema/expediente.schema.json` en `main` (`c95babe`) declara «Versión 0.2.0».
