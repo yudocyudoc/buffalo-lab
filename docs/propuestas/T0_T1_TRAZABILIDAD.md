@@ -136,6 +136,8 @@ Los dictámenes y los informes de revisión se conservan dentro del paquete (`DI
 | P5 | Observable totalmente ausente: un modelo sin certificado queda `no_evaluado` (regla específica de R08), no `parcial`; un certificado en otro observable da `no_cumple` | R04, R08 | K03, A07 |
 | P6 / P7 | Sin cambio: K20 y la preferencia solo predictiva de G10b | — | K20, G10b |
 
-**Explicitación derivada.** R11.5 recoge que sin separación (más de una rival compatible, vías en conflicto o una sola predicción en la vía E3) E6 es `abstencion` (A17, A18, A20, A05). No es una de las seis decisiones: describe lo que el oráculo ya ejecuta y se somete a la aprobación del PR 1.
+**Explicitación derivada.** R11.5 recoge que sin separación (más de una rival compatible, vías en conflicto o una sola predicción en la vía E3) E6 es `abstencion` (A17, A18, A20, A05). No era una de las seis decisiones: describe lo que el oráculo ya ejecuta. El investigador lo ratificó al aprobar el PR 1, conservando las precedencias anteriores.
+
+**Aprobación del PR 1 (9 de diciembre de 2026).** El investigador aprobó el candidato definitivo (PR #11, commit `fe5d53b`). GPT recalculó los identificadores Git de los 39 archivos del paquete r3 y coinciden con los del repositorio. Ratificó expresamente: (1) el punto 7 del changelog de 0.2.2; (2) versionar `resultados/salidas.json` como referencia experimental congelada; (3) la protección de los artefactos del oráculo mediante `.gitattributes`; (4) las seis decisiones anteriores. Con ello concluye la revisión técnica y normativa del oráculo; la batería no se amplía salvo que aparezca una discrepancia material durante la implementación.
 
 **Lo que sigue pendiente.** HX01–HX03, las mutaciones del código de producción, el presupuesto real de O1 y la integración (PR 2–8).

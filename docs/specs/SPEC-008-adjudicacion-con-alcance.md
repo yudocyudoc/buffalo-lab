@@ -17,7 +17,7 @@
 4. *Precedencia en E6 (P4).* Integridad interna fallida → no se calcula; huella externa fallida o E2 `no_cumple` → E6 `abstencion`, conservando los cálculos permitidos; dominio vacío certificado → E6 `no_cumple`, aunque falte o no se cumpla la condición informativa o E3 no se haya evaluado; después, las demás reglas de R11. El rechazo certificado de la familia no es una atribución causal (R04a, R09, R11; A03, A04, G04b, A12, K15).
 5. *Observable ausente (P5).* La regla específica de R08 («no recibido» → `no_evaluado`) prevalece sobre `parcial` de la precedencia general para un modelo sin certificado; un certificado vector por vector en otro observable recibido sigue dando `no_cumple` (R04, R08; K03, A07).
 6. *Sin cambio (P6, P7).* K20 y la preferencia solo predictiva de G10b se mantienen.
-7. *Explicitación derivada de los controles del oráculo.* Sin separación en R11.5 (más de una rival compatible, vías E3 y E4 que favorecen rivales distintas, o una sola predicción en la vía E3), E6 es `abstencion` (A17, A18, A20). Es lo que el oráculo revisado ejecuta; se recoge para que el contrato no dependa de una interpretación.
+7. *Explicitación derivada de los controles del oráculo.* Sin separación en R11.5 (más de una rival compatible, vías E3 y E4 que favorecen rivales distintas, o una sola predicción en la vía E3), E6 es `abstencion` (A17, A18, A20). Es lo que el oráculo revisado ejecuta; se recoge para que el contrato no dependa de una interpretación. Ratificado por el investigador al aprobar el PR 1, conservando las precedencias anteriores.
 
 **Cambios 0.2 → 0.2.1 (9 de diciembre de 2026, corrección documental tras la revisión favorable de 0.2).** Seis ajustes puntuales, sin motores, servicios ni ontología nueva:
 
