@@ -203,3 +203,12 @@ Siguiente parada: confirmación del investigador de P2 y de la afirmación final
 - No se consultó el evaluador privado ni el mundo reservado. Software sin cambios.
 
 Investigación cerrada a la espera de la evaluación privada del custodio.
+
+## Anotaciones posteriores al cierre (8 de diciembre de 2026; sin operaciones en el expediente)
+
+- Autorización explícita del investigador (22:06): registrar L6 y todas las anotaciones pendientes de la fase 1 en la rama de investigación como anotaciones posteriores al cierre, conservando intactos el expediente en la revisión 878, las predicciones, el informe registrado y el software.
+- Fuentes: auditorías independientes de Astra. Fase 1: auditoría del cierre `0ae4aa6`. Fase 2: contraejemplo del E4 alterado. Fase 3: propuesta de evolución, ZIP con SHA-256 9b1e7e5bce2798b6feda47e2daa8162b5f4a393de0bec2f1645c772ecb877e00, comprobado por el investigador y por mí; los 33 archivos coinciden con su manifiesto.
+- Añadidas a `REGISTRO_DE_DEFECTOS.md`: defecto 3 (H04, linaje de calibración de un solo salto), defecto 4 (H03, cobertura de jornadas de R04, hueco de especificación), observación O2 (H06, `pendientes_maximo`), corrección de L3 (soporte exacto {50, 51, 76, 77, 84, 89}), limitación L6 (adecuación de los brazos de E4 no comprobada por el canal formal) e incidencia de portabilidad (H12).
+- Comunicado por el investigador: el custodio ejecutó el evaluador privado después del cierre; resultado favorable según los criterios originales (`identificacion_por_prueba: true`). Este resultado no elimina las limitaciones metodológicas y arquitectónicas registradas (L1–L6, D1, defectos 1–4). La configuración privada y los datos reservados no se incorporan al repositorio y no se consultaron.
+- Comunicado por el investigador: Dot revisó el benchmark de Zenodo v2 y los antecedentes de M34; sus propuestas no autorizan modificar M34 ni entrenar encoders.
+- Expediente sin cambios (revisión 878); informe `fuente-informe-r877-comentado@1` intacto; software sin cambios respecto de c95babe.
