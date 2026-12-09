@@ -1,6 +1,6 @@
 # Plan del PR 4 de T0/T1 · compromiso estructurado, E1–E3, cobertura, momentos y vocabulario
 
-9 de diciembre de 2026. Partida: `propuesta-t0-t1` con el PR 3 (#13) fusionado. **Es solo un plan:** no se implementa hasta que Enrique lo autorice, y no se anticipan E4–E7. Referencias: SPEC-008 0.2.2 (R01–R07, R13, R14, R15a, R16), la secuencia de la propuesta (§6) y la matriz `docs/propuestas/T0_T1_REGRESIONES.md`.
+9 de diciembre de 2026. **Versión 2:** decisiones Q1–Q7 resueltas (sección 3). Partida: `propuesta-t0-t1` con el PR 3 (#13) fusionado. **Es solo un plan:** no se implementa hasta que el investigador lo autorice, y no se anticipan E4–E7. Referencias: SPEC-008 0.2.2 (R01–R07, R13, R14, R15a, R16), la secuencia de la propuesta (§6) y la matriz `docs/propuestas/T0_T1_REGRESIONES.md`.
 
 ## 1. Alcance
 
@@ -72,17 +72,37 @@ Un módulo nuevo, `buffalo_lab/adjudicacion.py`, sin nombres de mecanismos ni co
 - C16–C18 del PR 2 siguen garantizando el canal, la aditividad y que el compromiso esté confirmado.
 - El esquema exige E1–E7: las no exigidas por la afirmación se registran como `fuera_de_alcance` (R02).
 
-## 3. Decisiones que pido a Enrique
+## 3. Decisiones (resueltas el 9 de diciembre de 2026)
 
-| # | Pregunta | Recomendación |
+Dictamen de GPT sobre el HEAD `0d9f0fd` de este documento, adjuntado por el investigador: la dirección queda aprobada con las decisiones y precisiones siguientes. La implementación sigue sujeta a autorización expresa del investigador. Se hará sobre `propuesta-t0-t1`, con el PR 3 ya fusionado, y en un PR separado de este documental.
+
+| # | Decisión | Precisión que se incorpora |
 | --- | --- | --- |
-| Q1 | Validación del artefacto del compromiso | Un JSON Schema versionado (`schema/compromiso-0.1.schema.json`, draft 2020-12) para la forma, más comprobaciones referenciales en código. La alternativa es validarlo todo en código. El esquema hace el contrato legible por un segundo lector (criterio T0) |
-| Q2 | Convenciones de lectura de la fuente | Columnas `jornada`, `minuto` y `brazo` (opcional), con los observables como columnas cuyo nombre es el id declarado en la fuente. Máscara `{brazos, jornadas, minutos: [inicio, fin]}`. Los nombres de brazo se declaran en `contexto_comun` y nunca se infieren |
-| Q3 | Envolventes históricas sin `valores_alcanzados` (las predicciones de G01 son anteriores a SPEC-006 0.4) | E3 se decide por la envolvente. Se omite `en_valores_alcanzados` y la nota dice «sin valores alcanzados registrados (envolvente anterior a SPEC-006 0.4)». No se recalcula ni se versiona nada histórico (R18) |
-| Q4 | `momento_regla` | Es el momento del compromiso, que contiene `regla_aceptacion`, y la nota registra la versión del código adjudicador. El momento del plan de diagnóstico se añade en el PR 5 |
-| Q5 | Afirmaciones `adecuacion` y `atribucion` antes de E4–E6 | En el PR 4, `adjudicar()` las rechaza con `SPEC008-OPERACION` («evaluación exigida no disponible hasta el PR 5/6») y no registra nada, para no inventar estados. Solo se registran adjudicaciones de `prediccion_escalar`. La cobertura de K03 y K13 se prueba en el módulo de cobertura, sin E4 |
-| Q6 | Datos de prueba | G01, G03, K12, K19 y K20 se construyen dentro de las pruebas a partir de los bytes de E4 extraídos del commit `0ae4aa6`, con el mismo mecanismo que HX01–HX03 (falla explícitamente si falta). No se leen archivos del oráculo; sus cifras esperadas se copian como constantes. G10 y C4 se fabrican en la prueba |
-| Q7 | Reutilizar `mundo` | No importarlo. E2 se implementa como función pura nueva, con una prueba de equivalencia sobre E4 original. Se acepta una duplicación pequeña para no acoplar el motor general al caso |
+| Q1 | **Aprobada:** JSON Schema versionado (`schema/compromiso-0.1.schema.json`) más validación referencial. Siguen los ocho campos obligatorios | La validación debe ejercerse en el recorrido efectivo de registro y de adjudicación. Las pruebas usan el registro con los contratos instalados de la misma forma que el producto, no solo pruebas que instalan el contrato a mano. `adjudicar()` vuelve a validar el compromiso que cita |
+| Q2 | **Aprobada:** columnas `jornada`, `minuto` y `brazo`, nombres de brazo y significado físico declarados en `contexto_comun`, y máscara explícita | Se distinguen las filas **usadas para calcular agregados** (E3) de las filas **evaluadas como adecuación de trayectorias** (E4, PR 5). La cobertura registra las dos categorías por separado. Las filas fuera del alcance de una afirmación no alteran su contraste |
+| Q3 | **Aprobada:** con una envolvente histórica sin valores alcanzados, E3 se decide por la envolvente, se omite `en_valores_alcanzados` y la nota declara el desconocimiento | La ausencia nunca se convierte en `false`. Nada histórico se modifica ni se recalcula |
+| Q4 | **Aprobada con precisión:** el momento del compromiso sirve como `momento_regla` cuando el compromiso fija efectivamente la regla de aceptación (`regla_aceptacion`) | Se distingue esa regla de la versión del código que la ejecuta, y la nota registra la versión del código. No se atribuye antigüedad retrospectiva al software. Se conserva K11 |
+| Q5 | **Aprobada:** solo se registran adjudicaciones de `prediccion_escalar`. Las de adecuación y atribución se rechazan con `SPEC008-OPERACION` hasta implementar las evaluaciones exigidas | K03, K11 y K13 prueban componentes aislados. K20 conserva la precedencia de la integridad interna: E2–E7 `no_evaluado` y ningún resultado matemático conservado |
+| Q6 | **Aprobada con corrección de procedencia** | Ver 3.1 |
+| Q7 | **Aprobada:** E2 como función pura independiente de `mundo`. Se acepta la duplicación matemática mínima | La equivalencia con `mundo.comprobar_coherencia` sobre E4 original es un control, no una demostración general |
+
+### 3.1 Procedencia de G01 (corrección de Q6)
+
+En `0ae4aa6` y en la base vigente, `mundo._fuente()` registra las fuentes del importador con `procedencia.tipo = declarado`, mientras que R04a exige `importado` para clasificarlas como `empirico`. Las cifras importadas no resuelven esta discrepancia. Se separan dos pruebas:
+
+- **G01 normativo.** Los bytes históricos exactos de E4, extraídos de `0ae4aa6`, se registran en un expediente de prueba nuevo con procedencia conforme a R04a: canal importador, `procedencia.tipo = importado`, soporte EVIDENCED y referencias válidas. Esperado: `empirico_autenticado`. No se presenta como reproducción íntegra de los metadatos históricos.
+- **Control de procedencia histórica.** Las fuentes con sus metadatos originales de `0ae4aa6` se clasifican literalmente según el contrato, sin modificarlas y sin excepciones por identificador. Con `procedencia.tipo = declarado` el resultado es `sintetico` y, por tanto, `diagnostico_matematico`. La prueba documenta esa diferencia con G01 normativo.
+- **Huella externa.** Viene de una referencia del custodio fijada con independencia del fixture: una constante de las pruebas que transcribe la huella declarada por el custodio en el material histórico, con su procedencia. Nunca se calcula a partir de los mismos bytes examinados para después atribuirla a un tercero. Comprobado: la huella existe en `0ae4aa6`, en `expedientes/caf-411eee5c4607/sesiones/sesion_17_e4.py`, líneas 4–6 («SHA-256 declarados por el custodio»): `E4_experimento.csv 0db418ae9ca036bd739256103c1c2846ba9974ba2cd69712d14b4f38aa8e85d4` y `E4_resultado.json 42614c7c…73bc14`. La constante de las pruebas cita ese archivo y esa revisión; antes de usarla, la prueba la contrasta con el texto extraído de `0ae4aa6`, no con los bytes de E4. Si una huella exigida no estuviera en el material histórico, se informaría como bloqueo en lugar de sustituirla.
+- Se conservan las variantes de origen empírico y sintético de K12 y K19.
+- El oráculo no se importa y sus archivos no se modifican.
+
+### 3.2 Precisiones adicionales
+
+1. **E3 por predicción.** Los resultados individuales de cada predicción citada van en el artefacto de detalle de la adjudicación (`artefacto` con hash): referencia, estado, intervalo, valores alcanzados si existen y momentos. Los campos de resumen de la evaluación (`en_envolvente`, `en_valores_alcanzados`, `momentos`) se mantienen como resumen auxiliar, conforme al oráculo. No se introducen campos incompatibles con el esquema 0.3.0.
+2. **Controles de A08 y A09.** Se incorporan los controles ya existentes que correspondan a E1–E3 y a la derivación del origen: contexto común, estados iniciales, perfil declarado (entradas idénticas entre brazos), origen transitivo por el cierre de dependencias y limitación `ficticio` heredada.
+3. **Tres clases de falta.** Se distinguen la ausencia de datos (filas o fuentes no recibidas, que dan `no_evaluado` o `parcial`), los datos mal formados (que dan `SPEC008-OPERACION`) y las violaciones físicas demostradas (que dan `no_cumple` con certificado). Un fallo operativo nunca es evidencia científica negativa.
+
+**Límites:** no se amplía T1, no se anticipan E4–E7, no se modifica el expediente histórico, no se regenera el oráculo y no se introducen motores nuevos.
 
 ## 4. Pruebas
 
@@ -90,7 +110,8 @@ Las pruebas son del nivel E1–E3. Las partes de E4–E7 de estos casos quedan p
 
 | Prueba | Esperado en el PR 4 | Pendiente para después |
 | --- | --- | --- |
-| G01 | E1 `cumple` con huella; E2 `cumple`; E3 MAQ `cumple` (Δ = 0) y PER `no_cumple`; `momento_prediccion = prospectivo`; E4–E6 `fuera_de_alcance`; `empirico_autenticado`; 120 filas «recibidas fuera de alcance» | E7 (PR 6) |
+| G01 normativo (3.1) | E1 `cumple` con la huella del custodio; E2 `cumple`; E3 MAQ `cumple` (Δ = 0) y PER `no_cumple`; `momento_prediccion = prospectivo`; E4–E6 `fuera_de_alcance`; `empirico_autenticado`; 120 filas «recibidas fuera de alcance» | E7 (PR 6) |
+| G01 procedencia histórica (3.1) | Metadatos originales: origen `sintetico` por `procedencia.tipo = declarado`; `diagnostico_matematico`; la diferencia con G01 normativo queda documentada | — |
 | G03 | E1 `no_cumple` frente a la huella; E2 `cumple` (180, 83, 84); E3 como G01; origen `sintetico`; `diagnostico_matematico` | — |
 | G10 | E3 `en_envolvente: true`, `en_valores_alcanzados: false`, con la nota; E4 `fuera_de_alcance`; `diagnostico_matematico` | E7 «perfil fuera del plan» (PR 6) |
 | K03-cob | Observable no recibido: la cobertura da «no recibido», sin filas evaluadas | E4 `no_evaluado` (PR 5) |
@@ -104,6 +125,9 @@ Las pruebas son del nivel E1–E3. Las partes de E4–E7 de estos casos quedan p
 | T0 | Compromiso con un campo obligatorio ausente, una referencia inexistente, un testigo que es modelo de una rival, o una afirmación escalar sin `prediccion_refs` | `SPEC008-COMPROMISO` en todos |
 | R16 | Intercambiar etiquetas de hipótesis, orden de brazos y orden de modelos en el compromiso | E1–E3 intercambiados de forma correspondiente |
 | R03 | El módulo no contiene nombres de mecanismos ni ids del caso (prueba estática) | — |
+| A08/A09 | Contexto común, estados iniciales, perfil declarado, origen transitivo y `ficticio` heredado (3.2) | — |
+| Faltas | Ausencia de datos frente a datos mal formados frente a violación física, cada una con su salida (3.2) | — |
+| Q3 | Envolvente histórica sin valores alcanzados: `en_valores_alcanzados` omitido, nunca `false` | — |
 
 **Mutaciones previstas:**
 - E1 sin huella externa;
@@ -113,6 +137,11 @@ Las pruebas son del nivel E1–E3. Las partes de E4–E7 de estos casos quedan p
 - E3 que trata la pertenencia al intervalo como valor alcanzado;
 - cobertura que oculta lo recibido fuera de alcance;
 - momento calculado con `<=` en lugar de `<`;
+- `momento_regla` tomado de la versión del código;
+- ausencia de valores alcanzados tratada como `false`;
+- huella externa calculada con los bytes examinados;
+- dato mal formado tratado como violación física;
+- validación del compromiso solo con el contrato instalado a mano;
 - precedencia con `parcial` antes de `no_cumple`;
 - falta de integridad interna que conserva resultados;
 - compromiso sin comprobación referencial.
