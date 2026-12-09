@@ -755,6 +755,11 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
                 # [R06, 0.4c] Obligatorio al registrar una envolvente nueva, sea cual sea la cabecera del expediente.
                 problemas = [diag("SPEC006-ENVOLVENTE", clave,
                                   "una envolvente nueva debe registrar sus valores alcanzados (SPEC-006 0.4, R06)")]
+            if not problemas and FRASE_ALCANZADOS not in el["atributos"]["incertidumbre"].get("descripcion", ""):
+                # [R06, 0.4c] La advertencia sobre intervalo frente a valores alcanzados también es obligatoria al registrar.
+                problemas = [diag("SPEC006-ENVOLVENTE", clave,
+                                  "la descripción de una envolvente nueva debe advertir que un valor dentro del intervalo "
+                                  "puede no estar entre los valores alcanzados (SPEC-006 0.4, R06)")]
             errores += problemas
 
     for plan_ref, evals in evaluaciones.items():

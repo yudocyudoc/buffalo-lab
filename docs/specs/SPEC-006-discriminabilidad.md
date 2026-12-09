@@ -142,7 +142,7 @@ La evaluación cita en `base_refs` las corridas y las fuentes, e informa la máx
 - sin `valor`; `incertidumbre.forma = intervalo`, con `minimo` y `maximo` iguales al mínimo y al máximo del delta final en las corridas del plan para esa hipótesis e intervención;
 - `incertidumbre.valores_alcanzados` (0.4 c): el conjunto de deltas finales de esas corridas, ordenado y sin duplicados. Es obligatorio en toda envolvente nueva, cualquiera que sea la versión de cabecera del expediente. Las envolventes registradas antes de 0.4 no lo tienen y se siguen leyendo;
 - `procedencia.tipo = derivado`, con `derivado_de` hacia esas corridas y el plan;
-- `incertidumbre.descripcion`: cuántos escenarios y cuáles perfiles se usaron; que es una envolvente condicionada a ellos y no un intervalo de confianza; y, literalmente, la frase: «si la jornada 6 presenta un perfil fuera de los explorados, el delta puede quedar fuera de la envolvente aun con el mecanismo correcto». Desde 0.4 añade que un valor dentro del intervalo puede no estar entre los valores alcanzados.
+- `incertidumbre.descripcion`: cuántos escenarios y cuáles perfiles se usaron; que es una envolvente condicionada a ellos y no un intervalo de confianza; y, literalmente, la frase: «si la jornada 6 presenta un perfil fuera de los explorados, el delta puede quedar fuera de la envolvente aun con el mecanismo correcto». Desde 0.4 añade que un valor dentro del intervalo puede no estar entre los valores alcanzados; esta advertencia es obligatoria al registrar una envolvente nueva (`SPEC006-ENVOLVENTE`) y no se exige en lectura histórica.
 
 **R07. Contrato de la envolvente.** No se producen envolventes desde planes incompletos: si algún escenario de predicción de esa hipótesis e intervención quedó sin evaluar (R02), no se registra ninguna envolvente para ellas, ni provisional ni parcial. Para seguir hay que registrar una nueva versión del plan, cuya justificación explique el cambio. Una cifra de envolvente se registra solo si:
 
@@ -168,7 +168,7 @@ Si no, `SPEC006-ENVOLVENTE`. Los límites no se ajustan a mano: para cambiarlos 
 | --- | --- |
 | `SPEC006-PLAN` | Procedimiento sin plan, o plan que omite una hipótesis rival o los extremos de un supuesto acotado, con un perfil que no es una jornada observada, o con un número de corridas declarado distinto del de escenarios |
 | `SPEC006-INCOMPLETO` | Lote de R04 que no trae la evaluación de cada hipótesis rival |
-| `SPEC006-ENVOLVENTE` | Envolvente de un plan con escenarios sin evaluar, que no cubre todos los escenarios del plan, con límites o valores alcanzados que no coinciden, nueva y sin valores alcanzados, con corridas mezcladas, sin la frase de R06 o con un aviso de conteos no declarado |
+| `SPEC006-ENVOLVENTE` | Envolvente de un plan con escenarios sin evaluar, que no cubre todos los escenarios del plan, con límites o valores alcanzados que no coinciden, nueva y sin valores alcanzados o sin su advertencia, con corridas mezcladas, sin la frase de R06 o con un aviso de conteos no declarado |
 | `SPEC006-CANAL` | Resultado de esta especificación registrado fuera del canal `motor/analisis` |
 
 ## 6. Criterios de aceptación

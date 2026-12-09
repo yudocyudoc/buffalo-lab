@@ -332,9 +332,12 @@ class CriteriosSPEC006(unittest.TestCase):
         parcial["atributos"]["procedencia"]["derivado_de"] = ["plan-completo@1"] + menores
         parcial["atributos"]["incertidumbre"].update(minimo=min(deltas.values()), maximo=min(deltas.values()),
                                                      valores_alcanzados=[min(deltas.values())])  # falsificación coherente
-        for nombre, cifra in (("límite movido", movida), ("sin frase", sin_frase), ("cobertura", parcial)):
+        for nombre, cifra, mensaje in (("límite movido", movida, "límites"), ("sin frase", sin_frase, "frase obligatoria"),
+                                       ("cobertura", parcial, "no cubre el plan completo")):
             with self.subTest(caso=nombre):
-                self.assertEqual(self.codigos(self.proponer_cifra(cifra)), {"SPEC006-ENVOLVENTE"})
+                recibo = self.proponer_cifra(cifra)
+                self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
+                self.assertIn(mensaje, recibo["diagnosticos"][0]["mensaje"])
         self.assertEqual(self.proponer_cifra(base)["resultado"], "registrado")
 
     # F06 [R07]
@@ -754,6 +757,13 @@ class CriteriosSPEC006(unittest.TestCase):
         recibo = self.proponer_cifra(sin_campo)
         self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
         self.assertIn("debe registrar sus valores alcanzados", recibo["diagnosticos"][0]["mensaje"])
+        sin_advertencia = copy.deepcopy(base)
+        sin_advertencia["id"] = "env-sin-advertencia"
+        inc_sa = sin_advertencia["atributos"]["incertidumbre"]
+        inc_sa["descripcion"] = inc_sa["descripcion"].replace(analisis.FRASE_ALCANZADOS, "")
+        recibo = self.proponer_cifra(sin_advertencia)
+        self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
+        self.assertIn("puede no estar entre los valores alcanzados", recibo["diagnosticos"][0]["mensaje"])
         self.assertEqual(self.proponer_cifra(base)["resultado"], "registrado")
 
     # F05c [0.4c, P4] La obligación vale también en un expediente con cabecera 0.2.0.
@@ -774,6 +784,8 @@ class CriteriosSPEC006(unittest.TestCase):
         x = self.x
         historica = copy.deepcopy(self._envolvente_valida())
         del historica["atributos"]["incertidumbre"]["valores_alcanzados"]
+        inc_h = historica["atributos"]["incertidumbre"]
+        inc_h["descripcion"] = inc_h["descripcion"].replace(analisis.FRASE_ALCANZADOS, "")  # anterior a 0.4
         vista = x.reg.vista()
         datos = analisis.datos_de_plan(vista, x.almacen, x.reg.elemento("plan-completo@1"))
         self.assertEqual(analisis.verificar_envolvente(x.reg, vista, historica, "env-historica@1", "plan-completo@1", datos), [])
