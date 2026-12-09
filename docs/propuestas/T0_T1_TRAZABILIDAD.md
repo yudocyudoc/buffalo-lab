@@ -58,6 +58,8 @@ Se distinguen tres clases de comprobación. Ninguna sustituye al oráculo indepe
 | C6: colas iniciales 0, 1 y 5 → 180 entregados; pendientes finales 83, 84 y 88 | R-ind | Redactor y revisor | Confirmado |
 | G08 (C2): desviaciones por capacidad (2: 0/60; 3: 60/0; 4: 119/42; 5: 126/42); mejor conjunta MAQ 60, PER 119; ningún vector compartido reproduce ambas jornadas | R-ind con el fixture de `tests/test_analisis.py` en `c95babe` | Revisor | Confirmado |
 | C1–C6 frente al informe, los guiones y las salidas de la fase 1 | D-arch | Revisor | Coinciden |
+| Oráculo independiente r3 (`oraculo/spec008_t0_t1/`): 76 entradas, 56 pruebas, manifiesto de 38 archivos, salidas reproducidas byte a byte | M y ejecución | Revisor del oráculo (Claude), 2026-12-09 | Coinciden |
+| Anclas numéricas del oráculo (E4, E4 alterado, C1, C2/G08, C4, C6) | R-ind, guion propio que no importa el oráculo | Revisor del oráculo | Coinciden con la matriz y con el oráculo |
 
 ## 4. Justificación de las condiciones informativas de G05 y G06
 
@@ -110,3 +112,30 @@ Ajustes pedidos por el investigador tras la revisión favorable de 0.2. No cambi
 | 4 | Testigos: exclusión comprobada de todos frente a «ninguno encontrado»; sin rival compatible no hay identificación | SPEC-008 R10, R11 | G06b frente a K21; K16 |
 | 5 | Demostración de G06 con estados iniciales iguales nulos o no | Sección 4 | G06 (resultado sin cambio) |
 | 6 | Envolvente: prohibición de inferir adecuación estructural | SPEC-008 R07, R14 | G10, G10b |
+
+## 8. Oráculo independiente y corrección documental 0.2.2 (9 de diciembre de 2026)
+
+**Oráculo.** Astra agotó su cuota de procesamiento; el investigador autorizó que GPT construyera el oráculo a partir de SPEC-008 0.2.1 (`0d6a5f6`). GPT también había revisado la especificación, así que la revisión del oráculo la hizo otra instancia (Claude), con recálculo independiente de las anclas numéricas. Tuvo tres rondas:
+
+| Versión | Dictamen | Correcciones |
+| --- | --- | --- |
+| r1 (51 entradas, 40 pruebas) | Aceptable con correcciones | D1: K06 con huella autocalculada presentada como autenticación empírica. D2: indicador de búsqueda incompleta fuera del supuesto de R09. D3: precedencias de E6 no declaradas. D4: cuatro reglas no ejercitadas (5 de 18 mutaciones sobrevivían) |
+| r2 (66 entradas, 46 pruebas) | Aceptable con una corrección | C1: ningún caso cubría la fila 3 de R04a (una mutación que daba `empirico_autenticado` a un dato con huella fallida sobrevivía). Recomendados: nueve controles más |
+| r3 (76 entradas, 56 pruebas) | Sin impedimentos materiales | `oraculo.py` y las fuentes idénticos a r2; los 66 resultados comunes, idénticos. Se detectan las 34 mutaciones del revisor y las 18 del autor |
+
+Los dictámenes y los informes de revisión se conservan dentro del paquete (`DICTAMEN_PR1_oraculo*.md`, `REVISION_R2.md`, `REVISION_R3.md`). El oráculo es una referencia de comparación: `buffalo_lab` no lo importa y no se ejecuta en la batería del producto.
+
+**Decisiones ratificadas por el investigador (9 de diciembre de 2026)** sobre las precisiones del oráculo, incorporadas en SPEC-008 0.2.2:
+
+| # | Decisión | Dónde | Regresiones |
+| --- | --- | --- | --- |
+| P1 / D2 | Dominio vacío solo con un certificado de incompatibilidad por realización; `sin_supervivientes_en_busqueda_incompleta` exige búsqueda incompleta real, al menos un vector ejecutado y certificados en todos los ejecutados | R09 | G07, K03, K10, A01, A13, A22, A23 |
+| P2 | La dependencia de E6 en R04a es la E4 de las rivales; un testigo pendiente reduce E5 y el alcance de E6, no anula la separación | R04a | K21, A06, A19 |
+| P3 / D1 | K06: invariancia de los cálculos E2–E5; E1 y E6 según R04a. Una permutación no es una certificación externa | R16, matriz K06 | K06, K12, K12_empirico |
+| P4 / D3 | Precedencia en E6: integridad interna; huella externa o E2 (`abstencion`); dominio vacío certificado (`no_cumple`, aunque falte la condición o E3 sea `no_evaluado`); después R11. El rechazo de la familia no es atribución causal | R04a, R09, R11 | A03, A04, G04b, A12, K15 |
+| P5 | Observable totalmente ausente: un modelo sin certificado queda `no_evaluado` (regla específica de R08), no `parcial`; un certificado en otro observable da `no_cumple` | R04, R08 | K03, A07 |
+| P6 / P7 | Sin cambio: K20 y la preferencia solo predictiva de G10b | — | K20, G10b |
+
+**Explicitación derivada.** R11.5 recoge que sin separación (más de una rival compatible, vías en conflicto o una sola predicción en la vía E3) E6 es `abstencion` (A17, A18, A20, A05). No es una de las seis decisiones: describe lo que el oráculo ya ejecuta y se somete a la aprobación del PR 1.
+
+**Lo que sigue pendiente.** HX01–HX03, las mutaciones del código de producción, el presupuesto real de O1 y la integración (PR 2–8).

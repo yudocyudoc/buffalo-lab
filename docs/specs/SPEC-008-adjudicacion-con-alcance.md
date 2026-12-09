@@ -3,11 +3,21 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Borrador para revisión |
-| Versión | 0.2.1 |
+| Versión | 0.2.2 |
 | Depende de | SPEC-001 0.3.1 → 0.3.2, SPEC-003 0.3 → 0.3.1, SPEC-005 0.2 → 0.3, SPEC-006 0.3 → 0.4, SPEC-007 0.1.1 → 0.2, esquema del expediente 0.2.0 → 0.3.0. Todos los cambios son aditivos; los deltas están en [`docs/propuestas/deltas/`](../propuestas/deltas/) |
 | Corte vertical | Corrige los pasos 4, 6 y 7 del corte A; prepara el corte B (modelos parciales y dinámica, T2/T3) |
 | Principios de arquitectura | 4 (compatibilidad observacional no es validez), 5 (abstenerse es válido), 6 (rivales vivas hasta que la evidencia las separe) y los principios rectores del investigador del 8 de diciembre de 2026 (sección 1) |
 | Origen | Registro de defectos de la investigación `caf-411eee5c4607` (rama `investigacion-caf-411eee5c4607`, commit `d931a34`): L1–L6, D1, O1, O2, defectos 1–4. Auditorías independientes de Astra, fases 1 a 3 (C1–C6, contraejemplo de E4). Trazabilidad completa en [`T0_T1_TRAZABILIDAD.md`](../propuestas/T0_T1_TRAZABILIDAD.md) |
+
+**Cambios 0.2.1 → 0.2.2 (9 de diciembre de 2026, corrección documental tras la revisión del oráculo independiente, PR 1).** Incorpora las seis decisiones de contrato ratificadas por el investigador sobre las precisiones P1–P7 del oráculo (anexo de trazabilidad, sección 8). Sin motores, servicios, campos ni ontología nueva; ningún resultado numérico cambia:
+
+1. *Dominio vacío y búsqueda incompleta (P1).* «Ninguna realización compatible» no es «todas excluidas»: el dominio vacío exige un certificado de incompatibilidad por cada realización. `sin_supervivientes_en_busqueda_incompleta` exige además al menos un vector ejecutado, certificado en todos los ejecutados y una búsqueda de realizaciones incompleta; la cobertura de filas incompleta no lo activa (R09; G07, K03, A13, A22, A23).
+2. *Testigos y dependencias (P2).* La dependencia de E6 respecto de E4 en R04a se refiere a la E4 de las rivales. Un testigo pendiente o limitado reduce E5 y el alcance de E6; no anula la separación entre rivales ya resueltas (R04a; K21, A06, A19).
+3. *Permutación frente a autenticación (P3).* K06 comprueba invariancia de los cálculos E2–E5; E1 y E6 se rigen por R04a. Una reserialización no es una certificación externa (R16; K06, K12, K12_empirico).
+4. *Precedencia en E6 (P4).* Integridad interna fallida → no se calcula; huella externa fallida o E2 `no_cumple` → E6 `abstencion`, conservando los cálculos permitidos; dominio vacío certificado → E6 `no_cumple`, aunque falte o no se cumpla la condición informativa o E3 no se haya evaluado; después, las demás reglas de R11. El rechazo certificado de la familia no es una atribución causal (R04a, R09, R11; A03, A04, G04b, A12, K15).
+5. *Observable ausente (P5).* La regla específica de R08 («no recibido» → `no_evaluado`) prevalece sobre `parcial` de la precedencia general para un modelo sin certificado; un certificado vector por vector en otro observable recibido sigue dando `no_cumple` (R04, R08; K03, A07).
+6. *Sin cambio (P6, P7).* K20 y la preferencia solo predictiva de G10b se mantienen.
+7. *Explicitación derivada de los controles del oráculo.* Sin separación en R11.5 (más de una rival compatible, vías E3 y E4 que favorecen rivales distintas, o una sola predicción en la vía E3), E6 es `abstencion` (A17, A18, A20). Es lo que el oráculo revisado ejecuta; se recoge para que el contrato no dependa de una interpretación.
 
 **Cambios 0.2 → 0.2.1 (9 de diciembre de 2026, corrección documental tras la revisión favorable de 0.2).** Seis ajustes puntuales, sin motores, servicios ni ontología nueva:
 
@@ -141,7 +151,7 @@ Son ocho campos obligatorios de primer nivel. Un campo obligatorio ausente o con
 | `fuera_de_alcance` | Ninguna afirmación la exige |
 | `fuera_de_capacidad` | T1 no puede calcularla con lo declarado (por ejemplo, identificabilidad sin testigos); no equivale a «sin contraejemplos» |
 
-*Precedencia.* Para una evaluación exigida se aplica la primera fila que corresponda: (1) `fuera_de_capacidad`; (2) `no_evaluado` si no hay ninguna fila o realización evaluada; (3) `abstencion` (solo E6, o E5/E7 cuando su condición falta); (4) `no_cumple` si hay un certificado de fallo en lo evaluado; (5) `parcial` si la cobertura de filas es incompleta sin fallo demostrado, o si la propiedad es universal y quedan realizaciones pendientes o fallidas; (6) `cumple`. Sobre un dominio `muestra` ejecutado completo, un `no_cumple` se emite como exclusión de los puntos explorados (R08), y una propiedad universal positiva (E5 identificada, dominio vacío) no puede darse por `cumple`. Una propiedad existencial demostrada no pasa a `parcial` por quedar realizaciones pendientes: lo pendiente se informa en `cobertura_realizaciones`.
+*Precedencia.* Para una evaluación exigida se aplica la primera fila que corresponda: (1) `fuera_de_capacidad`; (2) `no_evaluado` si no hay ninguna fila o realización evaluada; (3) `abstencion` (solo E6, o E5/E7 cuando su condición falta); (4) `no_cumple` si hay un certificado de fallo en lo evaluado; (5) `parcial` si la cobertura de filas es incompleta sin fallo demostrado, o si la propiedad es universal y quedan realizaciones pendientes o fallidas; (6) `cumple`. Sobre un dominio `muestra` ejecutado completo, un `no_cumple` se emite como exclusión de los puntos explorados (R08), y una propiedad universal positiva (E5 identificada, dominio vacío) no puede darse por `cumple`. Una propiedad existencial demostrada no pasa a `parcial` por quedar realizaciones pendientes: lo pendiente se informa en `cobertura_realizaciones`. Excepción específica de R08: si un observable comprometido no se recibió en absoluto, un modelo sin certificado de fallo queda `no_evaluado` («no recibido»), no `parcial`, aunque haya filas evaluadas de otro observable (A07).
 
 *Fallos operativos.* Un error de ejecución, un dato mal formado o un tiempo agotado son salidas `SPEC008-OPERACION`, no estados científicos. Dejan las realizaciones afectadas como `fallidas` o `pendientes` y, por la precedencia, la evaluación queda en `parcial` o `no_evaluado`; nunca en `no_cumple` por esa causa (R19).
 
@@ -175,7 +185,9 @@ Con `diagnostico_matematico`, los resultados de E2–E6 (incluidos certificados,
 | E2 `no_cumple` (incoherencia física o premisa del contexto violada) | E3, E4, E5, E7 | E4 puede encontrar vectores que ajustan, pero el ajuste no borra el incumplimiento; E6 queda `abstencion` con la regla o premisa violada |
 | E4 con `dominio_compatible_vacio` | E3 (conserva su resultado), E7 | E6 `no_cumple` (R09) |
 | E5 `no_cumple` (testigo indistinguible) | E6 | E6 solo puede dar `cumple` con `alcance: preferencia_condicionada` (R11) |
-| E3 o E4 `parcial` / `no_evaluado` | E1, E2, E5, E7 | E6 queda `parcial` (o `no_evaluado`) si depende de esa evaluación; nunca `cumple` |
+| E3 o la E4 de una rival `parcial` / `no_evaluado` | E1, E2, E5, E7 | E6 queda `parcial` (o `no_evaluado`) si depende de esa evaluación; nunca `cumple`. La E4 de un testigo no es una dependencia de la separación: un testigo pendiente o limitado deja E5 `parcial` y restringe el alcance de E6 (R10, R11) |
+
+*Precedencia en E6.* Se aplica la primera regla que corresponda: (1) integridad interna fallida → E2–E7 `no_evaluado`; (2) E1 `no_cumple` frente a la huella externa atribuida → `abstencion` «dato no autenticado»; (3) E2 `no_cumple` → `abstencion` con la regla o premisa violada; (4) `dominio_compatible_vacio` → `no_cumple` «familia declarada sin realización compatible», aunque la condición informativa falte o no se cumpla, o E3 sea `no_evaluado`; (5) los pasos de R11. En (2)–(4) los cálculos permitidos se conservan. La condición informativa sirve para separar rivales, no para demostrar que ninguna realización satisface lo observado; el `no_cumple` de (4) rechaza la familia en ese alcance y no atribuye ningún mecanismo.
 
 ### 4.3 Las siete evaluaciones
 
@@ -197,15 +209,15 @@ Estados por modelo:
 - `no_cumple`: todos los vectores del dominio se ejecutaron y todos fallan (con certificado por vector). Es **exclusión exhaustiva** si el dominio es `finito_exhaustivo`, y **exclusión de los puntos explorados** si es una `muestra`; la nota dice cuál, derivado del alcance del dominio, y la segunda no excluye el modelo fuera de esos puntos;
 - `parcial`: ningún vector ejecutado reproduce y quedan filas o realizaciones sin evaluar.
 
-Un fallo demostrado en cualquier fila evaluada excluye ese vector aunque falten otras filas, porque más filas no pueden deshacerlo (K15). Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si un observable comprometido no se recibió en absoluto, el estado es `no_evaluado` con motivo «no recibido».
+Un fallo demostrado en cualquier fila evaluada excluye ese vector aunque falten otras filas, porque más filas no pueden deshacerlo (K15). Con `libres_por_jornada`, la evaluación lo dice y E6 no puede usarla para atribuir un mecanismo de parámetros constantes. Si un observable comprometido no se recibió en absoluto, el estado de un modelo sin certificado es `no_evaluado` con motivo «no recibido» (prevalece sobre `parcial`); un modelo con certificado por vector en otro observable recibido queda `no_cumple` (K03, A07).
 
 La evaluación agrega dos indicadores separados: `rival_compatible` (alguna rival tiene vector compatible) y `realizacion_compatible` (alguna rival o testigo lo tiene). Un testigo compatible sin rival compatible no favorece a ninguna rival.
 
-**R09. Dominio compatible vacío.** `dominio_compatible_vacio: true` solo si, para una afirmación de `adecuacion` o `atribucion`, el dominio de todas las realizaciones (rivales y testigos) es `finito_exhaustivo`, todas se ejecutaron y ninguna es compatible. Si ninguna realización ejecutada es compatible pero quedan realizaciones fallidas o pendientes, o el alcance es `muestra`, se registra `sin_supervivientes_en_busqueda_incompleta: true` y `dominio_compatible_vacio: false`: no es dominio vacío. Los modelos con todas sus realizaciones ejecutadas pueden quedar `no_cumple` («en los puntos explorados» si es una muestra); los que tienen realizaciones pendientes quedan `parcial`; E6 no puede dar `cumple` (R11). Con dominio vacío:
+**R09. Dominio compatible vacío.** `dominio_compatible_vacio: true` solo si, para una afirmación de `adecuacion` o `atribucion`, el dominio de todas las realizaciones (rivales y testigos) es `finito_exhaustivo`, todas se ejecutaron y ninguna es compatible. «Ninguna compatible» no equivale a «todas excluidas»: cada realización necesita su certificado de incompatibilidad (R08). Si la búsqueda de realizaciones es incompleta (quedan realizaciones fallidas o pendientes, o el alcance es `muestra`), se ejecutó al menos un vector y todos los ejecutados tienen certificado de incompatibilidad, se registra `sin_supervivientes_en_busqueda_incompleta: true` y `dominio_compatible_vacio: false`: no es dominio vacío. Ese indicador no se activa por cobertura de filas incompleta, por vectores ejecutados sin certificado ni cuando no se ejecutó ninguno (G07, K03, A13, A22, A23). Los modelos con todas sus realizaciones ejecutadas pueden quedar `no_cumple` («en los puntos explorados» si es una muestra); los que tienen realizaciones pendientes quedan `parcial`; E6 no puede dar `cumple` (R11). Con dominio vacío:
 
 - la fuente y sus cifras conservan su admisión y no se modifican;
 - E3 conserva su resultado (el acierto escalar puede seguir siendo cierto);
-- E6 vale `no_cumple` con motivo «familia declarada sin realización compatible», salvo que E1 sea `no_cumple` frente a una huella externa, en cuyo caso prevalece la `abstencion` de R04a y el dominio vacío queda como diagnóstico matemático; ninguna rival se favorece por menor error;
+- E6 vale `no_cumple` con motivo «familia declarada sin realización compatible», salvo que E1 sea `no_cumple` frente a una huella externa o E2 sea `no_cumple`, en cuyo caso prevalece la `abstencion` de R04a y el dominio vacío queda como diagnóstico matemático; ninguna rival se favorece por menor error. El `no_cumple` precede a la condición informativa y a E3 `no_evaluado` (precedencia en E6, R04a);
 - la nota enumera los certificados de incompatibilidad y propone revisar familia, sensor, intervención o datos.
 
 Ninguna conclusión se deriva de un dominio vacío por verdad vacía (A06 de Astra).
@@ -220,13 +232,13 @@ Ninguna conclusión se deriva de un dominio vacío por verdad vacía (A06 de Ast
 
 T1 no busca testigos por sí mismo. Un testigo no se evalúa en observables fuera de la afirmación (R01a).
 
-**R11. E6 · Atribución condicionada dentro de la familia.** Solo para afirmaciones de `atribucion`. Requiere, en este orden:
+**R11. E6 · Atribución condicionada dentro de la familia.** Solo para afirmaciones de `atribucion`. Tras las reglas (1)–(4) de la precedencia en E6 (R04a), requiere, en este orden:
 
 1. una condición informativa declarada para cada vía de separación que use la afirmación (R11a); si falta, `abstencion`;
 2. su justificación matemática registrada y válida (premisas listadas, cada una `verificada` o `asumida`); si falta o es inválida, `abstencion`;
 3. la comprobación del predicado sobre lo observado: si no se cumple o no es evaluable, `abstencion` (resuelve L4 y C1);
 4. ninguna premisa `verificada` refutada por E2 o E7; si alguna lo está, `abstencion` con la premisa en la nota;
-5. separación según los observables comprometidos: en E3 (la predicción de una rival en su envolvente y las de las demás fuera) o en E4 (una rival compatible y todas las demás con **exclusión exhaustiva**), o en ambas si se comprometieron ambas. Si en la vía E4 alguna otra rival solo está excluida en los puntos explorados de una muestra, o queda `parcial`, E6 es `parcial` con `alcance: relativa_a_puntos_explorados`, `favorece` limitado a los escenarios examinados y la lista de rivales no excluidas; no es atribución estructural ni identificación;
+5. separación según los observables comprometidos: en E3 (la predicción de una rival en su envolvente y las de las demás fuera) o en E4 (una rival compatible y todas las demás con **exclusión exhaustiva**), o en ambas si se comprometieron ambas. Si en la vía E4 alguna otra rival solo está excluida en los puntos explorados de una muestra, o queda `parcial`, E6 es `parcial` con `alcance: relativa_a_puntos_explorados`, `favorece` limitado a los escenarios examinados y la lista de rivales no excluidas; no es atribución estructural ni identificación. Sin separación, E6 es `abstencion`: más de una rival compatible en la vía E4, rivales distintas favorecidas por las vías E3 y E4, o una sola predicción en la vía E3 (no hay comparación);
 6. `dominio_compatible_vacio` falso y las restricciones de R04a.
 
 La relajación de SPEC-006 R01 para incluir testigos sin hipótesis se limita a los planes de diagnóstico que cita un compromiso; los planes de predicción conservan íntegros sus requisitos (todas las rivales, extremos de supuestos acotados, producto cartesiano).
@@ -298,7 +310,7 @@ Un valor dentro de la envolvente y fuera de los valores alcanzados es «coincide
 
 ## 6. Criterios de aceptación (regresiones)
 
-La matriz completa, con resultados esperados, fuentes y requisitos cubiertos, está en [`T0_T1_REGRESIONES.md`](../propuestas/T0_T1_REGRESIONES.md). Los resultados esperados son requisitos hasta que el oráculo independiente los ejecute: recurrencia entera en Python estándar, sin importar `buffalo_lab`, escrita antes de la implementación y revisada por otra persona. Si el oráculo discrepa de esta tabla, se corrige primero la especificación. Los fixtures sintéticos se marcan como tales y nunca se presentan como observaciones históricas.
+La matriz completa, con resultados esperados, fuentes y requisitos cubiertos, está en [`T0_T1_REGRESIONES.md`](../propuestas/T0_T1_REGRESIONES.md). Los resultados esperados los ejecuta el oráculo independiente de [`oraculo/spec008_t0_t1/`](../../oraculo/spec008_t0_t1/) (revisión r3: recurrencia entera en Python estándar, sin importar `buffalo_lab`, escrita antes de la implementación y revisada por otra instancia). Sus precisiones P1–P7 quedaron incorporadas en 0.2.2. Si el oráculo discrepa de esta tabla, se corrige primero la especificación. El oráculo es una referencia de comparación, no código de producto: el código de `buffalo_lab` no lo importa. Los fixtures sintéticos se marcan como tales y nunca se presentan como observaciones históricas.
 
 Resumen:
 
@@ -321,6 +333,7 @@ Resumen:
 | K01–K07 | Controles v0.1 | Vector compartido, por jornada, no recibido, fuera de máscara, simetría, orden, retrospectivo |
 | K08–K16 | Controles v0.2 | Corrida faltante, presupuesto agotado, búsqueda por muestra, momentos mixtos, E1 falla en fixture, máscara parcial, condición sin justificación, contradicción en subconjunto, testigo compatible sin rival |
 | K17–K21 | Controles v0.2.1 | Exclusión de puntos explorados frente a exhaustiva, existencia frente a enumeración, integridad frente a origen, fallo de integridad interna, búsqueda incompleta de testigos |
+| K12_empirico, A01–A23 | Controles v0.2.2 del oráculo | Fila 3 de R04a (dato empírico con huella fallida); precedencias P1–P5; reglas de E2, origen, temporalidad, premisas y separación (matriz, sección 2.4) |
 | HX01–HX03 | Expediente cerrado | Apertura en r878, informe histórico, vista en r871 |
 
 Además, cada requisito de la sección 4 tiene al menos una mutación del código que la batería debe detectar (como en `docs/REGISTRO_CORTE_A.md`).
@@ -343,4 +356,4 @@ Resueltas en 0.2 por decisión del investigador: representación de testigos (D-
 
 1. **¿Sustituye `adjudicacion` a `evaluacion_hipotesis` a largo plazo?** En T1 conviven: las evaluaciones existentes se leen; las nuevas conclusiones se registran como adjudicaciones. Decidir tras T3.
 2. **Forma de la justificación de una condición.** Propuesta: elemento `justificacion` existente del esquema, con `antecedentes` hacia las premisas verificadas. Alternativa: sección del artefacto del compromiso. Decidir en la revisión del PR 2 (esquema), con G05 y G06 como casos.
-3. **Precedencia de `no_cumple` con cobertura incompleta en E4.** La sección 4.2 la permite cuando el fallo está demostrado; queda por confirmar con el oráculo que ninguna regresión necesita la regla contraria.
+3. **Precedencia de `no_cumple` con cobertura incompleta en E4.** La sección 4.2 la permite cuando el fallo está demostrado; queda por confirmar con el oráculo que ninguna regresión necesita la regla contraria. *Resuelta en 0.2.2:* el oráculo confirma la regla (G07 con PER, K15); ninguna regresión necesita la contraria.

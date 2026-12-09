@@ -1,0 +1,51 @@
+{
+  "commit_SPEC": "0d6a5f69c9de54ff517842c8ebd41c1696b6ed08",
+  "documentos": [
+    "https://github.com/yudocyudoc/buffalo-lab/blob/0d6a5f69c9de54ff517842c8ebd41c1696b6ed08/docs/specs/SPEC-008-adjudicacion-con-alcance.md",
+    "https://github.com/yudocyudoc/buffalo-lab/blob/0d6a5f69c9de54ff517842c8ebd41c1696b6ed08/docs/propuestas/T0_T1_REGRESIONES.md",
+    "https://github.com/yudocyudoc/buffalo-lab/blob/0d6a5f69c9de54ff517842c8ebd41c1696b6ed08/docs/propuestas/T0_T1_TRAZABILIDAD.md",
+    "https://github.com/yudocyudoc/buffalo-lab/blob/0d6a5f69c9de54ff517842c8ebd41c1696b6ed08/docs/propuestas/PROPUESTA_T0_T1.md"
+  ],
+  "deltas": "https://github.com/yudocyudoc/buffalo-lab/tree/0d6a5f69c9de54ff517842c8ebd41c1696b6ed08/docs/propuestas/deltas",
+  "fixture_C2": "https://github.com/yudocyudoc/buffalo-lab/blob/c95babee0fd55aadfe7726c8cb113af93011cc53/tests/test_analisis.py#L27-L71",
+  "datos": {
+    "E1_pos.csv": {
+      "url": "https://github.com/yudocyudoc/buffalo-lab/blob/0ae4aa6593d517dc510c41b7ba0438c7562e4238/expedientes/caf-411eee5c4607/entregas/E1_pos.csv",
+      "git_blob": "95eab2ed177fc2c20dc83581d1785ecb050f6718",
+      "sha256": "4ebbea00cea124acddd82708f306ed90d6ffe8d5087835d3e5e574d00196bf43",
+      "verificado_con_blob_git": true
+    },
+    "E2_flujo.csv": {
+      "url": "https://github.com/yudocyudoc/buffalo-lab/blob/0ae4aa6593d517dc510c41b7ba0438c7562e4238/expedientes/caf-411eee5c4607/entregas/E2_flujo.csv",
+      "git_blob": "75f64e2d223c3df96a6c8d8bfed8c715d894a118",
+      "sha256": "828915a5ff652c312dbd5bd76dc6b422d92507a057de6bfec1b03f7859eebd1f",
+      "verificado_con_blob_git": true
+    },
+    "E4_experimento.csv": {
+      "url": "https://github.com/yudocyudoc/buffalo-lab/blob/0ae4aa6593d517dc510c41b7ba0438c7562e4238/expedientes/caf-411eee5c4607/entregas/E4_experimento.csv",
+      "git_blob": "6ac0b5ed7f2f1bf1db772de60a89fcce3dbaac50",
+      "sha256": "0db418ae9ca036bd739256103c1c2846ba9974ba2cd69712d14b4f38aa8e85d4",
+      "verificado_con_blob_git": true
+    },
+    "E4_resultado.json": {
+      "url": "https://github.com/yudocyudoc/buffalo-lab/blob/0ae4aa6593d517dc510c41b7ba0438c7562e4238/expedientes/caf-411eee5c4607/entregas/E4_resultado.json",
+      "git_blob": "4f49f038fbe7e5880ace926866a53ed3dc3ef85c",
+      "sha256": "42614c7cd1730660aeddb5a16f7a6b31862903acfcf9ec02ea68ddf9b673bc14",
+      "verificado_con_blob_git": true
+    },
+    "solicitud.json": {
+      "url": "https://github.com/yudocyudoc/buffalo-lab/blob/0ae4aa6593d517dc510c41b7ba0438c7562e4238/expedientes/caf-411eee5c4607/solicitud/solicitud.json",
+      "git_blob": "b39dfec2e2df890879e7f8f1761dfae57775b87f",
+      "sha256": "555feea882e72c5710f8dec47c7591454f6b3fb46acddcd4110c8091d6d7e28b",
+      "verificado_con_blob_git": true
+    },
+    "E4_hipotetico.csv": {
+      "archivo_original": "buffalo-lab-propuesta-fase-3.zip",
+      "sha256_zip": "9b1e7e5bce2798b6feda47e2daa8162b5f4a393de0bec2f1645c772ecb877e00",
+      "entrada": "buffalo-lab-fase-3/datos/E4_hipotetico.csv",
+      "sha256": "b9a22583cdc01de743ba2d4243d0af473162cc442d3ff0ac7b8b3d3b916aa0bc",
+      "origen": "sintetico"
+    }
+  },
+  "python_ejecucion": "3.13.5"
+}
