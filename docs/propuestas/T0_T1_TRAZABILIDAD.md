@@ -254,3 +254,9 @@ Los controles G07-S6 a G10-S6 son de SPEC-006 y no implementan E3, E4 ni E7.
 El investigador autorizó fusionar el PR 5 tras aplicar este cierre con sus pruebas.
 
 **Lo que sigue pendiente.** E5 registrado, E6, E7, la atribución y Δ en E4 (PR 6); el ejecutor con entradas independientes por brazo, estado inicial distinto de 0 u otro reloj (cobertura pendiente de A08 y G12, sin PR asignado); el presupuesto real de O1 y K09 (PR 7); la integración (PR 8).
+
+## 9. PR 5.1: infraestructura de pruebas (10 de diciembre de 2026)
+
+El investigador ratificó el cierre del PR 5 (fusionado en `502c898`), aprobó la versión 2 del plan del PR 5.1 (`31a93d8`, P1–P5) y autorizó implementarlo en un PR separado. El incremento solo toca infraestructura de pruebas: `tests/instantaneas.py`, `tests/medicion.py`, `tests/conftest.py`, `tests/mutaciones/` y los ayudantes de `tests/test_diagnostico.py`. No cambia `buffalo_lab/`, el oráculo, el expediente histórico ni `main`, ni ninguna expectativa de las pruebas.
+
+**Pendiente de revisión científica: jornada declarada ejecutada sin corrida ni escenario.** En el contrato (`_correspondencia_e4`), una entrada de `por_jornada` con estado ejecutado (compatible, incompatible o indeterminado) y sin `corrida_ref` se acepta si la jornada no tiene escenario en el plan: la corrida esperada (ninguna) coincide con la citada (ninguna). Es probable que solo pueda darse cuando la máscara efectiva incluye una jornada que el plan no cubre; no se ha comprobado si la validación del plan lo impide en todos los casos. Lo que debería exigirse en ese caso (rechazo, `no_evaluado` o cobertura pendiente) es una decisión científica, no de infraestructura. Por indicación del investigador queda registrado y el producto no se modifica en este incremento.

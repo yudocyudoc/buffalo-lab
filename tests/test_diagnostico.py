@@ -24,6 +24,8 @@ from buffalo_lab import adjudicacion, analisis, diagnostico
 from buffalo_lab.adjudicacion import ErrorDeAdjudicacion
 from buffalo_lab.ejecutor import Almacen
 from buffalo_lab.registro import MOTOR_ADJUDICACION
+from tests import instantaneas
+from tests.medicion import medir
 from tests.test_adjudicacion import (CSV_HIST, HUELLA_CSV, JSON_HIST, PERSONA, SHA_G03, SHA_K12, Base, abrir, csv_de, filas_csv,
                                      filas_sinteticas, perfiles_de, sha)
 
@@ -124,27 +126,36 @@ class BaseDiag(Base):
 
     def _base(self):
         if type(self).base is None:
-            destino = Path(self._tmp) / "base"
-            shutil.copytree(self.original, destino)
-            reg = abrir(destino)
-            compuerta_modelos.instalar(reg, self.certificado)
-            t0 = time.perf_counter()
-            for eid, archivo in (("mod-empate", "empate.mdl"), ("mod-empate-b", "empate_b.mdl")):
-                self.proponer(reg, PERSONA, [self.modelo_testigo(reg, eid, RAIZ / "fixtures" / "modelos" / archivo)])
-            self._medir("registro_testigos_spec002", t0)
-            for eid, fen in (("sup-diag-capacidad-maquina", "fen-capacidad-maquina@2"),
-                             ("sup-diag-capacidad-personal", "fen-capacidad-personal@2")):
-                self.proponer(reg, PERSONA, [{
-                    "id": eid, "tipo": "supuesto", "motivo": "Supuesto de diagnóstico de prueba (Q7)",
-                    "atributos": {"procedencia": {"tipo": "declarado"},
-                                  "incertidumbre": {"forma": "intervalo", "minimo": 2, "maximo": 5,
-                                                    "descripcion": "Intervalo permitido para los planes de diagnóstico de "
-                                                                   "prueba; un dominio finito de valores enteros no lo agota."},
-                                  "soporte": {"estado": "BOUNDED"}},
-                    "contenido": {"enunciado": f"Capacidad de diagnóstico entre 2 y 5 ({eid}).", "fenomeno_ref": fen,
-                                  "unidad": "pedidos/minuto"}}])
-            type(self).base = destino
+            # [PR 5.1] La copia base es común a todas las clases: con el almacén activo se reutiliza entre procesos.
+            with medir("almacen"):
+                previa = instantaneas.obtener("base", self.huella_original, self._construir_base, Path(self._tmp))
+            if previa is None:
+                destino = Path(self._tmp) / "base"
+                self._construir_base(destino)
+                previa = (destino, {})
+            type(self).base = previa[0]
         return type(self).base
+
+    def _construir_base(self, destino):
+        shutil.copytree(self.original, destino)
+        reg = abrir(destino)
+        compuerta_modelos.instalar(reg, self.certificado)
+        t0 = time.perf_counter()
+        for eid, archivo in (("mod-empate", "empate.mdl"), ("mod-empate-b", "empate_b.mdl")):
+            self.proponer(reg, PERSONA, [self.modelo_testigo(reg, eid, RAIZ / "fixtures" / "modelos" / archivo)])
+        self._medir("registro_testigos_spec002", t0)
+        for eid, fen in (("sup-diag-capacidad-maquina", "fen-capacidad-maquina@2"),
+                         ("sup-diag-capacidad-personal", "fen-capacidad-personal@2")):
+            self.proponer(reg, PERSONA, [{
+                "id": eid, "tipo": "supuesto", "motivo": "Supuesto de diagnóstico de prueba (Q7)",
+                "atributos": {"procedencia": {"tipo": "declarado"},
+                              "incertidumbre": {"forma": "intervalo", "minimo": 2, "maximo": 5,
+                                                "descripcion": "Intervalo permitido para los planes de diagnóstico de "
+                                                               "prueba; un dominio finito de valores enteros no lo agota."},
+                              "soporte": {"estado": "BOUNDED"}},
+                "contenido": {"enunciado": f"Capacidad de diagnóstico entre 2 y 5 ({eid}).", "fenomeno_ref": fen,
+                              "unidad": "pedidos/minuto"}}])
+        return {}
 
     def modelo_testigo(self, reg, eid, ruta):
         """Modelo pareado sin hipótesis: el mismo manifiesto que mod-maq@6 sin holgura (capacidad de
@@ -164,14 +175,21 @@ class BaseDiag(Base):
     def instantanea(self, nombre, construir):
         """Construye una vez la familia `nombre` sobre la copia base y devuelve (registro de una copia, datos)."""
         if nombre not in type(self).instantaneas:
-            destino = Path(self._tmp) / f"inst-{nombre}"
-            shutil.copytree(self._base(), destino)
-            datos = construir(abrir(destino))
-            type(self).instantaneas[nombre] = (destino, datos)
+            def construir_en(destino):
+                instantaneas.copiar(self._base(), destino)
+                return construir(abrir(destino))
+            # [PR 5.1] Con el almacén activo (P3: desactivado por defecto) se reutiliza entre procesos.
+            with medir("almacen"):
+                previa = instantaneas.obtener(f"{type(self).__qualname__}:{nombre}", self.huella_original,
+                                              construir_en, Path(self._tmp))
+            if previa is None:
+                destino = Path(self._tmp) / f"inst-{nombre}"
+                previa = (destino, construir_en(destino))
+            type(self).instantaneas[nombre] = previa
         destino, datos = type(self).instantaneas[nombre]
         type(self).n += 1
         copia = Path(self._tmp) / f"c{type(self).n}"
-        shutil.copytree(destino, copia)
+        instantaneas.copiar(destino, copia)
         return abrir(copia), copy.deepcopy(datos)
 
     # ---------------- compromiso, plan y corridas ----------------

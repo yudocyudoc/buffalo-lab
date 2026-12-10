@@ -1,0 +1,1454 @@
+{
+ "formato": "buffalo-lab/mutaciones 1",
+ "pr": "PR 5",
+ "commit_referencia": "29400c8a61d7c740a2c744e521141ff63cafdc72",
+ "verificado_originalmente_en": "29400c8",
+ "ocurrencias": "unica",
+ "origen": "/mnt/project-files/t0-t1/mutaciones_pr5.py (contenido sin cambios)",
+ "mutaciones": [
+  {
+   "nombre": "dominio vacío por verdad vacía",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if not f[\"vectores\"]:\n",
+     "sustitucion": "        if False:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "validacion_de_la_adecuacion"
+   }
+  },
+  {
+   "nombre": "vector repetido admitido",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if len(set(canon)) != len(canon):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "validacion_de_la_adecuacion"
+   }
+  },
+  {
+   "nombre": "vector de un modelo que no es rival",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if fam.get(v[\"modelo_ref\"], {}).get(\"rol\") != \"rival\":",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "validacion_de_la_adecuacion"
+   }
+  },
+  {
+   "nombre": "observables de varias fuentes",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if len(fuentes) != 1:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "validacion_de_la_adecuacion"
+   }
+  },
+  {
+   "nombre": "alcance por modelo ignorado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "\"alcance\": por_modelo.get(m, dominio[\"alcance\"]),",
+     "sustitucion": "\"alcance\": dominio[\"alcance\"],"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K17 or K10"
+   }
+  },
+  {
+   "nombre": "plan sin compromiso en derivado_de",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if datos[\"compromiso_ref\"] not in derivado:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "plan con modelos ajenos a la familia",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if set(datos[\"modelos\"]) != set(fam):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "rol del modelo sin comprobar",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if cfg.get(\"rol\") != f[\"rol\"]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "modelo no pareado admitido",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if not variables_delta(modelo, vista):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_unitarios"
+   }
+  },
+  {
+   "nombre": "dominio del plan en otro orden",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": " or \\\n                declarado.get(\"vectores\") != f[\"vectores\"]:",
+     "sustitucion": ":"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan or K05"
+   }
+  },
+  {
+   "nombre": "vector fuera de su supuesto",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "                if sup is not None and sup[\"tipo\"] == \"supuesto\" and not _valor_admitido(sup, valor):",
+     "sustitucion": "                if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "intervención distinta de la del experimento",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        elif exp[\"contenido\"].get(\"intervencion\") != codigo:",
+     "sustitucion": "        elif False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "intervención sin brazo intervenido en la máscara",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    elif codigo != REFERENCIA:",
+     "sustitucion": "    elif False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "sin_brazo_intervenido"
+   }
+  },
+  {
+   "nombre": "perfil de otro brazo",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if perfil[\"brazo\"] != ctx[\"brazos\"][\"referencia\"]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "jornada repetida en los perfiles",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if len(set(jornadas)) != len(jornadas):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "escenarios que no son el producto exacto",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if declarados != esperados:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "conteo declarado sin comprobar",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if datos[\"conteo\"] != {CLASE: len(datos[\"escenarios\"])}:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "plan de diagnóstico que produce contrastes",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "9be57e5690e81646cf83c5da565db1d916196f34668a4b7bc646a5e2d216cbdd",
+   "sustituciones": [
+    {
+     "original": "    if diagnostico.es_plan_diagnostico(datos) and not admite_diagnostico:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "no_produce_contrastes"
+   }
+  },
+  {
+   "nombre": "segundo plan vigente por afirmación",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "9be57e5690e81646cf83c5da565db1d916196f34668a4b7bc646a5e2d216cbdd",
+   "sustituciones": [
+    {
+     "original": "                if otros:\n",
+     "sustitucion": "                if False:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "envolvente que cita un plan de diagnóstico",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "9be57e5690e81646cf83c5da565db1d916196f34668a4b7bc646a5e2d216cbdd",
+   "sustituciones": [
+    {
+     "original": "        if diagnostico.es_plan_diagnostico(plan_de(citados[0])):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_unitarios"
+   }
+  },
+  {
+   "nombre": "serie de una fuente con brazos sin filtrar por brazo",
+   "archivo": "buffalo_lab/ejecutor.py",
+   "sha256_original": "a3914b865b0e68a41bad2a9cb82e2d68472d9694d43f3a0b09850ced9706c86c",
+   "sustituciones": [
+    {
+     "original": " and (not con_brazos or f.get(\"brazo\") == p[\"brazo\"]))",
+     "sustitucion": ")"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "serie de fuente con brazos sin brazo declarado",
+   "archivo": "buffalo_lab/ejecutor.py",
+   "sha256_original": "a3914b865b0e68a41bad2a9cb82e2d68472d9694d43f3a0b09850ced9706c86c",
+   "sustituciones": [
+    {
+     "original": "        if con_brazos and not isinstance(p.get(\"brazo\"), str):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_unitarios"
+   }
+  },
+  {
+   "nombre": "serie_de_fuente que mezcla brazos",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "9be57e5690e81646cf83c5da565db1d916196f34668a4b7bc646a5e2d216cbdd",
+   "sustituciones": [
+    {
+     "original": "    if con_brazos != (brazo is not None):\n        return None",
+     "sustitucion": "    pass"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G07"
+   }
+  },
+  {
+   "nombre": "brazos con entradas independientes no detectados",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if \"intervencion\" in roles_en_mascara(afirmacion):\n        perfiles = {",
+     "sustitucion": "    if False:\n        perfiles = {"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "A08"
+   }
+  },
+  {
+   "nombre": "limitación del ejecutor tratada como evaluable",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if motivos:\n        # [Q4]",
+     "sustitucion": "    if False:\n        # [Q4]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "A08"
+   }
+  },
+  {
+   "nombre": "estado inicial distinto de 0 no detectado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if any(q != 0 for q in iniciales):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "limitaciones"
+   }
+  },
+  {
+   "nombre": "reloj distinto del ejecutor no detectado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if reloj[\"horizonte\"] != HORIZONTE_EJECUTOR or reloj[\"paso\"] != {\"valor\": 1, \"unidad\": \"minuto\"}:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "limitaciones"
+   }
+  },
+  {
+   "nombre": "estado en t en lugar de t + 1",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "return serie[t] if var[\"tipo\"] == \"flujo\" else serie[t + 1]",
+     "sustitucion": "return serie[t] if var[\"tipo\"] == \"flujo\" else serie[t]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "tolerancia con >=",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if abs(sim - obs) > tol.get(fisico, 0):",
+     "sustitucion": "        if abs(sim - obs) >= tol.get(fisico, 0):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "A21"
+   }
+  },
+  {
+   "nombre": "tolerancia ignorada",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if abs(sim - obs) > tol.get(fisico, 0):",
+     "sustitucion": "        if abs(sim - obs) > 0:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "A21"
+   }
+  },
+  {
+   "nombre": "parámetros efectivos sin comprobar (Q3)",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "                if efectivos != e[\"parametros\"]:",
+     "sustitucion": "                if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_unitarios"
+   }
+  },
+  {
+   "nombre": "testigo con subconjunto de observables compatible",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": " and ejecucion == \"ejecutada\" and not subconjunto else \"indeterminado\")",
+     "sustitucion": " and ejecucion == \"ejecutada\" else \"indeterminado\")"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K21c"
+   }
+  },
+  {
+   "nombre": "pendiente antes que fallida",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "ejecucion = \"fallida\" if \"fallida\" in estados_op else \"pendiente\" if \"pendiente\" in estados_op else \"ejecutada\"",
+     "sustitucion": "ejecucion = \"pendiente\" if \"pendiente\" in estados_op else \"fallida\" if \"fallida\" in estados_op else \"ejecutada\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "Q5_fallida"
+   }
+  },
+  {
+   "nombre": "vector compatible con realizaciones sin ejecutar",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "\"compatible\" if completa and ejecucion == \"ejecutada\" and not subconjunto",
+     "sustitucion": "\"compatible\" if completa and not subconjunto"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K18 or K08 or A13"
+   },
+   "equivalente": "una realización pendiente o fallida deja sin evaluar las filas de su jornada, de modo que la cobertura completa ya implica que todas las realizaciones están ejecutadas; la condición es una segunda defensa"
+  },
+  {
+   "nombre": "filas sin evaluar tomadas por incompatibilidad",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    logico = (\"incompatible\" if certificados else",
+     "sustitucion": "    logico = (\"incompatible\" if certificados or not completa else"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K18 or A13 or K13"
+   }
+  },
+  {
+   "nombre": "no_cumple con realizaciones pendientes",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "all(x[\"estado\"] == \"incompatible\" for x in vectores)\n",
+     "sustitucion": "all(x[\"estado\"] in (\"incompatible\", \"indeterminado\") for x in vectores)\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K08 or A13 or G07"
+   }
+  },
+  {
+   "nombre": "no_cumple con pendientes (sin exigir ejecución)",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        todas_fallan = bool(vectores) and not pendientes and not fallidas and all(",
+     "sustitucion": "        todas_fallan = bool(vectores) and not fallidas and all("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "R08_certificado"
+   }
+  },
+  {
+   "nombre": "no_cumple con fallidas",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        todas_fallan = bool(vectores) and not pendientes and not fallidas and all(",
+     "sustitucion": "        todas_fallan = bool(vectores) and not pendientes and all("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "R08_certificado"
+   }
+  },
+  {
+   "nombre": "observable no recibido sin no_evaluado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    elif ausente or not evaluo_algo:",
+     "sustitucion": "    elif not evaluo_algo:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K03"
+   }
+  },
+  {
+   "nombre": "exclusión exhaustiva en un dominio de muestra",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    exhaustiva = estado == NO_CUMPLE and alcance == \"finito_exhaustivo\"",
+     "sustitucion": "    exhaustiva = estado == NO_CUMPLE"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K10 or K17 or K21b"
+   }
+  },
+  {
+   "nombre": "enumeración completa con pendientes",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    completa_enum = (alcance == \"finito_exhaustivo\" and not pendientes and not fallidas\n",
+     "sustitucion": "    completa_enum = (alcance == \"finito_exhaustivo\"\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "R08_certificado"
+   }
+  },
+  {
+   "nombre": "libres por jornada tratados como compartidos",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if parametros_libres:\n",
+     "sustitucion": "    if False:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K02"
+   }
+  },
+  {
+   "nombre": "libres por jornada sin exigir todas las jornadas",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        cumple = bool(compatibles_j) and set(compatibles_j) == set(jornadas_esperadas) and all(compatibles_j.values())",
+     "sustitucion": "        cumple = any(compatibles_j.values())"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K02_libres_por_jornada_controles"
+   }
+  },
+  {
+   "nombre": "dominio vacío con un dominio de muestra",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    vacio = bool(modelos) and all(m[\"exclusion_exhaustiva\"] and not m[\"pendientes\"] and not m[\"fallidas\"] for m in modelos)",
+     "sustitucion": "    vacio = bool(modelos) and all(m[\"estado\"] == NO_CUMPLE for m in modelos)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K10 or K17"
+   }
+  },
+  {
+   "nombre": "sin supervivientes en una búsqueda completa",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "                  and incompleta and not hay)",
+     "sustitucion": "                  and not hay)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G04"
+   }
+  },
+  {
+   "nombre": "sin supervivientes con realización compatible",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "                  and incompleta and not hay)",
+     "sustitucion": "                  and incompleta)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K02_libres_por_jornada_controles"
+   },
+   "equivalente": "desde H1 una realización compatible está ejecutada y sin certificado, de modo que ya impide «sin supervivientes»; `not hay` es una segunda defensa"
+  },
+  {
+   "nombre": "rival_compatible que cuenta testigos",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "\"rival_compatible\": any(m[\"estado\"] == CUMPLE and m[\"rol\"] == \"rival\" for m in modelos)",
+     "sustitucion": "\"rival_compatible\": any(m[\"estado\"] == CUMPLE for m in modelos)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K16"
+   }
+  },
+  {
+   "nombre": "E4 no_evaluado con algún modelo evaluado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if all(m[\"estado\"] == NO_EVALUADO for m in modelos):",
+     "sustitucion": "    if any(m[\"estado\"] == NO_EVALUADO for m in modelos):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K03 or A01"
+   }
+  },
+  {
+   "nombre": "E5 sin testigos tratado como identificada",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if not testigos:\n        return {\"estado\": FUERA_DE_CAPACIDAD",
+     "sustitucion": "    if False:\n        return {\"estado\": FUERA_DE_CAPACIDAD"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G08_K01"
+   }
+  },
+  {
+   "nombre": "E5 sin rival compatible evaluado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if not any(m[\"estado\"] == CUMPLE for m in rivales):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K16 or G04"
+   }
+  },
+  {
+   "nombre": "E5 testigo compatible no detectado",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    if compatibles:\n        return {\"estado\": NO_CUMPLE",
+     "sustitucion": "    if False:\n        return {\"estado\": NO_CUMPLE"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11 or G06"
+   }
+  },
+  {
+   "nombre": "E5 exclusión no exhaustiva tomada por identificación",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    no_excluidos = sorted(m[\"modelo_ref\"] for m in testigos if not m[\"exclusion_exhaustiva\"])",
+     "sustitucion": "    no_excluidos = []"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "K21b or K21c"
+   }
+  },
+  {
+   "nombre": "corridas fallidas sin SPEC008-OPERACION",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if any(m[\"fallidas\"] for m in e4[\"modelos\"]):\n        operaciones.append(\"SPEC008-OPERACION\")",
+     "sustitucion": "    if False:\n        operaciones.append(\"SPEC008-OPERACION\")"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "A02"
+   }
+  },
+  {
+   "nombre": "E4 sin diagnostico=true",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "momento_regla=\"retrospectivo\", diagnostico=True)",
+     "sustitucion": "momento_regla=\"retrospectivo\", diagnostico=False)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "E4 prospectivo",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "momento_regla=\"retrospectivo\", diagnostico=True)",
+     "sustitucion": "momento_regla=\"prospectivo\", diagnostico=True)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "indicadores fuera del nivel superior (C2)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    contenido.update(e4[\"indicadores\"])",
+     "sustitucion": "    pass"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "plan y corridas fuera de derivado_de",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        derivado += [detalle[\"E4\"][\"plan_ref\"]] + detalle[\"E4\"][\"corridas\"]",
+     "sustitucion": "        pass"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G02_G11"
+   }
+  },
+  {
+   "nombre": "invariante C1 sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if fuente is None or fuente[\"tipo\"] != \"fuente\":\n            errores.append(mal(\"SPEC008-ALCANCE\", f\"{o['fuente_ref']} en `origenes`",
+     "sustitucion": "        if False:\n            errores.append(mal(\"SPEC008-ALCANCE\", f\"{o['fuente_ref']} en `origenes`"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   },
+   "equivalente": "el validador (C3: la referencia de `origenes` debe ser una fuente) rechaza antes la propuesta"
+  },
+  {
+   "nombre": "invariante de indicadores sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if c[k] != esperado[k]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante no_cumple sin certificados",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if m[\"estado\"] == NO_CUMPLE and not (vectores and all(",
+     "sustitucion": "        if False and not (vectores and all("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante del estado agregado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if estado != diagnostico.estado_e4(modelos, esperado):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante del plan en base_refs",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if e4.get(\"plan_ref\") not in c[\"evaluaciones\"][\"E4\"].get(\"base_refs\", []):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante de pendientes y fallidas",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if pend != m[\"pendientes\"] or fall != m[\"fallidas\"]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante de exclusión exhaustiva",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if m[\"exclusion_exhaustiva\"] and not (m[\"estado\"] == NO_CUMPLE and m[\"alcance_dominio\"] == \"finito_exhaustivo\"):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante de cumple sin vector completo",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if m[\"estado\"] == CUMPLE and m.get(\"parametros\") == \"compartidos\" and not any(",
+     "sustitucion": "        if False and not any("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "invariante dominio vacío y sin supervivientes",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if c[\"dominio_compatible_vacio\"] and c[\"sin_supervivientes_en_busqueda_incompleta\"]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   },
+   "equivalente": "el esquema 0.3.0 ya prohíbe esa combinación de indicadores"
+  },
+  {
+   "nombre": "invariante del plan único",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if [r for r, _ in planes] != [e4.get(\"plan_ref\")]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "cobertura de trayectoria fuera de la máscara oculta",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    fuera = recibidas_todas - (mascaras if uso == \"trayectoria\" else trayectoria)",
+     "sustitucion": "    fuera = recibidas_todas - trayectoria"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "G07"
+   }
+  },
+  {
+   "nombre": "experimento no exigido con brazo intervenido",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if \"experimento_ref\" not in a:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "validacion_de_la_adecuacion"
+   }
+  },
+  {
+   "nombre": "H1 enumeración con estados de vectores compartidos",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "                     and realizaciones[\"indeterminadas\"] == 0)",
+     "sustitucion": "                     and not indeterminadas)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H1_"
+   }
+  },
+  {
+   "nombre": "H1 sin supervivientes con vectores compartidos",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    sin_superv = (sum(r[\"ejecutadas\"] for r in res) > 0 and sum(r[\"ejecutadas_sin_certificado\"] for r in res) == 0\n",
+     "sustitucion": "    ejecutados = [x for m in modelos for x in m[\"vectores\"] if x[\"ejecucion\"] == \"ejecutada\"]\n    sin_superv = (bool(ejecutados) and all(x[\"estado\"] == \"incompatible\" for x in ejecutados)\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H1_"
+   }
+  },
+  {
+   "nombre": "H1 combinación indeterminada contada como certificada",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "    sin_certificado = producto(lambda s: s != \"incompatible\")",
+     "sustitucion": "    sin_certificado = producto(lambda s: s == \"compatible\")"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H1_"
+   }
+  },
+  {
+   "nombre": "H2 parámetros de intervención que sobrescriben el dominio",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if comunes:\n            err(",
+     "sustitucion": "        if False:\n            err("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "H2 entrada como parámetro",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "        if cfg.get(\"entrada\") in set(parametros) | set(origenes):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "H2 linaje del supuesto de intervención",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "            elif ref not in derivado:\n                err(f\"el derivado_de del plan no incluye el supuesto de intervención",
+     "sustitucion": "            elif False:\n                err(f\"el derivado_de del plan no incluye el supuesto de intervención"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "controles_del_plan"
+   }
+  },
+  {
+   "nombre": "H2 intervención del recibo sin comprobar",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "            if \"intervencion\" in roles_en_mascara(afirmacion) and \"intervencion\" in doc and doc[\"intervencion\"] != codigo:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H2_recibo"
+   }
+  },
+  {
+   "nombre": "H2 experimento del recibo sin comprobar",
+   "archivo": "buffalo_lab/diagnostico.py",
+   "sha256_original": "6a34c8d08a8cd8449e40939a963ed31903b09fd1fa13295ac85df0e7b5e0b242",
+   "sustituciones": [
+    {
+     "original": "            if afirmacion.get(\"experimento_ref\") and \"experiment_id\" in doc and \\",
+     "sustitucion": "            if False and \\"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H2_recibo"
+   }
+  },
+  {
+   "nombre": "H3 familia del detalle sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if refs != sorted(fam):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 vectores del detalle sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if [v.get(\"valores\") for v in vectores] != f[\"vectores\"] or",
+     "sustitucion": "        if False and"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 rol y alcance sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "                (f[\"rol\"], f[\"alcance\"], f.get(\"hipotesis_ref\"), afirmacion[\"parametros\"]):",
+     "sustitucion": "                (m.get(\"rol\"), m.get(\"alcance_dominio\"), m.get(\"hipotesis_ref\"), m.get(\"parametros\")):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 corridas del detalle sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if plan is not None and sorted(e4.get(\"corridas\", [])) != sorted(corridas.values()):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 corridas fuera de base_refs",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "    if not set(e4.get(\"corridas\", [])) <= set(c[\"evaluaciones\"][\"E4\"].get(\"base_refs\", [])):",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 cobertura de filas sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if cob.get(\"esperadas\") != len(esperadas) or",
+     "sustitucion": "        if False and"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 resumen de realizaciones sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if m.get(\"realizaciones\") != diagnostico.resumen_realizaciones(m):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 escenarios ejecutados sin corrida",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "                if (estado == \"ejecutada\") != (e_id in corridas):",
+     "sustitucion": "                if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 jornadas del detalle sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "            if sorted(v.get(\"por_jornada\", {})) != jornadas:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 K20 con indicadores",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if indicadores:  # [H3]",
+     "sustitucion": "        if False:  # [H3]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 corrida citada sin su escenario exacto",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "                if (\"corrida_ref\" in pj or ejecutado) and (corridas.get(del_plan.get(j)) != pj.get(\"corrida_ref\") or not ejecutado):",
+     "sustitucion": "                if \"corrida_ref\" in pj and pj[\"corrida_ref\"] not in corridas.values():"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  },
+  {
+   "nombre": "H3 escenarios fuera de la máscara sin distinguir",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "            if sorted(v.get(\"escenarios\", {})) != dentro or sorted(v.get(\"escenarios_fuera_de_mascara\", [])) != fuera:",
+     "sustitucion": "            if sorted(v.get(\"escenarios\", {})) != dentro:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "H3_"
+   }
+  },
+  {
+   "nombre": "H3 K20 con detalle conservado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "223d806d8d33c64f26b08ff6eb5c245a57829bd3020c2673d4a0b962751dc01b",
+   "sustituciones": [
+    {
+     "original": "        if sobrantes:  # [H3]",
+     "sustitucion": "        if False:  # [H3]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_diagnostico.py",
+    "k": "invariantes_del_contrato"
+   }
+  }
+ ]
+}
