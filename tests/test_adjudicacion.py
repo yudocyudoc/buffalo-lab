@@ -588,27 +588,31 @@ class Compromiso(Base):
         r = self.proponer(reg, dict(MOTOR_ADJUDICACION), [el], ok=False)
         self.assertIn("SPEC008-COMPROMISO", {d["codigo"] for d in r["diagnosticos"]})
 
-    def test_Q5_adecuacion_y_atribucion_no_se_registran(self):
+    def test_Q5_atribucion_no_se_registra(self):
+        """Q5 tras el PR 5: la atribución sigue sin registrarse (E6, PR 6); la adecuación ya se adjudica (sin plan
+        de diagnóstico, E4 queda no_evaluado; el detalle lo prueba tests/test_diagnostico.py)."""
         reg, _, datos = self.base()
         obs = datos["afirmaciones"][0]["observables"]
         datos["afirmaciones"] += [
             {"id": "af-adecuacion", "tipo": "adecuacion", "observables": obs, "parametros": "compartidos",
-             "dominio": {"alcance": "finito_exhaustivo", "vectores": [{"modelo_ref": "mod-maq@6", "valores": {"c": 3}}]}},
+             "experimento_ref": "exp-01@3", "dominio": {"alcance": "finito_exhaustivo", "vectores": [{"modelo_ref": "mod-maq@6", "valores": {"Capacidad maquina": 3, "Holgura personal": 1}},
+                                            {"modelo_ref": "mod-per@6", "valores": {"Capacidad personal": 3, "Holgura maquina": 1}}]}},
             {"id": "af-atribucion", "tipo": "atribucion", "observables": obs, "parametros": "compartidos",
-             "dominio": {"alcance": "finito_exhaustivo", "vectores": []},
+             "experimento_ref": "exp-01@3", "dominio": {"alcance": "finito_exhaustivo", "vectores": [{"modelo_ref": "mod-maq@6", "valores": {"Capacidad maquina": 3, "Holgura personal": 1}},
+                                            {"modelo_ref": "mod-per@6", "valores": {"Capacidad personal": 3, "Holgura maquina": 1}}]},
              "condiciones_informativas": [{"via": "E3", "predicado": {"brazo": "referencia", "jornada": 6,
                                                                        "agregado": "pendientes_final", "operador": ">",
                                                                        "valor": 0, "unidad": "pedidos"},
                                            "justificacion": {"ref": "plan-e2@1", "premisas": ["conservación"],
                                                              "alcance": "jornada 6"}}]}]
         cref = self.registrar_compromiso(reg, datos)
-        for af in ("af-adecuacion", "af-atribucion"):
-            with self.subTest(afirmacion=af):
-                antes = reg.revision
-                with self.assertRaises(ErrorDeAdjudicacion) as e:
-                    adjudicacion.adjudicar(reg, cref, af)
-                self.assertEqual({d["codigo"] for d in e.exception.diagnosticos}, {"SPEC008-OPERACION"})
-                self.assertEqual(reg.revision, antes)
+        antes = reg.revision
+        with self.assertRaises(ErrorDeAdjudicacion) as e:
+            adjudicacion.adjudicar(reg, cref, "af-atribucion")
+        self.assertEqual({d["codigo"] for d in e.exception.diagnosticos}, {"SPEC008-OPERACION"})
+        self.assertEqual(reg.revision, antes)
+        c, d, _ = self.adjudicar(reg, cref, "af-adecuacion")
+        self.assertEqual((d["tipo"], c["evaluaciones"]["E4"]["estado"]), ("adecuacion", "no_evaluado"))
         _, d, _ = self.adjudicar(reg, cref, "af-delta")
         self.assertEqual(d["tipo"], "prediccion_escalar")
 
@@ -1063,8 +1067,14 @@ class Correcciones(Base):
         contenido = self.bytes_hist(reg, CSV_HIST)
         datos = self.compromiso(CSV_HIST, contenido, JSON_HIST, HUELLA_CSV, HUELLA_JSON)
         obs = datos["afirmaciones"][0]["observables"]
-        datos["afirmaciones"].append({"id": "af-adecuacion", "tipo": "adecuacion", "observables": obs,
-                                      "parametros": "compartidos", "dominio": {"alcance": "finito_exhaustivo", "vectores": []}})
+        datos["afirmaciones"].append({"id": "af-atribucion", "tipo": "atribucion", "observables": obs,
+                                      "parametros": "compartidos", "experimento_ref": "exp-01@3",
+                                      "dominio": {"alcance": "finito_exhaustivo", "vectores": [{"modelo_ref": "mod-maq@6", "valores": {"Capacidad maquina": 3, "Holgura personal": 1}},
+                                            {"modelo_ref": "mod-per@6", "valores": {"Capacidad personal": 3, "Holgura maquina": 1}}]},
+                                      "condiciones_informativas": [{"via": "E4", "predicado": {
+                                          "brazo": "referencia", "jornada": 6, "agregado": "pendientes_maximo", "operador": ">",
+                                          "valor": 0, "unidad": "pedidos"}, "justificacion": {
+                                          "ref": "plan-e2@1", "premisas": ["capacidad constante"], "alcance": "E4"}}]})
         cref = self.registrar_compromiso(reg, datos)
 
         def propuesta(afirmacion="af-delta", **cambios):
@@ -1089,7 +1099,7 @@ class Correcciones(Base):
         ninguno = {"estado": "no_evaluado", "uso_autorizado": "ninguno", "nota": "integridad interna"}
         casos = [
             ("afirmación inexistente", propuesta("af-otra"), "SPEC008-COMPROMISO"),
-            ("tipo no soportado", propuesta("af-adecuacion"), "SPEC008-OPERACION"),
+            ("tipo no soportado", propuesta("af-atribucion"), "SPEC008-OPERACION"),
             ("E4 positiva", propuesta(E4={"estado": "cumple", "uso_autorizado": "diagnostico_matematico"}), "SPEC008-ALCANCE"),
             ("E7 positiva", propuesta(E7={"estado": "parcial", "uso_autorizado": "diagnostico_matematico"}), "SPEC008-ALCANCE"),
             ("E3 fuera de alcance", propuesta(E3={"estado": "fuera_de_alcance", "uso_autorizado": "diagnostico_matematico"}),

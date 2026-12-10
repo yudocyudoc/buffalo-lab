@@ -198,8 +198,15 @@ class Ejecutor:
             _error("SPEC003-ORIGEN", nombre, "la fuente no tiene artefacto")
         filas = list(csv.DictReader(io.StringIO(self.almacen.leer(artefacto["sha256"]).decode("utf-8"))))
         observable, jornada = p.get("observable_id"), p.get("jornada")
+        # [R05, 0.3.1] En una fuente con columna `brazo`, la serie es la de un brazo declarado.
+        con_brazos = bool(filas) and "brazo" in filas[0]
+        if con_brazos and not isinstance(p.get("brazo"), str):
+            _error("SPEC003-ORIGEN", nombre, "la fuente tiene columna brazo: la serie debe declarar su brazo")
+        if not con_brazos and "brazo" in p:
+            _error("SPEC003-ORIGEN", nombre, "la serie declara un brazo y la fuente no tiene columna brazo")
         datos = sorted((int(f["minuto"]), float(f[observable])) for f in filas
-                       if observable in f and str(f.get("jornada")) == str(jornada))
+                       if observable in f and str(f.get("jornada")) == str(jornada)
+                       and (not con_brazos or f.get("brazo") == p["brazo"]))
         if [v for _, v in datos] != [float(v) for v in serie]:
             _error("SPEC003-ORIGEN", nombre, f"la serie no coincide con {observable} de la jornada {jornada} en la fuente")
 
@@ -263,7 +270,8 @@ class Ejecutor:
         if esc.get("modelo_ref") != modelo_ref:
             _error("SPEC003-PLAN", plan["escenario_id"], f"el escenario declara el modelo {esc.get('modelo_ref')}, no {modelo_ref}")
         valores = {n: p["valor"] for n, p in parametros.items() if "serie" not in p}
-        series = {n: {"fuente_ref": p.get("origen"), "observable_id": p.get("observable_id"), "jornada": p.get("jornada")}
+        series = {n: dict({"fuente_ref": p.get("origen"), "observable_id": p.get("observable_id"), "jornada": p.get("jornada")},
+                          **({"brazo": p["brazo"]} if "brazo" in p else {}))
                   for n, p in parametros.items() if "serie" in p}
         if valores != esc.get("parametros", {}) or set(valores) != set(esc.get("parametros", {})):
             _error("SPEC003-PLAN", plan["escenario_id"], "los parámetros no son los que declara el escenario")
@@ -368,7 +376,8 @@ class Ejecutor:
         """Ejecuta un modelo y registra la corrida y las cifras pedidas.
 
         `parametros`: {nombre de constante: {"valor": x, "origen": ref} o
-        {"serie": [60 valores], "origen": ref de fuente, "observable_id": ..., "jornada": ...}}.
+        {"serie": [60 valores], "origen": ref de fuente, "observable_id": ..., "jornada": ...[, "brazo": ...]}}
+        (`brazo` obligatorio si la fuente tiene columna brazo, 0.3.1).
         `neutros`: valores neutros de los parámetros de intervención; si se dan, el modelo se trata
         como pareado [R08]. `cifras`: [{"id": ..., "variable_id": ...}] con estadístico `final`.
         `plan`: {"ref": decision del plan, "escenario_id": ...}, contexto opcional [R12].

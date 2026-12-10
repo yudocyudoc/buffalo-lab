@@ -13,7 +13,7 @@
 - (a) R04 juzga la reproducción frente a todas las jornadas recibidas de la fuente contrastada. Distingue jornadas recibidas, completas y evaluadas. Una jornada recibida y no evaluada, incluida una recibida de forma parcial, impide `compatible` y obliga a `insuficiente`.
 - (b) R05 calcula «dentro de la muestra» con el linaje transitivo y registra la ruta versionada.
 - (c) R06 y R07: toda envolvente nueva registra sus valores alcanzados, y R07 los comprueba por igualdad exacta.
-- (d) y (e) R01: escenarios de diagnóstico con testigos y alcance del dominio. **Pendientes de implementación en el PR 5 de T0/T1:** hasta entonces el código rechaza esos planes como antes.
+- (d) y (e) R01: escenarios de diagnóstico con testigos y alcance del dominio. Implementados en el PR 5 de T0/T1 (`buffalo_lab/diagnostico.py`; formato en R01).
 
 Las evaluaciones y envolventes históricas no se recalculan. La regla de `insuficiente` por cobertura incompleta es de SPEC-006 y no se extiende a E4 de SPEC-008, que tiene su propia cobertura de filas (SPEC-008 R13).
 
@@ -67,14 +67,24 @@ Para que sus escenarios se puedan reconstruir, el plan guarda esa misma informac
 
 **Escenarios y tamaño del plan.** Los escenarios de reproducción de cada modelo son el **producto cartesiano** de los valores seleccionados de cada uno de sus parámetros por los perfiles previstos; los de predicción, ese producto por las intervenciones exploradas. El plan no selecciona subconjuntos de ese producto. Se verifica el **conjunto exacto** de combinaciones, no solo su número: cada combinación del producto aparece exactamente una vez, de modo que una combinación duplicada no puede compensar otra omitida. El artefacto declara además los brazos de cada modelo pareado (SPEC-003 R14). El enunciado declara el número exacto de corridas, separado en reproducción y predicción, y ese número debe coincidir con el de escenarios del artefacto. Para la reproducción es la suma, sobre los modelos del plan, del producto del número de valores de cada parámetro por el número de jornadas: con dos modelos, cinco jornadas y dos parámetros de dos valores cada uno, 2 × 2 × 2 × 5 = **40** corridas; con tres valores por parámetro, 2 × 3 × 3 × 5 = **90**. La predicción multiplica además por las intervenciones exploradas.
 
-**Planes de diagnóstico (0.4 d y e; pendiente de implementación en el PR 5).** Un plan de diagnóstico, citado por un compromiso de SPEC-008, puede tener escenarios `tipo: diagnostico`:
+**Planes de diagnóstico (0.4 d y e; implementados en el PR 5).** Un plan de diagnóstico, vinculado a una afirmación de un compromiso de SPEC-008, tiene escenarios `tipo: diagnostico`:
 
 - sus entradas proceden de una fuente ya recibida;
 - no produce envolventes ni predicciones;
 - no se le exigen los extremos de los supuestos acotados si el compromiso declara el dominio;
 - puede incluir modelos sin `hipotesis_ref` cuando el compromiso que cita el plan les asigna el rol de testigo. Esos modelos no cuentan como rivales ni participan en la regla conjunta de R04 (SPEC-008 R01a, R15).
 
-El plan de diagnóstico declara el alcance de su dominio: `finito_exhaustivo` o `muestra` (SPEC-008 R08, R09). Los planes de predicción conservan todos los requisitos anteriores sin debilitarlos: un plan de predicción con un modelo sin `hipotesis_ref` sigue rechazándose con `SPEC006-PLAN`.
+El plan de diagnóstico declara el alcance de su dominio: `finito_exhaustivo` o `muestra` (SPEC-008 R08, R09).
+
+*Formato y vínculo (PR 5, decisiones Q2–Q4).* El artefacto declara `"clase": "diagnostico"`, `compromiso_ref` (referencia versionada del compromiso) y `afirmacion_ref` (identificador local de la afirmación dentro de él). El compromiso se registra antes y el plan lo cita (no al revés, para evitar una circularidad: la admisión de modelos sin hipótesis depende de los testigos del compromiso). `derivado_de` lleva solo referencias a elementos: el compromiso, la fuente, los modelos y los supuestos de origen. Hay un único plan vigente por afirmación; las versiones anteriores del mismo plan se conservan. Además:
+
+- `modelos` son exactamente los de la familia de la afirmación (los de sus rivales y sus testigos), cada uno con su `rol`, la `hipotesis_ref` solo en las rivales, la constante de entrada, el supuesto de origen de cada parámetro e `intervencion` (orígenes y valores de la referencia y del código del plan). Son modelos pareados (SPEC-003 R08) y el plan declara sus `brazos` (SPEC-003 R14);
+- `dominio` copia el del compromiso para cada modelo: vectores, en su orden, y alcance. Cada valor está dentro de su supuesto (SPEC-003 R05); no se exigen los extremos. Un dominio finito de valores no agota el intervalo del supuesto;
+- `perfiles` son jornadas de la fuente adjudicada con `fuente_ref`, `observable_id` (la columna de entradas del contexto común), `jornada` y `brazo` (el de referencia: el modelo pareado recibe una sola serie, SPEC-003 0.3.1). El plan puede omitir jornadas recibidas; entonces E4 no puede tener cobertura completa;
+- `intervencion` es un código del menú: el del experimento de la afirmación si su máscara compromete el brazo intervenido, y la referencia en otro caso;
+- `escenarios` son exactamente el producto modelo × vector × perfil, con el índice del vector, sus valores y los de la intervención del plan, y `conteo` su número.
+
+Un plan de diagnóstico no produce contrastes, envolventes, evaluaciones de hipótesis ni predicciones (`SPEC006-PLAN`). Los planes de predicción conservan todos los requisitos anteriores sin debilitarlos: un plan de predicción con un modelo sin `hipotesis_ref` sigue rechazándose con `SPEC006-PLAN`.
 
 Un procedimiento sin plan, o con un plan que omite una hipótesis rival, el mínimo o el máximo de un supuesto acotado, o que tiene un perfil que no sea una jornada observada de una fuente, cuyo número declarado de corridas no coincide con el artefacto, o cuyos escenarios no son exactamente el producto cartesiano (con una combinación duplicada, omitida o ajena a él), se rechaza con `SPEC006-PLAN`.
 
