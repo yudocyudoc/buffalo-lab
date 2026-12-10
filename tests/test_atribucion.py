@@ -430,7 +430,7 @@ class AtribucionE4(Apoyo, BaseDiag):
             f(c["evaluaciones"])
             return c
         casos = {
-            "favorece_ajena": (lambda e: e["E6"].update(favorece="hip-otra@1"), "no es una rival de la familia"),
+            "favorece_ajena": (lambda e: e["E6"].update(favorece="hip-maq@1"), "no es una rival de la familia"),
             "identificada_con_E5_no_cumple": (lambda e: e["E6"].update(alcance="identificada_frente_a_testigos"),
                                               "identificada_frente_a_testigos exige"),
             "favorece_la_excluida": (lambda e: e["E6"].update(favorece=HIP_PER), "una sola rival compatible"),
