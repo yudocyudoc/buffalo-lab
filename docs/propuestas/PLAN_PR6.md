@@ -1,6 +1,6 @@
 # Plan del PR 6 de T0/T1 · E5 registrado, atribución con E6 y E7, Δ en E4, y ejecución en GitHub Actions
 
-Documento de plan, 10 de diciembre de 2026, sobre `propuesta-t0-t1` en `017b4c6` (PR 5 y PR 5.1 fusionados). **Solo plan:** el PR 6 se implementa tras la autorización expresa del investigador. Después del PR 6 interviene Astra.
+Documento de plan, 10 de diciembre de 2026, sobre `propuesta-t0-t1` en `017b4c6` (PR 5 y PR 5.1 fusionados). Q1–Q7 ratificadas por el investigador el 10 de diciembre, con Q4 simplificada (artefactos de 90 días). Implementación autorizada sin otra revisión del plan. Después del PR 6 interviene Astra.
 
 ## 1. Alcance
 
@@ -112,7 +112,7 @@ El repositorio es público: los ejecutores Linux estándar no tienen coste y adm
   - los JSON de mutaciones;
   - los artefactos experimentales que produzcan las pruebas (detalles de adjudicación de las regresiones G).
 - `resumen` produce `resumen-<sha>.json` con el estado de cada trabajo y las cifras agregadas.
-- **Conservación:** los artefactos duran como máximo 90 días en un repositorio público. Para conservarlos de forma permanente, propongo una rama huérfana `resultados-ci`, con `resultados/<sha>/` por ejecución, escrita por el flujo con `contents: write`. Solo se archivarían las ejecuciones de `propuesta-t0-t1` y de los HEAD presentados a revisión, no las de cada empuje (decisión Q4).
+- **Conservación (Q4, decisión del investigador del 10 de diciembre):** solo los artefactos nativos de GitHub Actions, con retención de 90 días. No se implementa almacenamiento permanente: ni rama `resultados-ci`, ni Cloudflare, R2 o D1.
 
 ### 3.3 Reparto de trabajo
 
@@ -126,7 +126,7 @@ El repositorio es público: los ejecutores Linux estándar no tienen coste y adm
 | Q1 | ¿E5 registrado también en `adecuacion`? | Sí, cuando hay testigos para la afirmación (R02, columna opcional); sin testigos, `fuera_de_capacidad` |
 | Q2 | Δ en E4 | Fila `delta_en_E4` por realización, con las corridas de ambos brazos del mismo vector; sin una de ellas, fila sin evaluar |
 | Q3 | Justificación de una condición | Elemento `justificacion` del expediente o referencia al anexo; la comprobación solo con los agregados existentes |
-| Q4 | Conservación permanente de resultados | Rama huérfana `resultados-ci` para `propuesta-t0-t1` y los HEAD de revisión, más artefactos de 90 días para todo lo demás |
+| Q4 | Conservación de resultados | **Decidido:** artefactos nativos de Actions durante 90 días; sin almacenamiento permanente (se descartó la rama `resultados-ci`) |
 | Q5 | Mutaciones en Actions | En `workflow_dispatch` y en los HEAD presentados a revisión, no en cada empuje; almacén preparado dentro de cada ejecución |
 | Q6 | G12 | Se mantiene la cobertura pendiente (A08/G12); no se amplía el ejecutor en el PR 6 |
 | Q7 | Fragmentación de la batería | Por clase pesada de `test_diagnostico.py` y por archivo para el resto, con la comprobación de la unión de identificadores |
@@ -137,4 +137,4 @@ El repositorio es público: los ejecutores Linux estándar no tienen coste y adm
 - Validador y oráculo r3 intactos.
 - Manifiesto `tests/mutaciones/pr6.json` con mutaciones para cada requisito nuevo (R10, R11, R11a, R12, Δ en E4 e invariantes): todas detectadas, salvo equivalentes documentados.
 - Sin cambios en el oráculo, el expediente histórico ni `main`.
-- Presentación en un PR en borrador contra `propuesta-t0-t1`, con los enlaces a las ejecuciones de Actions y a los resultados archivados de ese SHA. No se fusiona sin la autorización expresa del investigador.
+- Presentación en un PR en borrador contra `propuesta-t0-t1`, con los enlaces a las ejecuciones de Actions y a sus artefactos de ese SHA. No se fusiona sin la autorización expresa del investigador.

@@ -100,8 +100,7 @@ jobs:
       - if: failure()
         name: Anotación con los fallos (legible por la API sin descargar artefactos)
         run: |
-          tail -n 400 out/pytest.log > out/fallos.txt || true
-          python tests/ci/anotar.py "Fallos ${{ matrix.nombre }} $SHA" out/fallos.txt
+          python tests/ci/anotar.py --junit "Fallos ${{ matrix.nombre }} $SHA" out/junit.xml
       - if: always()
         run: python tests/ci/procedencia.py out/procedencia.json fin
       - if: always()

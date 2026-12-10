@@ -268,3 +268,64 @@ El investigador ratificó el cierre del PR 5 (fusionado en `502c898`), aprobó l
 - Tiempo de pared, incluida la preparación de las instantáneas: 74,1 min en frío y 33,1 min con reutilización (−55,3 %).
 - PR 2–4: 80 mutantes idénticos en las dos modalidades: 76 detectadas, 2 no aplicables y 2 sin detección limpia. Estas cuatro quedan pendientes de decisión.
 - Sin cambios en `buffalo_lab/`, `schema/`, `oraculo/`, el expediente histórico ni `main`.
+
+## 10. PR 6: E5 registrado, atribución con E6 y E7, fila Δ en E4 y GitHub Actions (10 de diciembre de 2026)
+
+El investigador ratificó Q1–Q7 del plan (`docs/propuestas/PLAN_PR6.md`), con Q4 simplificada: los resultados se conservan solo como artefactos nativos de Actions durante 90 días, sin almacenamiento permanente. Autorizó la implementación sin otra revisión del plan.
+
+**Ejecución.** Toda la verificación del PR 6 se ejecuta en GitHub Actions (`.github/workflows/pruebas.yml`). Hay un validador, una batería repartida en fragmentos con la comprobación de la unión de identificadores, y mutaciones por fragmentos sobre un almacén de instantáneas preparado en la misma ejecución. Cada artefacto lleva el SHA exacto y su procedencia. Los resúmenes y los fallos se publican también como anotaciones, legibles por la API sin descargar artefactos. Las mutaciones se lanzan con `workflow_dispatch` o con un mensaje de commit que contiene `[mutaciones`. Por defecto solo `pr6.json`: las del PR 5.1 no se repiten.
+
+**Decisiones de implementación (para revisión).**
+
+1. *Vías de separación.* La vía E3 existe si la atribución cita predicciones; la vía E4, si su dominio tiene vectores. Con la vía E3, la atribución se valida como una predicción escalar: métrica, experimento y máscara de jornada completa. Con la vía E4, se valida como una adecuación. Son errores del compromiso (`SPEC008-COMPROMISO`):
+   - una atribución sin ninguna vía;
+   - una condición de una vía que la afirmación no usa (R11a: una condición de una vía no sirve para otra);
+   - un predicado sobre un grupo sin perfil de entradas;
+   - testigos de una atribución sin vía E4.
+
+   Que falte la condición de una vía usada no invalida el compromiso: E6 se abstiene (R11.1).
+2. *Justificación válida (Q3).* La referencia debe ser un elemento vigente de tipo `justificacion` o `decision`; las pruebas usan decisiones con el enunciado del §4. Una fuente u otra versión no vigente no valen: K14 da abstención por R11.2. El esquema 0.1 del compromiso lista las premisas como texto. Una premisa es `verificada` si coincide literalmente con un predicado de aplicabilidad que E7 comprueba sobre los datos, y `asumida` en otro caso. Una premisa verificada con E7 `no_cumple` está refutada (R11.4).
+3. *Orden de E6.* Es el del oráculo r3 y el de la precedencia de R04a:
+   1. dato no autenticado;
+   2. E2 `no_cumple`;
+   3. dominio compatible vacío;
+   4. R11.1–R11.4, por vía y en ese orden;
+   5. parámetros libres por jornada;
+   6. vía E3: sin agregado → `no_evaluado`; una sola predicción → abstención; exactamente una predicción en su envolvente, separación;
+   7. vía E4: varias rivales compatibles → abstención; ninguna → `no_cumple` si todas tienen exclusión exhaustiva, si no `parcial` (o `no_evaluado`); otra rival sin exclusión exhaustiva → `parcial` con `relativa_a_puntos_explorados`;
+   8. vías en conflicto → abstención;
+   9. `cumple`, con alcance `identificada_frente_a_testigos` solo con separación por E4 y E5 `cumple`.
+
+   Las rivales se comparan por hipótesis.
+4. *Campos sin lugar en el esquema 0.3.0.* `naturaleza` (`estructural_condicionada` o `solo_predictiva`), `rivales_no_excluidas` y `en_valores_alcanzados` van dentro de `condicionada_a`, que es un objeto abierto, junto con la familia, las vías, las condiciones comprobadas y las premisas asumidas y verificadas. El momento de la atribución no tiene campo propio en `momentos`. Se deriva y se comprueba en el contrato: es retrospectiva si hay vía E4 (`diagnostico: true`) o si predicción, compromiso o regla son posteriores a la fuente. Se escribe en la nota y en el detalle (`momentos.atribucion`).
+5. *E7 (R12).* Hay un vocabulario cerrado de comprobaciones sobre los datos:
+   - `contexto_comun.entradas_identicas_entre_brazos`: entradas iguales minuto a minuto en cada jornada con ambos brazos;
+   - `perfiles_del_plan:<plan_ref>`: cada perfil observado debe estar entre los perfiles del plan, leídos de las fuentes que el plan cita (C4).
+
+   Cualquier otra comprobación, o la forma `desconocido`, queda «desconocido» y da `parcial`. Sin predicados, E7 queda fuera de alcance. E7 solo se calcula en la atribución. El transporte se declara fuera de capacidad en la nota.
+6. *E5 registrado (Q1).* Se registra en la adecuación y en la atribución con vía E4:
+   - sin testigos, `fuera_de_capacidad`;
+   - con testigos y sin plan, `no_evaluado`;
+   - con E4 fuera de capacidad del ejecutor, `fuera_de_capacidad`.
+7. *Fila Δ (Q2).* Solo en la atribución con vía E4 y métrica declarada, en cada jornada cuya máscara comprende los dos brazos. El Δ simulado sale de los dos brazos de la misma corrida, y el observado de los agregados de la jornada completa. La tolerancia es la del observable `delta_<metrica>` (por defecto 0). Un residuo es un certificado del vector. Una fila Δ sin Δ observado queda sin evaluar e impide la compatibilidad. La adecuación no lleva fila Δ: su resultado no cambia respecto al PR 5.
+8. *Invariantes del contrato (E5–E7).* Se comprueban sin recalcular:
+   - E5 es el que deriva el detalle por modelo de E4;
+   - la precedencia de R04a frente a E1, E2 y el dominio vacío;
+   - `favorece` es una rival de la familia;
+   - la identificación exige E5 `cumple` y vía E4;
+   - E6 `cumple` por E4 exige una sola rival compatible, la favorecida, y exclusión exhaustiva de las demás;
+   - `condicionada_a` cita exactamente las vías, la familia y las condiciones del compromiso;
+   - una E6 sin favorecida no lleva alcance;
+   - los momentos de E6 corresponden a sus vías;
+   - E7 está presente si y solo si hay predicados de aplicabilidad.
+
+**Desviaciones respecto del plan.**
+
+- El testigo `solo_delta` no se implementa: el esquema 0.1 del compromiso no tiene ese campo. K21c conserva la adaptación del PR 5 (testigo con un subconjunto de observables), y G10b se prueba por la vía E3.
+- El flujo no se dispara en `pull_request`, para no duplicar las ejecuciones de cada empuje en una rama `claude/**`.
+
+**Adaptaciones de las regresiones frente a las entradas del oráculo.**
+
+- Las envolventes históricas de `0ae4aa6` no registran valores alcanzados (son anteriores a R14). En G02, K05, K06 y K11, `en_valores_alcanzados` se omite donde el oráculo da `true`.
+- K05 se prueba invirtiendo el orden de rivales, predicciones y vectores (R16), no renombrando los mecanismos.
+- A18 usa predicciones fabricadas sobre C4 en conflicto con la vía E4.

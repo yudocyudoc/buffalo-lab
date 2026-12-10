@@ -620,10 +620,13 @@ def _invariantes_e5_e7(almacen: Almacen, c: dict, datos: dict, afirmacion: dict,
     estado6 = ev6["estado"]
     hipotesis = {r["hipotesis_ref"] for r in datos["familia"]["rivales"]}
     e1 = (detalle or {}).get("E1") if isinstance(detalle, dict) else None
-    if isinstance(e1, list) and any(x.get("huella_externa") is False for x in e1) and estado6 != ABSTENCION:
-        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con un dato no autenticado: la precedencia exige abstención (R04a)"))
-    elif evals["E2"]["estado"] == NO_CUMPLE and estado6 != ABSTENCION:
-        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con E2 no_cumple: la precedencia exige abstención (R04a)"))
+    # Precedencia de R04a: la primera regla que corresponde fija el estado de E6.
+    if isinstance(e1, list) and any(x.get("huella_externa") is False for x in e1):
+        if estado6 != ABSTENCION:
+            errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con un dato no autenticado: la precedencia exige abstención (R04a)"))
+    elif evals["E2"]["estado"] == NO_CUMPLE:
+        if estado6 != ABSTENCION:
+            errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con E2 no_cumple: la precedencia exige abstención (R04a)"))
     elif c.get("dominio_compatible_vacio") and estado6 != NO_CUMPLE:
         errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con dominio compatible vacío: la precedencia exige no_cumple (R09)"))
     if "favorece" in ev6 and ev6["favorece"] not in hipotesis:

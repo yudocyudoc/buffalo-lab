@@ -20,7 +20,8 @@ import copy
 import unittest
 
 from buffalo_lab import adjudicacion
-from tests.test_adjudicacion import CSV_HIST, HUELLA_CSV, PERSONA, PRED, Base, csv_de, filas_csv, filas_sinteticas, sha
+from tests.test_adjudicacion import (CSV_HIST, HUELLA_CSV, PERSONA, PRED, Base, csv_de, filas_csv, filas_sinteticas,
+                                     perfiles_de, sha)
 from tests.test_diagnostico import (EMP, MAQ, PER, SHA_C1, SHA_K06, SHA_K12, BaseDiag, afirmacion, decl_testigo,
                                     maq, por_modelo, per)
 
@@ -82,7 +83,7 @@ class Apoyo:
                 "id": exp_id, "tipo": "experimento", "motivo": "Experimento de prueba (fixture)",
                 "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
                               "soporte": {"estado": "NO_APLICA"}},
-                "contenido": {"ambito": "virtual", "intervencion": f"Fixture {sufijo}", "hipotesis_refs": [HIP_MAQ, HIP_PER],
+                "contenido": {"ambito": "virtual", "intervencion": "PER", "hipotesis_refs": [HIP_MAQ, HIP_PER],
                               "criterios": {k: {"nivel": "medio"} for k in ("capacidad_discriminante", "costo", "riesgo_personas",
                                                                               "reversibilidad", "tiempo", "consecuencias_error")}}}])
         elementos, refs = [], []
@@ -234,6 +235,37 @@ class ViaE3(Apoyo, Base):
         c, d = self.caso(bytes_c4(), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "lib", parametros="libres_por_jornada")
         self.assertEqual(c["evaluaciones"]["E6"]["estado"], "abstencion")
         self.assertIn("libres por jornada", c["evaluaciones"]["E6"]["nota"])
+
+    def test_E3_sin_agregado_no_evaluado(self):
+        """Sin agregado del brazo intervenido (jornada incompleta) y con la condición de referencia cumplida, la
+        vía E3 no compara ninguna predicción: E6 no_evaluado, nunca cumple (R04a, dependencias)."""
+        filas = [f for f in filas_csv(bytes_c4()) if f["brazo"] != "intervencion" or int(f["minuto"]) < 50]
+        c, d = self.caso(csv_de(filas), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "sin-ag",
+                         perfiles=perfiles_de(bytes_c4()))
+        ev = c["evaluaciones"]
+        self.assertEqual((ev["E2"]["estado"], ev["E3"]["estado"], ev["E6"]["estado"]), ("parcial", "no_evaluado", "no_evaluado"))
+
+    def test_agregado_simulado_y_fila_delta(self):
+        """Unitaria (sin registro): agregados simulados de un brazo con la correspondencia de tiempos de las filas
+        (flujos en t, existencias al cierre de t) y fila Δ con tolerancia y sin observación."""
+        from buffalo_lab import diagnostico
+        man = {"ve_r": {"nombre": "ER", "tipo": "flujo"}, "vp_r": {"nombre": "PR", "tipo": "stock"},
+               "ve_i": {"nombre": "EI", "tipo": "flujo"}, "vp_i": {"nombre": "PI", "tipo": "stock"}}
+        brazos = {"referencia": {"entregados": "ve_r", "pendientes": "vp_r"},
+                  "intervencion": {"entregados": "ve_i", "pendientes": "vp_i"}}
+        salidas = {"ER": [3, 3, 2, 9], "PR": [0, 2, 5, 1, 7], "EI": [4, 4, 3, 9], "PI": [0, 0, 1, 0, 7]}
+        f = diagnostico.agregado_simulado
+        self.assertEqual([f(salidas, man, brazos, "referencia", m, 3) for m in ("entregados_total", "pendientes_final", "pendientes_maximo")],
+                         [8, 1, 5])
+        base = {"metrica": "entregados_total", "horizonte": 3, "tolerancia": 0}
+        fila, cert = diagnostico.fila_delta(salidas, man, brazos, dict(base, observado={6: 3}), 6)
+        self.assertEqual((fila["simulado"], fila["evaluada"], cert), (3, True, None))
+        fila, cert = diagnostico.fila_delta(salidas, man, brazos, dict(base, observado={6: 5}), 6)
+        self.assertEqual(cert, {"fila": ["delta", "entregados_total", 6], "observado": 5, "simulado": 3, "residuo": -2})
+        _, cert = diagnostico.fila_delta(salidas, man, brazos, dict(base, observado={6: 5}, tolerancia=2), 6)
+        self.assertIsNone(cert)
+        fila, cert = diagnostico.fila_delta(salidas, man, brazos, dict(base, observado={6: None}), 6)
+        self.assertEqual((fila["evaluada"], cert), (False, None))
 
     def test_E7_desconocido_da_parcial(self):
         aplicabilidad = [{"predicado": "Sin abandono de pedidos", "forma": "desconocido"},
@@ -601,6 +633,12 @@ class FilaDelta(Apoyo, BaseDiag):
         m = {x["modelo_ref"]: x for x in e4["modelos"]}
         self.assertEqual((m[PER]["estado"], m[PER]["vectores"][0]["estado"]), ("parcial", "indeterminado"))
         self.assertEqual(m[PER]["vectores"][0]["delta"][0]["evaluada"], False)
+        # Con parámetros libres por jornada el estado por jornada tampoco puede ser compatible.
+        libres = dict(copy.deepcopy(a), parametros="libres_por_jornada")
+        e4 = diagnostico.evaluar_e4(reg, reg.vista(), pref, plan, fam["datos"], libres, filas, None, delta)
+        m = {x["modelo_ref"]: x for x in e4["modelos"]}
+        self.assertEqual(m[PER]["vectores"][0]["por_jornada"]["6"]["estado"], "indeterminado")
+        self.assertNotEqual(m[PER]["estado"], "cumple")
 
     def test_A18_vias_en_conflicto(self):
         reg, fam = self.familia()
