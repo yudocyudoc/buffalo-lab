@@ -70,6 +70,11 @@
     "argv": [
      "scripts/validate.py"
     ]
+   },
+   "limitacion": {
+    "clasificacion": "error_infraestructura",
+    "motivo": "scripts/validate.py termina con KeyError: 'minimo' en validacion.contratos en vez de rechazar el ejemplo negativo con un diagnóstico; el script original contaba cualquier código distinto de 0. Pendiente de decisión (RENDIMIENTO_PR51.md §4).",
+    "documentada_en": "PR 5.1"
    }
   },
   {

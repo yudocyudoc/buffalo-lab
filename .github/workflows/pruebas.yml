@@ -1,0 +1,212 @@
+# PR 6 de T0/T1 · infraestructura de ejecución predeterminada de Buffalo-Lab.
+# Batería siempre en frío y repartida en trabajos (P3, Q7); mutaciones por fragmentos con el almacén de
+# instantáneas preparado en la misma ejecución (Q5); resultados, diagnósticos, tiempos y artefactos
+# experimentales como artefactos de Actions con el SHA exacto en el nombre, conservados 90 días (Q4).
+name: pruebas
+
+on:
+  push:
+    branches: [propuesta-t0-t1, "claude/**"]
+  workflow_dispatch:
+    inputs:
+      mutaciones:
+        description: "Manifiestos de mutaciones (p. ej. «pr5.json pr6.json»); vacío = sin mutaciones"
+        required: false
+        default: ""
+
+defaults:
+  run:
+    shell: bash  # con «shell: bash» explícito, GitHub usa -eo pipefail
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHONDONTWRITEBYTECODE: "1"
+  COLUMNS: "2000"
+  SHA: ${{ github.sha }}
+  RETENCION: 90
+
+jobs:
+  validador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/requirements-ci.txt}
+      - run: pip install -r .github/requirements-ci.txt
+      - name: Procedencia
+        run: python tests/ci/procedencia.py out/procedencia.json inicio
+      - name: Validador
+        run: python scripts/validate.py 2>&1 | tee out/validador.log
+      - name: Oráculo r3 (manifiesto y verificación, sobre una copia)
+        run: |
+          cp -r oraculo/spec008_t0_t1 /tmp/oraculo
+          cd /tmp/oraculo && sha256sum -c MANIFIESTO.sha256 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_manifiesto.log"
+          python -B verificar.py 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_verificar.log"
+          python -B pruebas.py 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_pruebas.log"
+      - name: Identificadores de la batería
+        run: python -m pytest -p no:cacheprovider --collect-only -q tests | grep "::" | sort > out/identificadores.txt
+      - if: always()
+        run: python tests/ci/procedencia.py out/procedencia.json fin
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "validador-${{ env.SHA }}", path: out/, retention-days: 90}
+
+  bateria:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nombre: diag-E4Original, objetivo: "tests/test_diagnostico.py::E4Original"}
+          - {nombre: diag-E4Alterado, objetivo: "tests/test_diagnostico.py::E4Alterado"}
+          - {nombre: diag-C1, objetivo: "tests/test_diagnostico.py::C1"}
+          - {nombre: diag-C2, objetivo: "tests/test_diagnostico.py::C2"}
+          - {nombre: diag-Cobertura, objetivo: "tests/test_diagnostico.py::Cobertura"}
+          - {nombre: diag-Compromiso, objetivo: "tests/test_diagnostico.py::Compromiso"}
+          - {nombre: adjudicacion, objetivo: "tests/test_adjudicacion.py"}
+          - {nombre: analisis-mundo, objetivo: "tests/test_analisis.py tests/test_mundo.py"}
+          - nombre: resto
+            objetivo: >-
+              tests --ignore=tests/test_diagnostico.py
+              --ignore=tests/test_adjudicacion.py --ignore=tests/test_analisis.py --ignore=tests/test_mundo.py
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/requirements-ci.txt}
+      - run: pip install -r .github/requirements-ci.txt
+      - run: python tests/ci/procedencia.py out/procedencia.json inicio
+      - name: Pruebas (en frío)
+        env:
+          BUFFALO_MEDICION: out/medicion.json
+          BUFFALO_ARTEFACTOS: out/artefactos
+        run: |
+          set -o pipefail
+          python -m pytest -p no:cacheprovider -q -rfEs --junitxml out/junit.xml ${{ matrix.objetivo }} 2>&1 | tee out/pytest.log
+      - if: always()
+        run: python tests/ci/procedencia.py out/procedencia.json fin
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "bateria-${{ matrix.nombre }}-${{ env.SHA }}", path: out/, retention-days: 90}
+
+  resumen:
+    needs: [validador, bateria]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/download-artifact@v4
+        with: {path: artefactos, pattern: "*-${{ env.SHA }}"}
+      - name: Resumen (unión de identificadores, sin skips ni fallos)
+        run: |
+          python tests/ci/resumen.py artefactos "$SHA" --salida "resumen-$SHA.json" --markdown resumen.md || estado=$?
+          cat resumen.md >> "$GITHUB_STEP_SUMMARY"
+          exit ${estado:-0}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "resumen-${{ env.SHA }}", path: "resumen-*.json", retention-days: 90}
+
+  mutaciones-preparacion:
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.mutaciones != '') ||
+      (github.event_name == 'push' && contains(github.event.head_commit.message, '[mutaciones'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      manifiestos: ${{ steps.m.outputs.manifiestos }}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/requirements-ci.txt}
+      - run: pip install -r .github/requirements-ci.txt
+      - id: m
+        name: Manifiestos
+        env:
+          ENTRADA: ${{ inputs.mutaciones }}
+          MENSAJE: ${{ github.event.head_commit.message }}
+        run: |
+          if [ -n "$ENTRADA" ]; then m="$ENTRADA"; else m=$(printf '%s' "$MENSAJE" | sed -n 's/.*\[mutaciones:\{0,1\} *\([^]]*\)\].*/\1/p' | head -1); fi
+          [ -n "$m" ] || m="pr5.json pr6.json"
+          echo "manifiestos=$m" >> "$GITHUB_OUTPUT"
+          echo "Manifiestos: $m"
+      - run: python tests/ci/procedencia.py out/procedencia.json inicio
+      - name: Línea base y almacén de instantáneas
+        run: |
+          rutas=$(for f in ${{ steps.m.outputs.manifiestos }}; do printf 'tests/mutaciones/%s ' "$f"; done)
+          python tests/mutaciones/ejecutar.py $rutas --modo reutilizacion --solo-linea-base \
+            --almacen /tmp/almacen --trabajo /tmp/mut --salida out/preparacion.json
+          tar -C /tmp -cf almacen.tar almacen
+      - if: always()
+        run: python tests/ci/procedencia.py out/procedencia.json fin
+      - uses: actions/upload-artifact@v4
+        with: {name: "almacen-${{ env.SHA }}", path: almacen.tar, retention-days: 3}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "mutaciones-preparacion-${{ env.SHA }}", path: out/, retention-days: 90}
+
+  mutaciones:
+    needs: mutaciones-preparacion
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        fragmento: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0, ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13", cache: pip, cache-dependency-path: .github/requirements-ci.txt}
+      - run: pip install -r .github/requirements-ci.txt
+      - uses: actions/download-artifact@v4
+        with: {name: "almacen-${{ env.SHA }}"}
+      - run: tar -C /tmp -xf almacen.tar
+      - env: {BUFFALO_FRAGMENTO: "${{ matrix.fragmento }}/8"}
+        run: python tests/ci/procedencia.py out/procedencia.json inicio
+      - name: Fragmento ${{ matrix.fragmento }}/8
+        run: |
+          rutas=$(for f in ${{ needs.mutaciones-preparacion.outputs.manifiestos }}; do printf 'tests/mutaciones/%s ' "$f"; done)
+          python tests/mutaciones/ejecutar.py $rutas --modo reutilizacion --sin-linea-base --almacen /tmp/almacen \
+            --trabajo /tmp/mut --fragmento ${{ matrix.fragmento }}/8 --trabajadores 3 --tiempo-max 900 \
+            --salida out/fragmento-${{ matrix.fragmento }}.json || true
+      - if: always()
+        run: python tests/ci/procedencia.py out/procedencia.json fin
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "mutaciones-fragmento-${{ matrix.fragmento }}-${{ env.SHA }}", path: out/, retention-days: 90}
+
+  mutaciones-agregado:
+    needs: [mutaciones-preparacion, mutaciones]
+    if: always() && needs.mutaciones-preparacion.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {ref: "${{ env.SHA }}"}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/download-artifact@v4
+        with: {path: artefactos, pattern: "mutaciones-*-${{ env.SHA }}"}
+      - name: Agregado (cada mutación una vez; detectadas, equivalentes o limitaciones documentadas)
+        run: |
+          python tests/mutaciones/agregar.py artefactos/mutaciones-preparacion-*/preparacion.json \
+            artefactos/mutaciones-fragmento-*/fragmento-*.json --salida "mutaciones-$SHA.json" --resumen mut.md || estado=$?
+          cat mut.md >> "$GITHUB_STEP_SUMMARY"
+          exit ${estado:-0}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: {name: "mutaciones-agregado-${{ env.SHA }}", path: "mutaciones-*.json", retention-days: 90}

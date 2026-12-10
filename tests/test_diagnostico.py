@@ -15,6 +15,7 @@ Uso: python -m unittest tests.test_diagnostico -v
 """
 import copy
 import json
+import os
 import shutil
 import time
 import unittest
@@ -93,6 +94,21 @@ def decl_testigo(aid, fuente_ref, modelo=EMP, alcance="finito_exhaustivo", obser
     return dict(copy.deepcopy(TESTIGO_BASE), modelo_ref=modelo, afirmacion_ref=aid,
                 observables=[{"fuente_ref": fuente_ref, "observable_id": o} for o in observables],
                 dominio={"alcance": alcance, "vectores": [{"modelo_ref": modelo, "valores": {"Capacidad maquina": c}}]})
+
+
+def guardar_artefacto_experimental(nombre, elemento, detalle):
+    """[PR 6] Con `BUFFALO_ARTEFACTOS`, conserva la adjudicación y su detalle (artefactos experimentales de la
+    ejecución, que Actions sube asociados al SHA). Sin la variable no hace nada."""
+    destino = os.environ.get("BUFFALO_ARTEFACTOS")
+    if destino:
+        ruta = Path(destino) / f"{nombre}.json"
+        n = 1
+        while ruta.exists():
+            n += 1
+            ruta = Path(destino) / f"{nombre}.{n}.json"
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(json.dumps({"adjudicacion": elemento, "detalle": detalle}, ensure_ascii=False, indent=1,
+                                   sort_keys=True), encoding="utf-8")
 
 
 def por_modelo(detalle):
@@ -270,6 +286,7 @@ class BaseDiag(Base):
         el = reg.elemento(r["elementos"][0]["ref"])
         self.assertEqual(el["autor"], MOTOR_ADJUDICACION)
         detalle = json.loads(Almacen(reg.directorio).leer(el["contenido"]["artefacto"]["sha256"]))
+        guardar_artefacto_experimental(f"{type(self).__name__}.{self._testMethodName}.{aid}", el, detalle)
         return el, detalle, r
 
     def comprobar(self, contenido, detalle, esperado: dict, indicadores: dict, e4: str):
