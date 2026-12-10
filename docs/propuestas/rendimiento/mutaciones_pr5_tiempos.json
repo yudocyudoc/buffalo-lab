@@ -1,0 +1,402 @@
+{
+ "pared_s": 2321.8,
+ "trabajadores": 3,
+ "mutaciones": [
+  {
+   "mutacion": "dominio vacío por verdad vacía",
+   "segundos": 13.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 11.85s",
+   "detectada": true
+  },
+  {
+   "mutacion": "vector repetido admitido",
+   "segundos": 13.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 12.02s",
+   "detectada": true
+  },
+  {
+   "mutacion": "vector de un modelo que no es rival",
+   "segundos": 12.1,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 10.95s",
+   "detectada": true
+  },
+  {
+   "mutacion": "observables de varias fuentes",
+   "segundos": 13.6,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 12.75s",
+   "detectada": true
+  },
+  {
+   "mutacion": "alcance por modelo ignorado",
+   "segundos": 77.1,
+   "pytest": "1 failed, 40 deselected, 1 warning in 76.18s (0:01:16)",
+   "detectada": true
+  },
+  {
+   "mutacion": "plan sin compromiso en derivado_de",
+   "segundos": 91.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 90.14s (0:01:30)",
+   "detectada": true
+  },
+  {
+   "mutacion": "plan con modelos ajenos a la familia",
+   "segundos": 91.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 90.19s (0:01:30)",
+   "detectada": true
+  },
+  {
+   "mutacion": "rol del modelo sin comprobar",
+   "segundos": 98.8,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 97.88s (0:01:37)",
+   "detectada": true
+  },
+  {
+   "mutacion": "modelo no pareado admitido",
+   "segundos": 81.5,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 3 subtests passed in 80.41s (0:01:20)",
+   "detectada": true
+  },
+  {
+   "mutacion": "dominio del plan en otro orden",
+   "segundos": 115.3,
+   "pytest": "1 failed, 2 passed, 40 deselected, 1 warning, 14 subtests passed in 114.37s (0:01:54)",
+   "detectada": true
+  },
+  {
+   "mutacion": "vector fuera de su supuesto",
+   "segundos": 97.6,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 96.73s (0:01:36)",
+   "detectada": true
+  },
+  {
+   "mutacion": "intervención distinta de la del experimento",
+   "segundos": 100.7,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 99.65s (0:01:39)",
+   "detectada": true
+  },
+  {
+   "mutacion": "intervención sin brazo intervenido en la máscara",
+   "segundos": 10.7,
+   "pytest": "1 failed, 41 deselected, 1 warning in 9.75s",
+   "detectada": true
+  },
+  {
+   "mutacion": "perfil de otro brazo",
+   "segundos": 102.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 101.82s (0:01:41)",
+   "detectada": true
+  },
+  {
+   "mutacion": "jornada repetida en los perfiles",
+   "segundos": 103.0,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 102.01s (0:01:42)",
+   "detectada": true
+  },
+  {
+   "mutacion": "escenarios que no son el producto exacto",
+   "segundos": 101.0,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 100.14s (0:01:40)",
+   "detectada": true
+  },
+  {
+   "mutacion": "conteo declarado sin comprobar",
+   "segundos": 102.3,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 101.09s (0:01:41)",
+   "detectada": true
+  },
+  {
+   "mutacion": "plan de diagnóstico que produce contrastes",
+   "segundos": 80.3,
+   "pytest": "1 failed, 41 deselected, 1 warning in 79.17s (0:01:19)",
+   "detectada": true
+  },
+  {
+   "mutacion": "segundo plan vigente por afirmación",
+   "segundos": 101.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 14 subtests passed in 100.15s (0:01:40)",
+   "detectada": true
+  },
+  {
+   "mutacion": "envolvente que cita un plan de diagnóstico",
+   "segundos": 83.0,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 3 subtests passed in 81.99s (0:01:21)",
+   "detectada": true
+  },
+  {
+   "mutacion": "serie de una fuente con brazos sin filtrar por brazo",
+   "segundos": 34.3,
+   "pytest": "4 failed, 41 deselected, 1 warning in 33.22s",
+   "detectada": true
+  },
+  {
+   "mutacion": "serie de fuente con brazos sin brazo declarado",
+   "segundos": 88.6,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 3 subtests passed in 87.24s (0:01:27)",
+   "detectada": true
+  },
+  {
+   "mutacion": "serie_de_fuente que mezcla brazos",
+   "segundos": 190.4,
+   "pytest": "1 failed, 41 deselected, 1 warning in 189.19s (0:03:09)",
+   "detectada": true
+  },
+  {
+   "mutacion": "brazos con entradas independientes no detectados",
+   "segundos": 9.7,
+   "pytest": "1 failed, 41 deselected, 1 warning in 8.84s",
+   "detectada": true
+  },
+  {
+   "mutacion": "limitación del ejecutor tratada como evaluable",
+   "segundos": 10.9,
+   "pytest": "1 failed, 41 deselected, 1 warning in 9.88s",
+   "detectada": true
+  },
+  {
+   "mutacion": "estado inicial distinto de 0 no detectado",
+   "segundos": 3.1,
+   "pytest": "1 failed, 41 deselected, 1 warning in 2.26s",
+   "detectada": true
+  },
+  {
+   "mutacion": "reloj distinto del ejecutor no detectado",
+   "segundos": 3.6,
+   "pytest": "1 failed, 41 deselected, 1 warning in 2.57s",
+   "detectada": true
+  },
+  {
+   "mutacion": "estado en t en lugar de t + 1",
+   "segundos": 88.3,
+   "pytest": "3 failed, 41 deselected, 1 warning, 1 subtests passed in 87.12s (0:01:27)",
+   "detectada": true
+  },
+  {
+   "mutacion": "tolerancia con >=",
+   "segundos": 31.5,
+   "pytest": "1 failed, 41 deselected, 1 warning in 30.30s",
+   "detectada": true
+  },
+  {
+   "mutacion": "tolerancia ignorada",
+   "segundos": 30.8,
+   "pytest": "1 failed, 41 deselected, 1 warning in 30.03s",
+   "detectada": true
+  },
+  {
+   "mutacion": "parámetros efectivos sin comprobar (Q3)",
+   "segundos": 84.3,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 3 subtests passed in 83.17s (0:01:23)",
+   "detectada": true
+  },
+  {
+   "mutacion": "testigo con subconjunto de observables compatible",
+   "segundos": 92.3,
+   "pytest": "1 failed, 41 deselected, 1 warning in 90.98s (0:01:30)",
+   "detectada": true
+  },
+  {
+   "mutacion": "pendiente antes que fallida",
+   "segundos": 183.5,
+   "pytest": "1 failed, 41 deselected, 1 warning in 182.31s (0:03:02)",
+   "detectada": true
+  },
+  {
+   "mutacion": "filas sin evaluar tomadas por incompatibilidad",
+   "segundos": 306.4,
+   "pytest": "1 failed, 3 passed, 38 deselected, 1 warning in 305.53s (0:05:05)",
+   "detectada": true
+  },
+  {
+   "mutacion": "no_cumple con realizaciones pendientes",
+   "segundos": 273.0,
+   "pytest": "1 failed, 2 passed, 38 deselected, 1 warning in 271.84s (0:04:31)",
+   "detectada": true
+  },
+  {
+   "mutacion": "no_cumple con pendientes (sin exigir ejecución)",
+   "segundos": 174.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 1 subtests passed in 173.91s (0:02:53)",
+   "detectada": true
+  },
+  {
+   "mutacion": "no_cumple con fallidas",
+   "segundos": 183.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 1 subtests passed in 182.44s (0:03:02)",
+   "detectada": true
+  },
+  {
+   "mutacion": "observable no recibido sin no_evaluado",
+   "segundos": 52.1,
+   "pytest": "2 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 51.34s",
+   "detectada": true
+  },
+  {
+   "mutacion": "exclusión exhaustiva en un dominio de muestra",
+   "segundos": 85.7,
+   "pytest": "1 failed, 39 deselected, 1 warning in 84.41s (0:01:24)",
+   "detectada": true
+  },
+  {
+   "mutacion": "enumeración completa con pendientes",
+   "segundos": 97.8,
+   "pytest": "1 failed, 2 passed, 39 deselected, 1 warning in 96.92s (0:01:36)",
+   "detectada": true
+  },
+  {
+   "mutacion": "libres por jornada tratados como compartidos",
+   "segundos": 176.3,
+   "pytest": "1 failed, 40 deselected, 1 warning in 175.51s (0:02:55)",
+   "detectada": true
+  },
+  {
+   "mutacion": "libres por jornada sin exigir todas las jornadas",
+   "segundos": 181.0,
+   "pytest": "1 failed, 41 deselected, 1 warning in 180.02s (0:03:00)",
+   "detectada": true
+  },
+  {
+   "mutacion": "dominio vacío con un dominio de muestra",
+   "segundos": 268.2,
+   "pytest": "1 failed, 1 passed, 40 deselected, 1 warning in 267.24s (0:04:27)",
+   "detectada": true
+  },
+  {
+   "mutacion": "sin supervivientes en una búsqueda completa",
+   "segundos": 36.7,
+   "pytest": "1 failed, 40 deselected, 1 warning in 35.69s",
+   "detectada": true
+  },
+  {
+   "mutacion": "sin supervivientes con realización compatible",
+   "segundos": 193.8,
+   "pytest": "1 failed, 41 deselected, 1 warning in 192.66s (0:03:12)",
+   "detectada": true
+  },
+  {
+   "mutacion": "rival_compatible que cuenta testigos",
+   "segundos": 89.0,
+   "pytest": "1 failed, 41 deselected, 1 warning, 3 subtests passed in 87.82s (0:01:27)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E4 no_evaluado con algún modelo evaluado",
+   "segundos": 82.6,
+   "pytest": "1 failed, 1 passed, 40 deselected, 1 warning, 6 subtests passed in 81.25s (0:01:21)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E5 sin testigos tratado como identificada",
+   "segundos": 213.4,
+   "pytest": "1 failed, 41 deselected, 1 warning, 2 subtests passed in 212.03s (0:03:32)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E5 sin rival compatible evaluado",
+   "segundos": 95.3,
+   "pytest": "1 failed, 39 deselected, 1 warning, 3 subtests passed in 93.79s (0:01:33)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E5 testigo compatible no detectado",
+   "segundos": 114.5,
+   "pytest": "1 failed, 40 deselected, 1 warning, 3 subtests passed in 113.19s (0:01:53)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E5 exclusión no exhaustiva tomada por identificación",
+   "segundos": 108.4,
+   "pytest": "1 failed, 40 deselected, 1 warning in 107.44s (0:01:47)",
+   "detectada": true
+  },
+  {
+   "mutacion": "corridas fallidas sin SPEC008-OPERACION",
+   "segundos": 103.2,
+   "pytest": "1 failed, 41 deselected, 1 warning in 101.88s (0:01:41)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E4 sin diagnostico=true",
+   "segundos": 97.5,
+   "pytest": "1 failed, 41 deselected, 1 warning, 3 subtests passed in 96.23s (0:01:36)",
+   "detectada": true
+  },
+  {
+   "mutacion": "E4 prospectivo",
+   "segundos": 99.7,
+   "pytest": "1 failed, 41 deselected, 1 warning, 3 subtests passed in 98.46s (0:01:38)",
+   "detectada": true
+  },
+  {
+   "mutacion": "indicadores fuera del nivel superior (C2)",
+   "segundos": 99.0,
+   "pytest": "1 failed, 41 deselected, 1 warning in 97.75s (0:01:37)",
+   "detectada": true
+  },
+  {
+   "mutacion": "plan y corridas fuera de derivado_de",
+   "segundos": 102.6,
+   "pytest": "1 failed, 41 deselected, 1 warning, 3 subtests passed in 101.42s (0:01:41)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante de indicadores sin comprobar",
+   "segundos": 118.8,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 117.42s (0:01:57)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante no_cumple sin certificados",
+   "segundos": 116.0,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 114.96s (0:01:54)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante del estado agregado",
+   "segundos": 115.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 114.87s (0:01:54)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante del plan en base_refs",
+   "segundos": 110.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 109.60s (0:01:49)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante de pendientes y fallidas",
+   "segundos": 109.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 108.85s (0:01:48)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante de exclusión exhaustiva",
+   "segundos": 112.2,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 111.04s (0:01:51)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante de cumple sin vector completo",
+   "segundos": 122.9,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 121.71s (0:02:01)",
+   "detectada": true
+  },
+  {
+   "mutacion": "invariante del plan único",
+   "segundos": 123.6,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 12 subtests passed in 122.60s (0:02:02)",
+   "detectada": true
+  },
+  {
+   "mutacion": "cobertura de trayectoria fuera de la máscara oculta",
+   "segundos": 216.9,
+   "pytest": "1 failed, 41 deselected, 1 warning in 215.36s (0:03:35)",
+   "detectada": true
+  },
+  {
+   "mutacion": "experimento no exigido con brazo intervenido",
+   "segundos": 16.4,
+   "pytest": "1 failed, 1 passed, 41 deselected, 1 warning, 4 subtests passed in 15.43s",
+   "detectada": true
+  }
+ ]
+}
