@@ -50,7 +50,7 @@ ORDEN_USO = ("ninguno", "diagnostico_matematico", "empirico_sin_huella_externa",
 
 NOTA_PROSPECTIVA = ("El orden de revisiones del registro no acredita desconocimiento previo de los datos ni una "
                     "fecha externa (R15a).")
-NOTA_E3 = ("E3 informa preferencia predictiva entre predicciones selladas: no afirma que exista una realización "
+NOTA_E3 = ("E3 informa preferencia predictiva entre las predicciones citadas: no afirma que exista una realización "
            "compatible en el contexto observado (E4) ni identifica un mecanismo, y la pertenencia al intervalo no "
            "es adecuación estructural (R07, R14).")
 NOTA_E1 = ("La huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo "
@@ -263,7 +263,7 @@ def validar_compromiso(vista, almacen: Almacen, decision: dict) -> list:
             vista.por_clave.get(c["justificacion"]["ref"]) or mal(
                 f"{lugar}/condiciones_informativas/{j}/justificacion/ref", f"referencia inexistente: {c['justificacion']['ref']}")
         if a["tipo"] == "prediccion_escalar":
-            errores += _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles)
+            errores += _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes)
 
     for i, t in enumerate(datos["familia"].get("testigos", [])):
         lugar = f"familia/testigos/{i}"
@@ -282,7 +282,7 @@ def validar_compromiso(vista, almacen: Almacen, decision: dict) -> list:
     return errores
 
 
-def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles) -> list:
+def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes) -> list:
     errores = []
 
     def mal(sub, mensaje):
@@ -302,6 +302,31 @@ def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles) -> list:
         if len(jornadas) != 1 or claves != completa:
             mal(f"/observables/{j}/mascara", "la máscara de cada observable de una predicción escalar cubre la misma "
                                              "jornada completa en ambos brazos (el delta es un agregado de la jornada)")
+    experimento = vista.por_clave.get(a["experimento_ref"])
+    if experimento is None or experimento["tipo"] != "experimento":
+        mal("/experimento_ref", f"referencia inexistente o no es un experimento: {a['experimento_ref']}")
+    paso = ctx["reloj"]["paso"]
+    desdes = {m["desde"] for o in a["observables"] for m in o["mascara"]}
+    hastas = {m["hasta"] for o in a["observables"] for m in o["mascara"]}
+    periodo_obs = (min(desdes) * paso["valor"], max(hastas) * paso["valor"])
+    unidades = set()
+    for j, o in enumerate(a["observables"]):
+        fuente = vista.por_clave.get(o["fuente_ref"])
+        decl = {x["id"]: x for x in (fuente or {}).get("contenido", {}).get("observables", [])}
+        unidad = decl.get(o["observable_id"], {}).get("unidad")
+        if fuente is not None and o["observable_id"] in decl and not unidad:
+            mal(f"/observables/{j}", f"{o['fuente_ref']} no declara la unidad de {o['observable_id']}: "
+                                     "no se puede comprobar que la predicción mide lo mismo")
+        if unidad:
+            unidades.add(unidad)
+    if len(unidades) > 1:
+        mal("/observables", f"los observables comprometidos tienen unidades distintas: {', '.join(sorted(unidades))}")
+    if "sellado" in a:
+        sol = vista.por_clave.get(a["sellado"]["solicitud_ref"])
+        if sol is None or sol["tipo"] != "fuente" or "artefacto" not in sol["contenido"]:
+            mal("/sellado/solicitud_ref", f"no es una fuente con artefacto: {a['sellado']['solicitud_ref']}")
+        if a["sellado"]["acuse_ref"] not in fuentes:
+            mal("/sellado/acuse_ref", f"el acuse {a['sellado']['acuse_ref']} no está entre las fuentes del compromiso")
     presentes = {o["observable_id"] for o in a["observables"]}
     for fisico in NECESITA[a["metrica"]]:
         if ctx["columnas"][fisico] not in presentes:
@@ -312,6 +337,8 @@ def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles) -> list:
         if pred is None or pred["tipo"] != "prediccion":
             mal(lp, f"referencia inexistente o no es una predicción: {ref}")
             continue
+        if pred["contenido"]["experimento_ref"] != a["experimento_ref"]:
+            mal(lp, f"{ref} es del experimento {pred['contenido']['experimento_ref']}, no de {a['experimento_ref']}")
         hip = pred["contenido"]["hipotesis_ref"]
         if hip not in rivales:
             mal(lp, f"{ref} es de {hip}, que no es una rival del compromiso")
@@ -323,6 +350,17 @@ def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles) -> list:
         inc = cifra["atributos"]["incertidumbre"]
         if inc.get("forma") != "intervalo":
             mal(lp, f"{clave_de(cifra)} no es una envolvente (incertidumbre de intervalo)")
+        # [H1] La cifra predicha y el agregado observado deben referirse a la misma magnitud: misma unidad
+        # que los observables comprometidos y mismo periodo que la máscara en la escala del reloj.
+        if unidades and cifra["contenido"]["unidad"] not in unidades:
+            mal(lp, f"{clave_de(cifra)} está en {cifra['contenido']['unidad']!r} y los observables comprometidos en "
+                    f"{', '.join(sorted(unidades))}")
+        periodo = cifra["contenido"]["periodo"]
+        esperado = {"inicio": periodo_obs[0], "fin": periodo_obs[1], "unidad_tiempo": paso["unidad"]}
+        if {k: periodo.get(k) for k in esperado} != esperado:
+            mal(lp, f"{clave_de(cifra)} cubre el periodo {periodo.get('inicio')}–{periodo.get('fin')} "
+                    f"{periodo.get('unidad_tiempo')} y la observación {periodo_obs[0]}–{periodo_obs[1]} {paso['unidad']}: "
+                    "no son la misma magnitud")
         mod_ref = cifra["contenido"]["variable"]["modelo_ref"]
         if mod_ref not in rivales[hip]:
             mal(lp, f"{clave_de(cifra)} es de {mod_ref}, que no es un modelo de la rival {hip}")
@@ -349,7 +387,53 @@ def contrato_spec008(registro, lote: list, actor: dict) -> list:
         elif el["tipo"] == "adjudicacion":
             dec = vista.por_clave.get(el["contenido"]["compromiso_ref"])
             if dec is not None and es_compromiso(dec):
-                errores += validar_compromiso(vista, almacen, dec)
+                problemas = validar_compromiso(vista, almacen, dec)
+                errores += problemas or invariantes_adjudicacion(almacen, el, dec)
+    return errores
+
+
+def invariantes_adjudicacion(almacen: Almacen, el: dict, dec: dict) -> list:
+    """[H3] Invariantes estructurales y de alcance de una adjudicación propuesta al registro, sin recalcularla:
+    la afirmación existe y es de un tipo que T1 adjudica; las evaluaciones exigidas no quedan fuera de alcance;
+    E4–E7 no llevan resultados (solo `fuera_de_alcance`, o `no_evaluado` tras un fallo de integridad interna);
+    el uso autorizado es único y no es empírico con fuentes no empíricas; y un fallo de integridad interna
+    (uso `ninguno`) no conserva ningún resultado (K20)."""
+    clave, c = clave_de(el), el["contenido"]
+    datos, _ = leer_compromiso(almacen, dec)
+
+    def mal(codigo, mensaje):
+        return diag(codigo, clave, mensaje)
+
+    afirmacion = next((a for a in datos["afirmaciones"] if a["id"] == c["afirmacion_id"]), None)
+    if afirmacion is None:
+        return [mal("SPEC008-COMPROMISO", f"la afirmación {c['afirmacion_id']} no está en {c['compromiso_ref']}")]
+    if afirmacion["tipo"] not in IMPLEMENTADAS:
+        return [mal("SPEC008-OPERACION", f"T1 aún no adjudica afirmaciones de {afirmacion['tipo']} (E4–E6 pendientes)")]
+    errores = []
+    evals = c["evaluaciones"]
+    usos = {e["uso_autorizado"] for e in evals.values()}
+    if len(usos) != 1:
+        errores.append(mal("SPEC008-ALCANCE", f"uso autorizado distinto entre evaluaciones: {', '.join(sorted(usos))}"))
+    declaradas = {f["fuente_ref"] for f in datos["fuentes"]}
+    for o in c["origenes"]:
+        if o["fuente_ref"] not in declaradas:
+            errores.append(mal("SPEC008-ALCANCE", f"{o['fuente_ref']} no es una fuente del compromiso"))
+    if usos & {"empirico_autenticado", "empirico_sin_huella_externa"} and any(o["origen"] != "empirico" for o in c["origenes"]):
+        errores.append(mal("SPEC008-ALCANCE", "uso empírico con una fuente de origen no empírico (R04a)"))
+    if "ninguno" in usos:
+        if evals["E1"]["estado"] not in (NO_CUMPLE, NO_EVALUADO):
+            errores.append(mal("SPEC008-ALCANCE", "uso «ninguno» exige E1 no_cumple o no_evaluado"))
+        for e in EVALUACIONES[1:]:
+            if evals[e]["estado"] != NO_EVALUADO or set(evals[e]) - {"estado", "uso_autorizado", "nota", "base_refs"}:
+                errores.append(mal("SPEC008-ALCANCE", f"{e}: tras un fallo de integridad interna no se conserva ningún "
+                                                      "resultado (K20)"))
+        return errores
+    for e in EXIGIDAS[afirmacion["tipo"]]:
+        if evals[e]["estado"] == FUERA_DE_ALCANCE:
+            errores.append(mal("SPEC008-ALCANCE", f"{e} es exigida por una {afirmacion['tipo']} y no puede quedar fuera de alcance"))
+    for e in EVALUACIONES:
+        if e not in EXIGIDAS[afirmacion["tipo"]] and evals[e]["estado"] != FUERA_DE_ALCANCE:
+            errores.append(mal("SPEC008-ALCANCE", f"{e} tiene estado {evals[e]['estado']} sin afirmación que la exija en T1 (R02)"))
     return errores
 
 
@@ -528,40 +612,48 @@ def agregados(filas: dict, horizonte: int) -> dict:
 
 def evaluar_e2(filas: dict, perfiles: dict, iniciales: dict, horizonte: int, entradas_identicas: bool,
                recibo: dict | None = None, jornada_recibo: int | None = None) -> dict:
-    """Coherencia física, función pura independiente de `mundo` (Q7). Devuelve certificados
+    """Coherencia física de una fuente, función pura independiente de `mundo` (Q7). Devuelve certificados
     (regla, brazo, jornada, minuto) en vez de lanzar excepciones. No comprueba capacidad ni ninguna ley
-    de un modelo (R06, L6). Un grupo sin perfil declarado no se evalúa: falta contexto, no hay violación."""
-    certificados, evaluadas = [], set()
+    de un modelo (R06, L6).
+
+    Cada regla se comprueba en cuanto se tienen sus prerrequisitos (H2): un valor negativo recibido es una
+    violación aunque falten otros valores de la fila; el balance y la disponibilidad necesitan el estado
+    anterior, que en el minuto 0 solo da el estado inicial declarado; la entrada declarada necesita el
+    perfil del contexto. Un grupo (brazo, jornada) sin perfil declarado no tiene contexto: no se le exige
+    nada que dependa de él, pero sí lo que no depende (negatividad, y balance y disponibilidad desde el
+    segundo minuto con estado conocido), y una violación demostrada allí da `no_cumple` (D4). La cobertura
+    se mide sobre los grupos que declara el contexto común: las filas de grupos no declarados quedan fuera
+    del alcance de E2 y no lo vuelven `parcial` (K04, R13)."""
+    certificados, examinadas = [], set()
     completa = True
 
     def cert(regla, rol, jornada, minuto=None, **extra):
         certificados.append(dict(regla=regla, brazo=rol, jornada=jornada, minuto=minuto, **extra))
 
     sin_contexto = sorted({(rol, j) for rol, j, _ in filas} - set(perfiles))
-    if sin_contexto:
-        completa = False
-    for g in sorted(perfiles):
+    for g in sorted(set(perfiles) | set(sin_contexto)):
         rol, jornada = g
-        q = iniciales.get(g, 0)
+        con_contexto = g in perfiles
+        q = iniciales.get(g, 0) if con_contexto else None
         for t in range(horizonte):
             r = filas.get((rol, jornada, t))
             if r is None:
-                completa, q = False, None
+                completa = completa and not con_contexto
+                q = None
                 continue
             a, d, z = r["entradas"], r["entregados"], r["pendientes"]
-            if a is not None and a != perfiles[g][t]:
+            examinadas.add((rol, jornada, t))
+            for fisico, v in (("entradas", a), ("entregados", d), ("pendientes", z)):
+                if v is not None and v < 0:
+                    cert("negatividad", rol, jornada, t, observable=fisico)
+            if con_contexto and a is not None and a != perfiles[g][t]:
                 cert("entrada_distinta_del_contexto", rol, jornada, t, recibido=a, declarado=perfiles[g][t])
-            if None in (a, d, z):
-                completa, q = False, None
-                continue
-            evaluadas.add((rol, jornada, t))
-            if min(a, d, z) < 0:
-                cert("negatividad", rol, jornada, t)
-            if q is not None:
-                if d > q + a:
-                    cert("entregas_mayores_que_lo_disponible", rol, jornada, t)
-                if z != q + a - d:
-                    cert("estado_inicial" if t == 0 else "conservacion", rol, jornada, t)
+            if q is not None and a is not None and d is not None and d > q + a:
+                cert("entregas_mayores_que_lo_disponible", rol, jornada, t)
+            if q is not None and None not in (a, d, z) and z != q + a - d:
+                cert("estado_inicial" if t == 0 else "conservacion", rol, jornada, t)
+            if None in (a, d, z) and con_contexto:
+                completa = False
             q = z
     if entradas_identicas:
         for jornada in sorted({j for _, j, _ in filas}):
@@ -580,9 +672,9 @@ def evaluar_e2(filas: dict, perfiles: dict, iniciales: dict, horizonte: int, ent
                 if ag in recibo.get(rol, {}) and recibo[rol][ag] != obtenido[ag]:
                     cert("recibo_distinto_del_csv", rol, jornada_recibo, None, agregado=ag,
                          recibo=recibo[rol][ag], csv=obtenido[ag])
-    estado = resolver_estado(evaluado=bool(evaluadas or certificados), fallo=bool(certificados), completa=completa)
+    estado = resolver_estado(evaluado=bool(examinadas or certificados), fallo=bool(certificados), completa=completa)
     return {"estado": estado, "certificados": certificados, "cobertura_completa": completa,
-            "filas_evaluadas": len(evaluadas), "grupos_sin_contexto": [list(g) for g in sin_contexto]}
+            "filas_examinadas": len(examinadas), "grupos_sin_contexto": [list(g) for g in sin_contexto]}
 
 
 # --------------------------------------------------------------------------
@@ -637,7 +729,46 @@ def comparar_prediccion(valor, intervalo, valores_alcanzados) -> dict:
     return salida
 
 
-def evaluar_e3(vista, afirmacion: dict, ags: dict, revision_fuente: int) -> dict:
+SELLADA, SIN_SELLADO, DIAGNOSTICA = ("sellada_conforme_spec005_r11", "anterior_sin_sellado_acreditado",
+                                    "comparacion_diagnostica")
+
+
+def estado_sellado(vista, almacen, afirmacion: dict, pref: str, cifra: dict, revision_fuente: int):
+    """[H1] Distingue la predicción sellada conforme a SPEC-005 R11 y R12 (predicción anterior a la solicitud,
+    solicitud anterior a la fuente, acuse del custodio que devuelve el hash de la solicitud y la solicitud
+    con el mismo intervalo), la anterior a la fuente sin sellado acreditado y la comparación diagnóstica
+    (predicción posterior a la fuente). El booleano `sellada` del registro no basta por sí solo.
+    Devuelve (clase, motivo)."""
+    rev_pred = vista.revision_de[pref]
+    if momento(rev_pred, revision_fuente) == "retrospectivo":
+        return DIAGNOSTICA, "la predicción se registró después de la fuente"
+    sel = afirmacion.get("sellado")
+    if sel is None:
+        return SIN_SELLADO, "el compromiso no declara la acreditación del sellado (SPEC-005 R11)"
+    try:
+        sol_el = vista.por_clave[sel["solicitud_ref"]]
+        solicitud = almacen.leer(sol_el["contenido"]["artefacto"]["sha256"])
+        acuse = json.loads(almacen.leer(vista.por_clave[sel["acuse_ref"]]["contenido"]["artefacto"]["sha256"]))
+        datos = json.loads(solicitud)
+    except Exception as exc:  # noqa: BLE001
+        return SIN_SELLADO, f"solicitud o acuse ilegible: {exc}"
+    rev_sol = vista.revision_de[sel["solicitud_ref"]]
+    pred = vista.por_clave[pref]
+    inc = cifra["atributos"]["incertidumbre"]
+    if not rev_pred < rev_sol:
+        return SIN_SELLADO, "la predicción no es anterior a la solicitud"
+    if not rev_sol < revision_fuente:
+        return SIN_SELLADO, "la solicitud no es anterior a la fuente contrastada"
+    if not isinstance(acuse, dict) or acuse.get(sel["clave_hash"]) != _sha(solicitud):
+        return SIN_SELLADO, "el acuse del custodio no devuelve el hash de la solicitud"
+    listadas = datos.get("predicciones", []) if isinstance(datos, dict) else []
+    if not any(isinstance(x, dict) and x.get("hipotesis_id") == pred["contenido"]["hipotesis_ref"]
+               and x.get("min") == inc["minimo"] and x.get("max") == inc["maximo"] for x in listadas):
+        return SIN_SELLADO, "la solicitud no contiene esta predicción con el mismo intervalo"
+    return SELLADA, f"predicción anterior a la solicitud {sel['solicitud_ref']}, cuyo hash devuelve {sel['acuse_ref']}"
+
+
+def evaluar_e3(vista, almacen, afirmacion: dict, ags: dict, revision_fuente: int) -> dict:
     jornada = next(iter({m["jornada"] for o in afirmacion["observables"] for m in o["mascara"]}))
     metrica = afirmacion["metrica"]
     ref, inter = ags.get(("referencia", jornada)), ags.get(("intervencion", jornada))
@@ -653,6 +784,8 @@ def evaluar_e3(vista, afirmacion: dict, ags: dict, revision_fuente: int) -> dict
                 "momento_prediccion": momento(vista.revision_de[pref], revision_fuente)}
         if alcanzados is not None:
             fila["valores_alcanzados"] = alcanzados
+        fila["sellado"], fila["sellado_motivo"] = estado_sellado(vista, almacen, afirmacion, pref, cifra, revision_fuente)
+        fila["sellada_en_registro"] = bool(pred["contenido"].get("sellada"))
         fila.update(comparar_prediccion(valor, fila["intervalo"], alcanzados))
         por_prediccion.append(fila)
     if valor is None:
@@ -680,7 +813,7 @@ def _nota_e3(e3: dict) -> str:
                 txt += "; coincidencia con la envolvente sin valor alcanzado (R14)"
         else:
             txt += "fuera de la envolvente: excluye solo dentro del dominio del plan que la produjo"
-        txt += f"; momento {p['momento_prediccion']}."
+        txt += f"; momento {p['momento_prediccion']}; {p['sellado'].replace('_', ' ')} ({p['sellado_motivo']})."
         if p["momento_prediccion"] == "retrospectivo":
             txt += " No es un acierto prospectivo: la predicción se registró después de la fuente."
         partes.append(txt)
@@ -812,12 +945,17 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str) -> tuple[dict, d
                  + " y entradas iguales al contexto común. E2 no comprueba capacidad ni ninguna ley de un modelo (R06, L6).")
     else:
         nota2 = ("Sin filas evaluables." if e2["estado"] == NO_EVALUADO
-                 else "Cobertura incompleta sin fallo demostrado: faltan filas, valores o contexto declarado.")
+                 else "Cobertura incompleta sin fallo demostrado: faltan filas o valores de los grupos declarados.")
+    nota2 += (" Alcance de E2: la fuente completa (R06, por fuente y brazo), no la máscara de la afirmación; la "
+              "cobertura se mide sobre los grupos que declara el contexto común.")
+    if e2["grupos_sin_contexto"]:
+        nota2 += (" Grupos sin contexto declarado, examinados solo en las reglas que no dependen de él: "
+                  + ", ".join(f"{b} jornada {j}" for b, j in e2["grupos_sin_contexto"]) + ".")
     evals["E2"] = _evaluacion(e2["estado"], uso, nota2, base_refs=adjudicadas, momentos=dict(momentos_base))
     detalle["E2"] = e2
 
     # E3 [R07, R14, R15a].
-    e3 = evaluar_e3(vista, afirmacion, ags, revision_fuente)
+    e3 = evaluar_e3(vista, almacen, afirmacion, ags, revision_fuente)
     con_momento = [p["momento_prediccion"] for p in e3["por_prediccion"]]
     m_pred = "prospectivo" if all(m == "prospectivo" for m in con_momento) else "retrospectivo"
     resumen = {}
@@ -828,6 +966,12 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str) -> tuple[dict, d
         elif all("en_valores_alcanzados" in p for p in e3["por_prediccion"]):
             resumen["en_valores_alcanzados"] = False
     nota3 = _nota_e3(e3)
+    if e3["valor"] is not None:
+        # [D2, D5] Naturaleza del resumen y del agregado.
+        nota3 += (" El estado y los campos de resumen son auxiliares y existenciales: «cumple» y `en_envolvente` dicen "
+                  "que alguna predicción citada contiene el valor; cada resultado individual está en el artefacto de "
+                  "detalle. El agregado es el de la jornada completa, restricción de los agregados de jornada de T1 y "
+                  "no de las predicciones escalares en general.")
     if m_pred == "prospectivo":
         nota3 += " " + NOTA_PROSPECTIVA
     nota3 += " " + nota_mom
@@ -877,5 +1021,5 @@ def adjudicar(registro, compromiso_ref: str, afirmacion_id: str) -> dict:
 
 __all__ = ["ESQUEMA_COMPROMISO", "ErrorDeAdjudicacion", "VERSION_CODIGO", "adjudicar", "agregados", "calcular",
            "cobertura", "comparar_prediccion", "contrato_spec008", "evaluar_e1", "evaluar_e2", "evaluar_e3",
-           "instalar", "leer_compromiso", "leer_filas", "momento", "origen_de", "rangos", "resolver_estado",
+           "estado_sellado", "instalar", "invariantes_adjudicacion", "leer_compromiso", "leer_filas", "momento", "origen_de", "rangos", "resolver_estado",
            "uso_autorizado", "uso_global", "validar_compromiso"]

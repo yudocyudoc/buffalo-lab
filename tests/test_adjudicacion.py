@@ -50,7 +50,9 @@ JSON_HIST = "fuente-e4-resultado@1"
 PRED = ["pred-hip-maq@2", "pred-hip-per@2"]
 RIVALES = [{"hipotesis_ref": "hip-maq@2", "modelo_refs": ["mod-maq@6"]},
            {"hipotesis_ref": "hip-per@2", "modelo_refs": ["mod-per@6"]}]
-OBSERVABLES_E4 = [{"id": o, "nombre": o} for o in ("brazo", "jornada", "minuto", "pedidos_aceptados", "entregados", "pendientes_fin")]
+OBSERVABLES_E4 = ([{"id": o, "nombre": o} for o in ("brazo", "jornada", "minuto")]
+                  + [{"id": o, "nombre": o, "unidad": "pedidos"} for o in ("pedidos_aceptados", "entregados", "pendientes_fin")])
+SOLICITUD = "fuente-solicitud-1@1"
 COLUMNAS = {"brazo": "brazo", "jornada": "jornada", "minuto": "minuto", "entradas": "pedidos_aceptados",
             "entregados": "entregados", "pendientes": "pendientes_fin"}
 CLAVES_RECIBO = {"referencia": "referencia", "intervencion": "intervencion_resultados"}
@@ -171,9 +173,10 @@ class Base(unittest.TestCase):
 
     def compromiso(self, csv_ref, contenido_csv, recibo_ref=None, huella_csv=None, huella_json=None,
                    preds=None, rivales=None, metrica="entregados_total", jornada=6, brazos=None,
-                   identicas=True, perfiles=None, testigos=None, afirmaciones=None, extra_fuentes=()):
+                   identicas=True, perfiles=None, testigos=None, afirmaciones=None, extra_fuentes=(),
+                   experimento="exp-01@3", sellado=None, horizonte=60):
         brazos = brazos or {"referencia": "referencia", "intervencion": "intervencion"}
-        mascara = [{"brazo": b, "jornada": jornada, "desde": 0, "hasta": 59} for b in ("referencia", "intervencion")]
+        mascara = [{"brazo": b, "jornada": jornada, "desde": 0, "hasta": horizonte - 1} for b in ("referencia", "intervencion")]
         fuente = {"fuente_ref": csv_ref}
         if huella_csv:
             fuente["huella_externa"] = {"sha256": huella_csv, "declarada_por": "custodio del experimento",
@@ -198,20 +201,22 @@ class Base(unittest.TestCase):
                 "brazos": brazos, "columnas": dict(COLUMNAS),
                 "entradas": {"perfiles": perfiles if perfiles is not None else perfiles_de(contenido_csv, brazos)},
                 "entradas_identicas_entre_brazos": identicas, "estado_inicial": {"pendientes": 0},
-                "reloj": {"paso": {"valor": 1, "unidad": "minuto"}, "horizonte": 60,
+                "reloj": {"paso": {"valor": 1, "unidad": "minuto"}, "horizonte": horizonte,
                           "correspondencia": "flujo_durante_el_paso_estado_al_final"}},
             "afirmaciones": afirmaciones or [{
                 "id": "af-delta", "tipo": "prediccion_escalar",
                 "observables": [{"fuente_ref": csv_ref, "observable_id": o, "mascara": mascara}
                                 for o in ("entregados", "pendientes_fin")],
                 "parametros": "compartidos", "dominio": {"alcance": "finito_exhaustivo", "vectores": []},
-                "prediccion_refs": list(preds or PRED), "metrica": metrica}],
+                "prediccion_refs": list(preds or PRED), "metrica": metrica, "experimento_ref": experimento}],
             "regla_aceptacion": {"intervalos": "cerrados", "tolerancias": []},
             "fuentes": fuentes, "roles_datos": roles,
             "aplicabilidad": [{"predicado": "Entradas idénticas en ambos brazos", "forma": "comprobacion_sobre_datos",
                                "comprobacion": "contexto_comun.entradas_identicas_entre_brazos"}]}
         if testigos:
             datos["familia"]["testigos"] = testigos
+        if sellado:
+            datos["afirmaciones"][0]["sellado"] = sellado
         return datos
 
     def registrar_compromiso(self, reg, datos, eid="dec-compromiso-pr4", ok=True, derivado=None):
@@ -239,7 +244,8 @@ class Base(unittest.TestCase):
         csv_b, json_b = self.bytes_hist(reg, CSV_HIST), self.bytes_hist(reg, JSON_HIST)
         csv_ref = self.fuente_importada(reg, "fuente-g01-csv", csv_b)
         json_ref = self.fuente_importada(reg, "fuente-g01-json", json_b, "json", JSON_HIST)
-        datos = self.compromiso(csv_ref, csv_b, json_ref, HUELLA_CSV, HUELLA_JSON)
+        datos = self.compromiso(csv_ref, csv_b, json_ref, HUELLA_CSV, HUELLA_JSON,
+                                sellado={"solicitud_ref": SOLICITUD, "acuse_ref": json_ref, "clave_hash": "prediccion_sha256"})
         return self.registrar_compromiso(reg, datos, derivado=["hip-maq@2", "hip-per@2", csv_ref]), csv_ref, json_ref
 
     def fixture_c4(self, reg, orden="predicciones_antes", con_valores=True):
@@ -283,7 +289,7 @@ class Base(unittest.TestCase):
             self.proponer(reg, PERSONA, elementos)
         else:  # mismo lote: misma revisión
             self.proponer(reg, PERSONA, elementos + [fuente])
-        datos = self.compromiso("fixture-c4@1", contenido, preds=["pred-g10-maq@1", "pred-g10-per@1"])
+        datos = self.compromiso("fixture-c4@1", contenido, preds=["pred-g10-maq@1", "pred-g10-per@1"], experimento="exp-g10@1")
         return self.registrar_compromiso(reg, datos, derivado=["hip-maq@2", "hip-per@2", "fixture-c4@1"]), contenido
 
 
@@ -321,6 +327,10 @@ class Regresiones(Base):
         por = {p["prediccion_ref"]: p for p in d["E3"]["por_prediccion"]}
         self.assertEqual((por["pred-hip-maq@2"]["estado"], por["pred-hip-maq@2"]["en_envolvente"]), ("cumple", True))
         self.assertEqual((por["pred-hip-per@2"]["estado"], por["pred-hip-per@2"]["en_envolvente"]), ("no_cumple", False))
+        # H1: sellado acreditado por la solicitud y el acuse del custodio (SPEC-005 R11, R12).
+        self.assertEqual({p["sellado"] for p in por.values()}, {"sellada_conforme_spec005_r11"})
+        self.assertEqual({p["sellada_en_registro"] for p in por.values()}, {False})
+        self.assertIn("auxiliares y existenciales", ev["E3"]["nota"])
         # Q3: envolventes históricas sin valores alcanzados: se omite, nunca false.
         self.assertTrue(all("en_valores_alcanzados" not in p and "valores_alcanzados" not in p for p in por.values()))
         self.assertTrue(ev["E3"]["en_envolvente"])
@@ -358,6 +368,7 @@ class Regresiones(Base):
         self.assertEqual(ev["E2"]["estado"], "cumple")
         self.assertEqual(ev["E3"]["estado"], "cumple")
         self.assertEqual(ev["E3"]["momentos"]["momento_prediccion"], "prospectivo")
+        self.assertEqual({p["sellado"] for p in d["E3"]["por_prediccion"]}, {"anterior_sin_sellado_acreditado"})
 
     def test_G03_alterado(self):
         reg = self.copia()
@@ -396,6 +407,8 @@ class Regresiones(Base):
         self.assertEqual((por["pred-g10-per@1"]["en_envolvente"], por["pred-g10-per@1"]["en_valores_alcanzados"]), (True, False))
         self.assertEqual(por["pred-g10-maq@1"]["estado"], "no_cumple")
         self.assertIn("coincidencia con la envolvente sin valor alcanzado", ev["E3"]["nota"])
+        self.assertEqual({p["sellado"] for p in por.values()}, {"anterior_sin_sellado_acreditado"})
+        self.assertNotIn("sellada conforme", ev["E3"]["nota"])
         self.assertIn("no es adecuación estructural", ev["E3"]["nota"])
         self.assertEqual(ev["E4"]["estado"], "fuera_de_alcance")
         self.assertEqual(ev["E3"]["uso_autorizado"], "diagnostico_matematico")
@@ -408,6 +421,7 @@ class Regresiones(Base):
         c, d, _ = self.adjudicar(reg, cref)
         self.assertEqual(c["evaluaciones"]["E3"]["momentos"]["momento_prediccion"], "retrospectivo")
         self.assertIn("No es un acierto prospectivo", c["evaluaciones"]["E3"]["nota"])
+        self.assertEqual({p["sellado"] for p in d["E3"]["por_prediccion"]}, {"comparacion_diagnostica"})
         self.assertNotIn("no acredita desconocimiento previo", c["evaluaciones"]["E3"]["nota"])
 
     def test_K07_misma_revision_es_retrospectivo(self):
@@ -793,7 +807,7 @@ class Propiedades(Base):
         self.assertEqual(adjudicacion.evaluar_e2(q1, base, {}, 3, True)["certificados"][0]["regla"], "estado_inicial")
         self.assertEqual(adjudicacion.evaluar_e2(q1, base, {("referencia", 6): 1}, 3, True)["estado"], "cumple")
         sin_contexto = adjudicacion.evaluar_e2(filas_de(base), {("referencia", 6): [2, 1, 0]}, {}, 3, False)
-        self.assertEqual((sin_contexto["estado"], sin_contexto["grupos_sin_contexto"]), ("parcial", [["intervencion", 6]]))
+        self.assertEqual((sin_contexto["estado"], sin_contexto["grupos_sin_contexto"]), ("cumple", [["intervencion", 6]]))
         neg = filas_de(base)
         neg[("intervencion", 6, 1)] = {"entradas": 1, "entregados": 3, "pendientes": -1}
         reglas = {c["regla"] for c in adjudicacion.evaluar_e2(neg, base, {}, 3, False)["certificados"]}
@@ -870,6 +884,192 @@ class Propiedades(Base):
         self.assertEqual(adjudicacion.momento(5, 5), "retrospectivo")
         self.assertEqual(adjudicacion.comparar_prediccion(0, [0, 0], None), {"estado": "cumple", "en_envolvente": True, "valor": 0})
         self.assertEqual(adjudicacion.comparar_prediccion(89, [50, 89], [50, 89])["en_valores_alcanzados"], True)
+
+
+class Correcciones(Base):
+    """Incremento tras el dictamen sobre 7931af2: H1 (correspondencia de E3 y sellado), H2 (E2 por
+    prerrequisitos), H3 (invariantes del registro) y K04 con contexto fijo."""
+
+    # ---------------- H1 ----------------
+
+    def test_H1_prediccion_de_60_minutos_frente_a_observacion_de_30(self):
+        reg = self.copia()
+        filas = [f for f in filas_csv(self.bytes_hist(reg, CSV_HIST)) if int(f["minuto"]) < 30]
+        contenido = csv_de(filas)
+        corto, _ = adjudicacion.leer_filas(contenido, {"columnas": dict(COLUMNAS), "reloj": {"horizonte": 30},
+                                                       "brazos": {"referencia": "referencia", "intervencion": "intervencion"}})
+        ags = adjudicacion.agregados(corto, 30)
+        delta = ags[("intervencion", 6)]["entregados_total"] - ags[("referencia", 6)]["entregados_total"]
+        self.assertEqual(delta, 0, "mismo delta que G01: solo el periodo distingue")
+        fref = self.fuente_fixture(reg, "fixture-30min", contenido)
+        r = self.registrar_compromiso(reg, self.compromiso(fref, contenido, horizonte=30), ok=False,
+                                      derivado=["hip-maq@2", fref])
+        self.assertEqual(r["resultado"], "rechazado_en_entrada")
+        self.assertTrue(any(d["codigo"] == "SPEC008-COMPROMISO" and "no son la misma magnitud" in d["mensaje"]
+                            for d in r["diagnosticos"]), r["diagnosticos"])
+
+    def test_H1_experimento_y_unidad(self):
+        reg = self.copia()
+        contenido = self.bytes_hist(reg, CSV_HIST)
+        r = self.registrar_compromiso(reg, self.compromiso(CSV_HIST, contenido, experimento="exp-01@2"), ok=False)
+        self.assertTrue(any("es del experimento exp-01@3" in d["mensaje"] for d in r["diagnosticos"]), r["diagnosticos"])
+        el = self.fuente_el(reg, "fixture-sin-unidad", "Fixture sin unidades", contenido, "csv", {"tipo": "declarado"},
+                            soporte="ASSUMED", forma="ficticio")
+        el["contenido"]["observables"] = [{"id": o["id"], "nombre": o["nombre"]} for o in OBSERVABLES_E4]
+        self.proponer(reg, PERSONA, [el])
+        r = self.registrar_compromiso(reg, self.compromiso("fixture-sin-unidad@1", contenido), ok=False,
+                                      derivado=["hip-maq@2", "fixture-sin-unidad@1"])
+        self.assertTrue(any("no declara la unidad" in d["mensaje"] for d in r["diagnosticos"]), r["diagnosticos"])
+
+    def test_H1_sellado_no_acreditado(self):
+        """Un acuse que no devuelve el hash de la solicitud no acredita el sellado; la comparación se conserva."""
+        reg = self.copia()
+        csv_b, json_b = self.bytes_hist(reg, CSV_HIST), self.bytes_hist(reg, JSON_HIST)
+        csv_ref = self.fuente_importada(reg, "fuente-h1-csv", csv_b)
+        json_ref = self.fuente_importada(reg, "fuente-h1-json", json_b, "json", JSON_HIST)
+        for i, (sol, clave, motivo) in enumerate(((SOLICITUD, "jornada", "no devuelve el hash"),
+                                                  (csv_ref, "prediccion_sha256", "no devuelve el hash"))):
+            with self.subTest(motivo=motivo, solicitud=sol):
+                datos = self.compromiso(csv_ref, csv_b, json_ref, HUELLA_CSV, HUELLA_JSON,
+                                        sellado={"solicitud_ref": sol, "acuse_ref": json_ref, "clave_hash": clave})
+                cref = self.registrar_compromiso(reg, datos, eid=f"dec-h1-{i}", derivado=["hip-maq@2", csv_ref])
+                c, d, _ = self.adjudicar(reg, cref)
+                self.assertEqual({p["sellado"] for p in d["E3"]["por_prediccion"]}, {"anterior_sin_sellado_acreditado"})
+                self.assertEqual(c["evaluaciones"]["E3"]["estado"], "cumple")
+
+    # ---------------- H2 ----------------
+
+    def test_H2_E2_por_prerrequisitos(self):
+        perfiles = {("referencia", 6): [2, 2, 2], ("intervencion", 6): [2, 2, 2]}
+        base = {("referencia", 6, 0): {"entradas": 2, "entregados": 1, "pendientes": 1},
+                ("referencia", 6, 1): {"entradas": 2, "entregados": 2, "pendientes": 1},
+                ("referencia", 6, 2): {"entradas": 2, "entregados": 2, "pendientes": 1}}
+        for rol in ("intervencion",):
+            for t in range(3):
+                base[(rol, 6, t)] = dict(base[("referencia", 6, t)])
+        self.assertEqual(adjudicacion.evaluar_e2(base, perfiles, {}, 3, True)["estado"], "cumple")
+        # Fila parcialmente recibida con pendientes negativos: violación demostrada.
+        parcial_neg = dict(base)
+        parcial_neg[("referencia", 6, 1)] = {"entradas": 2, "entregados": None, "pendientes": -1}
+        e2 = adjudicacion.evaluar_e2(parcial_neg, perfiles, {}, 3, True)
+        self.assertEqual((e2["estado"], e2["cobertura_completa"]), ("no_cumple", False))
+        self.assertEqual(e2["certificados"][0], {"regla": "negatividad", "brazo": "referencia", "jornada": 6, "minuto": 1,
+                                                 "observable": "pendientes"})
+        # Grupo sin contexto con violación demostrable (balance desde el segundo minuto).
+        extra = dict(base)
+        extra.update({("referencia", 5, 0): {"entradas": 3, "entregados": 1, "pendientes": 2},
+                      ("referencia", 5, 1): {"entradas": 3, "entregados": 1, "pendientes": 9},
+                      ("referencia", 5, 2): {"entradas": 3, "entregados": 1, "pendientes": 11}})
+        e2 = adjudicacion.evaluar_e2(extra, perfiles, {}, 3, True)
+        self.assertEqual(e2["estado"], "no_cumple")
+        self.assertEqual({(c["regla"], c["jornada"], c["minuto"]) for c in e2["certificados"]}, {("conservacion", 5, 1)})
+        self.assertEqual(e2["grupos_sin_contexto"], [["referencia", 5]])
+        # Grupo sin contexto sin violación demostrada: ni certificado ni cobertura incompleta (K04).
+        extra[("referencia", 5, 1)] = {"entradas": 3, "entregados": 1, "pendientes": 4}
+        extra[("referencia", 5, 2)] = {"entradas": 3, "entregados": 1, "pendientes": 6}
+        e2 = adjudicacion.evaluar_e2(extra, perfiles, {}, 3, True)
+        self.assertEqual((e2["estado"], e2["certificados"]), ("cumple", []))
+        # Sin contexto, el minuto 0 no se juzga contra un estado inicial que nadie declaró.
+        extra[("referencia", 5, 0)] = {"entradas": 3, "entregados": 0, "pendientes": 7}
+        extra[("referencia", 5, 1)] = {"entradas": 3, "entregados": 1, "pendientes": 9}
+        extra[("referencia", 5, 2)] = {"entradas": 3, "entregados": 1, "pendientes": 11}
+        self.assertEqual(adjudicacion.evaluar_e2(extra, perfiles, {}, 3, True)["certificados"], [])
+        # Cobertura incompleta con un certificado válido: no_cumple, no parcial.
+        incompleta = {k: v for k, v in base.items() if k != ("intervencion", 6, 2)}
+        incompleta[("referencia", 6, 2)] = {"entradas": 2, "entregados": 2, "pendientes": 5}
+        e2 = adjudicacion.evaluar_e2(incompleta, perfiles, {}, 3, True)
+        self.assertEqual((e2["estado"], e2["cobertura_completa"]), ("no_cumple", False))
+
+    # ---------------- K04 con contexto fijo ----------------
+
+    def test_K04_contexto_fijo(self):
+        """El contexto solo declara la jornada 6; la fuente trae además la 5, fuera de la máscara. E3 (alcance de
+        la afirmación) no cambia; E2 (alcance de la fuente) examina la jornada 5 sin contexto y, sin violación,
+        tampoco cambia."""
+        reg = self.copia()
+        original = self.bytes_hist(reg, CSV_HIST)
+        filas = filas_csv(original)
+        perfiles = perfiles_de(original)
+        resultados = []
+        for eid, contenido in (("fixture-k04f-a", original), ("fixture-k04f-b", csv_de(filas + [dict(f, jornada="5") for f in filas]))):
+            fref = self.fuente_fixture(reg, eid, contenido)
+            cref = self.registrar_compromiso(reg, self.compromiso(fref, contenido, perfiles=perfiles), eid=f"dec-{eid}",
+                                             derivado=["hip-maq@2", fref])
+            resultados.append(self.adjudicar(reg, cref)[:2])
+        (ca, da), (cb, db) = resultados
+        self.assertEqual({e: v["estado"] for e, v in ca["evaluaciones"].items()},
+                         {e: v["estado"] for e, v in cb["evaluaciones"].items()})
+        self.assertEqual(db["E2"]["grupos_sin_contexto"], [["intervencion", 5], ["referencia", 5]])
+        self.assertIn("Grupos sin contexto declarado", cb["evaluaciones"]["E2"]["nota"])
+        self.assertEqual(da["E3"], db["E3"])
+        # Con una violación en la jornada sin contexto, E2 (por fuente) la certifica; E3 no cambia.
+        viol = [dict(f, jornada="5") for f in filas]
+        viol[10]["pendientes_fin"] = str(int(viol[10]["pendientes_fin"]) + 1)
+        contenido = csv_de(filas + viol)
+        fref = self.fuente_fixture(reg, "fixture-k04f-c", contenido)
+        cref = self.registrar_compromiso(reg, self.compromiso(fref, contenido, perfiles=perfiles), eid="dec-k04f-c",
+                                         derivado=["hip-maq@2", fref])
+        cc, dc = self.adjudicar(reg, cref)[:2]
+        self.assertEqual(cc["evaluaciones"]["E2"]["estado"], "no_cumple")
+        self.assertEqual(dc["E2"]["certificados"][0]["jornada"], 5)
+        self.assertEqual(dc["E3"], da["E3"])
+
+    # ---------------- H3 ----------------
+
+    def test_H3_invariantes_en_propuestas_directas(self):
+        reg = self.copia()
+        contenido = self.bytes_hist(reg, CSV_HIST)
+        datos = self.compromiso(CSV_HIST, contenido, JSON_HIST, HUELLA_CSV, HUELLA_JSON)
+        obs = datos["afirmaciones"][0]["observables"]
+        datos["afirmaciones"].append({"id": "af-adecuacion", "tipo": "adecuacion", "observables": obs,
+                                      "parametros": "compartidos", "dominio": {"alcance": "finito_exhaustivo", "vectores": []}})
+        cref = self.registrar_compromiso(reg, datos)
+
+        def propuesta(afirmacion="af-delta", **cambios):
+            evals = {e: {"estado": "fuera_de_alcance", "uso_autorizado": "diagnostico_matematico"} for e in adjudicacion.EVALUACIONES}
+            for e in ("E1", "E2", "E3"):
+                evals[e] = {"estado": "cumple", "uso_autorizado": "diagnostico_matematico"}
+            for e, v in cambios.items():
+                evals[e] = v
+            return {"id": f"adj-directa-{len(cambios)}-{afirmacion}", "tipo": "adjudicacion", "motivo": "Propuesta directa",
+                    "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                                  "soporte": {"estado": "NO_APLICA"}},
+                    "contenido": {"compromiso_ref": cref, "afirmacion_id": afirmacion, "evaluaciones": evals,
+                                  "origenes": [{"fuente_ref": CSV_HIST, "origen": "sintetico"}]}}
+
+        ninguno = {"estado": "no_evaluado", "uso_autorizado": "ninguno", "nota": "integridad interna"}
+        casos = [
+            ("afirmación inexistente", propuesta("af-otra"), "SPEC008-COMPROMISO"),
+            ("tipo no soportado", propuesta("af-adecuacion"), "SPEC008-OPERACION"),
+            ("E4 positiva", propuesta(E4={"estado": "cumple", "uso_autorizado": "diagnostico_matematico"}), "SPEC008-ALCANCE"),
+            ("E7 positiva", propuesta(E7={"estado": "parcial", "uso_autorizado": "diagnostico_matematico"}), "SPEC008-ALCANCE"),
+            ("E3 fuera de alcance", propuesta(E3={"estado": "fuera_de_alcance", "uso_autorizado": "diagnostico_matematico"}),
+             "SPEC008-ALCANCE"),
+            ("uso empírico con origen sintético",
+             propuesta(**{e: {"estado": "cumple" if e in ("E1", "E2", "E3") else "fuera_de_alcance",
+                              "uso_autorizado": "empirico_autenticado"} for e in adjudicacion.EVALUACIONES}), "SPEC008-ALCANCE"),
+            ("K20 con resultados conservados",
+             propuesta(E1={"estado": "no_cumple", "uso_autorizado": "ninguno"},
+                       E2={"estado": "cumple", "uso_autorizado": "ninguno"},
+                       **{e: dict(ninguno) for e in ("E3", "E4", "E5", "E6", "E7")}), "SPEC008-ALCANCE"),
+            ("K20 con resumen de E3",
+             propuesta(E1={"estado": "no_cumple", "uso_autorizado": "ninguno"},
+                       E3=dict(ninguno, en_envolvente=True),
+                       **{e: dict(ninguno) for e in ("E2", "E4", "E5", "E6", "E7")}), "SPEC008-ALCANCE"),
+        ]
+        for nombre, el, codigo in casos:
+            with self.subTest(caso=nombre):
+                antes = reg.revision
+                r = self.proponer(reg, dict(MOTOR_ADJUDICACION), [el], ok=False)
+                self.assertEqual(r["resultado"], "rechazado_en_entrada")
+                self.assertIn(codigo, {d["codigo"] for d in r["diagnosticos"]}, r["diagnosticos"])
+                self.assertEqual(reg.revision, antes)
+        # Controles positivos: una adjudicación estructuralmente correcta y un K20 correcto se aceptan.
+        self.proponer(reg, dict(MOTOR_ADJUDICACION), [propuesta()])
+        k20 = propuesta(E1={"estado": "no_cumple", "uso_autorizado": "ninguno", "nota": "integridad interna"},
+                        **{e: dict(ninguno) for e in ("E2", "E3", "E4", "E5", "E6", "E7")})
+        k20["id"] = "adj-directa-k20"
+        self.proponer(reg, dict(MOTOR_ADJUDICACION), [k20])
 
 
 def hx_bytes(directorio, sha256):

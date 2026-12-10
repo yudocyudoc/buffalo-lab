@@ -205,11 +205,17 @@
         "dominio": {"$ref": "#/$defs/dominio"},
         "prediccion_refs": {"$ref": "#/$defs/refs_no_vacias"},
         "metrica": {"$ref": "#/$defs/agregado"},
+        "experimento_ref": {"description": "Experimento al que se refieren todas las predicciones citadas: fija la intervención comparada.", "$ref": "#/$defs/ref"},
+        "sellado": {
+          "description": "Acreditación del sellado según SPEC-005 R11 y R12: solicitud registrada después de las predicciones y acuse del custodio que devuelve su hash. Sin esta declaración, una predicción anterior a la fuente queda como «anterior sin sellado acreditado».",
+          "type": "object", "additionalProperties": false, "required": ["solicitud_ref", "acuse_ref", "clave_hash"],
+          "properties": {"solicitud_ref": {"$ref": "#/$defs/ref"}, "acuse_ref": {"$ref": "#/$defs/ref"}, "clave_hash": {"$ref": "#/$defs/texto"}}
+        },
         "condiciones_informativas": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condicion_informativa"}}
       },
       "allOf": [
         {"if": {"properties": {"tipo": {"const": "prediccion_escalar"}}},
-         "then": {"required": ["prediccion_refs", "metrica"]}},
+         "then": {"required": ["prediccion_refs", "metrica", "experimento_ref"]}},
         {"if": {"properties": {"tipo": {"const": "atribucion"}}},
          "then": {"required": ["condiciones_informativas"]}},
         {"if": {"properties": {"tipo": {"not": {"const": "atribucion"}}}},
