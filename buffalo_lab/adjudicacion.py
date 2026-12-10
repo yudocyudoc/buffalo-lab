@@ -1,0 +1,1061 @@
+"""Adjudicación con alcance (SPEC-008 0.2.2), PR 4 de T0/T1.
+
+Cubre el compromiso estructurado (R01, R01a, R03), el vocabulario y su precedencia (R04), el origen y el
+uso autorizado (R04a), E1 (R05), E2 (R06), E3 (R07, R14), la cobertura de filas (R13) y los momentos
+(R15a). Solo se adjudican afirmaciones `prediccion_escalar` (Q5): las de adecuación y atribución se
+rechazan con SPEC008-OPERACION hasta que existan E4–E6 (PR 5 y PR 6). E4–E7 no se calculan aquí.
+
+El módulo no importa `mundo` ni el oráculo, y ninguna regla lee nombres de mecanismos, identificadores
+ni constantes del caso: los roles de brazo, las columnas y las entradas los declara el compromiso
+(R03, R16).
+"""
+from __future__ import annotations
+
+import copy
+import csv
+import hashlib
+import io
+import json
+import re
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+from .ejecutor import Almacen, manifiesto, variables_delta
+from .registro import MOTOR_ADJUDICACION, diag, es_compromiso
+from .validacion import clave_de
+
+RAIZ = Path(__file__).resolve().parent.parent
+ESQUEMA_COMPROMISO = json.loads((RAIZ / "schema" / "compromiso-0.1.schema.json").read_text(encoding="utf-8"))
+Draft202012Validator.check_schema(ESQUEMA_COMPROMISO)
+VALIDADOR_COMPROMISO = Draft202012Validator(ESQUEMA_COMPROMISO)
+
+# Versión del código que ejecuta la regla. No es la regla de aceptación (la fija el compromiso) y no se
+# le atribuye antigüedad: la nota la registra, pero momento_regla se calcula del compromiso (Q4).
+VERSION_CODIGO = "buffalo_lab.adjudicacion 0.1 (SPEC-008 0.2.2, PR 4 de T0/T1)"
+FORMATO_DETALLE = "buffalo-lab/adjudicacion-detalle"
+
+CUMPLE, NO_CUMPLE, PARCIAL, ABSTENCION, NO_EVALUADO, FUERA_DE_ALCANCE, FUERA_DE_CAPACIDAD = (
+    "cumple", "no_cumple", "parcial", "abstencion", "no_evaluado", "fuera_de_alcance", "fuera_de_capacidad")
+EVALUACIONES = ("E1", "E2", "E3", "E4", "E5", "E6", "E7")
+EXIGIDAS = {"prediccion_escalar": ("E1", "E2", "E3"), "adecuacion": ("E1", "E2", "E4"), "atribucion": ("E1", "E2", "E6")}
+IMPLEMENTADAS = ("prediccion_escalar",)
+ROLES = ("referencia", "intervencion")
+AGREGADOS = ("entregados_total", "pendientes_final", "pendientes_maximo")
+FISICOS = ("entradas", "entregados", "pendientes")
+# Observable físico que necesita cada agregado para calcularse.
+NECESITA = {"entregados_total": ("entregados", "pendientes"), "pendientes_final": ("entregados", "pendientes"),
+            "pendientes_maximo": ("entregados", "pendientes")}
+ORDEN_USO = ("ninguno", "diagnostico_matematico", "empirico_sin_huella_externa", "empirico_autenticado")
+
+NOTA_PROSPECTIVA = ("El orden de revisiones del registro no acredita desconocimiento previo de los datos ni una "
+                    "fecha externa (R15a).")
+NOTA_E3 = ("E3 informa preferencia predictiva entre las predicciones citadas: no afirma que exista una realización "
+           "compatible en el contexto observado (E4) ni identifica un mecanismo, y la pertenencia al intervalo no "
+           "es adecuación estructural (R07, R14).")
+NOTA_E1 = ("La huella acredita identidad de bytes respecto de una referencia confiada; no acredita que el mundo "
+           "generó esos datos ni el origen de la fuente (R05, R04a).")
+ENTERO = re.compile(r"^-?[0-9]+$")
+
+
+class ErrorDeAdjudicacion(Exception):
+    def __init__(self, diagnosticos):
+        super().__init__("; ".join(f"{d['codigo']}: {d['mensaje']}" for d in diagnosticos))
+        self.diagnosticos = diagnosticos
+
+
+def _sha(contenido: bytes) -> str:
+    return hashlib.sha256(contenido).hexdigest()
+
+
+# --------------------------------------------------------------------------
+# Vocabulario y precedencia [R04]
+# --------------------------------------------------------------------------
+
+def resolver_estado(*, evaluado: bool, fallo: bool, completa: bool, capacidad: bool = True,
+                    abstencion: bool = False) -> str:
+    """Primera fila de la precedencia de R04 que corresponde a una evaluación exigida:
+    (1) fuera_de_capacidad, (2) no_evaluado, (3) abstencion, (4) no_cumple, (5) parcial, (6) cumple.
+    Un fallo operativo nunca llega aquí como `fallo`: deja la evaluación sin base (no_evaluado)."""
+    if not capacidad:
+        return FUERA_DE_CAPACIDAD
+    if not evaluado:
+        return NO_EVALUADO
+    if abstencion:
+        return ABSTENCION
+    if fallo:
+        return NO_CUMPLE
+    if not completa:
+        return PARCIAL
+    return CUMPLE
+
+
+def rangos(claves) -> list:
+    """Filas (rol, jornada, minuto) en rangos compactos por brazo y jornada [R13]."""
+    por_grupo = {}
+    for rol, jornada, minuto in claves:
+        por_grupo.setdefault((rol, jornada), []).append(minuto)
+    salida = []
+    for (rol, jornada), minutos in sorted(por_grupo.items()):
+        tramos = []
+        for m in sorted(set(minutos)):
+            if tramos and m == tramos[-1][1] + 1:
+                tramos[-1][1] = m
+            else:
+                tramos.append([m, m])
+        salida.append({"brazo": rol, "jornada": jornada, "minutos": tramos})
+    return salida
+
+
+# --------------------------------------------------------------------------
+# Compromiso [R01, R01a, R03; Q1]
+# --------------------------------------------------------------------------
+
+def leer_compromiso(almacen: Almacen, decision: dict):
+    """Devuelve (datos, errores). El artefacto debe estar en el almacén, coincidir con su hash y ser JSON."""
+    clave = clave_de(decision)
+    art = decision.get("contenido", {}).get("artefacto")
+    if not art:
+        return None, [diag("SPEC008-COMPROMISO", clave, "el compromiso no tiene artefacto")]
+    try:
+        datos = json.loads(almacen.leer(art["sha256"]).decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001 - ilegible, ausente o alterado: el compromiso no se puede leer
+        return None, [diag("SPEC008-COMPROMISO", clave, f"artefacto del compromiso ilegible o ausente: {exc}")]
+    return datos, []
+
+
+def _perfiles(ctx: dict) -> dict:
+    return {(p["brazo"], p["jornada"]): p["valores"] for p in ctx["entradas"]["perfiles"]}
+
+
+def _iniciales(ctx: dict) -> dict:
+    base = ctx["estado_inicial"]["pendientes"]
+    salida = {g: base for g in _perfiles(ctx)}
+    for p in ctx["estado_inicial"].get("por_grupo", []):
+        salida[(p["brazo"], p["jornada"])] = p["pendientes"]
+    return salida
+
+
+def _claves_mascara(mascara: list) -> set:
+    return {(m["brazo"], m["jornada"], t) for m in mascara for t in range(m["desde"], m["hasta"] + 1)}
+
+
+def validar_compromiso(vista, almacen: Almacen, decision: dict) -> list:
+    """Diagnósticos SPEC008-COMPROMISO: forma (esquema 0.1) y referencias. Lista vacía si es válido."""
+    clave = clave_de(decision)
+    datos, errores = leer_compromiso(almacen, decision)
+    if errores:
+        return errores
+
+    def mal(lugar, mensaje):
+        errores.append(diag("SPEC008-COMPROMISO", f"{clave}:{lugar}", mensaje))
+
+    for e in sorted(VALIDADOR_COMPROMISO.iter_errors(datos), key=lambda e: list(e.absolute_path)):
+        mal("/" + "/".join(str(p) for p in e.absolute_path), f"forma: {e.message}")
+    if errores:
+        return errores
+
+    def elemento(ref, tipo, lugar):
+        el = vista.por_clave.get(ref)
+        if el is None:
+            mal(lugar, f"referencia inexistente: {ref}")
+            return None
+        if el["tipo"] != tipo:
+            mal(lugar, f"{ref} es un elemento de tipo {el['tipo']}, no {tipo}")
+            return None
+        return el
+
+    elemento(datos["pregunta"]["ficha_problema_ref"], "ficha_problema", "pregunta/ficha_problema_ref")
+
+    # Familia: rivales y testigos [R01, R01a].
+    rivales = {}
+    modelos_rivales = set()
+    for i, r in enumerate(datos["familia"]["rivales"]):
+        lugar = f"familia/rivales/{i}"
+        if r["hipotesis_ref"] in rivales:
+            mal(lugar, f"hipótesis rival repetida: {r['hipotesis_ref']}")
+        rivales[r["hipotesis_ref"]] = set(r["modelo_refs"])
+        elemento(r["hipotesis_ref"], "hipotesis", f"{lugar}/hipotesis_ref")
+        for j, m in enumerate(r["modelo_refs"]):
+            mod = elemento(m, "modelo", f"{lugar}/modelo_refs/{j}")
+            modelos_rivales.add(m.rsplit("@", 1)[0])
+            if mod is not None and r["hipotesis_ref"] not in mod["contenido"].get("hipotesis_refs", []):
+                mal(f"{lugar}/modelo_refs/{j}", f"{m} no declara la hipótesis {r['hipotesis_ref']}")
+
+    ctx = datos["contexto_comun"]
+    horizonte = ctx["reloj"]["horizonte"]
+    if ctx["brazos"]["referencia"] == ctx["brazos"]["intervencion"]:
+        mal("contexto_comun/brazos", "los dos roles de brazo tienen el mismo valor de columna")
+    columnas = list(ctx["columnas"].values())
+    if len(set(columnas)) != len(columnas):
+        mal("contexto_comun/columnas", "dos significados físicos comparten columna")
+    perfiles = {}
+    for i, p in enumerate(ctx["entradas"]["perfiles"]):
+        g = (p["brazo"], p["jornada"])
+        if g in perfiles:
+            mal(f"contexto_comun/entradas/perfiles/{i}", f"perfil repetido para {g[0]}, jornada {g[1]}")
+        perfiles[g] = p["valores"]
+        if len(p["valores"]) != horizonte:
+            mal(f"contexto_comun/entradas/perfiles/{i}", f"el perfil tiene {len(p['valores'])} pasos y el horizonte es {horizonte}")
+    if ctx["entradas_identicas_entre_brazos"]:
+        for (rol, jornada), valores in perfiles.items():
+            otro = perfiles.get(("intervencion" if rol == "referencia" else "referencia", jornada))
+            if otro is not None and otro != valores:
+                mal("contexto_comun/entradas", f"se declaran entradas idénticas entre brazos y los perfiles de la jornada {jornada} difieren")
+    for i, p in enumerate(ctx["estado_inicial"].get("por_grupo", [])):
+        if (p["brazo"], p["jornada"]) not in perfiles:
+            mal(f"contexto_comun/estado_inicial/por_grupo/{i}", "estado inicial de un grupo sin perfil de entradas")
+
+    # Fuentes, recibos y roles.
+    fuentes = {}
+    for i, f in enumerate(datos["fuentes"]):
+        lugar = f"fuentes/{i}"
+        if f["fuente_ref"] in fuentes:
+            mal(lugar, f"fuente repetida: {f['fuente_ref']}")
+        fuentes[f["fuente_ref"]] = f
+        el = elemento(f["fuente_ref"], "fuente", f"{lugar}/fuente_ref")
+        if el is not None and "artefacto" not in el["contenido"]:
+            mal(f"{lugar}/fuente_ref", f"{f['fuente_ref']} no tiene artefacto")
+    for i, f in enumerate(datos["fuentes"]):
+        if "recibo" in f:
+            if f["recibo"]["fuente_ref"] not in fuentes:
+                mal(f"fuentes/{i}/recibo/fuente_ref", f"el recibo {f['recibo']['fuente_ref']} no está entre las fuentes del compromiso")
+            if (("referencia", f["recibo"]["jornada"]) not in perfiles
+                    or ("intervencion", f["recibo"]["jornada"]) not in perfiles):
+                mal(f"fuentes/{i}/recibo/jornada", "el recibo cita una jornada sin perfiles de entradas en ambos brazos")
+    roles = {}
+    for i, r in enumerate(datos["roles_datos"]):
+        if r["fuente_ref"] not in fuentes:
+            mal(f"roles_datos/{i}", f"{r['fuente_ref']} no está entre las fuentes del compromiso")
+        if r["fuente_ref"] in roles:
+            mal(f"roles_datos/{i}", f"roles repetidos para {r['fuente_ref']}")
+        roles[r["fuente_ref"]] = set(r["roles"])
+    for ref in fuentes:
+        if ref not in roles:
+            mal("roles_datos", f"falta el rol de datos de {ref}")
+
+    # Afirmaciones [R01, R02].
+    afirmaciones = {}
+    for i, a in enumerate(datos["afirmaciones"]):
+        lugar = f"afirmaciones/{i}"
+        if a["id"] in afirmaciones:
+            mal(lugar, f"afirmación repetida: {a['id']}")
+        afirmaciones[a["id"]] = a
+        for j, o in enumerate(a["observables"]):
+            lo = f"{lugar}/observables/{j}"
+            if o["fuente_ref"] not in fuentes:
+                mal(lo, f"{o['fuente_ref']} no está entre las fuentes del compromiso")
+            fuente = vista.por_clave.get(o["fuente_ref"])
+            if fuente is not None and fuente["tipo"] == "fuente":
+                ids = {x["id"] for x in fuente["contenido"].get("observables", [])}
+                if o["observable_id"] not in ids:
+                    mal(lo, f"{o['fuente_ref']} no declara el observable {o['observable_id']}")
+            if o["observable_id"] not in (ctx["columnas"]["entregados"], ctx["columnas"]["pendientes"]):
+                mal(lo, f"{o['observable_id']} no es la columna de entregados ni la de pendientes del contexto común")
+            for k, m in enumerate(o["mascara"]):
+                if m["desde"] > m["hasta"] or m["hasta"] >= horizonte:
+                    mal(f"{lo}/mascara/{k}", f"minutos [{m['desde']}, {m['hasta']}] fuera de 0..{horizonte - 1}")
+                if (m["brazo"], m["jornada"]) not in perfiles:
+                    mal(f"{lo}/mascara/{k}", f"{m['brazo']}, jornada {m['jornada']}: sin perfil de entradas en el contexto común")
+        for v, vec in enumerate(a["dominio"]["vectores"]):
+            elemento(vec["modelo_ref"], "modelo", f"{lugar}/dominio/vectores/{v}/modelo_ref")
+        for j, c in enumerate(a.get("condiciones_informativas", [])):
+            vista.por_clave.get(c["justificacion"]["ref"]) or mal(
+                f"{lugar}/condiciones_informativas/{j}/justificacion/ref", f"referencia inexistente: {c['justificacion']['ref']}")
+        if a["tipo"] == "prediccion_escalar":
+            errores += _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes)
+
+    for i, t in enumerate(datos["familia"].get("testigos", [])):
+        lugar = f"familia/testigos/{i}"
+        elemento(t["modelo_ref"], "modelo", f"{lugar}/modelo_ref")
+        if t["modelo_ref"].rsplit("@", 1)[0] in modelos_rivales:
+            mal(f"{lugar}/modelo_ref", f"{t['modelo_ref']} es el modelo de una rival: un testigo no es una rival (R01a)")
+        afirmacion = afirmaciones.get(t["afirmacion_ref"])
+        if afirmacion is None:
+            mal(f"{lugar}/afirmacion_ref", f"afirmación inexistente: {t['afirmacion_ref']}")
+        else:
+            comprometidos = {(o["fuente_ref"], o["observable_id"]) for o in afirmacion["observables"]}
+            for j, o in enumerate(t["observables"]):
+                if (o["fuente_ref"], o["observable_id"]) not in comprometidos:
+                    mal(f"{lugar}/observables/{j}", "el testigo amplía el alcance: el observable no está comprometido en la afirmación")
+        vista.por_clave.get(t["base"]["ref"]) or mal(f"{lugar}/base/ref", f"referencia inexistente: {t['base']['ref']}")
+    return errores
+
+
+def _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes) -> list:
+    errores = []
+
+    def mal(sub, mensaje):
+        errores.append(diag("SPEC008-COMPROMISO", f"{clave}:{lugar}{sub}", mensaje))
+
+    horizonte = ctx["reloj"]["horizonte"]
+    fuentes_obs = {o["fuente_ref"] for o in a["observables"]}
+    if len(fuentes_obs) != 1:
+        mal("/observables", "una predicción escalar compromete observables de una sola fuente")
+    for ref in fuentes_obs:
+        if "contrastar" not in roles.get(ref, set()):
+            mal("/observables", f"{ref} debe tener el rol de datos «contrastar»")
+    jornadas = {m["jornada"] for o in a["observables"] for m in o["mascara"]}
+    for j, o in enumerate(a["observables"]):
+        claves = _claves_mascara(o["mascara"])
+        completa = {(rol, jd, t) for rol in ROLES for jd in jornadas for t in range(horizonte)}
+        if len(jornadas) != 1 or claves != completa:
+            mal(f"/observables/{j}/mascara", "la máscara de cada observable de una predicción escalar cubre la misma "
+                                             "jornada completa en ambos brazos (el delta es un agregado de la jornada)")
+    experimento = vista.por_clave.get(a["experimento_ref"])
+    if experimento is None or experimento["tipo"] != "experimento":
+        mal("/experimento_ref", f"referencia inexistente o no es un experimento: {a['experimento_ref']}")
+    paso = ctx["reloj"]["paso"]
+    desdes = {m["desde"] for o in a["observables"] for m in o["mascara"]}
+    hastas = {m["hasta"] for o in a["observables"] for m in o["mascara"]}
+    periodo_obs = (min(desdes) * paso["valor"], max(hastas) * paso["valor"])
+    unidades = set()
+    for j, o in enumerate(a["observables"]):
+        fuente = vista.por_clave.get(o["fuente_ref"])
+        decl = {x["id"]: x for x in (fuente or {}).get("contenido", {}).get("observables", [])}
+        unidad = decl.get(o["observable_id"], {}).get("unidad")
+        if fuente is not None and o["observable_id"] in decl and not unidad:
+            mal(f"/observables/{j}", f"{o['fuente_ref']} no declara la unidad de {o['observable_id']}: "
+                                     "no se puede comprobar que la predicción mide lo mismo")
+        if unidad:
+            unidades.add(unidad)
+    if len(unidades) > 1:
+        mal("/observables", f"los observables comprometidos tienen unidades distintas: {', '.join(sorted(unidades))}")
+    if "sellado" in a:
+        sol = vista.por_clave.get(a["sellado"]["solicitud_ref"])
+        if sol is None or sol["tipo"] != "fuente" or "artefacto" not in sol["contenido"]:
+            mal("/sellado/solicitud_ref", f"no es una fuente con artefacto: {a['sellado']['solicitud_ref']}")
+        if a["sellado"]["acuse_ref"] not in fuentes:
+            mal("/sellado/acuse_ref", f"el acuse {a['sellado']['acuse_ref']} no está entre las fuentes del compromiso")
+    presentes = {o["observable_id"] for o in a["observables"]}
+    for fisico in NECESITA[a["metrica"]]:
+        if ctx["columnas"][fisico] not in presentes:
+            mal("/observables", f"el agregado {a['metrica']} necesita el observable {ctx['columnas'][fisico]}")
+    for j, ref in enumerate(a["prediccion_refs"]):
+        lp = f"/prediccion_refs/{j}"
+        pred = vista.por_clave.get(ref)
+        if pred is None or pred["tipo"] != "prediccion":
+            mal(lp, f"referencia inexistente o no es una predicción: {ref}")
+            continue
+        if pred["contenido"]["experimento_ref"] != a["experimento_ref"]:
+            mal(lp, f"{ref} es del experimento {pred['contenido']['experimento_ref']}, no de {a['experimento_ref']}")
+        hip = pred["contenido"]["hipotesis_ref"]
+        if hip not in rivales:
+            mal(lp, f"{ref} es de {hip}, que no es una rival del compromiso")
+            continue
+        cifra = vista.por_clave.get(pred["contenido"].get("cifra_ref", ""))
+        if cifra is None or cifra["tipo"] != "cifra" or "variable" not in cifra["contenido"]:
+            mal(lp, f"{ref} no cita una cifra de una variable de modelo")
+            continue
+        inc = cifra["atributos"]["incertidumbre"]
+        if inc.get("forma") != "intervalo":
+            mal(lp, f"{clave_de(cifra)} no es una envolvente (incertidumbre de intervalo)")
+        # [H1] La cifra predicha y el agregado observado deben referirse a la misma magnitud: misma unidad
+        # que los observables comprometidos y mismo periodo que la máscara en la escala del reloj.
+        if unidades and cifra["contenido"]["unidad"] not in unidades:
+            mal(lp, f"{clave_de(cifra)} está en {cifra['contenido']['unidad']!r} y los observables comprometidos en "
+                    f"{', '.join(sorted(unidades))}")
+        periodo = cifra["contenido"]["periodo"]
+        esperado = {"inicio": periodo_obs[0], "fin": periodo_obs[1], "unidad_tiempo": paso["unidad"]}
+        if {k: periodo.get(k) for k in esperado} != esperado:
+            mal(lp, f"{clave_de(cifra)} cubre el periodo {periodo.get('inicio')}–{periodo.get('fin')} "
+                    f"{periodo.get('unidad_tiempo')} y la observación {periodo_obs[0]}–{periodo_obs[1]} {paso['unidad']}: "
+                    "no son la misma magnitud")
+        mod_ref = cifra["contenido"]["variable"]["modelo_ref"]
+        if mod_ref not in rivales[hip]:
+            mal(lp, f"{clave_de(cifra)} es de {mod_ref}, que no es un modelo de la rival {hip}")
+            continue
+        modelo = vista.por_clave.get(mod_ref)
+        if modelo is None:
+            continue
+        nombre = manifiesto(modelo).get(cifra["contenido"]["variable"]["variable_id"], {}).get("nombre")
+        metricas = [m for m, n in variables_delta(modelo, vista).items() if n == nombre]
+        if metricas != [a["metrica"]]:
+            mal(lp, f"{clave_de(cifra)} no es el delta de {a['metrica']} en {mod_ref}")
+    return errores
+
+
+def contrato_spec008(registro, lote: list, actor: dict) -> list:
+    """Se instala en `Registro.contratos_extra`. Valida cada compromiso que entra y, en cada adjudicación,
+    vuelve a validar el compromiso que cita (Q1: el recorrido efectivo de registro y de adjudicación)."""
+    errores = []
+    vista = registro.vista(extra=lote)
+    almacen = Almacen(registro.directorio)
+    for el in lote:
+        if es_compromiso(el):
+            errores += validar_compromiso(vista, almacen, el)
+        elif el["tipo"] == "adjudicacion":
+            dec = vista.por_clave.get(el["contenido"]["compromiso_ref"])
+            if dec is not None and es_compromiso(dec):
+                problemas = validar_compromiso(vista, almacen, dec)
+                errores += problemas or invariantes_adjudicacion(vista, almacen, el, dec)
+    return errores
+
+
+def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> list:
+    """[H3] Invariantes estructurales y de alcance de una adjudicación propuesta al registro, sin recalcularla:
+    la afirmación existe y es de un tipo que T1 adjudica; las evaluaciones exigidas no quedan fuera de alcance;
+    E4–E7 no llevan resultados (solo `fuera_de_alcance`, o `no_evaluado` tras un fallo de integridad interna);
+    el uso autorizado es único y no es empírico con fuentes no empíricas; y un fallo de integridad interna
+    (uso `ninguno`) no conserva ningún resultado (K20)."""
+    clave, c = clave_de(el), el["contenido"]
+    datos, _ = leer_compromiso(almacen, dec)
+
+    def mal(codigo, mensaje):
+        return diag(codigo, clave, mensaje)
+
+    afirmacion = next((a for a in datos["afirmaciones"] if a["id"] == c["afirmacion_id"]), None)
+    if afirmacion is None:
+        return [mal("SPEC008-COMPROMISO", f"la afirmación {c['afirmacion_id']} no está en {c['compromiso_ref']}")]
+    if afirmacion["tipo"] not in IMPLEMENTADAS:
+        return [mal("SPEC008-OPERACION", f"T1 aún no adjudica afirmaciones de {afirmacion['tipo']} (E4–E6 pendientes)")]
+    errores = []
+    evals = c["evaluaciones"]
+    usos = {e["uso_autorizado"] for e in evals.values()}
+    if len(usos) != 1:
+        errores.append(mal("SPEC008-ALCANCE", f"uso autorizado distinto entre evaluaciones: {', '.join(sorted(usos))}"))
+    # [H3b] Las fuentes adjudicadas son exactamente la que exige la afirmación y su recibo, y su origen es el
+    # que deriva origen_de (no un valor declarado).
+    declaraciones = {f["fuente_ref"]: f for f in datos["fuentes"]}
+    fuente_ref = afirmacion["observables"][0]["fuente_ref"]
+    recibo = declaraciones.get(fuente_ref, {}).get("recibo")
+    exigidas = {fuente_ref} | ({recibo["fuente_ref"]} if recibo else set())
+    registradas = [o["fuente_ref"] for o in c["origenes"]]
+    if sorted(registradas) != sorted(exigidas):
+        errores.append(mal("SPEC008-ALCANCE", f"fuentes adjudicadas {', '.join(sorted(registradas))}; la afirmación "
+                                              f"exige {', '.join(sorted(exigidas))}"))
+    for o in c["origenes"]:
+        fuente = vista.por_clave.get(o["fuente_ref"])
+        if fuente is not None and fuente["tipo"] == "fuente" and origen_de(vista, fuente) != o["origen"]:
+            errores.append(mal("SPEC008-ALCANCE", f"origen de {o['fuente_ref']} registrado como {o['origen']}; "
+                                                  f"el derivado es {origen_de(vista, fuente)} (R04a)"))
+    indicadores = sorted(set(c) & {"dominio_compatible_vacio", "sin_supervivientes_en_busqueda_incompleta",
+                                   "rival_compatible", "realizacion_compatible"})
+    if indicadores:
+        errores.append(mal("SPEC008-ALCANCE", f"indicadores de E4–E6 en una {afirmacion['tipo']}: {', '.join(indicadores)}"))
+    if usos & {"empirico_autenticado", "empirico_sin_huella_externa"} and any(o["origen"] != "empirico" for o in c["origenes"]):
+        errores.append(mal("SPEC008-ALCANCE", "uso empírico con una fuente de origen no empírico (R04a)"))
+    if "ninguno" in usos:
+        if evals["E1"]["estado"] not in (NO_CUMPLE, NO_EVALUADO):
+            errores.append(mal("SPEC008-ALCANCE", "uso «ninguno» exige E1 no_cumple o no_evaluado"))
+        for e in EVALUACIONES[1:]:
+            if evals[e]["estado"] != NO_EVALUADO or set(evals[e]) - {"estado", "uso_autorizado", "nota", "base_refs"}:
+                errores.append(mal("SPEC008-ALCANCE", f"{e}: tras un fallo de integridad interna no se conserva ningún "
+                                                      "resultado (K20)"))
+        return errores
+    for e in EXIGIDAS[afirmacion["tipo"]]:
+        if evals[e]["estado"] == FUERA_DE_ALCANCE:
+            errores.append(mal("SPEC008-ALCANCE", f"{e} es exigida por una {afirmacion['tipo']} y no puede quedar fuera de alcance"))
+    for e in EVALUACIONES:
+        if e not in EXIGIDAS[afirmacion["tipo"]]:
+            if evals[e]["estado"] != FUERA_DE_ALCANCE:
+                errores.append(mal("SPEC008-ALCANCE", f"{e} tiene estado {evals[e]['estado']} sin afirmación que la exija en T1 (R02)"))
+            sobrantes = sorted(set(evals[e]) - {"estado", "uso_autorizado", "nota"})
+            if sobrantes:
+                errores.append(mal("SPEC008-ALCANCE", f"{e} fuera de alcance no lleva campos de resultado: {', '.join(sobrantes)}"))
+    return errores
+
+
+def instalar(registro) -> None:
+    """Agrega el contrato de SPEC-008 al registro, como los demás módulos de especificación."""
+    if contrato_spec008 not in registro.contratos_extra:
+        registro.contratos_extra.append(contrato_spec008)
+
+
+# --------------------------------------------------------------------------
+# Origen y uso autorizado [R04a]
+# --------------------------------------------------------------------------
+
+def origen_de(vista, fuente: dict) -> str:
+    """Origen derivado de campos existentes, sin que nadie lo declare: `simulado` si la fuente o su cierre
+    de dependencias incluye corridas; `empirico` si la registró el canal importador con procedencia
+    `importado`, soporte EVIDENCED y sin `ficticio` en ella ni en su cierre; `sintetico` en otro caso."""
+    todos = [fuente] + vista.cierre(fuente)
+    if any(e["tipo"] == "corrida" or e["atributos"]["procedencia"]["tipo"] == "simulado" for e in todos):
+        return "simulado"
+    ficticio = any(e["atributos"]["incertidumbre"]["forma"] == "ficticio" for e in todos)
+    if (fuente["autor"].get("clase") == "importador" and fuente["atributos"]["procedencia"]["tipo"] == "importado"
+            and fuente["atributos"]["soporte"]["estado"] == "EVIDENCED" and not ficticio):
+        return "empirico"
+    return "sintetico"
+
+
+def uso_autorizado(origen: str, integridad_interna: bool, huella_externa) -> str:
+    """Tabla de R04a. `huella_externa` es None si el compromiso no declara huella de terceros."""
+    if not integridad_interna:
+        return "ninguno"
+    if huella_externa is False or origen != "empirico":
+        return "diagnostico_matematico"
+    return "empirico_autenticado" if huella_externa else "empirico_sin_huella_externa"
+
+
+# --------------------------------------------------------------------------
+# E1 [R05]
+# --------------------------------------------------------------------------
+
+def evaluar_e1(vista, directorio, fuente_ref: str, declaracion: dict) -> dict:
+    """Integridad de una fuente. Lee los bytes del archivo tal como están, sin la verificación del almacén,
+    porque E1 es precisamente esa verificación (K20). La huella externa se toma del compromiso: nunca se
+    calcula sobre los bytes examinados."""
+    fuente = vista.por_clave[fuente_ref]
+    registrado = fuente["contenido"]["artefacto"]["sha256"]
+    ruta = Path(directorio) / "artefactos" / registrado
+    origen = origen_de(vista, fuente)
+    if not ruta.exists():
+        return {"fuente_ref": fuente_ref, "estado": NO_EVALUADO, "origen": origen, "uso_autorizado": "ninguno",
+                "integridad_interna": None, "huella_externa": None, "bytes": None,
+                "operacion": "artefacto ausente del almacén: no se sabe qué datos se evaluarían"}
+    contenido = ruta.read_bytes()
+    actual = _sha(contenido)
+    interna = actual == registrado
+    huella = declaracion.get("huella_externa")
+    externa = None if huella is None else actual == huella["sha256"]
+    salida = {"fuente_ref": fuente_ref, "sha256_registrado": registrado, "sha256_bytes": actual,
+              "integridad_interna": interna, "huella_externa": externa, "origen": origen,
+              "uso_autorizado": uso_autorizado(origen, interna, externa), "bytes": contenido,
+              "estado": CUMPLE if interna and externa is not False else NO_CUMPLE}
+    if huella is not None:
+        salida["huella_declarada_por"] = huella["declarada_por"]
+        salida["huella_referencia"] = huella["referencia"]
+    return salida
+
+
+def uso_global(usos) -> str:
+    """El uso más restrictivo de las fuentes adjudicadas."""
+    return min(usos, key=ORDEN_USO.index)
+
+
+# --------------------------------------------------------------------------
+# Lectura de filas: ausencia frente a dato mal formado (precisión 3.2)
+# --------------------------------------------------------------------------
+
+def leer_filas(contenido: bytes, ctx: dict):
+    """Devuelve (filas, mal_formados). filas: {(rol, jornada, minuto): {entradas, entregados, pendientes}}
+    con None donde el valor no se recibió (ausencia). Un valor no entero, un brazo desconocido, un minuto
+    fuera del reloj o una fila repetida son datos mal formados (SPEC008-OPERACION), no violaciones físicas."""
+    mal = []
+    try:
+        texto = contenido.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        return {}, [f"la fuente no es texto UTF-8: {exc}"]
+    lector = csv.DictReader(io.StringIO(texto, newline=""))
+    col = ctx["columnas"]
+    cabecera = lector.fieldnames or []
+    for clave in ("brazo", "jornada", "minuto"):
+        if col[clave] not in cabecera:
+            mal.append(f"falta la columna {col[clave]} ({clave})")
+    if mal:
+        return {}, mal
+    rol_de = {v: k for k, v in ctx["brazos"].items()}
+    horizonte = ctx["reloj"]["horizonte"]
+    filas = {}
+    for n, r in enumerate(lector, start=2):
+        rol = rol_de.get(r.get(col["brazo"]))
+        if rol is None:
+            mal.append(f"línea {n}: brazo desconocido {r.get(col['brazo'])!r}")
+            continue
+        tiempo = []
+        for clave in ("jornada", "minuto"):
+            v = (r.get(col[clave]) or "").strip()
+            if not ENTERO.match(v) or int(v) < 0:
+                mal.append(f"línea {n}: {col[clave]} no es un entero no negativo ({v!r})")
+                break
+            tiempo.append(int(v))
+        if len(tiempo) != 2:
+            continue
+        jornada, minuto = tiempo
+        if minuto >= horizonte:
+            mal.append(f"línea {n}: minuto {minuto} fuera del reloj 0..{horizonte - 1}")
+            continue
+        valores = {}
+        for fisico in FISICOS:
+            v = r.get(col[fisico])
+            v = None if v is None else v.strip()
+            if v in (None, ""):
+                valores[fisico] = None
+            elif ENTERO.match(v):
+                valores[fisico] = int(v)
+            else:
+                mal.append(f"línea {n}: {col[fisico]} no es un entero ({v!r})")
+                valores = None
+                break
+        if valores is None:
+            continue
+        clave = (rol, jornada, minuto)
+        if clave in filas:
+            mal.append(f"línea {n}: fila repetida ({rol}, jornada {jornada}, minuto {minuto})")
+            continue
+        filas[clave] = valores
+    return filas, mal
+
+
+def leer_recibo(contenido: bytes, recibo: dict):
+    """Devuelve ({rol: {agregado: valor}}, mal_formados)."""
+    try:
+        datos = json.loads(contenido.decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001
+        return None, [f"el recibo no es JSON: {exc}"]
+    salida, mal = {}, []
+    for rol in ROLES:
+        bloque = datos.get(recibo["claves"][rol]) if isinstance(datos, dict) else None
+        if not isinstance(bloque, dict):
+            mal.append(f"el recibo no tiene el bloque {recibo['claves'][rol]!r}")
+            continue
+        salida[rol] = {}
+        for ag in AGREGADOS:
+            v = bloque.get(ag)
+            if type(v) is not int:
+                mal.append(f"{recibo['claves'][rol]}.{ag} no es un entero")
+            else:
+                salida[rol][ag] = v
+    return salida, mal
+
+
+# --------------------------------------------------------------------------
+# Agregados y E2 [R06; Q7]
+# --------------------------------------------------------------------------
+
+def agregados(filas: dict, horizonte: int) -> dict:
+    """Agregados del vocabulario mínimo por grupo (rol, jornada) completo: todas sus filas 0..horizonte-1
+    con entregados y pendientes recibidos. Un grupo incompleto no tiene agregado."""
+    grupos = {(rol, j) for rol, j, _ in filas}
+    salida = {}
+    for g in sorted(grupos):
+        rr = [filas.get((*g, t)) for t in range(horizonte)]
+        if any(r is None or r["entregados"] is None or r["pendientes"] is None for r in rr):
+            continue
+        salida[g] = {"entregados_total": sum(r["entregados"] for r in rr), "pendientes_final": rr[-1]["pendientes"],
+                     "pendientes_maximo": max(r["pendientes"] for r in rr)}
+    return salida
+
+
+def evaluar_e2(filas: dict, perfiles: dict, iniciales: dict, horizonte: int, entradas_identicas: bool,
+               recibo: dict | None = None, jornada_recibo: int | None = None) -> dict:
+    """Coherencia física de una fuente, función pura independiente de `mundo` (Q7). Devuelve certificados
+    (regla, brazo, jornada, minuto) en vez de lanzar excepciones. No comprueba capacidad ni ninguna ley
+    de un modelo (R06, L6).
+
+    Cada regla se comprueba en cuanto se tienen sus prerrequisitos (H2): un valor negativo recibido es una
+    violación aunque falten otros valores de la fila; el balance y la disponibilidad necesitan el estado
+    anterior, que en el minuto 0 solo da el estado inicial declarado; la entrada declarada necesita el
+    perfil del contexto. Un grupo (brazo, jornada) sin perfil declarado no tiene contexto: no se le exige
+    nada que dependa de él, pero sí lo que no depende (negatividad, y balance y disponibilidad desde el
+    segundo minuto con estado conocido). Con un certificado, `no_cumple`; sin él, la coherencia de la fuente
+    no se puede declarar completa y E2 queda `parcial` (D4). K04 protege E3, que se mide sobre la máscara,
+    no la coherencia física de toda la fuente."""
+    certificados, examinadas = [], set()
+    completa = True
+
+    def cert(regla, rol, jornada, minuto=None, **extra):
+        certificados.append(dict(regla=regla, brazo=rol, jornada=jornada, minuto=minuto, **extra))
+
+    sin_contexto = sorted({(rol, j) for rol, j, _ in filas} - set(perfiles))
+    if sin_contexto:
+        completa = False  # [D4] E2 evalúa la fuente entera (R06): sin contexto no puede declararla completa
+    for g in sorted(set(perfiles) | set(sin_contexto)):
+        rol, jornada = g
+        con_contexto = g in perfiles
+        q = iniciales.get(g, 0) if con_contexto else None
+        for t in range(horizonte):
+            r = filas.get((rol, jornada, t))
+            if r is None:
+                completa = completa and not con_contexto
+                q = None
+                continue
+            a, d, z = r["entradas"], r["entregados"], r["pendientes"]
+            examinadas.add((rol, jornada, t))
+            for fisico, v in (("entradas", a), ("entregados", d), ("pendientes", z)):
+                if v is not None and v < 0:
+                    cert("negatividad", rol, jornada, t, observable=fisico)
+            if con_contexto and a is not None and a != perfiles[g][t]:
+                cert("entrada_distinta_del_contexto", rol, jornada, t, recibido=a, declarado=perfiles[g][t])
+            if q is not None and a is not None and d is not None and d > q + a:
+                cert("entregas_mayores_que_lo_disponible", rol, jornada, t)
+            if q is not None and None not in (a, d, z) and z != q + a - d:
+                cert("estado_inicial" if t == 0 else "conservacion", rol, jornada, t)
+            if None in (a, d, z) and con_contexto:
+                completa = False
+            q = z
+    if entradas_identicas:
+        for jornada in sorted({j for _, j, _ in filas}):
+            for t in range(horizonte):
+                ra, rb = filas.get(("referencia", jornada, t)), filas.get(("intervencion", jornada, t))
+                if ra and rb and None not in (ra["entradas"], rb["entradas"]) and ra["entradas"] != rb["entradas"]:
+                    cert("entradas_distintas_entre_brazos", None, jornada, t)
+    ags = agregados(filas, horizonte)
+    if recibo is not None:
+        for rol in ROLES:
+            obtenido = ags.get((rol, jornada_recibo))
+            if obtenido is None:
+                completa = False
+                continue
+            for ag in AGREGADOS:
+                if ag in recibo.get(rol, {}) and recibo[rol][ag] != obtenido[ag]:
+                    cert("recibo_distinto_del_csv", rol, jornada_recibo, None, agregado=ag,
+                         recibo=recibo[rol][ag], csv=obtenido[ag])
+    estado = resolver_estado(evaluado=bool(examinadas or certificados), fallo=bool(certificados), completa=completa)
+    return {"estado": estado, "certificados": certificados, "cobertura_completa": completa,
+            "filas_examinadas": len(examinadas), "grupos_sin_contexto": [list(g) for g in sin_contexto]}
+
+
+# --------------------------------------------------------------------------
+# Cobertura de filas [R13; Q2]
+# --------------------------------------------------------------------------
+
+def cobertura(filas: dict, observables: list, ctx: dict, uso: str, ags: dict | None = None) -> dict:
+    """Cuatro listas por observable comprometido, en rangos compactos. `uso` distingue las filas usadas
+    para calcular agregados (E3) de las evaluadas como adecuación de trayectorias (E4, PR 5): con
+    «agregados» ninguna fila se evalúa como trayectoria, de modo que todas las recibidas quedan
+    «recibidas fuera de alcance» de esa evaluación (Q2). Las filas fuera de toda máscara se informan
+    aparte y no alteran ningún estado (K04)."""
+    inv = {v: k for k, v in ctx["columnas"].items()}
+    ags = ags or {}
+    recibidas_todas = {k for k, r in filas.items() if any(r[f] is not None for f in ("entregados", "pendientes"))}
+    por_observable, trayectoria, mascaras = [], set(), set()
+    for o in observables:
+        fisico = inv[o["observable_id"]]
+        esperadas = _claves_mascara(o["mascara"])
+        mascaras |= esperadas
+        recibidas = {k for k in esperadas if k in filas and filas[k][fisico] is not None}
+        usadas = {k for k in recibidas if (k[0], k[1]) in ags} if uso == "agregados" else set()
+        evaluadas = recibidas if uso == "trayectoria" else set()
+        trayectoria |= evaluadas
+        por_observable.append({
+            "fuente_ref": o["fuente_ref"], "observable_id": o["observable_id"],
+            "esperadas": rangos(esperadas), "recibidas": rangos(recibidas),
+            "usadas_para_agregados": rangos(usadas), "evaluadas_trayectoria": rangos(evaluadas),
+            "no_recibido": not recibidas, "cobertura_completa": recibidas == esperadas,
+            "recibidas_y_no_evaluadas": rangos(recibidas - evaluadas - usadas)})
+    fuera = recibidas_todas - trayectoria
+    return {"uso": uso, "observables": por_observable, "recibidas_fuera_de_alcance": rangos(fuera),
+            "filas_fuera_de_alcance": len(fuera), "recibidas_fuera_de_mascara": rangos(recibidas_todas - mascaras)}
+
+
+# --------------------------------------------------------------------------
+# E3 [R07, R14] y momentos [R15a]
+# --------------------------------------------------------------------------
+
+def momento(revision_elemento: int, revision_fuente: int) -> str:
+    return "prospectivo" if revision_elemento < revision_fuente else "retrospectivo"
+
+
+def comparar_prediccion(valor, intervalo, valores_alcanzados) -> dict:
+    """Intervalo cerrado. Sin valores alcanzados registrados, `en_valores_alcanzados` se omite (Q3)."""
+    if valor is None:
+        return {"estado": NO_EVALUADO}
+    dentro = intervalo[0] <= valor <= intervalo[1]
+    salida = {"estado": CUMPLE if dentro else NO_CUMPLE, "en_envolvente": dentro, "valor": valor}
+    if valores_alcanzados is not None:
+        salida["en_valores_alcanzados"] = valor in valores_alcanzados
+    return salida
+
+
+SELLADA, SIN_SELLADO, DIAGNOSTICA = ("sellada_conforme_spec005_r11", "anterior_sin_sellado_acreditado",
+                                    "comparacion_diagnostica")
+
+
+def estado_sellado(vista, almacen, afirmacion: dict, pref: str, cifra: dict, revision_fuente: int):
+    """[H1] Distingue la predicción sellada conforme a SPEC-005 R11 y R12 (predicción anterior a la solicitud,
+    solicitud anterior a la fuente, acuse del custodio que devuelve el hash de la solicitud y la solicitud
+    con el mismo intervalo), la anterior a la fuente sin sellado acreditado y la comparación diagnóstica
+    (predicción posterior a la fuente). El booleano `sellada` del registro no basta por sí solo.
+    Devuelve (clase, motivo)."""
+    rev_pred = vista.revision_de[pref]
+    if momento(rev_pred, revision_fuente) == "retrospectivo":
+        return DIAGNOSTICA, "la predicción se registró después de la fuente"
+    sel = afirmacion.get("sellado")
+    if sel is None:
+        return SIN_SELLADO, "el compromiso no declara la acreditación del sellado (SPEC-005 R11)"
+    try:
+        sol_el = vista.por_clave[sel["solicitud_ref"]]
+        solicitud = almacen.leer(sol_el["contenido"]["artefacto"]["sha256"])
+        acuse = json.loads(almacen.leer(vista.por_clave[sel["acuse_ref"]]["contenido"]["artefacto"]["sha256"]))
+        datos = json.loads(solicitud)
+    except Exception as exc:  # noqa: BLE001
+        return SIN_SELLADO, f"solicitud o acuse ilegible: {exc}"
+    rev_sol = vista.revision_de[sel["solicitud_ref"]]
+    pred = vista.por_clave[pref]
+    acuse_el = vista.por_clave[sel["acuse_ref"]]
+    experimento = vista.por_clave.get(afirmacion["experimento_ref"])
+    # [H1b] La solicitud debe derivar de esta predicción y de este experimento (referencias exactas), y declarar
+    # el experimento, la intervención y la métrica pertinentes (campos de SPEC-005 R10/R12). El acuse debe haber
+    # llegado por el canal del custodio (SPEC-005 R01) y referirse a lo mismo: un hash correcto no basta.
+    derivado = set(sol_el["atributos"]["procedencia"].get("derivado_de", []))
+    if pref not in derivado or afirmacion["experimento_ref"] not in derivado:
+        return SIN_SELLADO, "la solicitud no deriva de esta predicción y de este experimento"
+    if acuse_el["autor"].get("clase") != "importador":
+        return SIN_SELLADO, "el acuse no llegó por el canal del custodio"
+    pertinente = {"experiment_id": afirmacion["experimento_ref"].rsplit("@", 1)[0],
+                  "intervencion": (experimento or {}).get("contenido", {}).get("intervencion"),
+                  "metrica": afirmacion["metrica"]}
+    for nombre, doc in (("solicitud", datos), ("acuse", acuse)):
+        if not isinstance(doc, dict) or any(doc.get(k) != v for k, v in pertinente.items()):
+            return SIN_SELLADO, f"la {nombre} no declara el mismo experimento, intervención y métrica"
+    inc = cifra["atributos"]["incertidumbre"]
+    if not rev_pred < rev_sol:
+        return SIN_SELLADO, "la predicción no es anterior a la solicitud"
+    if not rev_sol < revision_fuente:
+        return SIN_SELLADO, "la solicitud no es anterior a la fuente contrastada"
+    if not isinstance(acuse, dict) or acuse.get(sel["clave_hash"]) != _sha(solicitud):
+        return SIN_SELLADO, "el acuse del custodio no devuelve el hash de la solicitud"
+    listadas = datos.get("predicciones", []) if isinstance(datos, dict) else []
+    if not any(isinstance(x, dict) and x.get("hipotesis_id") == pred["contenido"]["hipotesis_ref"]
+               and x.get("min") == inc["minimo"] and x.get("max") == inc["maximo"] for x in listadas):
+        return SIN_SELLADO, "la solicitud no contiene esta predicción con el mismo intervalo"
+    return SELLADA, f"predicción anterior a la solicitud {sel['solicitud_ref']}, cuyo hash devuelve {sel['acuse_ref']}"
+
+
+def evaluar_e3(vista, almacen, afirmacion: dict, ags: dict, revision_fuente: int) -> dict:
+    jornada = next(iter({m["jornada"] for o in afirmacion["observables"] for m in o["mascara"]}))
+    metrica = afirmacion["metrica"]
+    ref, inter = ags.get(("referencia", jornada)), ags.get(("intervencion", jornada))
+    valor = None if ref is None or inter is None else inter[metrica] - ref[metrica]
+    por_prediccion = []
+    for pref in sorted(afirmacion["prediccion_refs"]):
+        pred = vista.por_clave[pref]
+        cifra = vista.por_clave[pred["contenido"]["cifra_ref"]]
+        inc = cifra["atributos"]["incertidumbre"]
+        alcanzados = inc.get("valores_alcanzados")
+        fila = {"prediccion_ref": pref, "hipotesis_ref": pred["contenido"]["hipotesis_ref"],
+                "cifra_ref": clave_de(cifra), "intervalo": [inc["minimo"], inc["maximo"]],
+                "momento_prediccion": momento(vista.revision_de[pref], revision_fuente)}
+        if alcanzados is not None:
+            fila["valores_alcanzados"] = alcanzados
+        fila["sellado"], fila["sellado_motivo"] = estado_sellado(vista, almacen, afirmacion, pref, cifra, revision_fuente)
+        fila["sellada_en_registro"] = bool(pred["contenido"].get("sellada"))
+        fila.update(comparar_prediccion(valor, fila["intervalo"], alcanzados))
+        por_prediccion.append(fila)
+    if valor is None:
+        estado = resolver_estado(evaluado=False, fallo=False, completa=False)
+    else:
+        estado = CUMPLE if any(p["en_envolvente"] for p in por_prediccion) else NO_CUMPLE
+    return {"estado": estado, "jornada": jornada, "metrica": metrica, "valor": valor,
+            "agregados": {rol: ags.get((rol, jornada)) for rol in ROLES}, "por_prediccion": por_prediccion}
+
+
+def _nota_e3(e3: dict) -> str:
+    if e3["valor"] is None:
+        return ("Sin agregado: la jornada no está completa en ambos brazos para el observable comprometido; "
+                "no se compara ninguna predicción. " + NOTA_E3)
+    partes = [f"Δ{e3['metrica']} observado (intervención menos referencia, jornada {e3['jornada']}) = {e3['valor']}."]
+    for p in e3["por_prediccion"]:
+        txt = f"{p['prediccion_ref']} ({p['hipotesis_ref']}): [{p['intervalo'][0]}, {p['intervalo'][1]}], "
+        if p["en_envolvente"]:
+            txt += "dentro de la envolvente"
+            if "en_valores_alcanzados" not in p:
+                txt += "; la envolvente no registra valores alcanzados, así que se desconoce si el valor está entre ellos"
+            elif p["en_valores_alcanzados"]:
+                txt += " y entre los valores alcanzados del plan"
+            else:
+                txt += "; coincidencia con la envolvente sin valor alcanzado (R14)"
+        else:
+            txt += "fuera de la envolvente: excluye solo dentro del dominio del plan que la produjo"
+        txt += f"; momento {p['momento_prediccion']}; {p['sellado'].replace('_', ' ')} ({p['sellado_motivo']})."
+        if p["momento_prediccion"] == "retrospectivo":
+            txt += " No es un acierto prospectivo: la predicción se registró después de la fuente."
+        partes.append(txt)
+    return " ".join(partes) + " " + NOTA_E3
+
+
+# --------------------------------------------------------------------------
+# Cálculo y registro
+# --------------------------------------------------------------------------
+
+def _evaluacion(estado, uso, nota=None, **extra) -> dict:
+    ev = {"estado": estado, "uso_autorizado": uso}
+    if nota:
+        ev["nota"] = nota
+    ev.update({k: v for k, v in extra.items() if v is not None})
+    return ev
+
+
+def calcular(registro, compromiso_ref: str, afirmacion_id: str) -> tuple[dict, dict]:
+    """Calcula, sin registrar nada, el contenido de la adjudicación y su artefacto de detalle.
+    Lanza ErrorDeAdjudicacion con SPEC008-COMPROMISO si el compromiso no es válido y con
+    SPEC008-OPERACION si la afirmación no es una predicción escalar (Q5)."""
+    vista = registro.vista()
+    almacen = Almacen(registro.directorio)
+    dec = vista.por_clave.get(compromiso_ref)
+    if dec is None or not es_compromiso(dec):
+        raise ErrorDeAdjudicacion([diag("SPEC008-COMPROMISO", compromiso_ref, "no es un compromiso registrado")])
+    errores = validar_compromiso(vista, almacen, dec)
+    if errores:
+        raise ErrorDeAdjudicacion(errores)
+    datos, _ = leer_compromiso(almacen, dec)
+    afirmacion = next((a for a in datos["afirmaciones"] if a["id"] == afirmacion_id), None)
+    if afirmacion is None:
+        raise ErrorDeAdjudicacion([diag("SPEC008-COMPROMISO", compromiso_ref, f"afirmación inexistente: {afirmacion_id}")])
+    if afirmacion["tipo"] not in IMPLEMENTADAS:
+        raise ErrorDeAdjudicacion([diag("SPEC008-OPERACION", f"{compromiso_ref}:{afirmacion_id}",
+                                        f"las afirmaciones de {afirmacion['tipo']} exigen evaluaciones que T1 aún no "
+                                        "implementa (E4–E6); no se registra ninguna adjudicación")])
+    ctx = datos["contexto_comun"]
+    declaraciones = {f["fuente_ref"]: f for f in datos["fuentes"]}
+    fuente_ref = afirmacion["observables"][0]["fuente_ref"]
+    recibo_decl = declaraciones[fuente_ref].get("recibo")
+    adjudicadas = [fuente_ref] + ([recibo_decl["fuente_ref"]] if recibo_decl else [])
+    revision_fuente = vista.revision_de[fuente_ref]
+    rev_compromiso = vista.revision_de[compromiso_ref]
+    m_compromiso = momento(rev_compromiso, revision_fuente)
+    momentos_base = {"momento_compromiso": m_compromiso, "momento_regla": m_compromiso, "diagnostico": False}
+
+    e1 = [evaluar_e1(vista, registro.directorio, ref, declaraciones[ref]) for ref in adjudicadas]
+    uso = uso_global([x["uso_autorizado"] for x in e1])
+    origenes = [{"fuente_ref": x["fuente_ref"], "origen": x["origen"]} for x in e1]
+    operaciones = []
+    detalle = {"formato": FORMATO_DETALLE, "version": "0.1", "codigo": VERSION_CODIGO,
+               "compromiso_ref": compromiso_ref, "afirmacion_id": afirmacion_id, "tipo": afirmacion["tipo"],
+               "E1": [{k: v for k, v in x.items() if k != "bytes"} for x in e1]}
+    nota_regla = (f"momento_regla = momento del compromiso, que fija la regla de aceptación (Q4); el código que la "
+                  f"ejecuta es {VERSION_CODIGO} y no se le atribuye antigüedad.")
+    nota_mom = nota_regla + (" " + NOTA_PROSPECTIVA if m_compromiso == "prospectivo" else "")
+
+    sin_bytes = [x for x in e1 if x["integridad_interna"] is None]
+    internas = [x for x in e1 if x["integridad_interna"] is False]
+    if internas or sin_bytes:
+        # [R04a] Sin integridad interna no se sabe qué datos se evalúan: nada más se calcula ni se conserva.
+        motivo = ("integridad interna: los bytes no coinciden con su artefacto.sha256" if internas
+                  else "artefacto ausente: no se sabe qué datos se evaluarían")
+        operaciones.append("SPEC008-OPERACION")
+        evals = {"E1": _evaluacion(NO_CUMPLE if internas else NO_EVALUADO, "ninguno",
+                                   f"{motivo} ({', '.join(x['fuente_ref'] for x in internas + sin_bytes)}). SPEC008-OPERACION.",
+                                   base_refs=adjudicadas)}
+        for e in EVALUACIONES[1:]:
+            evals[e] = _evaluacion(NO_EVALUADO, "ninguno", f"No evaluado: {motivo}. Ningún resultado se conserva.")
+        detalle["operaciones"] = operaciones
+        return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+
+    # E1 [R05].
+    e1_estado = NO_CUMPLE if any(x["estado"] == NO_CUMPLE for x in e1) else CUMPLE
+    partes = []
+    for x in e1:
+        if x["huella_externa"] is None:
+            partes.append(f"{x['fuente_ref']}: solo integridad interna (sin huella externa declarada); origen {x['origen']}.")
+        elif x["huella_externa"]:
+            partes.append(f"{x['fuente_ref']}: coincide con la huella declarada por {x['huella_declarada_por']} "
+                          f"({x['huella_referencia']}); origen {x['origen']}.")
+        else:
+            partes.append(f"{x['fuente_ref']}: no coincide con la huella declarada por {x['huella_declarada_por']} "
+                          f"({x['huella_referencia']}): dato no autenticado; origen {x['origen']}.")
+    if uso == "diagnostico_matematico":
+        partes.append("Uso: diagnóstico matemático; los resultados no se presentan como evidencia empírica (R04a).")
+    evals = {"E1": _evaluacion(e1_estado, uso, " ".join(partes) + " " + NOTA_E1, base_refs=adjudicadas,
+                               momentos=dict(momentos_base))}
+
+    # Lectura: ausencia frente a dato mal formado.
+    bytes_de = {x["fuente_ref"]: x["bytes"] for x in e1}
+    filas, mal = leer_filas(bytes_de[fuente_ref], ctx)
+    recibo = None
+    if recibo_decl:
+        recibo, mal_recibo = leer_recibo(bytes_de[recibo_decl["fuente_ref"]], recibo_decl)
+        mal += [f"recibo: {m}" for m in mal_recibo]
+    if mal:
+        operaciones.append("SPEC008-OPERACION")
+        detalle["operaciones"] = operaciones
+        detalle["mal_formados"] = mal[:50]
+        nota = (f"Dato mal formado en {fuente_ref} ({len(mal)}; primero: {mal[0]}). Es un fallo operativo "
+                "(SPEC008-OPERACION), no evidencia científica negativa.")
+        evals["E2"] = _evaluacion(NO_EVALUADO, uso, nota, base_refs=adjudicadas, momentos=dict(momentos_base))
+        evals["E3"] = _evaluacion(NO_EVALUADO, uso, nota, base_refs=sorted(afirmacion["prediccion_refs"]),
+                                  momentos=dict(momentos_base))
+        for e in EVALUACIONES[3:]:
+            evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso)
+        return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+
+    horizonte = ctx["reloj"]["horizonte"]
+    ags = agregados(filas, horizonte)
+    cob = cobertura(filas, afirmacion["observables"], ctx, "agregados", ags)
+
+    # E2 [R06].
+    e2 = evaluar_e2(filas, _perfiles(ctx), _iniciales(ctx), horizonte, ctx["entradas_identicas_entre_brazos"],
+                    recibo, recibo_decl["jornada"] if recibo_decl else None)
+    if e2["certificados"]:
+        primero = e2["certificados"][0]
+        nota2 = (f"{len(e2['certificados'])} certificado(s) de incoherencia física; primero: {primero['regla']} "
+                 f"({primero['brazo']}, jornada {primero['jornada']}, minuto {primero['minuto']}).")
+        if not e2["cobertura_completa"]:
+            nota2 += " Cobertura incompleta: no se afirma nada de las filas no evaluadas."
+    elif e2["estado"] == CUMPLE:
+        nota2 = ("Conservación, no negatividad, entregas no mayores que lo disponible, estado inicial declarado"
+                 + (", recibo igual al CSV" if recibo else "")
+                 + (", entradas idénticas entre brazos" if ctx["entradas_identicas_entre_brazos"] else "")
+                 + " y entradas iguales al contexto común. E2 no comprueba capacidad ni ninguna ley de un modelo (R06, L6).")
+    else:
+        nota2 = ("Sin filas evaluables." if e2["estado"] == NO_EVALUADO
+                 else "Cobertura incompleta sin fallo demostrado: faltan filas, valores o contexto declarado de algún grupo de la fuente.")
+    nota2 += (" Alcance de E2: la fuente completa (R06, por fuente y brazo), no la máscara de la afirmación.")
+    if e2["grupos_sin_contexto"]:
+        nota2 += (" Grupos sin contexto declarado, examinados solo en las reglas que no dependen de él: "
+                  + ", ".join(f"{b} jornada {j}" for b, j in e2["grupos_sin_contexto"]) + ".")
+    evals["E2"] = _evaluacion(e2["estado"], uso, nota2, base_refs=adjudicadas, momentos=dict(momentos_base))
+    detalle["E2"] = e2
+
+    # E3 [R07, R14, R15a].
+    e3 = evaluar_e3(vista, almacen, afirmacion, ags, revision_fuente)
+    con_momento = [p["momento_prediccion"] for p in e3["por_prediccion"]]
+    m_pred = "prospectivo" if all(m == "prospectivo" for m in con_momento) else "retrospectivo"
+    resumen = {}
+    if e3["valor"] is not None:
+        resumen["en_envolvente"] = any(p["en_envolvente"] for p in e3["por_prediccion"])
+        if any(p.get("en_valores_alcanzados") for p in e3["por_prediccion"]):
+            resumen["en_valores_alcanzados"] = True
+        elif all("en_valores_alcanzados" in p for p in e3["por_prediccion"]):
+            resumen["en_valores_alcanzados"] = False
+    nota3 = _nota_e3(e3)
+    if e3["valor"] is not None:
+        # [D2, D5] Naturaleza del resumen y del agregado.
+        nota3 += (" El estado y los campos de resumen son auxiliares y existenciales: «cumple» y `en_envolvente` dicen "
+                  "que alguna predicción citada contiene el valor; cada resultado individual está en el artefacto de "
+                  "detalle. El agregado es el de la jornada completa, restricción de los agregados de jornada de T1 y "
+                  "no de las predicciones escalares en general.")
+    if m_pred == "prospectivo":
+        nota3 += " " + NOTA_PROSPECTIVA
+    nota3 += " " + nota_mom
+    base3 = sorted(afirmacion["prediccion_refs"]) + [p["cifra_ref"] for p in e3["por_prediccion"]] + [fuente_ref]
+    evals["E3"] = _evaluacion(e3["estado"], uso, nota3, base_refs=base3,
+                              momentos=dict(momentos_base, momento_prediccion=m_pred), cobertura_filas=cob, **resumen)
+    detalle["E3"] = e3
+    detalle["cobertura_filas"] = cob
+    detalle["momentos"] = dict(momentos_base, momento_prediccion=m_pred, revision_fuente=revision_fuente,
+                               revision_compromiso=rev_compromiso)
+    for e in EVALUACIONES[3:]:
+        evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso, "Ninguna evaluación de este tipo la exige una predicción escalar (R02).")
+    if operaciones:
+        detalle["operaciones"] = operaciones
+    return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+
+
+def _contenido(compromiso_ref, afirmacion_id, evals, origenes) -> dict:
+    return {"compromiso_ref": compromiso_ref, "afirmacion_id": afirmacion_id, "evaluaciones": evals,
+            "origenes": sorted(origenes, key=lambda o: o["fuente_ref"])}
+
+
+def _id_adjudicacion(compromiso_ref: str, afirmacion_id: str) -> str:
+    base = f"adj-{compromiso_ref.replace('@', 'v')}-{afirmacion_id}"
+    return base[:128]
+
+
+def adjudicar(registro, compromiso_ref: str, afirmacion_id: str) -> dict:
+    """Calcula y registra la adjudicación con el actor motor/adjudicacion (C16), en un lote propio (C17),
+    sobre un compromiso confirmado (C18). Devuelve el recibo del registro con las operaciones fallidas."""
+    contenido, detalle = calcular(registro, compromiso_ref, afirmacion_id)
+    texto = json.dumps(detalle, sort_keys=True, ensure_ascii=False, indent=1).encode("utf-8")
+    sha = Almacen(registro.directorio).guardar(texto)
+    contenido["artefacto"] = {"localizador": f"artefactos/{sha}", "sha256": sha, "formato": "json"}
+    derivado = [compromiso_ref] + sorted({o["fuente_ref"] for o in contenido["origenes"]})
+    el = {"id": _id_adjudicacion(compromiso_ref, afirmacion_id), "tipo": "adjudicacion",
+          "motivo": f"Adjudicación de {afirmacion_id} del compromiso {compromiso_ref} (SPEC-008)",
+          "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": derivado},
+                        "incertidumbre": {"forma": "no_aplica"}, "soporte": {"estado": "NO_APLICA"}},
+          "contenido": contenido}
+    recibo = registro.proponer(dict(MOTOR_ADJUDICACION), registro.cabecera["id"], registro.revision,
+                               f"adjudicacion-{registro.revision}-{sha[:16]}", [el])
+    recibo = copy.deepcopy(recibo)
+    recibo["operaciones"] = detalle.get("operaciones", [])
+    return recibo
+
+
+__all__ = ["ESQUEMA_COMPROMISO", "ErrorDeAdjudicacion", "VERSION_CODIGO", "adjudicar", "agregados", "calcular",
+           "cobertura", "comparar_prediccion", "contrato_spec008", "evaluar_e1", "evaluar_e2", "evaluar_e3",
+           "estado_sellado", "instalar", "invariantes_adjudicacion", "leer_compromiso", "leer_filas", "momento", "origen_de", "rangos", "resolver_estado",
+           "uso_autorizado", "uso_global", "validar_compromiso"]

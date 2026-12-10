@@ -109,6 +109,8 @@ JSON Schema valida la forma de cada elemento y las reglas que dependen de campos
 
 Los contratos de canal, aditividad y confirmación del compromiso (C16–C18) dependen del registro y de la admisión; están en SPEC-001 0.3.2, R08.
 
+**Artefacto del compromiso (formato 0.1, PR 4 de T0/T1).** El JSON que cita `contenido.artefacto` de un compromiso tiene su propio esquema, `schema/compromiso-0.1.schema.json`, con los ocho campos obligatorios de SPEC-008 R01 y sin campos adicionales. El esquema del expediente no cambia. Las referencias del compromiso (hipótesis, modelos, fuentes, observables, predicciones, ficha de problema) y las relaciones entre campos las comprueba `buffalo_lab.adjudicacion` al registrar el compromiso y de nuevo al adjudicarlo (`SPEC008-COMPROMISO`).
+
 El esquema, por su parte, exige que el soporte lógico lo escriba un motor y que el soporte empírico no lo escriba una función LLM.
 
 La validación tiene dos fases: los contratos solo se evalúan si el esquema no dio errores, de modo que una entrada mal formada produce diagnósticos y no una excepción. El script aplica 42 pruebas negativas, 14 positivas y 15 de robustez con entradas mal formadas. Cada negativa declara los diagnósticos exactos que espera (código, lugar y mensaje) y falla si aparece uno distinto o falta uno. Cada positiva representa una operación legítima (renombrar una variable, suspender y reactivar una hipótesis por una persona, proponer una hipótesis desde una función LLM, evaluar una versión nueva de una hipótesis, registrar una cifra observada, entre otras) y falla si produce algún error o un aviso no previsto.
