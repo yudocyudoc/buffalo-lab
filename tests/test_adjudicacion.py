@@ -807,7 +807,7 @@ class Propiedades(Base):
         self.assertEqual(adjudicacion.evaluar_e2(q1, base, {}, 3, True)["certificados"][0]["regla"], "estado_inicial")
         self.assertEqual(adjudicacion.evaluar_e2(q1, base, {("referencia", 6): 1}, 3, True)["estado"], "cumple")
         sin_contexto = adjudicacion.evaluar_e2(filas_de(base), {("referencia", 6): [2, 1, 0]}, {}, 3, False)
-        self.assertEqual((sin_contexto["estado"], sin_contexto["grupos_sin_contexto"]), ("cumple", [["intervencion", 6]]))
+        self.assertEqual((sin_contexto["estado"], sin_contexto["grupos_sin_contexto"]), ("parcial", [["intervencion", 6]]))
         neg = filas_de(base)
         neg[("intervencion", 6, 1)] = {"entradas": 1, "entregados": 3, "pendientes": -1}
         reglas = {c["regla"] for c in adjudicacion.evaluar_e2(neg, base, {}, 3, False)["certificados"]}
@@ -937,6 +937,46 @@ class Correcciones(Base):
                 self.assertEqual({p["sellado"] for p in d["E3"]["por_prediccion"]}, {"anterior_sin_sellado_acreditado"})
                 self.assertEqual(c["evaluaciones"]["E3"]["estado"], "cumple")
 
+    def test_H1b_correspondencia_de_la_solicitud_y_del_acuse(self):
+        reg = self.copia()
+        csv_b, json_b = self.bytes_hist(reg, CSV_HIST), self.bytes_hist(reg, JSON_HIST)
+        sol_b = self.bytes_hist(reg, SOLICITUD)
+        # Solicitudes y acuses de prueba, registrados antes de la fuente contrastada.
+        sin_preds = self.fuente_el(reg, "h1b-solicitud-sin-preds", "Solicitud sin derivar de las predicciones", sol_b, "json",
+                                   {"tipo": "derivado", "derivado_de": ["exp-01@3"]}, soporte="NO_APLICA", observables=False)
+        otra = json.loads(sol_b)
+        otra["metrica"] = "pendientes_final"
+        otra_b = json.dumps(otra, sort_keys=True, separators=(",", ":")).encode()
+        otra_metrica = self.fuente_el(reg, "h1b-solicitud-otra-metrica", "Solicitud con otra métrica", otra_b, "json",
+                                      {"tipo": "derivado", "derivado_de": ["exp-01@3"] + PRED}, soporte="NO_APLICA",
+                                      observables=False)
+        self.proponer(reg, PERSONA, [sin_preds, otra_metrica])
+        acuse_otra = json.loads(json_b)
+        acuse_otra["prediccion_sha256"] = sha(otra_b)
+        acuse_otra_ref = self.fuente_importada(reg, "fuente-h1b-acuse-otra", json.dumps(acuse_otra).encode(), "json", JSON_HIST)
+        acuse_persona = self.fuente_fixture(reg, "fixture-h1b-acuse-persona", json_b, "json")
+        csv_ref = self.fuente_importada(reg, "fuente-h1b-csv", csv_b)
+        json_ref = self.fuente_importada(reg, "fuente-h1b-json", json_b, "json", JSON_HIST)
+        casos = [("h1b-solicitud-sin-preds@1", json_ref, "no deriva de esta predicción"),
+                 ("h1b-solicitud-otra-metrica@1", acuse_otra_ref, "la solicitud no declara el mismo"),
+                 (SOLICITUD, acuse_persona, "no llegó por el canal del custodio"),
+                 (SOLICITUD, json_ref, None)]
+        for i, (sol, acuse, motivo) in enumerate(casos):
+            with self.subTest(motivo=motivo):
+                datos = self.compromiso(csv_ref, csv_b, json_ref, HUELLA_CSV, HUELLA_JSON,
+                                        extra_fuentes=[acuse] if acuse != json_ref else (),
+                                        sellado={"solicitud_ref": sol, "acuse_ref": acuse, "clave_hash": "prediccion_sha256"})
+                cref = self.registrar_compromiso(reg, datos, eid=f"dec-h1b-{i}", derivado=["hip-maq@2", csv_ref])
+                c, d, _ = self.adjudicar(reg, cref)
+                clases = {p["sellado"] for p in d["E3"]["por_prediccion"]}
+                if motivo is None:
+                    self.assertEqual(clases, {"sellada_conforme_spec005_r11"})
+                else:
+                    self.assertEqual(clases, {"anterior_sin_sellado_acreditado"})
+                    self.assertTrue(all(motivo in p["sellado_motivo"] for p in d["E3"]["por_prediccion"]),
+                                    d["E3"]["por_prediccion"])
+                self.assertEqual(c["evaluaciones"]["E3"]["estado"], "cumple", "la comparación matemática se conserva")
+
     # ---------------- H2 ----------------
 
     def test_H2_E2_por_prerrequisitos(self):
@@ -964,11 +1004,11 @@ class Correcciones(Base):
         self.assertEqual(e2["estado"], "no_cumple")
         self.assertEqual({(c["regla"], c["jornada"], c["minuto"]) for c in e2["certificados"]}, {("conservacion", 5, 1)})
         self.assertEqual(e2["grupos_sin_contexto"], [["referencia", 5]])
-        # Grupo sin contexto sin violación demostrada: ni certificado ni cobertura incompleta (K04).
+        # Grupo sin contexto sin violación demostrada: sin certificado, pero E2 no declara completa la fuente (D4).
         extra[("referencia", 5, 1)] = {"entradas": 3, "entregados": 1, "pendientes": 4}
         extra[("referencia", 5, 2)] = {"entradas": 3, "entregados": 1, "pendientes": 6}
         e2 = adjudicacion.evaluar_e2(extra, perfiles, {}, 3, True)
-        self.assertEqual((e2["estado"], e2["certificados"]), ("cumple", []))
+        self.assertEqual((e2["estado"], e2["certificados"], e2["cobertura_completa"]), ("parcial", [], False))
         # Sin contexto, el minuto 0 no se juzga contra un estado inicial que nadie declaró.
         extra[("referencia", 5, 0)] = {"entradas": 3, "entregados": 0, "pendientes": 7}
         extra[("referencia", 5, 1)] = {"entradas": 3, "entregados": 1, "pendientes": 9}
@@ -984,8 +1024,8 @@ class Correcciones(Base):
 
     def test_K04_contexto_fijo(self):
         """El contexto solo declara la jornada 6; la fuente trae además la 5, fuera de la máscara. E3 (alcance de
-        la afirmación) no cambia; E2 (alcance de la fuente) examina la jornada 5 sin contexto y, sin violación,
-        tampoco cambia."""
+        la afirmación) no cambia; E2 (alcance de la fuente) examina la jornada 5 sin contexto: sin violación queda
+        `parcial` (D4), con una violación demostrada `no_cumple`."""
         reg = self.copia()
         original = self.bytes_hist(reg, CSV_HIST)
         filas = filas_csv(original)
@@ -997,8 +1037,10 @@ class Correcciones(Base):
                                              derivado=["hip-maq@2", fref])
             resultados.append(self.adjudicar(reg, cref)[:2])
         (ca, da), (cb, db) = resultados
-        self.assertEqual({e: v["estado"] for e, v in ca["evaluaciones"].items()},
-                         {e: v["estado"] for e, v in cb["evaluaciones"].items()})
+        estados = lambda c: {e: v["estado"] for e, v in c["evaluaciones"].items() if e != "E2"}  # noqa: E731
+        self.assertEqual(estados(ca), estados(cb))
+        self.assertEqual((ca["evaluaciones"]["E2"]["estado"], cb["evaluaciones"]["E2"]["estado"]), ("cumple", "parcial"))
+        self.assertEqual(db["E2"]["certificados"], [])
         self.assertEqual(db["E2"]["grupos_sin_contexto"], [["intervencion", 5], ["referencia", 5]])
         self.assertIn("Grupos sin contexto declarado", cb["evaluaciones"]["E2"]["nota"])
         self.assertEqual(da["E3"], db["E3"])
@@ -1035,7 +1077,14 @@ class Correcciones(Base):
                     "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
                                   "soporte": {"estado": "NO_APLICA"}},
                     "contenido": {"compromiso_ref": cref, "afirmacion_id": afirmacion, "evaluaciones": evals,
-                                  "origenes": [{"fuente_ref": CSV_HIST, "origen": "sintetico"}]}}
+                                  "origenes": [{"fuente_ref": CSV_HIST, "origen": "sintetico"},
+                                               {"fuente_ref": JSON_HIST, "origen": "sintetico"}]}}
+
+        def con(el, **cambios):
+            el = json.loads(json.dumps(el))
+            el["contenido"].update(cambios)
+            el["id"] += "-" + "-".join(sorted(cambios))
+            return el
 
         ninguno = {"estado": "no_evaluado", "uso_autorizado": "ninguno", "nota": "integridad interna"}
         casos = [
@@ -1056,6 +1105,21 @@ class Correcciones(Base):
              propuesta(E1={"estado": "no_cumple", "uso_autorizado": "ninguno"},
                        E3=dict(ninguno, en_envolvente=True),
                        **{e: dict(ninguno) for e in ("E2", "E4", "E5", "E6", "E7")}), "SPEC008-ALCANCE"),
+            # H3b
+            ("origen registrado distinto del derivado",
+             con(propuesta(), origenes=[{"fuente_ref": CSV_HIST, "origen": "simulado"}, {"fuente_ref": JSON_HIST, "origen": "sintetico"}]),
+             "SPEC008-ALCANCE"),
+            ("falta la fuente del recibo", con(propuesta(), origenes=[{"fuente_ref": CSV_HIST, "origen": "sintetico"}]), "SPEC008-ALCANCE"),
+            ("fuente no exigida", con(propuesta(), origenes=[{"fuente_ref": CSV_HIST, "origen": "sintetico"},
+                                                             {"fuente_ref": JSON_HIST, "origen": "sintetico"},
+                                                             {"fuente_ref": SOLICITUD, "origen": "sintetico"}]), "SPEC008-ALCANCE"),
+            ("E5 fuera de alcance con campo de resultado",
+             propuesta(E5={"estado": "fuera_de_alcance", "uso_autorizado": "diagnostico_matematico", "en_envolvente": True}),
+             "SPEC008-ALCANCE"),
+            ("E4 fuera de alcance con cobertura",
+             propuesta(E4={"estado": "fuera_de_alcance", "uso_autorizado": "diagnostico_matematico", "cobertura_realizaciones": {}}),
+             "SPEC008-ALCANCE"),
+            ("indicador estructurado de E4", con(propuesta(), rival_compatible=False), "SPEC008-ALCANCE"),
         ]
         for nombre, el, codigo in casos:
             with self.subTest(caso=nombre):

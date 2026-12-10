@@ -388,11 +388,11 @@ def contrato_spec008(registro, lote: list, actor: dict) -> list:
             dec = vista.por_clave.get(el["contenido"]["compromiso_ref"])
             if dec is not None and es_compromiso(dec):
                 problemas = validar_compromiso(vista, almacen, dec)
-                errores += problemas or invariantes_adjudicacion(almacen, el, dec)
+                errores += problemas or invariantes_adjudicacion(vista, almacen, el, dec)
     return errores
 
 
-def invariantes_adjudicacion(almacen: Almacen, el: dict, dec: dict) -> list:
+def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> list:
     """[H3] Invariantes estructurales y de alcance de una adjudicación propuesta al registro, sin recalcularla:
     la afirmación existe y es de un tipo que T1 adjudica; las evaluaciones exigidas no quedan fuera de alcance;
     E4–E7 no llevan resultados (solo `fuera_de_alcance`, o `no_evaluado` tras un fallo de integridad interna);
@@ -414,10 +414,25 @@ def invariantes_adjudicacion(almacen: Almacen, el: dict, dec: dict) -> list:
     usos = {e["uso_autorizado"] for e in evals.values()}
     if len(usos) != 1:
         errores.append(mal("SPEC008-ALCANCE", f"uso autorizado distinto entre evaluaciones: {', '.join(sorted(usos))}"))
-    declaradas = {f["fuente_ref"] for f in datos["fuentes"]}
+    # [H3b] Las fuentes adjudicadas son exactamente la que exige la afirmación y su recibo, y su origen es el
+    # que deriva origen_de (no un valor declarado).
+    declaraciones = {f["fuente_ref"]: f for f in datos["fuentes"]}
+    fuente_ref = afirmacion["observables"][0]["fuente_ref"]
+    recibo = declaraciones.get(fuente_ref, {}).get("recibo")
+    exigidas = {fuente_ref} | ({recibo["fuente_ref"]} if recibo else set())
+    registradas = [o["fuente_ref"] for o in c["origenes"]]
+    if sorted(registradas) != sorted(exigidas):
+        errores.append(mal("SPEC008-ALCANCE", f"fuentes adjudicadas {', '.join(sorted(registradas))}; la afirmación "
+                                              f"exige {', '.join(sorted(exigidas))}"))
     for o in c["origenes"]:
-        if o["fuente_ref"] not in declaradas:
-            errores.append(mal("SPEC008-ALCANCE", f"{o['fuente_ref']} no es una fuente del compromiso"))
+        fuente = vista.por_clave.get(o["fuente_ref"])
+        if fuente is not None and fuente["tipo"] == "fuente" and origen_de(vista, fuente) != o["origen"]:
+            errores.append(mal("SPEC008-ALCANCE", f"origen de {o['fuente_ref']} registrado como {o['origen']}; "
+                                                  f"el derivado es {origen_de(vista, fuente)} (R04a)"))
+    indicadores = sorted(set(c) & {"dominio_compatible_vacio", "sin_supervivientes_en_busqueda_incompleta",
+                                   "rival_compatible", "realizacion_compatible"})
+    if indicadores:
+        errores.append(mal("SPEC008-ALCANCE", f"indicadores de E4–E6 en una {afirmacion['tipo']}: {', '.join(indicadores)}"))
     if usos & {"empirico_autenticado", "empirico_sin_huella_externa"} and any(o["origen"] != "empirico" for o in c["origenes"]):
         errores.append(mal("SPEC008-ALCANCE", "uso empírico con una fuente de origen no empírico (R04a)"))
     if "ninguno" in usos:
@@ -432,8 +447,12 @@ def invariantes_adjudicacion(almacen: Almacen, el: dict, dec: dict) -> list:
         if evals[e]["estado"] == FUERA_DE_ALCANCE:
             errores.append(mal("SPEC008-ALCANCE", f"{e} es exigida por una {afirmacion['tipo']} y no puede quedar fuera de alcance"))
     for e in EVALUACIONES:
-        if e not in EXIGIDAS[afirmacion["tipo"]] and evals[e]["estado"] != FUERA_DE_ALCANCE:
-            errores.append(mal("SPEC008-ALCANCE", f"{e} tiene estado {evals[e]['estado']} sin afirmación que la exija en T1 (R02)"))
+        if e not in EXIGIDAS[afirmacion["tipo"]]:
+            if evals[e]["estado"] != FUERA_DE_ALCANCE:
+                errores.append(mal("SPEC008-ALCANCE", f"{e} tiene estado {evals[e]['estado']} sin afirmación que la exija en T1 (R02)"))
+            sobrantes = sorted(set(evals[e]) - {"estado", "uso_autorizado", "nota"})
+            if sobrantes:
+                errores.append(mal("SPEC008-ALCANCE", f"{e} fuera de alcance no lleva campos de resultado: {', '.join(sobrantes)}"))
     return errores
 
 
@@ -621,9 +640,9 @@ def evaluar_e2(filas: dict, perfiles: dict, iniciales: dict, horizonte: int, ent
     anterior, que en el minuto 0 solo da el estado inicial declarado; la entrada declarada necesita el
     perfil del contexto. Un grupo (brazo, jornada) sin perfil declarado no tiene contexto: no se le exige
     nada que dependa de él, pero sí lo que no depende (negatividad, y balance y disponibilidad desde el
-    segundo minuto con estado conocido), y una violación demostrada allí da `no_cumple` (D4). La cobertura
-    se mide sobre los grupos que declara el contexto común: las filas de grupos no declarados quedan fuera
-    del alcance de E2 y no lo vuelven `parcial` (K04, R13)."""
+    segundo minuto con estado conocido). Con un certificado, `no_cumple`; sin él, la coherencia de la fuente
+    no se puede declarar completa y E2 queda `parcial` (D4). K04 protege E3, que se mide sobre la máscara,
+    no la coherencia física de toda la fuente."""
     certificados, examinadas = [], set()
     completa = True
 
@@ -631,6 +650,8 @@ def evaluar_e2(filas: dict, perfiles: dict, iniciales: dict, horizonte: int, ent
         certificados.append(dict(regla=regla, brazo=rol, jornada=jornada, minuto=minuto, **extra))
 
     sin_contexto = sorted({(rol, j) for rol, j, _ in filas} - set(perfiles))
+    if sin_contexto:
+        completa = False  # [D4] E2 evalúa la fuente entera (R06): sin contexto no puede declararla completa
     for g in sorted(set(perfiles) | set(sin_contexto)):
         rol, jornada = g
         con_contexto = g in perfiles
@@ -754,6 +775,22 @@ def estado_sellado(vista, almacen, afirmacion: dict, pref: str, cifra: dict, rev
         return SIN_SELLADO, f"solicitud o acuse ilegible: {exc}"
     rev_sol = vista.revision_de[sel["solicitud_ref"]]
     pred = vista.por_clave[pref]
+    acuse_el = vista.por_clave[sel["acuse_ref"]]
+    experimento = vista.por_clave.get(afirmacion["experimento_ref"])
+    # [H1b] La solicitud debe derivar de esta predicción y de este experimento (referencias exactas), y declarar
+    # el experimento, la intervención y la métrica pertinentes (campos de SPEC-005 R10/R12). El acuse debe haber
+    # llegado por el canal del custodio (SPEC-005 R01) y referirse a lo mismo: un hash correcto no basta.
+    derivado = set(sol_el["atributos"]["procedencia"].get("derivado_de", []))
+    if pref not in derivado or afirmacion["experimento_ref"] not in derivado:
+        return SIN_SELLADO, "la solicitud no deriva de esta predicción y de este experimento"
+    if acuse_el["autor"].get("clase") != "importador":
+        return SIN_SELLADO, "el acuse no llegó por el canal del custodio"
+    pertinente = {"experiment_id": afirmacion["experimento_ref"].rsplit("@", 1)[0],
+                  "intervencion": (experimento or {}).get("contenido", {}).get("intervencion"),
+                  "metrica": afirmacion["metrica"]}
+    for nombre, doc in (("solicitud", datos), ("acuse", acuse)):
+        if not isinstance(doc, dict) or any(doc.get(k) != v for k, v in pertinente.items()):
+            return SIN_SELLADO, f"la {nombre} no declara el mismo experimento, intervención y métrica"
     inc = cifra["atributos"]["incertidumbre"]
     if not rev_pred < rev_sol:
         return SIN_SELLADO, "la predicción no es anterior a la solicitud"
@@ -945,9 +982,8 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str) -> tuple[dict, d
                  + " y entradas iguales al contexto común. E2 no comprueba capacidad ni ninguna ley de un modelo (R06, L6).")
     else:
         nota2 = ("Sin filas evaluables." if e2["estado"] == NO_EVALUADO
-                 else "Cobertura incompleta sin fallo demostrado: faltan filas o valores de los grupos declarados.")
-    nota2 += (" Alcance de E2: la fuente completa (R06, por fuente y brazo), no la máscara de la afirmación; la "
-              "cobertura se mide sobre los grupos que declara el contexto común.")
+                 else "Cobertura incompleta sin fallo demostrado: faltan filas, valores o contexto declarado de algún grupo de la fuente.")
+    nota2 += (" Alcance de E2: la fuente completa (R06, por fuente y brazo), no la máscara de la afirmación.")
     if e2["grupos_sin_contexto"]:
         nota2 += (" Grupos sin contexto declarado, examinados solo en las reglas que no dependen de él: "
                   + ", ".join(f"{b} jornada {j}" for b, j in e2["grupos_sin_contexto"]) + ".")
