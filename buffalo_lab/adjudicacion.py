@@ -465,8 +465,12 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
     if afirmacion["tipo"] == "prediccion_escalar":
         if indicadores:
             errores.append(mal("SPEC008-ALCANCE", f"indicadores de E4–E6 en una {afirmacion['tipo']}: {', '.join(indicadores)}"))
-    elif "ninguno" not in usos:
-        errores += _invariantes_e4(vista, almacen, el, c, indicadores, mal)
+    elif "ninguno" in usos:
+        if indicadores:  # [H3] tras un fallo de integridad interna no se conserva ningún indicador de E4 (K20)
+            errores.append(mal("SPEC008-ALCANCE", "tras un fallo de integridad interna no se conserva ningún indicador "
+                                                  f"de E4 (K20): {', '.join(indicadores)}"))
+    else:
+        errores += _invariantes_e4(vista, almacen, el, c, indicadores, mal, datos, afirmacion)
     if usos & {"empirico_autenticado", "empirico_sin_huella_externa"} and any(o["origen"] != "empirico" for o in c["origenes"]):
         errores.append(mal("SPEC008-ALCANCE", "uso empírico con una fuente de origen no empírico (R04a)"))
     if "ninguno" in usos:
@@ -490,7 +494,89 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
     return errores
 
 
-def _invariantes_e4(vista, almacen: Almacen, el: dict, c: dict, indicadores: list, mal) -> list:
+def _corridas_del_plan_en_vista(vista, almacen: Almacen, plan_ref: str) -> dict:
+    """{escenario_id: referencia de la corrida vigente} registradas con contexto de este plan (como
+    analisis.corridas_del_plan, sobre la vista del contrato)."""
+    salida = {}
+    for versiones in vista.versiones.values():
+        corrida = versiones[-1]
+        if corrida["tipo"] != "corrida" or plan_ref not in corrida["atributos"]["procedencia"].get("derivado_de", []):
+            continue
+        try:
+            plan = json.loads(almacen.leer(corrida["contenido"]["resultados"]["sha256"])).get("plan") or {}
+        except Exception:  # noqa: BLE001
+            continue
+        if plan.get("ref") == plan_ref:
+            salida[plan["escenario_id"]] = clave_de(corrida)
+    return salida
+
+
+def _correspondencia_e4(vista, almacen: Almacen, c: dict, e4: dict, datos: dict, afirmacion: dict, mal) -> list:
+    """[H3] El detalle corresponde a lo comprometido: exactamente los modelos de la familia de la afirmación,
+    con su rol, hipótesis, alcance, parámetros y vectores en el orden del compromiso; los escenarios de cada
+    vector son los del plan; cada corrida citada es la corrida vigente del plan para ese escenario, y las
+    ejecutadas, pendientes y fallidas lo son según las corridas registradas; las filas esperadas son las de la
+    máscara. Comprobaciones estructurales: no se recalcula ninguna corrida."""
+    errores = []
+    fam = diagnostico.familia(datos, afirmacion)
+    modelos = e4["modelos"]
+    refs = [m.get("modelo_ref") for m in modelos]
+    if refs != sorted(fam):
+        faltan, sobran = sorted(set(fam) - set(refs)), sorted(set(refs) - set(fam))
+        errores.append(mal("SPEC008-ALCANCE", "los modelos del detalle no son la familia comprometida"
+                           + (f"; faltan {', '.join(faltan)}" if faltan else "")
+                           + (f"; ajenos {', '.join(sobran)}" if sobran else "")
+                           + ("; orden distinto" if not faltan and not sobran else "")))
+        return errores
+    plan = dict(diagnostico.planes_vinculados(vista, almacen, c["compromiso_ref"], c["afirmacion_id"])).get(e4.get("plan_ref"))
+    corridas = _corridas_del_plan_en_vista(vista, almacen, e4["plan_ref"]) if plan else {}
+    if plan is not None and sorted(e4.get("corridas", [])) != sorted(corridas.values()):
+        errores.append(mal("SPEC008-ALCANCE", "las corridas del detalle no son las corridas vigentes del plan"))
+    if not set(e4.get("corridas", [])) <= set(c["evaluaciones"]["E4"].get("base_refs", [])):
+        errores.append(mal("SPEC008-ALCANCE", "E4 no cita en base_refs todas las corridas de su detalle"))
+    ctx = datos["contexto_comun"]
+    jornadas = sorted(str(j) for j in diagnostico.jornadas_en_mascara(afirmacion))
+    for m in modelos:
+        ref, f = m["modelo_ref"], fam[m["modelo_ref"]]
+        if (m.get("rol"), m.get("alcance_dominio"), m.get("hipotesis_ref"), m.get("parametros")) != \
+                (f["rol"], f["alcance"], f.get("hipotesis_ref"), afirmacion["parametros"]):
+            errores.append(mal("SPEC008-ALCANCE", f"{ref}: rol, hipótesis, alcance o parámetros distintos de los comprometidos"))
+        vectores = m.get("vectores", [])
+        if [v.get("valores") for v in vectores] != f["vectores"] or [v.get("vector") for v in vectores] != list(range(len(f["vectores"]))):
+            errores.append(mal("SPEC008-ALCANCE", f"{ref}: los vectores del detalle no son los del dominio comprometido "
+                                                  "(vector omitido, añadido, alterado o en otro orden)"))
+            continue
+        esperadas = diagnostico._filas_esperadas(afirmacion, ctx, f.get("observables") if f["rol"] == "testigo" else None)
+        cob = m.get("cobertura_filas", {})
+        if cob.get("esperadas") != len(esperadas) or not 0 <= cob.get("evaluadas", -1) <= len(esperadas):
+            errores.append(mal("SPEC008-ALCANCE", f"{ref}: la cobertura de filas no corresponde a la máscara comprometida"))
+        if m.get("realizaciones") != diagnostico.resumen_realizaciones(m):
+            errores.append(mal("SPEC008-ALCANCE", f"{ref}: el resumen de realizaciones no corresponde a sus vectores (H1)"))
+        if plan is None:
+            continue
+        for v in vectores:
+            del_plan = sorted(e["id"] for e in plan["escenarios"] if e["modelo_ref"] == ref and e["vector"] == v["vector"])
+            if sorted(v.get("escenarios", {})) != del_plan:
+                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: escenarios distintos de los del plan"))
+                continue
+            for e_id, estado in v["escenarios"].items():
+                # Una fallida puede tener corrida si sus parámetros efectivos no son los del escenario (Q3),
+                # siempre con su diagnóstico.
+                if estado == "fallida" and e_id in corridas and v.get("diagnosticos", {}).get(e_id):
+                    continue
+                if (estado == "ejecutada") != (e_id in corridas):
+                    errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: el escenario {e_id} figura como "
+                                                          f"{estado} y {'sí' if e_id in corridas else 'no'} tiene corrida registrada"))
+            if sorted(v.get("por_jornada", {})) != jornadas:
+                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: jornadas distintas de las de la máscara"))
+            for j, pj in v.get("por_jornada", {}).items():
+                if "corrida_ref" in pj and pj["corrida_ref"] not in corridas.values():
+                    errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}, jornada {j}: la corrida citada no es "
+                                                          "una corrida vigente del plan"))
+    return errores
+
+
+def _invariantes_e4(vista, almacen: Almacen, el: dict, c: dict, indicadores: list, mal, datos: dict, afirmacion: dict) -> list:
     """[C2, precisiones] La evidencia del artefacto de detalle sostiene E4 y los cuatro indicadores, sin
     recalcular la adjudicación: resúmenes por modelo coherentes con sus vectores y certificados, indicadores
     y estado agregado derivados de esos resúmenes, y el plan citado es el único vigente vinculado."""
@@ -517,6 +603,10 @@ def _invariantes_e4(vista, almacen: Almacen, el: dict, c: dict, indicadores: lis
                                               "diagnóstico vigente vinculado a la afirmación"))
     if e4.get("plan_ref") not in c["evaluaciones"]["E4"].get("base_refs", []):
         errores.append(mal("SPEC008-ALCANCE", "E4 no cita su plan de diagnóstico en base_refs"))
+    correspondencia = _correspondencia_e4(vista, almacen, c, e4, datos, afirmacion, mal)
+    errores += correspondencia
+    if any("familia comprometida" in d["mensaje"] for d in correspondencia):
+        return errores
     modelos = e4["modelos"]
     for m in modelos:
         vectores = m.get("vectores", [])

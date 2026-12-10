@@ -24,7 +24,7 @@ from buffalo_lab import adjudicacion, analisis, diagnostico
 from buffalo_lab.adjudicacion import ErrorDeAdjudicacion
 from buffalo_lab.ejecutor import Almacen
 from buffalo_lab.registro import MOTOR_ADJUDICACION
-from tests.test_adjudicacion import (CSV_HIST, HUELLA_CSV, PERSONA, SHA_G03, SHA_K12, Base, abrir, csv_de, filas_csv,
+from tests.test_adjudicacion import (CSV_HIST, HUELLA_CSV, JSON_HIST, PERSONA, SHA_G03, SHA_K12, Base, abrir, csv_de, filas_csv,
                                      filas_sinteticas, perfiles_de, sha)
 
 try:
@@ -497,7 +497,18 @@ class E4Original(BaseDiag):
             p["perfiles"].append(dict(p["perfiles"][0]))
         def conteo(p):
             p["conteo"] = {"diagnostico": 1}
+        def interv_sobrescribe(p):  # [H2] la intervención daría otro valor a un parámetro comprometido
+            cfg = p["modelos"][MAQ]["intervencion"]
+            cfg["origenes"]["Holgura personal"] = "sup-maq-holgura-personal@3"
+            for codigo in cfg["valores"]:
+                cfg["valores"][codigo]["Holgura personal"] = 1
+        def interv_entrada(p):
+            cfg = p["modelos"][MAQ]["intervencion"]
+            cfg["origenes"]["Aceptados"] = "sup-cambio-personal@2"
+            for codigo in cfg["valores"]:
+                cfg["valores"][codigo]["Aceptados"] = 0
         casos = [(quitar_vector, "dominio del plan no es el del compromiso"), (duplicar, "producto"),
+                 (interv_sobrescribe, "deben ser disjuntos"), (interv_entrada, "constante de entrada"),
                  (alcance, "dominio del plan no es el del compromiso"), (ajeno, "familia"), (sin_rol, "rol"),
                  (sin_brazo, "brazo"), (intervencion, "experimento"), (fuera, "dominio del plan no es el del compromiso"),
                  (orden, "dominio del plan no es el del compromiso"), (fuera_de_supuesto, "fuera de su supuesto"),
@@ -509,6 +520,9 @@ class E4Original(BaseDiag):
         # Un segundo plan vigente para la misma afirmación se rechaza (Q2); una versión nueva del mismo plan no.
         with self.subTest(control="segundo_plan"):
             rechazo(None, "ya hay un plan de diagnóstico vigente", "plan-diag-segundo")
+        with self.subTest(control="linaje_del_supuesto_de_intervencion"):
+            r = self.registrar_plan(reg, cref, datos, a, eid="plan-control-linaje", ok=False, quitar={"sup-cambio-personal@2"})
+            self.assertTrue(any("supuesto de intervención" in x["mensaje"] for x in r["diagnosticos"]), r["diagnosticos"])
         with self.subTest(control="sin_compromiso_en_derivado_de"):
             r = self.registrar_plan(reg, cref, datos, a, eid="plan-control-derivado", ok=False, quitar={cref})
             self.assertTrue(any("no incluye el compromiso" in x["mensaje"] for x in r["diagnosticos"]), r["diagnosticos"])
@@ -626,6 +640,26 @@ class E4Original(BaseDiag):
         # Cada caso viola una invariante y se comprueba el mensaje de esa invariante, no solo el código: varias
         # invariantes pueden rechazar a la vez la misma propuesta.
         maq_i = [m["modelo_ref"] for m in detalle["E4"]["modelos"]].index(MAQ)
+
+        def recortar_familia(c, d):
+            d["E4"]["modelos"] = [m for m in d["E4"]["modelos"] if m["modelo_ref"] == PER]
+            d["E4"]["estado"] = "no_cumple"
+            c["evaluaciones"]["E4"]["estado"] = "no_cumple"
+            c.update(dominio_compatible_vacio=True, sin_supervivientes_en_busqueda_incompleta=False,
+                     rival_compatible=False, realizacion_compatible=False)
+
+        def sin_corrida(c, d):  # un escenario con corrida registrada declarado pendiente
+            v = d["E4"]["modelos"][maq_i]["vectores"][0]
+            v["escenarios"][next(iter(v["escenarios"]))] = "pendiente"
+
+        def corrida_omitida(c, d):
+            ref = d["E4"]["corridas"].pop(0)
+            c["evaluaciones"]["E4"]["base_refs"].remove(ref)
+
+        def k20_con_indicadores(c, d):
+            for e, ev in c["evaluaciones"].items():
+                c["evaluaciones"][e] = ({"estado": "no_cumple" if e == "E1" else "no_evaluado", "uso_autorizado": "ninguno",
+                                         "nota": "Fallo de integridad interna (propuesta directa de prueba)."})
         casos = {
             "corrida_en_origenes": (lambda c, d: c["origenes"].append({"fuente_ref": d["E4"]["corridas"][0], "origen": "simulado"}),
                                     None),
@@ -645,6 +679,25 @@ class E4Original(BaseDiag):
             "plan_ajeno": (lambda c, d: d["E4"].update(plan_ref="plan-e1@1"), "no es el único plan"),
             "plan_fuera_de_base_refs": (lambda c, d: c["evaluaciones"]["E4"]["base_refs"].remove(d["E4"]["plan_ref"]),
                                         "no cita su plan"),
+            # [H3] Detalle internamente coherente que no corresponde a lo comprometido: sin la rival y el testigo
+            # compatibles, solo la rival excluida y un dominio vacío.
+            "familia_recortada": (recortar_familia, "familia comprometida"),
+            "vector_omitido": (lambda c, d: d["E4"]["modelos"][maq_i]["vectores"].pop(), "vectores del detalle no son"),
+            "corrida_ajena": (lambda c, d: d["E4"]["modelos"][maq_i]["vectores"][0]["por_jornada"]["6"].update(
+                corrida_ref="corr-ajena@1"), "no es una corrida vigente del plan"),
+            "pendiente_con_corrida": (sin_corrida, "sí tiene corrida registrada"),
+            "realizaciones_alteradas": (lambda c, d: d["E4"]["modelos"][maq_i]["realizaciones"].update(compatibles=0),
+                                        "resumen de realizaciones"),
+            "k20_con_indicadores": (k20_con_indicadores, "no se conserva ningún indicador"),
+            "corrida_omitida": (corrida_omitida, "no son las corridas vigentes del plan"),
+            "corrida_fuera_de_base_refs": (lambda c, d: c["evaluaciones"]["E4"]["base_refs"].remove(d["E4"]["corridas"][0]),
+                                           "no cita en base_refs todas las corridas"),
+            "cobertura_alterada": (lambda c, d: d["E4"]["modelos"][maq_i]["cobertura_filas"].update(esperadas=121),
+                                   "cobertura de filas no corresponde"),
+            "alcance_alterado": (lambda c, d: d["E4"]["modelos"][maq_i].update(alcance_dominio="muestra"),
+                                 "rol, hipótesis, alcance o parámetros"),
+            "jornada_ajena": (lambda c, d: d["E4"]["modelos"][maq_i]["vectores"][0]["por_jornada"].update({"7": {"estado": "compatible"}}),
+                              "jornadas distintas de las de la máscara"),
         }
         self.assertEqual(por_modelo(detalle)[PER], detalle["E4"]["modelos"][2])
         # Tres casos (texto None) los rechazan antes el validador C3 (corrida en `origenes`) o el esquema 0.3.0
@@ -929,6 +982,8 @@ class C2(BaseDiag):
                 self.assertEqual((v0["estado"], v0["ejecucion"]), ("incompatible", "fallida" if fallos else "pendiente"))
                 self.assertEqual(v0["por_jornada"]["2"]["estado"], "incompatible")
                 self.assertEqual((m["estado"], m["exclusion_exhaustiva"]), ("parcial", False))
+                # Con una realización sin ejecutar, la enumeración no se declara completa (precisión del dictamen).
+                self.assertFalse(m["enumeracion_completa"])
                 self.assertFalse(el["contenido"]["dominio_compatible_vacio"])
                 self.assertTrue(el["contenido"]["sin_supervivientes_en_busqueda_incompleta"])
 
@@ -948,6 +1003,40 @@ class C2(BaseDiag):
         self.assertEqual([v["estado"] for v in m[MAQ]["vectores"]], ["incompatible", "incompatible"])
         self.assertEqual((el["contenido"]["realizacion_compatible"], el["contenido"]["sin_supervivientes_en_busqueda_incompleta"]),
                          (True, False))
+
+    def test_H1_libres_por_jornada_realizaciones(self):
+        """Contraejemplo del dictamen (H1). Fuente C2 con los observables de la jornada 2 vacíos en los minutos
+        30–59 (no son los bytes del oráculo): θ2 = MAQ c = 2 es compatible en la jornada 1 e incompatible en la 2
+        (certificado en el minuto 0); θ1 = MAQ c = 3 es incompatible en la jornada 1 e indeterminado en la 2.
+        Los dos vectores compartidos tienen certificado, pero la combinación libre (θ2, θ1) sigue indeterminada:
+        no hay enumeración completa (dominio finito) ni «sin supervivientes» (muestra)."""
+        def construir(reg):
+            filas = filas_csv(self.bytes_c2())
+            for f in filas:
+                if f["jornada"] == "2" and int(f["minuto"]) >= 30:
+                    f["entregados"] = f["pendientes_fin"] = ""
+            contenido = csv_de(filas)
+            fref = self.fuente_fixture(reg, "fuente-pr5-h1", contenido)
+            m2 = {o: mascara(jornadas=(1, 2), roles=("referencia",)) for o in ("entregados", "pendientes_fin")}
+            dominio = [maq(2), maq(3), per(4)]
+            return self.familia_e4(reg, fref, contenido, [
+                afirmacion("af-h1", fref, dominio, mascaras=m2, parametros="libres_por_jornada"),
+                afirmacion("af-h1m", fref, dominio, mascaras=m2, parametros="libres_por_jornada", por_modelo={MAQ: "muestra"})])
+        for aid in ("af-h1", "af-h1m"):
+            with self.subTest(afirmacion=aid):
+                reg, fam = self.instantanea("c2h", construir)
+                el, d, _ = self.adj(reg, fam, aid)
+                m = por_modelo(d)
+                estados = [{j: v["por_jornada"][j]["estado"] for j in ("1", "2")} for v in m[MAQ]["vectores"]]
+                self.assertEqual(estados, [{"1": "compatible", "2": "incompatible"}, {"1": "incompatible", "2": "indeterminado"}])
+                self.assertEqual([v["estado"] for v in m[MAQ]["vectores"]], ["incompatible", "incompatible"])
+                self.assertEqual(m[MAQ]["realizaciones"], {"total": 4, "compatibles": 0, "incompatibles": 3, "indeterminadas": 1,
+                                                          "ejecutadas": 4, "ejecutadas_sin_certificado": 1})
+                self.assertEqual((m[MAQ]["estado"], m[MAQ]["enumeracion_completa"], m[MAQ]["exclusion_exhaustiva"]),
+                                 ("parcial", False, False))
+                self.assertEqual(m[PER]["realizaciones"]["ejecutadas_sin_certificado"], 0)  # el contraejemplo discrimina
+                self.assertFalse(el["contenido"]["sin_supervivientes_en_busqueda_incompleta"])
+                self.assertFalse(el["contenido"]["dominio_compatible_vacio"])
 
     def test_Q5_fallida_precede_a_pendiente(self):
         """PER h1: jornada 1 rechazada por el ejecutor y jornada 2 sin corrida. La realización es fallida
@@ -1089,6 +1178,32 @@ class Compromiso(BaseDiag):
                 e["parametros"].update(p["modelos"][e["modelo_ref"]]["intervencion"]["valores"]["PER"])
         r = self.registrar_plan(reg, fam["cref"], fam["datos"], a, eid="plan-ref-con-per", ok=False, alterar=con_per)
         self.assertTrue(any("sin brazo intervenido" in x["mensaje"] for x in r["diagnosticos"]), r["diagnosticos"])
+
+    def test_H2_recibo_experimento_e_intervencion(self):
+        """[H2] Con el recibo declarado, el experimento y la intervención que declara deben ser los del plan."""
+        reg = self.copia()
+        csv_b, json_b = self.bytes_hist(reg, CSV_HIST), self.bytes_hist(reg, JSON_HIST)
+        fref = self.fuente_importada(reg, "fuente-pr5-h2", csv_b)
+        recibo = json.loads(json_b)
+        self.assertEqual((recibo["experiment_id"], recibo["intervencion"]), ("exp-01", "PER"))
+        otro = dict(recibo, intervencion="MAQ")
+        jref = self.fuente_fixture(reg, "fuente-pr5-h2-recibo", json.dumps(otro, sort_keys=True).encode(), "json")
+        a = afirmacion("af", fref, [maq(3, 1), per(3, 1)])
+        datos = self.compromiso(fref, csv_b, recibo_ref=jref, afirmaciones=[a])
+        cref = self.registrar_compromiso(reg, datos, derivado=["hip-maq@2", "hip-per@2", fref, jref])
+        r = self.registrar_plan(reg, cref, datos, a, eid="plan-h2-recibo", ok=False)
+        self.assertTrue(any("recibo de la fuente declara la intervención MAQ" in x["mensaje"] for x in r["diagnosticos"]),
+                        r["diagnosticos"])
+        jref2 = self.fuente_fixture(reg, "fuente-pr5-h2-recibo-b", json.dumps(dict(recibo, experiment_id="exp-99"),
+                                                                                sort_keys=True).encode(), "json")
+        datos2 = self.compromiso(fref, csv_b, recibo_ref=jref2, afirmaciones=[a])
+        cref2 = self.registrar_compromiso(reg, datos2, eid="dec-compromiso-h2b", derivado=["hip-maq@2", "hip-per@2", fref, jref2])
+        r = self.registrar_plan(reg, cref2, datos2, a, eid="plan-h2-recibo-b", ok=False)
+        self.assertTrue(any("es del experimento exp-99" in x["mensaje"] for x in r["diagnosticos"]), r["diagnosticos"])
+        # Control positivo: el recibo histórico (exp-01, PER) corresponde al experimento y al plan.
+        datos3 = self.compromiso(fref, csv_b, recibo_ref=JSON_HIST, afirmaciones=[a])
+        cref3 = self.registrar_compromiso(reg, datos3, eid="dec-compromiso-h2c", derivado=["hip-maq@2", "hip-per@2", fref, JSON_HIST])
+        self.registrar_plan(reg, cref3, datos3, a, eid="plan-h2-recibo-c")
 
     def test_limitaciones_del_ejecutor(self):
         """Q4: reloj distinto del ejecutor y estado inicial distinto de 0 son limitaciones, no exclusiones."""

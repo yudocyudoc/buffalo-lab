@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import itertools
 import json
+import math
 from collections import Counter
 
 from .contrato import MENU, REFERENCIA
@@ -149,8 +150,11 @@ def construir_plan_diagnostico(compromiso_ref: str, afirmacion_ref: str, fam: di
         datos["dominio"][m] = {"alcance": f["alcance"], "vectores": f["vectores"]}
         for v, valores in enumerate(f["vectores"]):
             for perfil in perfiles:
+                extra = cfg["intervencion"]["valores"][intervencion]
+                if set(valores) & set(extra):
+                    raise ValueError(f"{m}: parámetros del dominio y de la intervención coinciden (H2)")
                 e = {"id": f"diag-{_sin_version(m)}-v{v}-j{perfil['jornada']}", "tipo": CLASE, "modelo_ref": m, "vector": v,
-                     "parametros": dict(valores, **cfg["intervencion"]["valores"][intervencion]),
+                     "parametros": {**valores, **extra},
                      "series": {cfg["entrada"]: perfil}, "intervencion": intervencion}
                 if f["rol"] == "rival":
                     e["hipotesis_ref"] = f["hipotesis_ref"]
@@ -244,6 +248,21 @@ def validar_plan_diagnostico(vista, almacen: Almacen, decision: dict, datos: dic
         if not isinstance(origenes, dict) or not isinstance(por_codigo, dict):
             err(f"{m}: la intervención necesita origenes y valores")
             continue
+        # [H2] Parámetros del dominio, de la intervención y la constante de entrada son conjuntos disjuntos:
+        # una intervención no puede sobrescribir un valor comprometido.
+        comunes = sorted(set(parametros) & set(origenes))
+        if comunes:
+            err(f"{m}: parámetros del dominio y de la intervención coinciden ({', '.join(comunes)}); deben ser disjuntos")
+        if cfg.get("entrada") in set(parametros) | set(origenes):
+            err(f"{m}: la constante de entrada {cfg.get('entrada')} no puede ser un parámetro del dominio ni de la intervención")
+        for nombre, ref in sorted(origenes.items()):
+            sup = vista.por_clave.get(ref) if isinstance(ref, str) else None
+            if sup is None or sup["tipo"] != "supuesto":
+                err(f"{m}: el parámetro de intervención {nombre} necesita un supuesto de origen")
+            elif ref not in derivado:
+                err(f"el derivado_de del plan no incluye el supuesto de intervención {ref}")
+        if comunes:
+            continue
         for codigo in sorted({REFERENCIA, datos["intervencion"]}):
             vals = por_codigo.get(codigo)
             if not isinstance(vals, dict) or set(vals) != set(origenes):
@@ -284,6 +303,23 @@ def validar_plan_diagnostico(vista, almacen: Almacen, decision: dict, datos: dic
                 f"({exp['contenido'].get('intervencion')})")
     elif codigo != REFERENCIA:
         err(f"sin brazo intervenido en la máscara, la intervención del plan es {REFERENCIA}")
+    # [H2] Correspondencia entre fuente, experimento e intervención: si el compromiso declara el recibo de la
+    # fuente, lo que el recibo declara debe coincidir con el experimento citado y con la intervención del plan.
+    decl = next((f for f in comp["fuentes"] if f["fuente_ref"] == fuente_ref), {})
+    if "recibo" in decl:
+        rec = vista.por_clave.get(decl["recibo"]["fuente_ref"])
+        try:
+            doc = json.loads(almacen.leer(rec["contenido"]["artefacto"]["sha256"]).decode("utf-8"))
+        except Exception:  # noqa: BLE001
+            doc = None
+        if not isinstance(doc, dict):
+            err(f"el recibo {decl['recibo']['fuente_ref']} de la fuente no se puede leer")
+        else:
+            if "intervencion" in roles_en_mascara(afirmacion) and "intervencion" in doc and doc["intervencion"] != codigo:
+                err(f"el recibo de la fuente declara la intervención {doc['intervencion']}, no la del plan ({codigo})")
+            if afirmacion.get("experimento_ref") and "experiment_id" in doc and \
+                    doc["experiment_id"] != _sin_version(afirmacion["experimento_ref"]):
+                err(f"el recibo de la fuente es del experimento {doc['experiment_id']}, no de {afirmacion['experimento_ref']}")
 
     # [Q4] Perfiles: jornadas de la fuente adjudicada, serie del brazo de referencia.
     fuente = vista.por_clave.get(fuente_ref)
@@ -480,15 +516,19 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
     evaluo_algo = any(x["evaluadas"] or x["certificados"] for x in vectores)
 
     if parametros_libres:
-        # [K02] Valores libres por jornada: conjuntos compatibles por jornada y sus combinaciones, sin
-        # atribuirles constancia global. Una combinación falla si falla en alguna jornada.
+        # [K02, H1] Valores libres por jornada: la realización comprometida es una combinación (un vector por
+        # jornada), no un vector compartido. Conjuntos compatibles por jornada y sus combinaciones, sin
+        # atribuirles constancia global; una combinación falla si falla en alguna jornada. Las combinaciones
+        # se cuentan con las cardinalidades por jornada y solo se enumeran las primeras 64.
         compatibles_j = {j: sorted(v for v, s in d.items() if s == "compatible") for j, d in sorted(por_jornada.items())}
         cumple = bool(compatibles_j) and set(compatibles_j) == set(jornadas_esperadas) and all(compatibles_j.values())
         todo_ejecutado = not pendientes and not fallidas
         todas_fallan = todo_ejecutado and any(all(s == "incompatible" for s in d.values()) for d in por_jornada.values())
-        combinaciones = [list(c) for c in itertools.product(*compatibles_j.values())] if cumple else []
+        numero = math.prod(len(vs) for vs in compatibles_j.values()) if cumple else 0
+        combinaciones = [list(c) for c in itertools.islice(itertools.product(*compatibles_j.values()), MAX_COMBINACIONES)] \
+            if cumple else []
         compatibles = {"por_jornada": {str(j): vs for j, vs in compatibles_j.items()},
-                       "combinaciones": combinaciones[:64], "numero_combinaciones": len(combinaciones)}
+                       "combinaciones": combinaciones, "numero_combinaciones": numero}
         hay_compatible = cumple
     else:
         compatibles = [x["vector"] for x in vectores if x["estado"] == "compatible"]
@@ -503,13 +543,18 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
     else:
         estado = PARCIAL
     exhaustiva = estado == NO_CUMPLE and alcance == "finito_exhaustivo"
-    completa_enum = alcance == "finito_exhaustivo" and not pendientes and not fallidas and not indeterminadas
+    parametros = "libres_por_jornada" if parametros_libres else "compartidos"
+    # [H1] La enumeración es completa solo si ninguna realización comprometida (vector compartido o
+    # combinación por jornada) queda sin decidir.
+    realizaciones = resumen_realizaciones({"vectores": vectores, "parametros": parametros})
+    completa_enum = (alcance == "finito_exhaustivo" and not pendientes and not fallidas
+                     and realizaciones["indeterminadas"] == 0)
     salida = {
         "modelo_ref": modelo_ref, "rol": f["rol"], "estado": estado, "alcance_dominio": alcance,
         "vectores_compatibles": compatibles, "enumeracion_completa": completa_enum,
         "exclusion_exhaustiva": exhaustiva, "exclusion_puntos_explorados": estado == NO_CUMPLE,
         "pendientes": pendientes, "fallidas": fallidas, "indeterminadas": indeterminadas,
-        "parametros": "libres_por_jornada" if parametros_libres else "compartidos",
+        "parametros": parametros, "realizaciones": realizaciones,
         "cobertura_realizaciones": {"esperadas": len(vectores), "ejecutadas": len(vectores) - len(pendientes) - len(fallidas),
                                     "pendientes": len(pendientes), "fallidas": len(fallidas)},
         "cobertura_filas": {"esperadas": len(esperadas), "recibidas": len(recibidas), "evaluadas": len(evaluadas_modelo),
@@ -522,6 +567,42 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
         salida["observables_testigo"] = f["observables"]
     salida["nota"] = nota_modelo(salida)
     return salida
+
+
+MAX_COMBINACIONES = 64
+EJECUTADOS = ("compatible", "incompatible", "indeterminado")
+
+
+def resumen_realizaciones(m: dict) -> dict:
+    """[H1] Cobertura lógica de las realizaciones comprometidas de un modelo, a partir de los estados por
+    vector y jornada del detalle (no se recalcula ninguna corrida). Con parámetros compartidos la realización
+    es un vector; con `libres_por_jornada`, una combinación de un vector por jornada, que es compatible si lo
+    es en todas sus jornadas, incompatible si lo es en alguna (certificado) e indeterminada en otro caso.
+    Las combinaciones se cuentan con productos de cardinalidades por jornada, sin materializarlas.
+    `ejecutadas` son las realizaciones con todas sus corridas ejecutadas y `ejecutadas_sin_certificado` las
+    de ellas que no tienen certificado de incompatibilidad."""
+    vectores = m["vectores"]
+    if m.get("parametros") != "libres_por_jornada":
+        ejecutados = [x for x in vectores if x["ejecucion"] == "ejecutada"]
+        return {"total": len(vectores),
+                "compatibles": sum(x["estado"] == "compatible" for x in vectores),
+                "incompatibles": sum(x["estado"] == "incompatible" for x in vectores),
+                "indeterminadas": sum(x["estado"] == "indeterminado" for x in vectores),
+                "ejecutadas": len(ejecutados),
+                "ejecutadas_sin_certificado": sum(x["estado"] != "incompatible" for x in ejecutados)}
+    jornadas = sorted({j for x in vectores for j in x["por_jornada"]})
+    if not jornadas or not vectores:
+        return {"total": 0, "compatibles": 0, "incompatibles": 0, "indeterminadas": 0, "ejecutadas": 0,
+                "ejecutadas_sin_certificado": 0}
+
+    def producto(admite) -> int:
+        return math.prod(sum(1 for x in vectores if admite(x["por_jornada"].get(j, {}).get("estado"))) for j in jornadas)
+    total = len(vectores) ** len(jornadas)
+    compatibles = producto(lambda s: s == "compatible")
+    sin_certificado = producto(lambda s: s != "incompatible")
+    return {"total": total, "compatibles": compatibles, "incompatibles": total - sin_certificado,
+            "indeterminadas": sin_certificado - compatibles, "ejecutadas": producto(lambda s: s in EJECUTADOS),
+            "ejecutadas_sin_certificado": producto(lambda s: s in ("compatible", "indeterminado"))}
 
 
 def rangos4(claves) -> list:
@@ -556,7 +637,10 @@ def nota_modelo(m: dict) -> str:
     if m["pendientes"] or m["fallidas"]:
         partes.append(f"Realizaciones pendientes {m['pendientes']} y fallidas {m['fallidas']}: estados operativos, no evidencia en contra.")
     if m["parametros"] == "libres_por_jornada":
-        partes.append("Parámetros por jornada: los conjuntos compatibles por jornada no implican un mecanismo de parámetros constantes.")
+        r = m["realizaciones"]
+        partes.append("Parámetros por jornada: los conjuntos compatibles por jornada no implican un mecanismo de parámetros "
+                      f"constantes. Combinaciones: {r['total']}, compatibles {r['compatibles']}, con certificado "
+                      f"{r['incompatibles']}, indeterminadas {r['indeterminadas']}.")
     if "observables_testigo" in m:
         partes.append("Testigo evaluado en un subconjunto estricto de los observables: puede quedar excluido por sus "
                       "certificados, pero no acredita compatibilidad respecto de la afirmación completa.")
@@ -568,8 +652,10 @@ def indicadores(modelos: list) -> dict:
     vacio = bool(modelos) and all(m["exclusion_exhaustiva"] and not m["pendientes"] and not m["fallidas"] for m in modelos)
     hay = any(m["estado"] == CUMPLE for m in modelos)
     incompleta = any(m["pendientes"] or m["fallidas"] or m["alcance_dominio"] == "muestra" for m in modelos)
-    ejecutados = [x for m in modelos for x in m["vectores"] if x["ejecucion"] == "ejecutada"]
-    sin_superv = bool(ejecutados) and all(x["estado"] == "incompatible" for x in ejecutados) and incompleta and not hay
+    # [H1] Sobre las realizaciones comprometidas (vectores o combinaciones por jornada), no sobre los vectores.
+    res = [resumen_realizaciones(m) for m in modelos]
+    sin_superv = (sum(r["ejecutadas"] for r in res) > 0 and sum(r["ejecutadas_sin_certificado"] for r in res) == 0
+                  and incompleta and not hay)
     return {"dominio_compatible_vacio": vacio, "sin_supervivientes_en_busqueda_incompleta": sin_superv,
             "rival_compatible": any(m["estado"] == CUMPLE and m["rol"] == "rival" for m in modelos),
             "realizacion_compatible": hay}
@@ -667,4 +753,4 @@ def evaluar_e5(modelos: list) -> dict:
 
 __all__ = ["CLASE", "construir_plan_diagnostico", "es_plan_diagnostico", "escenarios_esperados", "estado_e4",
            "evaluar_e4", "evaluar_e5", "evaluar_modelo", "familia", "indicadores", "limitaciones", "nota_e4",
-           "planes_vinculados", "validar_familia_trayectoria", "validar_plan_diagnostico"]
+           "planes_vinculados", "resumen_realizaciones", "validar_familia_trayectoria", "validar_plan_diagnostico"]

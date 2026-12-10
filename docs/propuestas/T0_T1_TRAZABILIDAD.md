@@ -227,4 +227,22 @@ Los controles G07-S6 a G10-S6 son de SPEC-006 y no implementan E3, E4 ni E7.
 
 **Medición (Q9).** Por clase de pruebas, en la batería completa: corridas PySD con su registro 37–142 s (unos 2,3 s por corrida), validación y persistencia de compromisos y planes 5–22 s, adjudicación 11–24 s, registro de los testigos por la compuerta de SPEC-002 4–5 s y batería de conformidad PySD 0,3–0,4 s. El tiempo de PySD y el de registro de cada corrida no se separaron, y el copiado de instantáneas no se midió aparte. No se optimizó nada.
 
+**Dictamen sobre `e4ac29a` e incremento (10 de diciembre de 2026).** GPT emitió revisión favorable condicionada a tres correcciones. Ratificó las cinco decisiones que se pedía revisar: R08 literal, con el certificado lógico separado de la ejecución incompleta; `alcance_por_modelo` aditivo; `experimento_ref` condicionado al brazo intervenido; `SPEC006-PLAN` para parámetros fuera de sus supuestos; y las adaptaciones como tales, con A08 y G12 pendientes. El incremento, en el mismo PR, resuelve:
+
+- **H1. Parámetros libres por jornada.** Con `libres_por_jornada` la realización comprometida es una combinación de un vector por jornada, no un vector compartido. `diagnostico.resumen_realizaciones` cuenta las combinaciones compatibles, certificadas e indeterminadas, y las ejecutadas sin certificado, con productos de cardinalidades por jornada, sin materializarlas. La enumeración completa y el indicador «sin supervivientes» usan ese resumen. Solo se enumeran las primeras 64 combinaciones compatibles y su número total sale del producto. Contraejemplo del dictamen, con dominio finito y en muestra, sobre una fuente C2 con los observables de la jornada 2 vacíos desde el minuto 30: los dos vectores compartidos tienen certificado, pero una combinación libre queda indeterminada. Por tanto no hay enumeración completa ni «sin supervivientes».
+- **H2. Sobrescritura de parámetros.** En el plan, los parámetros del dominio, los de la intervención y la constante de entrada deben ser conjuntos disjuntos. Cada supuesto de intervención debe existir y figurar en `derivado_de`. Si el compromiso declara el recibo de la fuente, el experimento y la intervención que declara el recibo deben ser los del experimento citado y los del plan. Controles: claves coincidentes, entrada como parámetro, supuesto de intervención fuera del linaje, recibo con otra intervención y recibo de otro experimento; control positivo con el recibo histórico.
+- **H3. Correspondencia entre detalle y compromiso.** El contrato comprueba, sin recalcular corridas, lo siguiente:
+  - los modelos del detalle son exactamente la familia de la afirmación, con su rol, hipótesis, alcance, parámetros y vectores en el orden del compromiso;
+  - los escenarios de cada vector son los del plan;
+  - las corridas del detalle son las vigentes del plan y figuran en `base_refs`;
+  - cada escenario figura como ejecutado solo si tiene corrida, y una fallida con corrida solo con su diagnóstico (Q3);
+  - las corridas citadas por jornada son del plan;
+  - las jornadas son las de la máscara;
+  - las filas esperadas son las de la máscara;
+  - el resumen de realizaciones corresponde a los vectores.
+
+  Tras un fallo de integridad interna (K20) no se conserva ningún indicador de E4. Controles de propuesta directa: familia recortada a la rival excluida con un dominio vacío internamente coherente, vector omitido, corrida ajena u omitida, corrida fuera de `base_refs`, escenario con corrida declarado pendiente, cobertura y alcance alterados, jornada ajena, resumen de realizaciones alterado y K20 con indicadores.
+
+**Verificación del incremento.** Batería completa con PySD 3.15.0: 245 passed, sin skips (31 min; 44 pruebas de `test_diagnostico.py`). Validador 73 OK. Oráculo r3 byte a byte; sin cambios en `oraculo/`, en el expediente histórico ni en `main`. Mutaciones de las correcciones: 19 nuevas (H1–H3) y 3 ajustadas al código nuevo. Se detectan todas salvo una, que pasa a ser equivalente: `not hay` en «sin supervivientes», porque desde H1 una realización compatible está ejecutada y sin certificado. Las otras 62 mutaciones del PR 5 se verificaron sobre `e4ac29a`, y sus textos siguen aplicando al código nuevo.
+
 **Lo que sigue pendiente.** E5 registrado, E6, E7, la atribución y Δ en E4 (PR 6); el ejecutor con entradas independientes por brazo, estado inicial distinto de 0 u otro reloj (cobertura pendiente de A08 y G12, sin PR asignado); el presupuesto real de O1 y K09 (PR 7); la integración (PR 8).
