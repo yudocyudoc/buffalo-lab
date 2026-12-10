@@ -1,0 +1,303 @@
+{
+ "formato": "buffalo-lab/mutaciones 1",
+ "pr": "PR 2",
+ "commit_referencia": "a27b7a7505caffc4024cd29088ec8fe77465284d",
+ "verificado_originalmente_en": "8f5d2c2",
+ "ocurrencias": "primera",
+ "origen": "/mnt/project-files/t0-t1/mutaciones_pr2.py (contenido sin cambios)",
+ "mutaciones": [
+  {
+   "nombre": "enum version solo 0.2.0",
+   "archivo": "schema/expediente.schema.json",
+   "sha256_original": "c0607ade71b96d903ffd4b5113f81a43f62c4a5d137fe20a44598c434659bc26",
+   "sustituciones": [
+    {
+     "original": "\"0.2.0\",\n        \"0.3.0\"",
+     "sustitucion": "\"0.2.0\""
+    }
+   ],
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   }
+  },
+  {
+   "nombre": "enum version solo 0.3.0 (rompe históricos)",
+   "archivo": "schema/expediente.schema.json",
+   "sha256_original": "c0607ade71b96d903ffd4b5113f81a43f62c4a5d137fe20a44598c434659bc26",
+   "sustituciones": [
+    {
+     "original": "\"0.2.0\",\n        \"0.3.0\"",
+     "sustitucion": "\"0.3.0\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "crear sigue en 0.2.0",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "VERSION_ESQUEMA = \"0.3.0\"",
+     "sustitucion": "VERSION_ESQUEMA = \"0.2.0\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "valores_alcanzados sin exigir intervalo",
+   "archivo": "schema/expediente.schema.json",
+   "sha256_original": "c0607ade71b96d903ffd4b5113f81a43f62c4a5d137fe20a44598c434659bc26",
+   "sustituciones": [
+    {
+     "original": "\"valores_alcanzados\"\n            ]\n          },\n          \"then\": {\n            \"properties\": {\n              \"forma\": {\n                \"const\": \"intervalo\"",
+     "sustitucion": "\"valores_alcanzados\"\n            ]\n          },\n          \"then\": {\n            \"properties\": {\n              \"forma\": {\n                \"type\": \"string\""
+    }
+   ],
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   }
+  },
+  {
+   "nombre": "compromiso sin exigir artefacto",
+   "archivo": "schema/expediente.schema.json",
+   "sha256_original": "c0607ade71b96d903ffd4b5113f81a43f62c4a5d137fe20a44598c434659bc26",
+   "sustituciones": [
+    {
+     "original": "\"required\": [\n              \"artefacto\"\n            ]\n          }\n        }\n      ]",
+     "sustitucion": "\"required\": [\n              \"clase\"\n            ]\n          }\n        }\n      ]"
+    }
+   ],
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   }
+  },
+  {
+   "nombre": "sin C19",
+   "archivo": "buffalo_lab/validacion.py",
+   "sha256_original": "20365ea67c15cfa80620ae6429ae445027d4f35870c931f50f817620dee13f57",
+   "sustituciones": [
+    {
+     "original": "        if fuera:\n",
+     "sustitucion": "        if False:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   }
+  },
+  {
+   "nombre": "sin SPEC008-COMPROMISO",
+   "archivo": "buffalo_lab/validacion.py",
+   "sha256_original": "20365ea67c15cfa80620ae6429ae445027d4f35870c931f50f817620dee13f57",
+   "sustituciones": [
+    {
+     "original": "if dec and dec[\"contenido\"][\"clase\"] != \"compromiso\":",
+     "sustitucion": "if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   }
+  },
+  {
+   "nombre": "sin C16",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "el[\"tipo\"] == \"adjudicacion\" and actor != MOTOR_ADJUDICACION",
+     "sustitucion": "False"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "sin C17",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "if el[\"tipo\"] != \"adjudicacion\" and el[\"version\"] > 1:",
+     "sustitucion": "if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "C17 también prohíbe nuevos",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "if el[\"tipo\"] != \"adjudicacion\" and el[\"version\"] > 1:",
+     "sustitucion": "if el[\"tipo\"] != \"adjudicacion\":"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "sin C18",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "errores.extend(self._compromiso_confirmado(el, vista))",
+     "sustitucion": "pass"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "C18 solo 'no pendiente'",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "if estado != \"admitido\":",
+     "sustitucion": "if estado == \"pendiente\":"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "C18 sin vigencia",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "if serie[-1] is not vista.versiones[dec[\"id\"]][-1]:",
+     "sustitucion": "if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "C18 sin confirmación de persona",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "if not _Contexto({}, vista).serie_confirmada(dec):",
+     "sustitucion": "if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "compromiso solo_registro",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "el[\"tipo\"] in TIPOS_SOLO_REGISTRO and not es_compromiso(el)",
+     "sustitucion": "el[\"tipo\"] in TIPOS_SOLO_REGISTRO"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "abrir migra la cabecera a 0.3.0",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "reg = cls(directorio=directorio, cabecera=cabecera, **kw)",
+     "sustitucion": "cabecera[\"version_esquema\"] = VERSION_ESQUEMA\n        (directorio / \"cabecera.json\").write_text(json.dumps(cabecera, ensure_ascii=False, indent=2), encoding=\"utf-8\")\n        reg = cls(directorio=directorio, cabecera=cabecera, **kw)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "abrir migra solo en memoria",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "937489c108208b93d8b10c7cae3a943403111918a81153897008ede50460962b",
+   "sustituciones": [
+    {
+     "original": "reg = cls(directorio=directorio, cabecera=cabecera, **kw)",
+     "sustitucion": "cabecera[\"version_esquema\"] = VERSION_ESQUEMA\n        reg = cls(directorio=directorio, cabecera=cabecera, **kw)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   }
+  },
+  {
+   "nombre": "producto importa el oráculo",
+   "archivo": "buffalo_lab/__init__.py",
+   "sha256_original": "4c35d819ec94ff40acfa150dce36f89b475c1244e8a9e52d6fb5503a10461022",
+   "sustituciones": [
+    {
+     "original": null,
+     "sustitucion": "\ntry:\n    import oraculo  # noqa\nexcept ImportError:\n    pass\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_frontera_oraculo.py",
+    "k": null
+   }
+  }
+ ]
+}

@@ -1,0 +1,270 @@
+{
+ "formato": "buffalo-lab/mutaciones 1",
+ "pr": "PR 3",
+ "commit_referencia": "e891350c7c18ab67b977068e0fdac354d1ac98aa",
+ "verificado_originalmente_en": "73d39d0",
+ "ocurrencias": "primera",
+ "origen": "/mnt/project-files/t0-t1/mutaciones_pr3.py (contenido sin cambios)",
+ "mutaciones": [
+  {
+   "nombre": "solo jornadas del plan (sin exigir cobertura)",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "            cubre = recibidas <= evaluadas\n",
+     "sustitucion": "            cubre = True\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   }
+  },
+  {
+   "nombre": "contradicho con cobertura incompleta",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "        elif sin_evaluar or cobertura_incompleta:",
+     "sustitucion": "        elif sin_evaluar:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   }
+  },
+  {
+   "nombre": "jornada parcial oculta (recibida = completa)",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "    recibidas = {str(f.get(\"jornada\")) for f in _filas_fuente(almacen, fuente)\n                 if any(f.get(o) not in (None, \"\") for o in observables)}",
+     "sustitucion": "    recibidas = {str(f.get(\"jornada\")) for f in _filas_fuente(almacen, fuente)\n                 if any(f.get(o) not in (None, \"\") for o in observables)}\n    recibidas = {j for j in recibidas if all(serie_de_fuente(almacen, fuente, o, j) is not None for o in observables)}"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   }
+  },
+  {
+   "nombre": "combinar jornadas de vectores distintos",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "            evaluadas_por_grupo.append(evaluadas)\n",
+     "sustitucion": "            evaluadas_por_grupo.append(evaluadas)\n            for e in escenarios:\n                jj = str(next(iter(e['series'].values()))['jornada'])\n                if jj in completas:\n                    _pj[jj] = min(_pj.get(jj, 1e18), _desviacion(registro, almacen, vista, corridas[e['id']], variables, contrastada, next(iter(e['series'].values()))['jornada']))\n            if _pj and set(_pj) >= recibidas and max(_pj.values()) <= tol:\n                reproduce = True\n"
+    },
+    {
+     "original": "        reproduce, sin_evaluar, mejor, usadas = False, [], None, []\n",
+     "sustitucion": "        reproduce, sin_evaluar, mejor, usadas = False, [], None, []\n        _pj = {}\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   }
+  },
+  {
+   "nombre": "compatibilidad no existencial (exige todos los conjuntos)",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "        if reproduce:\n            estado = \"compatible\"",
+     "sustitucion": "        if reproduce and not sin_evaluar:\n            estado = \"compatible\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   }
+  },
+  {
+   "nombre": "linaje de un solo salto",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "                pendientes.append(ruta + [v])",
+     "sustitucion": "                pendientes.append(ruta + [v]) if len(ruta) < 2 else None"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   }
+  },
+  {
+   "nombre": "recorrido sin control de ciclos (no termina)",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "            if v not in visitados:\n",
+     "sustitucion": "            if True:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   }
+  },
+  {
+   "nombre": "coincidencia por id@version exacto",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "        if el.get(\"tipo\") == \"fuente\" and el.get(\"id\") == objetivo:",
+     "sustitucion": "        if el.get(\"tipo\") == \"fuente\" and ruta[-1] == fuente_ref:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   }
+  },
+  {
+   "nombre": "nota sin distinguir versión",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "\"exacta\" if ruta[-1] == fuente_ref else \"otra_version\"",
+     "sustitucion": "\"exacta\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   }
+  },
+  {
+   "nombre": "no registrar valores_alcanzados",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "                                                    \"valores_alcanzados\": sorted(set(valores)),\n",
+     "sustitucion": ""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "valores alcanzados con duplicados",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "\"valores_alcanzados\": sorted(set(valores)),",
+     "sustitucion": "\"valores_alcanzados\": sorted(valores),"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "comprobar por intervalo y no por igualdad",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "or alcanzados != esperados):",
+     "sustitucion": "or any(not min(valores) <= v <= max(valores) for v in alcanzados)):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "comprobar como conjunto (ignora duplicados y orden)",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "or alcanzados != esperados):",
+     "sustitucion": "or sorted(set(alcanzados)) != esperados):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "exigir el campo en lectura histórica",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "    if \"valores_alcanzados\" in inc:\n",
+     "sustitucion": "    if True:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "no exigir el campo al registrar",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "            if not problemas and \"valores_alcanzados\" not in el[\"atributos\"][\"incertidumbre\"]:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  },
+  {
+   "nombre": "exigir el campo solo con cabecera 0.3.0",
+   "archivo": "buffalo_lab/analisis.py",
+   "sha256_original": "10331eec0b61e0419c24fad1967d5fb1116dbfee6204e8d60384260fd774fa9b",
+   "sustituciones": [
+    {
+     "original": "            if not problemas and \"valores_alcanzados\" not in el[\"atributos\"][\"incertidumbre\"]:",
+     "sustitucion": "            if not problemas and \"valores_alcanzados\" not in el[\"atributos\"][\"incertidumbre\"] and registro.cabecera[\"version_esquema\"] == \"0.3.0\":"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   }
+  }
+ ]
+}
