@@ -373,7 +373,9 @@ class E4Original(BaseDiag):
         self.assertTrue(m[MAQ]["enumeracion_completa"])
         self.assertTrue(all(v["certificados"] for v in m[PER]["vectores"]))  # certificado por vector (C2)
         ev = c["evaluaciones"]
-        self.assertEqual({e: ev[e]["estado"] for e in ("E3", "E5", "E6", "E7")}, {e: "fuera_de_alcance" for e in ("E3", "E5", "E6", "E7")})
+        self.assertEqual({e: ev[e]["estado"] for e in ("E3", "E6", "E7")}, {e: "fuera_de_alcance" for e in ("E3", "E6", "E7")})
+        # [PR 6, Q1] E5 registrado también en la adecuación (G11): el testigo EMPATE es indistinguible.
+        self.assertEqual((ev["E5"]["estado"], ev["E5"]["testigos_indistinguibles"]), ("no_cumple", [EMP]))
         self.assertEqual({x["uso_autorizado"] for x in ev.values()}, {"empirico_autenticado"})
         # [C1] Solo la fuente en `origenes`; plan y corridas en base_refs y derivado_de.
         self.assertEqual(c["origenes"], [{"fuente_ref": fam["fuente"], "origen": "empirico"}])
@@ -720,7 +722,9 @@ class E4Original(BaseDiag):
                                            "cumple sin vector compatible"),
             "pendientes_que_no_coinciden": (lambda c, d: d["E4"]["modelos"][maq_i].update(pendientes=[0]), "no coinciden"),
             "estado_e4_falso": (lambda c, d: c["evaluaciones"]["E4"].update(estado="parcial"), "no corresponde al detalle"),
-            "e5_con_resultado": (lambda c, d: c["evaluaciones"]["E5"].update(testigos_indistinguibles=[EMP]), None),
+            "e5_distinto_del_detalle": (lambda c, d: c["evaluaciones"]["E5"].update(estado="cumple",
+                                                                                   alcance="identificada_frente_a_testigos"),
+                                        "no es el que deriva el detalle"),
             "plan_ajeno": (lambda c, d: d["E4"].update(plan_ref="plan-e1@1"), "no es el único plan"),
             "plan_fuera_de_base_refs": (lambda c, d: c["evaluaciones"]["E4"]["base_refs"].remove(d["E4"]["plan_ref"]),
                                         "no cita su plan"),
@@ -1302,7 +1306,10 @@ class Compromiso(BaseDiag):
         inicial["estado_inicial"]["pendientes"] = 2
         self.assertTrue(any("estado inicial" in m for m in diagnostico.limitaciones(inicial, a, {})))
 
-    def test_atribucion_sigue_sin_registrarse(self):
+    def test_K14_justificacion_que_no_es_justificacion(self):
+        """[PR 6] La atribución ya se registra. Su condición de la vía E4 cita como justificación una fuente, que
+        no es un elemento de justificación ni una decisión: E6 se abstiene por R11.2 aunque falte el plan (la
+        precedencia de R11 va antes que la vía E4 sin detalle)."""
         reg = self.copia()
         contenido = self.bytes_c1()
         fref = self.fuente_fixture(reg, "fuente-pr5-atr", contenido)
@@ -1312,11 +1319,12 @@ class Compromiso(BaseDiag):
             "justificacion": {"ref": "fuente-e0-contrato@1", "premisas": ["capacidad constante"], "alcance": "E4"}}])
         cref = self.registrar_compromiso(reg, self.compromiso(fref, contenido, afirmaciones=[a]),
                                          derivado=["hip-maq@2", "hip-per@2", fref])
-        antes = reg.revision
-        with self.assertRaises(ErrorDeAdjudicacion) as cm:
-            adjudicacion.adjudicar(reg, cref, "af")
-        self.assertEqual(cm.exception.diagnosticos[0]["codigo"], "SPEC008-OPERACION")
-        self.assertEqual(reg.revision, antes)
+        el, d, _ = self.adj(reg, {"cref": cref}, "af")
+        ev = el["contenido"]["evaluaciones"]
+        self.assertEqual((ev["E6"]["estado"], d["E6"]["paso_r11"]), ("abstencion", 2))
+        self.assertIn("R11.2", ev["E6"]["nota"])
+        self.assertEqual((ev["E4"]["estado"], ev["E5"]["estado"], ev["E7"]["estado"]),
+                         ("no_evaluado", "fuera_de_capacidad", "cumple"))
 
     def test_sin_plan_no_evaluado(self):
         reg = self.copia()

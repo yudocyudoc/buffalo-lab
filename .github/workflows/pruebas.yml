@@ -72,12 +72,17 @@ jobs:
           - {nombre: diag-C2, objetivo: "tests/test_diagnostico.py::C2"}
           - {nombre: diag-Cobertura, objetivo: "tests/test_diagnostico.py::Cobertura"}
           - {nombre: diag-Compromiso, objetivo: "tests/test_diagnostico.py::Compromiso"}
+          - {nombre: atr-ViaE3, objetivo: "tests/test_atribucion.py::ViaE3"}
+          - {nombre: atr-E4, objetivo: "tests/test_atribucion.py::AtribucionE4"}
+          - {nombre: atr-Alterada, objetivo: "tests/test_atribucion.py::AtribucionAlterada"}
+          - {nombre: atr-C1, objetivo: "tests/test_atribucion.py::AtribucionC1"}
+          - {nombre: atr-FilaDelta, objetivo: "tests/test_atribucion.py::FilaDelta"}
           - {nombre: adjudicacion, objetivo: "tests/test_adjudicacion.py"}
           - {nombre: analisis-mundo, objetivo: "tests/test_analisis.py tests/test_mundo.py"}
           - nombre: resto
             objetivo: >-
               tests --ignore=tests/test_diagnostico.py
-              --ignore=tests/test_adjudicacion.py --ignore=tests/test_analisis.py --ignore=tests/test_mundo.py
+              --ignore=tests/test_adjudicacion.py --ignore=tests/test_analisis.py --ignore=tests/test_mundo.py --ignore=tests/test_atribucion.py
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, ref: "${{ env.SHA }}"}

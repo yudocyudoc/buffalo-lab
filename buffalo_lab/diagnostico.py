@@ -435,6 +435,29 @@ def _simulado(salidas: dict, man: dict, brazos_m: dict, rol: str, fisico: str, t
     return serie[t] if var["tipo"] == "flujo" else serie[t + 1]
 
 
+def agregado_simulado(salidas: dict, man: dict, brazos_m: dict, rol: str, metrica: str, horizonte: int):
+    """Agregado de un brazo en una corrida, con la misma correspondencia de tiempos que las filas (flujos en t,
+    existencias al cierre de t). Vocabulario mínimo de T0/T1."""
+    if metrica == "entregados_total":
+        return sum(_simulado(salidas, man, brazos_m, rol, "entregados", t) for t in range(horizonte))
+    serie = [_simulado(salidas, man, brazos_m, rol, "pendientes", t) for t in range(horizonte)]
+    return serie[-1] if metrica == "pendientes_final" else max(serie)
+
+
+def fila_delta(salidas: dict, man: dict, brazos_m: dict, delta: dict, j: int) -> tuple:
+    """[PR 6, Q2] Fila Δ de E4 de una realización en la jornada j: el Δ simulado sale de los dos brazos de la
+    MISMA corrida (modelo pareado, mismo vector y jornada) y se compara con el Δ observado con la tolerancia
+    comprometida. Devuelve (fila, certificado o None). Sin Δ observado la fila queda sin evaluar."""
+    m, h = delta["metrica"], delta["horizonte"]
+    sim = (agregado_simulado(salidas, man, brazos_m, "intervencion", m, h)
+           - agregado_simulado(salidas, man, brazos_m, "referencia", m, h))
+    obs = delta["observado"].get(j)
+    fila = {"jornada": j, "metrica": m, "simulado": sim, "observado": obs, "evaluada": obs is not None}
+    if obs is not None and abs(sim - obs) > delta["tolerancia"]:
+        return fila, {"fila": ["delta", m, j], "observado": obs, "simulado": sim, "residuo": sim - obs}
+    return fila, None
+
+
 def evaluar_vector_escenario(salidas, man, brazos_m, esperadas_j, filas, tol) -> tuple:
     """(certificados, evaluadas) de un escenario sobre las filas esperadas de su jornada."""
     certificados, evaluadas = [], []
@@ -452,17 +475,20 @@ def evaluar_vector_escenario(salidas, man, brazos_m, esperadas_j, filas, tol) ->
 
 def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escenarios: dict, corridas: dict,
                    fallos: dict, man: dict, brazos_m: dict, tol: dict, registro, parametros_libres: bool,
-                   observables_afirmacion: set) -> dict:
+                   observables_afirmacion: set, delta: dict | None = None) -> dict:
     """E4 de un modelo. `escenarios`: {(vector, jornada): escenario}. Separa el estado lógico de cada
     vector (certificado, compatible, indeterminado) de la cobertura operativa de su realización
-    (ejecutada, pendiente, fallida) y aplica R08 literalmente."""
+    (ejecutada, pendiente, fallida) y aplica R08 literalmente. Con `delta` (PR 6, atribución con métrica),
+    cada realización de una jornada con ambos brazos comprometidos añade su fila Δ: un residuo es un
+    certificado y una fila Δ sin evaluar impide la compatibilidad."""
     jornadas_plan = sorted({j for _, j in escenarios})
     jornadas_esperadas = sorted({k[1] for k in esperadas})
     subconjunto = f["rol"] == "testigo" and set(f.get("observables", observables_afirmacion)) < observables_afirmacion
     vectores, por_jornada, evaluadas_modelo = [], {}, set()
     for v, valores in enumerate(f["vectores"]):
         certificados, evaluadas, operativo, diagnosticos = [], set(), {}, {}
-        por_j = {}
+        por_j, deltas = {}, []
+        jornadas_delta = sorted(set(delta["jornadas"]) & set(jornadas_esperadas)) if delta else []
         for j in jornadas_esperadas:
             esperadas_j = {k for k in esperadas if k[1] == j}
             e = escenarios.get((v, j))
@@ -479,10 +505,16 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
                     por_j[j] = {"estado": "fallida"}
                     continue
                 c, ev = evaluar_vector_escenario(resultados["salidas"], man, brazos_m, esperadas_j, filas, tol)
+                delta_ok = True
+                if j in jornadas_delta:
+                    fd, cert = fila_delta(resultados["salidas"], man, brazos_m, delta, j)
+                    deltas.append(fd)
+                    c = c + ([cert] if cert else [])
+                    delta_ok = fd["evaluada"]
                 certificados += c
                 evaluadas |= set(ev)
                 operativo[e["id"]] = "ejecutada"
-                completa_j = set(ev) == esperadas_j
+                completa_j = set(ev) == esperadas_j and delta_ok
                 por_j[j] = {"estado": "incompatible" if c else "compatible" if completa_j and not subconjunto
                             else "indeterminado", "corrida_ref": clave_de(corridas[e["id"]])}
             elif e["id"] in fallos:
@@ -494,7 +526,7 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
                 por_j[j] = {"estado": "pendiente"}
         estados_op = set(operativo.values())
         ejecucion = "fallida" if "fallida" in estados_op else "pendiente" if "pendiente" in estados_op else "ejecutada"
-        completa = evaluadas == esperadas
+        completa = evaluadas == esperadas and {d["jornada"] for d in deltas if d["evaluada"]} == set(jornadas_delta)
         logico = ("incompatible" if certificados else
                   "compatible" if completa and ejecucion == "ejecutada" and not subconjunto else "indeterminado")
         evaluadas_modelo |= evaluadas
@@ -505,6 +537,8 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
                          "evaluadas": len(evaluadas), "cobertura_completa": completa,
                          "escenarios": {e_id: s for e_id, s in sorted(operativo.items())},
                          "diagnosticos": diagnosticos, "por_jornada": {str(j): s for j, s in por_j.items()}})
+        if delta:
+            vectores[-1]["delta"] = deltas
         for j, s in por_j.items():
             por_jornada.setdefault(j, {})[v] = s["estado"]
 
@@ -675,8 +709,9 @@ def estado_e4(modelos: list, ind: dict) -> str:
 
 
 def evaluar_e4(registro, vista, plan_ref: str, plan: dict, comp: dict, afirmacion: dict, filas: dict,
-               fallos: dict | None = None) -> dict:
-    """E4 de una afirmación de trayectoria con su plan de diagnóstico."""
+               fallos: dict | None = None, delta: dict | None = None) -> dict:
+    """E4 de una afirmación de trayectoria con su plan de diagnóstico. `delta` (PR 6): configuración de la
+    fila Δ ({metrica, jornadas, observado, tolerancia, horizonte}) o None."""
     from .analisis import corridas_del_plan
     ctx = comp["contexto_comun"]
     fallos = fallos or {}
@@ -695,15 +730,19 @@ def evaluar_e4(registro, vista, plan_ref: str, plan: dict, comp: dict, afirmacio
         escenarios = {(e["vector"], e["series"][plan["modelos"][m]["entrada"]]["jornada"]): e
                       for e in plan["escenarios"] if e["modelo_ref"] == m}
         modelos.append(evaluar_modelo(m, f, esperadas, filas, escenarios, corridas, fallos, man, plan["brazos"][m], tol,
-                                      registro, afirmacion["parametros"] == "libres_por_jornada", obs_afirmacion))
+                                      registro, afirmacion["parametros"] == "libres_por_jornada", obs_afirmacion, delta))
     ind = indicadores(modelos)
     evaluadas = set()
     for m in modelos:
         evaluadas |= m.pop("_evaluadas")
-    return {"estado": estado_e4(modelos, ind), "estado_es_auxiliar": True, "modelos": modelos, "indicadores": ind,
+    salida = {"estado": estado_e4(modelos, ind), "estado_es_auxiliar": True, "modelos": modelos, "indicadores": ind,
             "filas_evaluadas": sorted(evaluadas),
             "plan_ref": plan_ref, "corridas": sorted(clave_de(c) for c in corridas.values()),
             "fallos_ajenos_al_plan": ajenos}
+    if delta:
+        salida["delta"] = {k: delta[k] for k in ("metrica", "jornadas", "tolerancia")}
+        salida["delta"]["observado"] = {str(j): v for j, v in sorted(delta["observado"].items())}
+    return salida
 
 
 def nota_e4(e4: dict) -> str:
@@ -753,6 +792,6 @@ def evaluar_e5(modelos: list) -> dict:
                     "declarados, nunca identificación general (R10.5)."}
 
 
-__all__ = ["CLASE", "construir_plan_diagnostico", "es_plan_diagnostico", "escenarios_esperados", "estado_e4",
+__all__ = ["CLASE", "agregado_simulado", "construir_plan_diagnostico", "fila_delta", "es_plan_diagnostico", "escenarios_esperados", "estado_e4",
            "evaluar_e4", "evaluar_e5", "evaluar_modelo", "familia", "indicadores", "limitaciones", "nota_e4",
            "planes_vinculados", "resumen_realizaciones", "validar_familia_trayectoria", "validar_plan_diagnostico"]

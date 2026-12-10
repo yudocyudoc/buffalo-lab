@@ -1,9 +1,9 @@
-"""Adjudicación con alcance (SPEC-008 0.2.2), PR 4 de T0/T1.
+"""Adjudicación con alcance (SPEC-008 0.2.2), PR 4–6 de T0/T1.
 
 Cubre el compromiso estructurado (R01, R01a, R03), el vocabulario y su precedencia (R04), el origen y el
 uso autorizado (R04a), E1 (R05), E2 (R06), E3 (R07, R14), la cobertura de filas (R13) y los momentos
-(R15a). Solo se adjudican afirmaciones `prediccion_escalar` (Q5): las de adecuación y atribución se
-rechazan con SPEC008-OPERACION hasta que existan E4–E6 (PR 5 y PR 6). E4–E7 no se calculan aquí.
+(R15a). E4 y el componente E5 (R08–R10) los calcula `diagnostico` (PR 5). El PR 6 registra E5 (Q1),
+adjudica las afirmaciones de atribución con E6 (R11, R11a) y E7 (R12) y añade la fila Δ a E4 (Q2).
 
 El módulo no importa `mundo` ni el oráculo, y ninguna regla lee nombres de mecanismos, identificadores
 ni constantes del caso: los roles de brazo, las columnas y las entradas los declara el compromiso
@@ -33,14 +33,19 @@ VALIDADOR_COMPROMISO = Draft202012Validator(ESQUEMA_COMPROMISO)
 
 # Versión del código que ejecuta la regla. No es la regla de aceptación (la fija el compromiso) y no se
 # le atribuye antigüedad: la nota la registra, pero momento_regla se calcula del compromiso (Q4).
-VERSION_CODIGO = "buffalo_lab.adjudicacion 0.2 (SPEC-008 0.2.2, PR 5 de T0/T1)"
+VERSION_CODIGO = "buffalo_lab.adjudicacion 0.3 (SPEC-008 0.2.2, PR 6 de T0/T1)"
 FORMATO_DETALLE = "buffalo-lab/adjudicacion-detalle"
 
 CUMPLE, NO_CUMPLE, PARCIAL, ABSTENCION, NO_EVALUADO, FUERA_DE_ALCANCE, FUERA_DE_CAPACIDAD = (
     "cumple", "no_cumple", "parcial", "abstencion", "no_evaluado", "fuera_de_alcance", "fuera_de_capacidad")
 EVALUACIONES = ("E1", "E2", "E3", "E4", "E5", "E6", "E7")
 EXIGIDAS = {"prediccion_escalar": ("E1", "E2", "E3"), "adecuacion": ("E1", "E2", "E4"), "atribucion": ("E1", "E2", "E6")}
-IMPLEMENTADAS = ("prediccion_escalar", "adecuacion")
+IMPLEMENTADAS = ("prediccion_escalar", "adecuacion", "atribucion")
+# [R02] Evaluaciones opcionales: E5 donde hay vía E4 (adecuación y atribución, Q1 del PR 6) y E7 en la atribución.
+OPERADORES = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "=": lambda a, b: a == b, "!=": lambda a, b: a != b}
+# [R12] Vocabulario cerrado de comprobaciones sobre los datos de T1; cualquier otra queda «desconocido».
+COMPROBACION_ENTRADAS = "contexto_comun.entradas_identicas_entre_brazos"
+PREFIJO_PERFILES_PLAN = "perfiles_del_plan:"
 INDICADORES = ("dominio_compatible_vacio", "sin_supervivientes_en_busqueda_incompleta", "rival_compatible",
                "realizacion_compatible")
 ROLES = ("referencia", "intervencion")
@@ -74,6 +79,33 @@ def _sha(contenido: bytes) -> str:
 # --------------------------------------------------------------------------
 # Vocabulario y precedencia [R04]
 # --------------------------------------------------------------------------
+
+def vias(afirmacion: dict) -> list:
+    """[R11.5] Vías de separación de una atribución según lo comprometido: E3 si cita predicciones, E4 si su
+    dominio tiene vectores. En las demás afirmaciones, la vía de su evaluación exigida."""
+    if afirmacion["tipo"] == "prediccion_escalar":
+        return ["E3"]
+    if afirmacion["tipo"] == "adecuacion":
+        return ["E4"]
+    return (["E3"] if afirmacion.get("prediccion_refs") else []) + (["E4"] if afirmacion["dominio"]["vectores"] else [])
+
+
+def exigidas(afirmacion: dict) -> tuple:
+    """[R02] Evaluaciones exigidas: las de su tipo y, en la atribución, también las de sus vías."""
+    if afirmacion["tipo"] != "atribucion":
+        return EXIGIDAS[afirmacion["tipo"]]
+    return tuple(e for e in EVALUACIONES if e in ("E1", "E2", "E6") or e in vias(afirmacion))
+
+
+def opcionales(afirmacion: dict) -> tuple:
+    """[R02] Evaluaciones opcionales que T1 calcula: E5 con vía E4; E7 en la atribución."""
+    salida = []
+    if "E4" in vias(afirmacion) and afirmacion["tipo"] != "prediccion_escalar":
+        salida.append("E5")
+    if afirmacion["tipo"] == "atribucion":
+        salida.append("E7")
+    return tuple(salida)
+
 
 def resolver_estado(*, evaluado: bool, fallo: bool, completa: bool, capacidad: bool = True,
                     abstencion: bool = False) -> str:
@@ -267,8 +299,10 @@ def validar_compromiso(vista, almacen: Almacen, decision: dict) -> list:
                 f"{lugar}/condiciones_informativas/{j}/justificacion/ref", f"referencia inexistente: {c['justificacion']['ref']}")
         if a["tipo"] == "prediccion_escalar":
             errores += _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes)
-        else:
+        elif a["tipo"] == "adecuacion":
             errores += _validar_trayectoria(vista, clave, lugar, a, datos, roles)
+        else:
+            errores += _validar_atribucion(vista, clave, lugar, a, datos, rivales, ctx, roles, fuentes, perfiles)
 
     for i, t in enumerate(datos["familia"].get("testigos", [])):
         lugar = f"familia/testigos/{i}"
@@ -306,6 +340,43 @@ def _validar_trayectoria(vista, clave, lugar, a, datos, roles) -> list:
             mal("/experimento_ref", "la máscara compromete el brazo intervenido: la afirmación cita el experimento (Q3)")
         elif exp is None or exp["tipo"] != "experimento":
             mal("/experimento_ref", f"referencia inexistente o no es un experimento: {a['experimento_ref']}")
+    return errores
+
+
+def _validar_atribucion(vista, clave, lugar, a, datos, rivales, ctx, roles, fuentes, perfiles) -> list:
+    """[R02, R11, R11a; PR 6] Una atribución separa por E3 (cita predicciones de las rivales, con métrica y
+    experimento, como una predicción escalar), por E4 (vectores de dominio, como una adecuación) o por ambas.
+    Cada condición informativa es de una vía que la afirmación usa y su predicado cita un grupo con perfil
+    de entradas. Que falte la condición de una vía no invalida el compromiso: E6 se abstiene (R11.1)."""
+    errores = []
+
+    def mal(sub, mensaje):
+        errores.append(diag("SPEC008-COMPROMISO", f"{clave}:{lugar}{sub}", mensaje))
+
+    vs = vias(a)
+    if not vs:
+        mal("", "una atribución necesita al menos una vía de separación: predicciones citadas (E3) o vectores de "
+                "dominio (E4)")
+    if "E3" in vs:
+        faltan = [k for k in ("metrica", "experimento_ref") if k not in a]
+        if faltan:
+            mal("", f"la vía E3 de una atribución exige {' y '.join(faltan)}")
+        else:
+            errores += _validar_escalar(vista, clave, lugar, a, rivales, ctx, roles, fuentes)
+    elif "metrica" in a and "E4" not in vs:
+        mal("/metrica", "métrica sin vía que la use")
+    if "E4" in vs:
+        errores += _validar_trayectoria(vista, clave, lugar, a, datos, roles)
+    elif any(t["afirmacion_ref"] == a["id"] for t in datos["familia"].get("testigos", [])):
+        mal("", "testigos declarados para una atribución sin vía E4: T1 solo los evalúa en E4 (R10)")
+    for j, c in enumerate(a["condiciones_informativas"]):
+        lc = f"/condiciones_informativas/{j}"
+        if c["via"] not in vs:
+            mal(f"{lc}/via", f"condición de la vía {c['via']}, que la afirmación no usa: una condición de una vía no "
+                             "sirve para otra (R11a)")
+        p = c["predicado"]
+        if (p["brazo"], p["jornada"]) not in perfiles:
+            mal(f"{lc}/predicado", f"{p['brazo']}, jornada {p['jornada']}: sin perfil de entradas en el contexto común")
     return errores
 
 
@@ -440,7 +511,7 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
     if afirmacion is None:
         return [mal("SPEC008-COMPROMISO", f"la afirmación {c['afirmacion_id']} no está en {c['compromiso_ref']}")]
     if afirmacion["tipo"] not in IMPLEMENTADAS:
-        return [mal("SPEC008-OPERACION", f"T1 aún no adjudica afirmaciones de {afirmacion['tipo']} (E5 registrado y E6 pendientes)")]
+        return [mal("SPEC008-OPERACION", f"T1 no adjudica afirmaciones de {afirmacion['tipo']}")]
     errores = []
     evals = c["evaluaciones"]
     usos = {e["uso_autorizado"] for e in evals.values()}
@@ -451,11 +522,11 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
     declaraciones = {f["fuente_ref"]: f for f in datos["fuentes"]}
     fuente_ref = afirmacion["observables"][0]["fuente_ref"]
     recibo = declaraciones.get(fuente_ref, {}).get("recibo")
-    exigidas = {fuente_ref} | ({recibo["fuente_ref"]} if recibo else set())
+    fuentes_exigidas = {fuente_ref} | ({recibo["fuente_ref"]} if recibo else set())
     registradas = [o["fuente_ref"] for o in c["origenes"]]
-    if sorted(registradas) != sorted(exigidas):
+    if sorted(registradas) != sorted(fuentes_exigidas):
         errores.append(mal("SPEC008-ALCANCE", f"fuentes adjudicadas {', '.join(sorted(registradas))}; la afirmación "
-                                              f"exige {', '.join(sorted(exigidas))}"))
+                                              f"exige {', '.join(sorted(fuentes_exigidas))}"))
     for o in c["origenes"]:
         fuente = vista.por_clave.get(o["fuente_ref"])
         if fuente is not None and fuente["tipo"] == "fuente" and origen_de(vista, fuente) != o["origen"]:
@@ -467,9 +538,9 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
             errores.append(mal("SPEC008-ALCANCE", f"{o['fuente_ref']} en `origenes` no es una fuente: el plan, los "
                                                   "modelos y las corridas van en base_refs y derivado_de (C1)"))
     indicadores = sorted(set(c) & set(INDICADORES))
-    if afirmacion["tipo"] == "prediccion_escalar":
+    if "E4" not in vias(afirmacion):
         if indicadores:
-            errores.append(mal("SPEC008-ALCANCE", f"indicadores de E4–E6 en una {afirmacion['tipo']}: {', '.join(indicadores)}"))
+            errores.append(mal("SPEC008-ALCANCE", f"indicadores de E4–E6 sin vía E4 ({afirmacion['tipo']}): {', '.join(indicadores)}"))
     elif "ninguno" in usos:
         if indicadores:  # [H3] tras un fallo de integridad interna no se conserva ningún indicador de E4 (K20)
             errores.append(mal("SPEC008-ALCANCE", "tras un fallo de integridad interna no se conserva ningún indicador "
@@ -496,16 +567,103 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
                 errores.append(mal("SPEC008-ALCANCE", f"{e}: tras un fallo de integridad interna no se conserva ningún "
                                                       "resultado (K20)"))
         return errores
-    for e in EXIGIDAS[afirmacion["tipo"]]:
+    for e in exigidas(afirmacion):
         if evals[e]["estado"] == FUERA_DE_ALCANCE:
             errores.append(mal("SPEC008-ALCANCE", f"{e} es exigida por una {afirmacion['tipo']} y no puede quedar fuera de alcance"))
     for e in EVALUACIONES:
-        if e not in EXIGIDAS[afirmacion["tipo"]]:
+        if e not in exigidas(afirmacion) and e not in opcionales(afirmacion):
             if evals[e]["estado"] != FUERA_DE_ALCANCE:
                 errores.append(mal("SPEC008-ALCANCE", f"{e} tiene estado {evals[e]['estado']} sin afirmación que la exija en T1 (R02)"))
             sobrantes = sorted(set(evals[e]) - {"estado", "uso_autorizado", "nota"})
             if sobrantes:
                 errores.append(mal("SPEC008-ALCANCE", f"{e} fuera de alcance no lleva campos de resultado: {', '.join(sobrantes)}"))
+    errores += _invariantes_e5_e7(almacen, c, datos, afirmacion, mal)
+    return errores
+
+
+CAMPOS_E5 = ("alcance", "testigos_indistinguibles", "testigos_no_excluidos")
+
+
+def _invariantes_e5_e7(almacen: Almacen, c: dict, datos: dict, afirmacion: dict, mal) -> list:
+    """[PR 6] Invariantes de E5–E7 sin recalcular corridas ni datos: E5 es el que se deriva del detalle por
+    modelo de E4 (R10); E6 respeta la precedencia de R04a y R11 frente a E1, E2, E4 y E5, `favorece` es una
+    rival de la familia, la identificación exige E5 `cumple` y vía E4, las condiciones citadas son las del
+    compromiso y los momentos son los de sus vías (R15a); E7 solo en la atribución y con sus predicados."""
+    errores = []
+    evals = c["evaluaciones"]
+    vs = vias(afirmacion)
+    try:
+        detalle = json.loads(almacen.leer(c["artefacto"]["sha256"]).decode("utf-8")) if "artefacto" in c else None
+    except Exception:  # noqa: BLE001
+        detalle = None
+    e4 = (detalle or {}).get("E4") if isinstance(detalle, dict) else None
+    con_modelos = isinstance(e4, dict) and "modelos" in e4
+    hay_testigos = any(t["afirmacion_ref"] == afirmacion["id"] for t in datos["familia"].get("testigos", []))
+    # E5 [R10].
+    if "E5" in opcionales(afirmacion):
+        ev5 = evals["E5"]
+        if con_modelos:
+            esperado = diagnostico.evaluar_e5(e4["modelos"])
+            if ev5["estado"] != esperado["estado"] or any(ev5.get(k) != esperado.get(k) for k in CAMPOS_E5):
+                errores.append(mal("SPEC008-ALCANCE", f"E5 {ev5['estado']} no es el que deriva el detalle por modelo de E4 "
+                                                      f"({esperado['estado']}, R10)"))
+        else:
+            permitido = {NO_EVALUADO, FUERA_DE_CAPACIDAD} if hay_testigos else {FUERA_DE_CAPACIDAD}
+            if ev5["estado"] not in permitido or any(k in ev5 for k in CAMPOS_E5):
+                errores.append(mal("SPEC008-ALCANCE", f"E5 {ev5['estado']} sin detalle por modelo de E4 que lo sostenga"))
+        if not hay_testigos and ev5["estado"] != FUERA_DE_CAPACIDAD:
+            errores.append(mal("SPEC008-ALCANCE", "sin testigos declarados E5 es fuera_de_capacidad (R10.1)"))
+    if afirmacion["tipo"] != "atribucion":
+        return errores
+    # E6 [R04a, R11].
+    ev6 = evals["E6"]
+    estado6 = ev6["estado"]
+    hipotesis = {r["hipotesis_ref"] for r in datos["familia"]["rivales"]}
+    e1 = (detalle or {}).get("E1") if isinstance(detalle, dict) else None
+    if isinstance(e1, list) and any(x.get("huella_externa") is False for x in e1) and estado6 != ABSTENCION:
+        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con un dato no autenticado: la precedencia exige abstención (R04a)"))
+    elif evals["E2"]["estado"] == NO_CUMPLE and estado6 != ABSTENCION:
+        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con E2 no_cumple: la precedencia exige abstención (R04a)"))
+    elif c.get("dominio_compatible_vacio") and estado6 != NO_CUMPLE:
+        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} con dominio compatible vacío: la precedencia exige no_cumple (R09)"))
+    if "favorece" in ev6 and ev6["favorece"] not in hipotesis:
+        errores.append(mal("SPEC008-ALCANCE", f"E6 favorece {ev6['favorece']}, que no es una rival de la familia"))
+    if estado6 == CUMPLE and ev6.get("alcance") not in ("preferencia_condicionada", "identificada_frente_a_testigos"):
+        errores.append(mal("SPEC008-ALCANCE", "E6 cumple exige alcance preferencia_condicionada o identificada_frente_a_testigos"))
+    if estado6 == PARCIAL and "favorece" in ev6 and ev6.get("alcance") != "relativa_a_puntos_explorados":
+        errores.append(mal("SPEC008-ALCANCE", "E6 parcial con favorecida exige alcance relativa_a_puntos_explorados (R11.5)"))
+    if estado6 in (CUMPLE, PARCIAL) and ("favorece" in ev6) != ("condicionada_a" in ev6):
+        errores.append(mal("SPEC008-ALCANCE", "E6 con favorecida exige condicionada_a, y al revés"))
+    if estado6 not in (CUMPLE, PARCIAL) and any(k in ev6 for k in ("favorece", "alcance", "condicionada_a")):
+        errores.append(mal("SPEC008-ALCANCE", f"E6 {estado6} no favorece a ninguna rival ni lleva alcance"))
+    if ev6.get("alcance") == "identificada_frente_a_testigos" and not (
+            "E4" in vs and evals["E5"]["estado"] == CUMPLE and estado6 == CUMPLE):
+        errores.append(mal("SPEC008-ALCANCE", "identificada_frente_a_testigos exige E6 cumple, vía E4 y E5 cumple (R11)"))
+    if estado6 == CUMPLE and "E4" in vs and con_modelos:
+        compatibles = {m.get("hipotesis_ref") for m in e4["modelos"] if m.get("rol") == "rival" and m.get("estado") == CUMPLE}
+        excluidas = all(m.get("exclusion_exhaustiva") for m in e4["modelos"]
+                        if m.get("rol") == "rival" and m.get("hipotesis_ref") != ev6.get("favorece"))
+        if compatibles != {ev6.get("favorece")} or not excluidas:
+            errores.append(mal("SPEC008-ALCANCE", "E6 cumple por la vía E4 exige una sola rival compatible, la favorecida, y "
+                                                  "exclusión exhaustiva de las demás (R11.5)"))
+    if "condicionada_a" in ev6:
+        ca = ev6["condicionada_a"]
+        declaradas = [(x["via"], x["predicado"]) for x in afirmacion["condiciones_informativas"]]
+        citadas = [(x.get("via"), x.get("predicado")) for x in ca.get("condiciones", [])]
+        if citadas != declaradas or ca.get("vias") != vs or sorted(ca.get("familia", [])) != sorted(hipotesis):
+            errores.append(mal("SPEC008-ALCANCE", "condicionada_a no cita exactamente las vías, la familia y las condiciones "
+                                                  "informativas del compromiso (R11)"))
+        elif estado6 == CUMPLE and any(x.get("comprobacion") != "se_cumple" for x in ca["condiciones"]
+                                       if x["via"] in vs):
+            errores.append(mal("SPEC008-ALCANCE", "E6 cumple con una condición informativa que no se cumple (R11.3)"))
+    m6 = ev6.get("momentos", {})
+    if m6 and m6.get("diagnostico") != ("E4" in vs):
+        errores.append(mal("SPEC008-ALCANCE", "los momentos de E6 no corresponden a sus vías (R15a)"))
+    # E7 [R12].
+    if not datos.get("aplicabilidad") and evals["E7"]["estado"] != FUERA_DE_ALCANCE:
+        errores.append(mal("SPEC008-ALCANCE", "E7 evaluada sin predicados de aplicabilidad declarados"))
+    if datos.get("aplicabilidad") and evals["E7"]["estado"] == FUERA_DE_ALCANCE:
+        errores.append(mal("SPEC008-ALCANCE", "E7 fuera de alcance con predicados de aplicabilidad declarados (R12)"))
     return errores
 
 
@@ -619,7 +777,7 @@ def _invariantes_e4(vista, almacen: Almacen, el: dict, c: dict, indicadores: lis
             errores.append(mal("SPEC008-ALCANCE", f"E4 {estado} sin detalle por modelo en el artefacto"))
         return errores
     if sorted(indicadores) != sorted(INDICADORES):
-        errores.append(mal("SPEC008-ALCANCE", "una adecuación evaluada registra los cuatro indicadores (C2)"))
+        errores.append(mal("SPEC008-ALCANCE", "una evaluación de E4 con detalle registra los cuatro indicadores (C2)"))
         return errores
     planes = diagnostico.planes_vinculados(vista, almacen, c["compromiso_ref"], c["afirmacion_id"])
     if [r for r, _ in planes] != [e4.get("plan_ref")]:
@@ -1080,7 +1238,7 @@ def _evaluacion(estado, uso, nota=None, **extra) -> dict:
 def calcular(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | None = None) -> tuple[dict, dict]:
     """Calcula, sin registrar nada, el contenido de la adjudicación y su artefacto de detalle.
     Lanza ErrorDeAdjudicacion con SPEC008-COMPROMISO si el compromiso no es válido y con
-    SPEC008-OPERACION si la afirmación no es una predicción escalar (Q5)."""
+    SPEC008-OPERACION si la afirmación es de un tipo que T1 no adjudica."""
     vista = registro.vista()
     almacen = Almacen(registro.directorio)
     dec = vista.por_clave.get(compromiso_ref)
@@ -1095,8 +1253,8 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | N
         raise ErrorDeAdjudicacion([diag("SPEC008-COMPROMISO", compromiso_ref, f"afirmación inexistente: {afirmacion_id}")])
     if afirmacion["tipo"] not in IMPLEMENTADAS:
         raise ErrorDeAdjudicacion([diag("SPEC008-OPERACION", f"{compromiso_ref}:{afirmacion_id}",
-                                        f"las afirmaciones de {afirmacion['tipo']} exigen evaluaciones que T1 aún no "
-                                        "implementa (E6, PR 6); no se registra ninguna adjudicación")])
+                                        f"las afirmaciones de {afirmacion['tipo']} exigen evaluaciones que T1 no "
+                                        "implementa; no se registra ninguna adjudicación")])
     ctx = datos["contexto_comun"]
     declaraciones = {f["fuente_ref"]: f for f in datos["fuentes"]}
     fuente_ref = afirmacion["observables"][0]["fuente_ref"]
@@ -1166,9 +1324,14 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | N
         evals["E2"] = _evaluacion(NO_EVALUADO, uso, nota, base_refs=adjudicadas, momentos=dict(momentos_base))
         for e in EVALUACIONES[2:]:
             evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso)
-        exigida = "E3" if afirmacion["tipo"] == "prediccion_escalar" else "E4"
-        evals[exigida] = _evaluacion(NO_EVALUADO, uso, nota, momentos=dict(momentos_base),
-                                     base_refs=sorted(afirmacion.get("prediccion_refs", [])) or [fuente_ref])
+        for exigida in [e for e in exigidas(afirmacion) + opcionales(afirmacion) if e not in ("E1", "E2")]:
+            base = sorted(afirmacion.get("prediccion_refs", [])) if exigida == "E3" else []
+            evals[exigida] = _evaluacion(NO_EVALUADO, uso, nota, momentos=dict(momentos_base), base_refs=base or [fuente_ref])
+        if "E5" in opcionales(afirmacion) and not any(t["afirmacion_ref"] == afirmacion_id for t in datos["familia"].get("testigos", [])):
+            evals["E5"] = _evaluacion(FUERA_DE_CAPACIDAD, uso, "Sin testigos declarados: identificabilidad fuera de "
+                                                              "capacidad (R10.1).")
+        if "E7" in opcionales(afirmacion) and not datos.get("aplicabilidad"):
+            evals["E7"] = _evaluacion(FUERA_DE_ALCANCE, uso)
         return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
 
     horizonte = ctx["reloj"]["horizonte"]
@@ -1202,8 +1365,26 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | N
         return _calcular_adecuacion(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas,
                                     evals, uso, origenes, detalle, operaciones, momentos_base, revision_fuente,
                                     rev_compromiso, fuente_ref, fallos)
+    if afirmacion["tipo"] == "atribucion":
+        return _calcular_atribucion(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas,
+                                    evals, uso, origenes, detalle, operaciones, momentos_base, revision_fuente,
+                                    rev_compromiso, fuente_ref, fallos, e1, e2, ags, cob, nota_mom)
 
-    # E3 [R07, R14, R15a].
+    e3, m_pred = _registrar_e3(vista, almacen, afirmacion, ags, revision_fuente, uso, evals, detalle, momentos_base,
+                               nota_mom, fuente_ref, cob)
+    detalle["cobertura_filas"] = cob
+    detalle["momentos"] = dict(momentos_base, momento_prediccion=m_pred, revision_fuente=revision_fuente,
+                               revision_compromiso=rev_compromiso)
+    for e in EVALUACIONES[3:]:
+        evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso, "Ninguna evaluación de este tipo la exige una predicción escalar (R02).")
+    if operaciones:
+        detalle["operaciones"] = operaciones
+    return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+
+
+def _registrar_e3(vista, almacen, afirmacion, ags, revision_fuente, uso, evals, detalle, momentos_base, nota_mom,
+                  fuente_ref, cob) -> tuple:
+    """E3 [R07, R14, R15a] de una predicción escalar o de la vía E3 de una atribución."""
     e3 = evaluar_e3(vista, almacen, afirmacion, ags, revision_fuente)
     con_momento = [p["momento_prediccion"] for p in e3["por_prediccion"]]
     m_pred = "prospectivo" if all(m == "prospectivo" for m in con_momento) else "retrospectivo"
@@ -1228,37 +1409,50 @@ def calcular(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | N
     evals["E3"] = _evaluacion(e3["estado"], uso, nota3, base_refs=base3,
                               momentos=dict(momentos_base, momento_prediccion=m_pred), cobertura_filas=cob, **resumen)
     detalle["E3"] = e3
-    detalle["cobertura_filas"] = cob
-    detalle["momentos"] = dict(momentos_base, momento_prediccion=m_pred, revision_fuente=revision_fuente,
-                               revision_compromiso=rev_compromiso)
-    for e in EVALUACIONES[3:]:
-        evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso, "Ninguna evaluación de este tipo la exige una predicción escalar (R02).")
-    if operaciones:
-        detalle["operaciones"] = operaciones
-    return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+    return e3, m_pred
 
 
 def _calcular_adecuacion(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas, evals, uso,
                          origenes, detalle, operaciones, momentos_base, revision_fuente, rev_compromiso, fuente_ref,
                          fallos) -> tuple[dict, dict]:
-    """E4 de una afirmación de adecuación con su plan de diagnóstico (R08, R09, R13, R15, R15a). E3, E5, E6 y E7
-    quedan fuera de alcance: E5 se calcula como componente y no se registra hasta el PR 6 (Q1)."""
-    ctx = datos["contexto_comun"]
+    """E4 de una afirmación de adecuación con su plan de diagnóstico (R08, R09, R13, R15, R15a) y E5 registrado
+    (R10; Q1 del PR 6). E3, E6 y E7 quedan fuera de alcance."""
     fuera = "Ninguna afirmación de adecuación exige esta evaluación en T1 (R02)."
-    for e in ("E3", "E5", "E6", "E7"):
+    for e in ("E3", "E6", "E7"):
         evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso, fuera)
+    detalle["momentos"] = dict(momentos_base, momento_regla="retrospectivo", diagnostico=True,
+                               revision_fuente=revision_fuente, revision_compromiso=rev_compromiso)
+    e4 = _bloque_e4(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas, evals, uso,
+                    detalle, operaciones, momentos_base, fuente_ref, fallos)
+    if operaciones:
+        detalle["operaciones"] = operaciones
+    contenido = _contenido(compromiso_ref, afirmacion_id, evals, origenes)
+    if e4 is not None:
+        contenido.update(e4["indicadores"])  # [C2] los cuatro indicadores en el nivel superior
+    return contenido, detalle
+
+
+def _bloque_e4(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas, evals, uso, detalle,
+               operaciones, momentos_base, fuente_ref, fallos, delta=None):
+    """E4 con su plan de diagnóstico y E5 registrado sobre el mismo detalle por modelo. Devuelve el detalle de
+    E4 si hubo plan y realizaciones que examinar; None si E4 queda fuera de capacidad o sin plan."""
+    ctx = datos["contexto_comun"]
     momentos4 = dict(momentos_base, momento_regla="retrospectivo", diagnostico=True)
+    fam = diagnostico.familia(datos, afirmacion)
+    testigos = sorted(m for m, f in fam.items() if f["rol"] == "testigo")
     motivos = diagnostico.limitaciones(ctx, afirmacion, filas)
     planes = diagnostico.planes_vinculados(vista, almacen, compromiso_ref, afirmacion_id)
-    detalle["momentos"] = dict(momentos4, revision_fuente=revision_fuente, revision_compromiso=rev_compromiso)
     if motivos:
         # [Q4] Limitación del ejecutor pareado: ni exclusión ni fallo operativo.
         detalle["E4"] = {"estado": FUERA_DE_CAPACIDAD, "limitaciones": motivos}
         evals["E4"] = _evaluacion(FUERA_DE_CAPACIDAD, uso, diagnostico.NOTA_LIMITACION + "; ".join(motivos) + ".",
                                   base_refs=[fuente_ref], momentos=momentos4)
-        if operaciones:
-            detalle["operaciones"] = operaciones
-        return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+        detalle["E5"] = {"estado": FUERA_DE_CAPACIDAD}
+        evals["E5"] = _evaluacion(FUERA_DE_CAPACIDAD, uso, (
+            "Sin testigos declarados: identificabilidad fuera de capacidad (R10.1). " if not testigos else
+            "E4 fuera de la capacidad del ejecutor: ningún testigo se puede examinar. ") +
+            "No equivale a «sin contraejemplos».", momentos=momentos4)
+        return None
     if len(planes) > 1:
         raise ErrorDeAdjudicacion([diag("SPEC008-OPERACION", f"{compromiso_ref}:{afirmacion_id}",
                                         f"más de un plan de diagnóstico vigente vinculado: {', '.join(r for r, _ in planes)}; "
@@ -1268,11 +1462,19 @@ def _calcular_adecuacion(registro, vista, almacen, compromiso_ref, afirmacion_id
         evals["E4"] = _evaluacion(NO_EVALUADO, uso, "No evaluado: no hay plan de diagnóstico vinculado a la afirmación, "
                                                     "luego ninguna realización ejecutada (R04, R15).",
                                   base_refs=[fuente_ref], momentos=momentos4)
-        if operaciones:
-            detalle["operaciones"] = operaciones
-        return _contenido(compromiso_ref, afirmacion_id, evals, origenes), detalle
+        if testigos:
+            detalle["E5"] = {"estado": NO_EVALUADO}
+            evals["E5"] = _evaluacion(NO_EVALUADO, uso, "No evaluado: sin plan de diagnóstico, ningún testigo declarado "
+                                                        "se ha ejecutado (R04, R10).", base_refs=[fuente_ref],
+                                      momentos=momentos4)
+        else:
+            detalle["E5"] = {"estado": FUERA_DE_CAPACIDAD}
+            evals["E5"] = _evaluacion(FUERA_DE_CAPACIDAD, uso, "Sin testigos declarados: identificabilidad fuera de "
+                                                              "capacidad; no equivale a «sin contraejemplos» (R10.1).",
+                                      momentos=momentos4)
+        return None
     plan_ref, plan = planes[0]
-    e4 = diagnostico.evaluar_e4(registro, vista, plan_ref, plan, datos, afirmacion, filas, fallos)
+    e4 = diagnostico.evaluar_e4(registro, vista, plan_ref, plan, datos, afirmacion, filas, fallos, delta)
     if any(m["fallidas"] for m in e4["modelos"]):
         operaciones.append("SPEC008-OPERACION")
     filas_esp = sum(m["cobertura_filas"]["esperadas"] for m in e4["modelos"] if m["rol"] == "rival")
@@ -1280,6 +1482,11 @@ def _calcular_adecuacion(registro, vista, almacen, compromiso_ref, afirmacion_id
     cob_f = {m["modelo_ref"]: {k: m["cobertura_filas"][k] for k in ("esperadas", "recibidas", "evaluadas", "completa")}
              for m in e4["modelos"]}
     nota4 = diagnostico.nota_e4(e4)
+    if delta:
+        nota4 += (f" Fila Δ{delta['metrica']} (intervención menos referencia, jornadas "
+                  f"{', '.join(str(j) for j in delta['jornadas'])}; tolerancia {delta['tolerancia']}): calculada con los "
+                  "dos brazos de la misma corrida de cada realización; un residuo es un certificado y una fila Δ sin "
+                  "evaluar impide la compatibilidad (Q2 del PR 6).")
     if any(m["fallidas"] for m in e4["modelos"]):
         nota4 += " Corridas fallidas: SPEC008-OPERACION; no son evidencia en contra."
     if filas_esp and uso == "diagnostico_matematico":
@@ -1289,10 +1496,325 @@ def _calcular_adecuacion(registro, vista, almacen, compromiso_ref, afirmacion_id
     detalle["E4"] = e4
     detalle["cobertura_filas"] = cobertura(filas, afirmacion["observables"], ctx, "trayectoria",
                                            evaluadas_e4={tuple(k) for k in e4.pop("filas_evaluadas")})
+    # [R10; Q1 del PR 6] E5 registrado sobre el mismo detalle por modelo.
+    e5 = diagnostico.evaluar_e5(e4["modelos"])
+    detalle["E5"] = e5
+    evals["E5"] = _evaluacion(e5["estado"], uso, e5["nota"], base_refs=[plan_ref] + testigos if testigos else None,
+                              momentos=momentos4, alcance=e5.get("alcance"),
+                              testigos_indistinguibles=e5.get("testigos_indistinguibles"),
+                              testigos_no_excluidos=e5.get("testigos_no_excluidos"))
+    return e4
+
+
+# --------------------------------------------------------------------------
+# Atribución: E6 [R11, R11a, R04a] y E7 [R12] (PR 6)
+# --------------------------------------------------------------------------
+
+def _vigente(vista, ref: str) -> bool:
+    versiones = vista.versiones.get(ref.rsplit("@", 1)[0])
+    return bool(versiones) and clave_de(versiones[-1]) == ref
+
+
+def _comprobar_entradas_identicas(filas: dict, horizonte: int) -> dict:
+    jornadas = sorted({j for rol, j, _ in filas if rol == "referencia"} & {j for rol, j, _ in filas if rol == "intervencion"})
+    if not jornadas:
+        return {"resultado": "no_evaluable", "motivo": "ninguna jornada con filas de ambos brazos"}
+    for j in jornadas:
+        for t in range(horizonte):
+            a = filas.get(("referencia", j, t), {}).get("entradas")
+            b = filas.get(("intervencion", j, t), {}).get("entradas")
+            if a is None or b is None:
+                return {"resultado": "no_evaluable", "motivo": f"jornada {j}, minuto {t}: entradas no recibidas en algún brazo"}
+            if a != b:
+                return {"resultado": "no_cumple", "motivo": f"jornada {j}, minuto {t}: entradas {a} (referencia) y {b} "
+                                                            "(intervención)"}
+    return {"resultado": "cumple", "motivo": f"entradas idénticas minuto a minuto en las jornadas {jornadas}"}
+
+
+def _comprobar_perfiles_del_plan(vista, almacen, plan_ref: str, filas: dict, horizonte: int) -> dict:
+    """[R12, C4] Cada perfil de entradas observado en la fuente está entre los perfiles del plan que produjo
+    las predicciones (series leídas de las fuentes que el plan cita)."""
+    from .analisis import datos_de_plan, serie_de_fuente
+    plan = datos_de_plan(vista, almacen, vista.por_clave.get(plan_ref))
+    if plan is None:
+        return {"resultado": "no_evaluable", "motivo": f"{plan_ref} no es un plan registrado"}
+    series = set()
+    for perfil in plan["perfiles"]:
+        fuente = vista.por_clave.get(perfil.get("fuente_ref", ""))
+        serie = serie_de_fuente(almacen, fuente, perfil["observable_id"], perfil["jornada"], perfil.get("brazo")) \
+            if fuente else None
+        if serie is None:
+            return {"resultado": "no_evaluable", "motivo": f"{plan_ref}: perfil ilegible ({perfil.get('fuente_ref')}, "
+                                                           f"jornada {perfil.get('jornada')})"}
+        series.add(tuple(serie))
+    fuera = []
+    for rol, j in sorted({(rol, j) for rol, j, _ in filas}):
+        observada = [filas.get((rol, j, t), {}).get("entradas") for t in range(horizonte)]
+        if any(x is None for x in observada):
+            return {"resultado": "no_evaluable", "motivo": f"{rol}, jornada {j}: entradas incompletas"}
+        if tuple(observada) not in series:
+            fuera.append(f"{rol}:{j}")
+    if fuera:
+        return {"resultado": "no_cumple", "perfil_fuera_del_plan": True, "grupos_fuera_del_plan": fuera,
+                "motivo": f"perfiles de entradas observados que no están entre los de {plan_ref}: {', '.join(fuera)}"}
+    return {"resultado": "cumple", "perfil_fuera_del_plan": False,
+            "motivo": f"todos los perfiles observados están entre los de {plan_ref}"}
+
+
+def evaluar_e7(vista, almacen, datos: dict, filas: dict) -> dict:
+    """[R12] Cada predicado de `aplicabilidad` con forma de comprobación sobre los datos y comprobación del
+    vocabulario cerrado de T1 se evalúa; los demás quedan «desconocido» y la evaluación, `parcial`. El
+    transporte a contextos no observados es fuera de capacidad en T1 y no se calcula."""
+    horizonte = datos["contexto_comun"]["reloj"]["horizonte"]
+    predicados = []
+    for it in datos.get("aplicabilidad", []):
+        r = {"predicado": it["predicado"], "forma": it["forma"]}
+        if it["forma"] != "comprobacion_sobre_datos":
+            r.update(resultado="desconocido", motivo="forma «desconocido»: no hay comprobación sobre los datos")
+        else:
+            comp = r["comprobacion"] = it["comprobacion"]
+            if comp == COMPROBACION_ENTRADAS:
+                r.update(_comprobar_entradas_identicas(filas, horizonte))
+            elif comp.startswith(PREFIJO_PERFILES_PLAN):
+                r.update(_comprobar_perfiles_del_plan(vista, almacen, comp[len(PREFIJO_PERFILES_PLAN):], filas, horizonte))
+            else:
+                r.update(resultado="desconocido", motivo="comprobación fuera del vocabulario de T1")
+        predicados.append(r)
+    if not predicados:
+        estado = FUERA_DE_ALCANCE
+    elif any(r["resultado"] == "no_cumple" for r in predicados):
+        estado = NO_CUMPLE
+    elif any(r["resultado"] != "cumple" for r in predicados):
+        estado = PARCIAL
+    else:
+        estado = CUMPLE
+    return {"estado": estado, "predicados": predicados, "transporte": FUERA_DE_CAPACIDAD}
+
+
+def evaluar_condiciones(vista, afirmacion: dict, ags: dict, e7: dict) -> list:
+    """[R11a] Comprobación de cada condición informativa: valor observado del agregado del brazo y jornada,
+    resultado (`se_cumple`, `no_se_cumple`, `no_evaluable`), validez de la justificación (elemento vigente de
+    tipo justificación o decisión) y premisas: `verificada` si coincide con un predicado de aplicabilidad que
+    E7 comprueba sobre los datos, `asumida` en otro caso; una verificada con E7 `no_cumple` está refutada."""
+    comprobadas = {r["predicado"]: r for r in e7["predicados"] if r["forma"] == "comprobacion_sobre_datos"}
+    salida = []
+    for c in afirmacion.get("condiciones_informativas", []):
+        p = c["predicado"]
+        valor = (ags.get((p["brazo"], p["jornada"])) or {}).get(p["agregado"])
+        resultado = "no_evaluable" if valor is None else \
+            "se_cumple" if OPERADORES[p["operador"]](valor, p["valor"]) else "no_se_cumple"
+        ref = c["justificacion"]["ref"]
+        just = vista.por_clave.get(ref)
+        valida = just is not None and just["tipo"] in ("justificacion", "decision") and _vigente(vista, ref)
+        premisas = []
+        for texto in c["justificacion"]["premisas"]:
+            r = comprobadas.get(texto)
+            premisas.append({"premisa": texto, "marca": "verificada" if r else "asumida",
+                             "refutada": bool(r) and r["resultado"] == "no_cumple"})
+        salida.append({"via": c["via"], "predicado": copy.deepcopy(p), "valor_observado": valor, "comprobacion": resultado,
+                       "justificacion_ref": ref, "justificacion_valida": valida,
+                       "alcance_justificacion": c["justificacion"]["alcance"], "premisas": premisas})
+    return salida
+
+
+def _txt_predicado(p: dict) -> str:
+    return f"{p['agregado']} de {p['brazo']} (jornada {p['jornada']}) {p['operador']} {p['valor']} {p['unidad']}"
+
+
+def evaluar_e6(afirmacion: dict, e1: list, e2: dict, e3: dict | None, e4: dict | None, e4_estado: str | None,
+               e5: dict | None, condiciones: list) -> dict:
+    """[R04a, R11] E6 en el orden de la precedencia: (2) dato no autenticado, (3) E2 no_cumple, (4) dominio
+    compatible vacío, (5) R11.1–R11.4 por vía, parámetros libres por jornada, y separación por E3 y E4."""
+    vs = vias(afirmacion)
+
+    def r(estado, motivo, **kw):
+        return dict(estado=estado, motivo=motivo, **kw)
+
+    no_aut = [x["fuente_ref"] for x in e1 if x["huella_externa"] is False]
+    if no_aut:
+        return r(ABSTENCION, f"dato no autenticado: {', '.join(no_aut)} no coincide con la huella externa que el "
+                             "compromiso le atribuye (R04a)")
+    if e2["estado"] == NO_CUMPLE:
+        regla = e2["certificados"][0]["regla"] if e2.get("certificados") else "premisa del contexto"
+        return r(ABSTENCION, f"E2 no_cumple ({regla}): la incoherencia física o la premisa violada no se borra con "
+                             "ningún ajuste (R04a)")
+    if e4 is not None and e4["indicadores"]["dominio_compatible_vacio"]:
+        return r(NO_CUMPLE, "familia declarada sin realización compatible: todas las realizaciones del dominio "
+                            "finito exhaustivo ejecutadas y certificadas como incompatibles; no se favorece a ninguna "
+                            "rival por menor error (R09)")
+    por_via = {v: [c for c in condiciones if c["via"] == v] for v in vs}
+    for paso, falla, texto in (
+            (1, lambda cs: not cs, "falta la condición informativa de la vía {v} (R11.1)"),
+            (2, lambda cs: any(not c["justificacion_valida"] for c in cs),
+             "la justificación de la condición de la vía {v} no es un elemento vigente de justificación o decisión (R11.2)"),
+            (3, lambda cs: any(c["comprobacion"] != "se_cumple" for c in cs),
+             "la condición informativa de la vía {v} no se cumple o no es evaluable sobre lo observado (R11.3)"),
+            (4, lambda cs: any(p["refutada"] for c in cs for p in c["premisas"]),
+             "una premisa verificada de la condición de la vía {v} está refutada por E7 (R11.4)")):
+        for v in vs:
+            if falla(por_via[v]):
+                detalle_txt = "; ".join(f"{_txt_predicado(c['predicado'])}: observado {c['valor_observado']}, "
+                                        f"{c['comprobacion']}" for c in por_via[v])
+                refutadas = [p["premisa"] for c in por_via[v] for p in c["premisas"] if p["refutada"]]
+                return r(ABSTENCION, texto.format(v=v) + (f" [{detalle_txt}]" if detalle_txt and paso == 3 else "")
+                         + (f" [premisas: {'; '.join(refutadas)}]" if paso == 4 else ""), paso_r11=paso)
+    if afirmacion["parametros"] == "libres_por_jornada":
+        return r(ABSTENCION, "parámetros libres por jornada: la separación exige una realización compartida (R11)")
+    ganador3 = ganador4 = None
+    if "E3" in vs:
+        preds = e3["por_prediccion"]
+        if e3["valor"] is None:
+            return r(NO_EVALUADO, "la vía E3 no tiene agregado observado completo: ninguna predicción comparada")
+        if len(preds) < 2:
+            return r(ABSTENCION, "sin separación: una sola predicción en la vía E3, no hay comparación (R11.5)")
+        dentro = [p for p in preds if p["en_envolvente"]]
+        if len(dentro) != 1:
+            return r(ABSTENCION, f"sin separación predictiva: {len(dentro)} predicciones contienen el valor observado (R11.5)")
+        ganador3 = dentro[0]["hipotesis_ref"]
+    if "E4" in vs:
+        if e4 is None:
+            return r(FUERA_DE_CAPACIDAD if e4_estado == FUERA_DE_CAPACIDAD else NO_EVALUADO,
+                     "la vía E4 no tiene detalle por modelo: " + ("fuera de la capacidad del ejecutor pareado"
+                                                                  if e4_estado == FUERA_DE_CAPACIDAD else
+                                                                  "sin plan de diagnóstico vinculado"))
+        rivales = [m for m in e4["modelos"] if m["rol"] == "rival"]
+        compatibles = sorted({m["hipotesis_ref"] for m in rivales if m["estado"] == CUMPLE})
+        if len(compatibles) > 1:
+            return r(ABSTENCION, f"sin separación: rivales compatibles múltiples en la vía E4 ({', '.join(compatibles)})")
+        if not compatibles:
+            if rivales and all(m["exclusion_exhaustiva"] for m in rivales):
+                return r(NO_CUMPLE, "ninguna rival compatible: todas excluidas exhaustivamente en la vía E4; un testigo "
+                                    "compatible no favorece a ninguna rival (R08)")
+            if all(m["estado"] == NO_EVALUADO for m in rivales):
+                return r(NO_EVALUADO, "ninguna rival evaluada en la vía E4")
+            return r(PARCIAL, "rivales no resueltas en la vía E4: ninguna compatible y alguna sin exclusión exhaustiva")
+        ganador4 = compatibles[0]
+        no_excluidas = sorted({m["hipotesis_ref"] for m in rivales
+                               if m["hipotesis_ref"] != ganador4 and not m["exclusion_exhaustiva"]})
+        if no_excluidas:
+            return r(PARCIAL, "exclusión de rivales incompleta: alguna otra rival solo está excluida en los puntos "
+                              "explorados o queda sin resolver (R11.5)", alcance="relativa_a_puntos_explorados",
+                     favorece=ganador4, rivales_no_excluidas=no_excluidas)
+    if ganador3 and ganador4 and ganador3 != ganador4:
+        return r(ABSTENCION, f"sin separación: vías en conflicto (E3 favorece {ganador3}, E4 favorece {ganador4})")
+    favorece = ganador4 or ganador3
+    identificada = ganador4 is not None and e5 is not None and e5["estado"] == CUMPLE
+    salida = r(CUMPLE, "separación condicionada", favorece=favorece,
+               alcance="identificada_frente_a_testigos" if identificada else "preferencia_condicionada",
+               naturaleza="estructural_condicionada" if ganador4 else "solo_predictiva")
+    if ganador3:
+        p = next(p for p in e3["por_prediccion"] if p["hipotesis_ref"] == ganador3 and p["en_envolvente"])
+        if "en_valores_alcanzados" in p:
+            salida["en_valores_alcanzados"] = p["en_valores_alcanzados"]
+    return salida
+
+
+def _calcular_atribucion(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas, evals, uso,
+                         origenes, detalle, operaciones, momentos_base, revision_fuente, rev_compromiso, fuente_ref,
+                         fallos, e1, e2, ags, cob, nota_mom) -> tuple[dict, dict]:
+    """[R02, R11, R12, R15a; PR 6] Atribución: E3 y/o E4 según sus vías (E4 con fila Δ si declara métrica), E5
+    registrado con vía E4, E7 con el vocabulario cerrado y E6 con la precedencia de R04a."""
+    ctx = datos["contexto_comun"]
+    vs = vias(afirmacion)
+    horizonte = ctx["reloj"]["horizonte"]
+    e3 = m_pred = None
+    if "E3" in vs:
+        e3, m_pred = _registrar_e3(vista, almacen, afirmacion, ags, revision_fuente, uso, evals, detalle, momentos_base,
+                                   nota_mom, fuente_ref, cob)
+    else:
+        evals["E3"] = _evaluacion(FUERA_DE_ALCANCE, uso, "La atribución no cita predicciones: sin vía E3 (R02).")
+    e4 = None
+    if "E4" in vs:
+        delta = None
+        if afirmacion.get("metrica"):
+            m = afirmacion["metrica"]
+            mascara = {(mm["brazo"], mm["jornada"]) for o in afirmacion["observables"] for mm in o["mascara"]}
+            jornadas = sorted(j for j in {j for _, j in mascara} if ("referencia", j) in mascara and ("intervencion", j) in mascara)
+            tol = {t["observable_id"]: t["valor"] for t in datos["regla_aceptacion"]["tolerancias"]}
+            observado = {j: (ags[("intervencion", j)][m] - ags[("referencia", j)][m]
+                             if ("intervencion", j) in ags and ("referencia", j) in ags else None) for j in jornadas}
+            if jornadas:
+                delta = {"metrica": m, "jornadas": jornadas, "observado": observado,
+                         "tolerancia": tol.get(f"delta_{m}", 0), "horizonte": horizonte}
+        e4 = _bloque_e4(registro, vista, almacen, compromiso_ref, afirmacion_id, datos, afirmacion, filas, evals, uso,
+                        detalle, operaciones, momentos_base, fuente_ref, fallos, delta)
+    else:
+        if "cobertura_filas" not in detalle:
+            detalle["cobertura_filas"] = cob
+        for e in ("E4", "E5"):
+            evals[e] = _evaluacion(FUERA_DE_ALCANCE, uso, "La atribución no tiene vectores de dominio: sin vía E4 (R02).")
+    if "E3" in vs and "cobertura_filas" not in detalle:
+        detalle["cobertura_filas"] = cob
+
+    # E7 [R12].
+    e7 = evaluar_e7(vista, almacen, datos, filas)
+    detalle["E7"] = e7
+    if e7["estado"] == FUERA_DE_ALCANCE:
+        evals["E7"] = _evaluacion(FUERA_DE_ALCANCE, uso, "El compromiso no declara predicados de aplicabilidad (R02).")
+    else:
+        partes = [f"«{x['predicado']}»: {x['resultado']} ({x['motivo']})." for x in e7["predicados"]]
+        planes_e7 = [x["comprobacion"][len(PREFIJO_PERFILES_PLAN):] for x in e7["predicados"]
+                     if x.get("comprobacion", "").startswith(PREFIJO_PERFILES_PLAN)]
+        evals["E7"] = _evaluacion(e7["estado"], uso, " ".join(partes) + " El transporte a contextos no observados queda "
+                                  "fuera de capacidad en T1 (R12).", base_refs=[fuente_ref] + sorted(set(planes_e7)),
+                                  momentos=dict(momentos_base))
+
+    # E6 [R04a, R11, R11a].
+    condiciones = evaluar_condiciones(vista, afirmacion, ags, e7)
+    e6 = evaluar_e6(afirmacion, e1, detalle["E2"], e3, e4, evals["E4"]["estado"] if "E4" in vs else None,
+                    detalle.get("E5") if "E4" in vs else None, condiciones)
+    diag6 = "E4" in vs
+    momentos6 = dict(momentos_base, diagnostico=diag6)
+    if diag6:
+        momentos6["momento_regla"] = "retrospectivo"
+    if m_pred:
+        momentos6["momento_prediccion"] = m_pred
+    prospectiva = not diag6 and all(momentos6.get(k) == "prospectivo"
+                                    for k in ("momento_prediccion", "momento_compromiso", "momento_regla"))
+    momento_atribucion = "prospectivo" if prospectiva else "retrospectivo"
+    hipotesis = sorted(r["hipotesis_ref"] for r in datos["familia"]["rivales"])
+    condicionada = None
+    if e6["estado"] in (CUMPLE, PARCIAL) and "favorece" in e6:
+        condicionada = {
+            "familia": hipotesis, "vias": vs,
+            "condiciones": [{"via": c["via"], "predicado": c["predicado"], "valor_observado": c["valor_observado"],
+                             "comprobacion": c["comprobacion"], "justificacion_ref": c["justificacion_ref"]}
+                            for c in condiciones],
+            "premisas_asumidas": sorted({p["premisa"] for c in condiciones for p in c["premisas"] if p["marca"] == "asumida"}),
+            "premisas_verificadas": sorted({p["premisa"] for c in condiciones for p in c["premisas"] if p["marca"] == "verificada"})}
+        for k in ("naturaleza", "en_valores_alcanzados", "rivales_no_excluidas"):
+            if k in e6:
+                condicionada[k] = e6[k]
+    nota6 = f"E6 {e6['estado']}: {e6['motivo']}."
+    if e6["estado"] == CUMPLE:
+        nota6 += (f" Favorece {e6['favorece']} dentro de la familia declarada ({', '.join(hipotesis)}), condicionada a "
+                  f"las vías {', '.join(vs)} y a sus condiciones informativas; alcance {e6['alcance']}"
+                  + (" (frente a los testigos declarados, nunca identificación general)"
+                     if e6["alcance"] == "identificada_frente_a_testigos" else "")
+                  + ". No cambia la disposición de ninguna hipótesis (SPEC-001 R11, C15).")
+        if e6.get("en_valores_alcanzados") is False:
+            nota6 += " El valor observado está en la envolvente de la favorecida sin ser un valor alcanzado del plan (R14)."
+    if uso == "diagnostico_matematico":
+        nota6 += " Uso: diagnóstico matemático; no se presenta como evidencia empírica (R04a)."
+    nota6 += f" Atribución {momento_atribucion} (R15a)."
+    if prospectiva:
+        nota6 += " " + NOTA_PROSPECTIVA
+    base6 = sorted({c["justificacion_ref"] for c in condiciones})
+    if "E3" in vs:
+        base6 += sorted(afirmacion["prediccion_refs"])
+    if e4 is not None:
+        base6.append(e4["plan_ref"])
+    base6.append(fuente_ref)
+    evals["E6"] = _evaluacion(e6["estado"], uso, nota6, base_refs=base6, momentos=momentos6,
+                              favorece=e6.get("favorece"), alcance=e6.get("alcance"), condicionada_a=condicionada)
+    detalle["E6"] = dict(e6, condiciones=condiciones, momento_atribucion=momento_atribucion)
+    detalle["momentos"] = dict(momentos6, atribucion=momento_atribucion, revision_fuente=revision_fuente,
+                               revision_compromiso=rev_compromiso)
     if operaciones:
         detalle["operaciones"] = operaciones
     contenido = _contenido(compromiso_ref, afirmacion_id, evals, origenes)
-    contenido.update(e4["indicadores"])  # [C2] los cuatro indicadores en el nivel superior
+    if e4 is not None:
+        contenido.update(e4["indicadores"])  # [C2] como en la adecuación
     return contenido, detalle
 
 
@@ -1332,6 +1854,7 @@ def adjudicar(registro, compromiso_ref: str, afirmacion_id: str, fallos: dict | 
 
 
 __all__ = ["ESQUEMA_COMPROMISO", "ErrorDeAdjudicacion", "VERSION_CODIGO", "adjudicar", "agregados", "calcular",
-           "cobertura", "comparar_prediccion", "contrato_spec008", "evaluar_e1", "evaluar_e2", "evaluar_e3",
+           "cobertura", "comparar_prediccion", "contrato_spec008", "evaluar_condiciones", "evaluar_e1", "evaluar_e2",
+           "evaluar_e3", "evaluar_e6", "evaluar_e7", "exigidas", "opcionales", "vias",
            "estado_sellado", "instalar", "invariantes_adjudicacion", "leer_compromiso", "leer_filas", "momento", "origen_de", "rangos", "resolver_estado",
            "uso_autorizado", "uso_global", "validar_compromiso"]
