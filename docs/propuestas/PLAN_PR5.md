@@ -1,6 +1,6 @@
 # Plan del PR 5 de T0/T1 · planes de diagnóstico, E4, realizaciones compatibles, exclusiones y testigos
 
-Documento de plan, 10 de diciembre de 2026. Solo plan: no se implementa nada hasta la aprobación del investigador. Supone fusionado el PR 4 (PR #15, HEAD `d760879`); si al aprobar este plan el PR 4 sigue sin fusionar, la rama del PR 5 parte de `propuesta-t0-t1` después de esa fusión.
+Documento de plan, 10 de diciembre de 2026. **Versión 2:** incorpora el dictamen de GPT que aprueba el plan (Q1–Q9 con precisiones, correcciones C1–C2 del diseño 2.4 y precisiones matemáticas, sección 3). La implementación espera la autorización expresa del investigador. Base: `propuesta-t0-t1` con el PR 4 fusionado (PR #15, integración `35c2452`). La implementación irá en un PR separado.
 
 Referencias normativas: SPEC-008 0.2.2 (R01a, R02, R04, R04a, R08, R09, R10, R13, R14, R15, R15a, R16), SPEC-006 0.4 (d y e), SPEC-003 0.3 (R05, R12, R14), oráculo r3 (`oraculo/spec008_t0_t1/`, solo referencia; el producto nunca lo importa).
 
@@ -33,7 +33,8 @@ Es una `decision` de clase `avance` cuyo artefacto JSON declara `"clase": "diagn
 - `modelos`: los de las rivales que declara el compromiso, más los de los testigos de esa afirmación. Ni uno más ni uno menos. Un modelo sin `hipotesis_ref` solo se admite si el compromiso lo declara testigo de esa afirmación.
 - `dominio`: copia exacta del de la afirmación (y de cada testigo): vectores y `alcance` (`finito_exhaustivo` o `muestra`). Si difiere del compromiso, `SPEC006-PLAN`.
 - `perfiles`: jornadas de la fuente adjudicada, con `brazo` (Q4). El plan puede omitir jornadas recibidas; entonces E4 queda `parcial` (G07).
-- `intervencion`: un solo código del menú, el del experimento al que responde la fuente (Q3).
+- Vínculo (Q2): `compromiso_ref` es la referencia versionada del compromiso (`id@version`) y `afirmacion_ref` el identificador local de la afirmación dentro de él. `derivado_de` lleva solo referencias válidas a elementos (el compromiso, la fuente, los modelos y los supuestos), nunca el identificador local aislado. Un único plan vigente por afirmación; las versiones anteriores se conservan como historia.
+- `intervencion`: un solo código del menú, el del experimento al que responde la fuente (Q3). Se comprueba la correspondencia entre el experimento, la intervención observada, la intervención del plan y los parámetros efectivos de cada corrida. No anticipa E7.
 - `escenarios`: todos de `tipo: diagnostico`, y forman exactamente el producto modelo × vector del dominio × perfil. Ningún escenario se duplica ni se omite, y ninguno es ajeno al producto. El número declarado coincide con ese producto.
 
 **Reglas:**
@@ -69,15 +70,19 @@ Es una `decision` de clase `avance` cuyo artefacto JSON declara `"clase": "diagn
 - `no_evaluado`: un observable comprometido no se recibió en absoluto y no hay certificado («no recibido», K03, A07), o ningún vector se pudo evaluar (A22).
 - `parcial`: el resto de los casos.
 
-Un fallo demostrado en cualquier fila evaluada excluye el vector aunque falten filas (K15).
+Un fallo demostrado en cualquier fila evaluada excluye el vector aunque falten filas (K15). El estado lógico del vector (certificado, compatible, indeterminado) se separa de la cobertura operativa de sus realizaciones (corridas pendientes o fallidas, Q5): un certificado válido de una jornada se conserva aunque la corrida de otra jornada del mismo vector esté pendiente o haya fallado. R08 y R09 se aplican literalmente.
 
-**`libres_por_jornada` (K02):** las corridas son las mismas, porque cada escenario es una jornada. El modelo cumple si cada jornada tiene algún valor compatible. Las combinaciones se informan como vectores y la evaluación lleva la etiqueta «parámetros por jornada».
+Se distinguen tres situaciones que nunca se confunden: **limitación del ejecutor** (el ejecutor pareado actual no puede representar la entrada, Q4: `fuera_de_capacidad` de E4 para esas realizaciones, nunca exclusión), **fallo operativo** (`fallida` o `pendiente`, `SPEC008-OPERACION`) e **incompatibilidad certificada** (fila con residuo).
 
-**Indicadores**, dentro de E4:
+**`libres_por_jornada` (K02):** las corridas son las mismas, porque cada escenario es una jornada. El modelo cumple si cada jornada tiene algún valor compatible. Se conservan los conjuntos compatibles por jornada y sus combinaciones, sin atribuirles constancia global, y la evaluación lleva la etiqueta «parámetros por jornada».
+
+**Indicadores** (C2): los cuatro indicadores estructurados ya existentes van en el nivel superior del contenido de la adjudicación de una adecuación, sin duplicarlos dentro de E4 ni modificar el esquema general (H3b los prohíbe solo en la predicción escalar):
 
 - `rival_compatible` y `realizacion_compatible`;
-- `dominio_compatible_vacio`: solo si todas las realizaciones están en un dominio `finito_exhaustivo`, todas se ejecutaron y cada una tiene su certificado;
+- `dominio_compatible_vacio`: solo si todas las realizaciones están en un dominio `finito_exhaustivo`, todas se ejecutaron y cada una tiene su certificado; nunca por verdad vacía (sin realizaciones o sin vectores, es falso);
 - `sin_supervivientes_en_busqueda_incompleta` (R09): búsqueda incompleta, al menos un vector ejecutado y todos los ejecutados con certificado.
+
+**Enumeración.** La lista de vectores compatibles es completa solo si el dominio es `finito_exhaustivo` y no quedan vectores pendientes, fallidos ni indeterminados; en otro caso se informa como enumeración parcial. Un dominio finito de valores enteros (por ejemplo, 2, 3, 4 y 5) no excluye el intervalo continuo del supuesto que los admite (Q7).
 
 **Estado agregado de E4:** reproduce el del oráculo:
 
@@ -91,7 +96,7 @@ E4 lleva además `estado_es_auxiliar`, el detalle por modelo, `diagnostico: true
 **Dependencias (R04a):** se respetan las ya ratificadas.
 
 - La falta de integridad interna da K20: E4 `no_evaluado` y `SPEC008-OPERACION`.
-- E1 `no_cumple` frente a la huella o E2 `no_cumple` no bloquean E4; el uso queda `diagnostico_matematico` según corresponda.
+- E1 `no_cumple` frente a la huella o E2 `no_cumple` no bloquean E4. E2 `no_cumple` no cambia por sí solo el origen ni el uso autorizado, que derivan de R04a.
 
 ### 2.3 E5 y testigos (R01a, R10)
 
@@ -103,15 +108,19 @@ E4 lleva además `estado_es_auxiliar`, el detalle por modelo, `diagnostico: true
   3. un testigo compatible da `no_cumple` con `testigos_indistinguibles`;
   4. un testigo no excluido de forma comprobada da `parcial` con `testigos_no_excluidos`;
   5. todos excluidos exhaustivamente dan `cumple` con `alcance: identificada_frente_a_testigos`.
-- **`conclusion_diferente`.** Es declarativa y no se interpreta (Q8).
+- **`conclusion_diferente`.** No se interpreta automáticamente (Q8): el compromiso confirmado declara que el testigo representa una conclusión alternativa, y E5 opera bajo esa premisa. La compatibilidad de un testigo no se presenta como refutación de ninguna rival.
+- **Testigo con subconjunto estricto de observables** (Q6): puede quedar excluido por certificados suficientes en sus observables, pero no acreditar compatibilidad respecto de la afirmación completa.
+- **Registro** (Q1): E5 se implementa y se prueba como componente; no se registra hasta el PR 6.
 
 ### 2.4 Adjudicación y contrato
 
-- **Tipos admitidos.** `IMPLEMENTADAS` pasa a incluir `adecuacion`. `atribucion` sigue dando `SPEC008-OPERACION`, sin registrar nada (Q5 del PR 4, ahora solo para atribución).
+- **Tipos admitidos.** `IMPLEMENTADAS` pasa a incluir `adecuacion`. La adjudicación escalar del PR 4 se conserva sin cambios. `atribucion` sigue dando `SPEC008-OPERACION`, sin registrar nada (Q5 del PR 4, ahora solo para atribución).
 - **Afirmación de adecuación.** E1, E2 y E4 son exigidas; E3 y E6 quedan `fuera_de_alcance`; E5 queda `fuera_de_alcance` (Q1); E7, `fuera_de_alcance` hasta el PR 6.
 - **Invariantes del contrato (extensión de H3/H3b, con propuestas directas):**
-  - el plan de diagnóstico citado en `base_refs` es el vinculado a esa afirmación, y sus corridas están en `origenes`;
-  - los indicadores aparecen solo dentro de E4, nunca en el nivel superior;
+  - `origenes` contiene exclusivamente las fuentes adjudicadas (C1; el esquema 0.3.0 y el validador exigen referencias de tipo fuente). El plan de diagnóstico, los modelos y las corridas van en `base_refs`, en `derivado_de` y en el artefacto de detalle. La simulación no degrada por sí misma el origen empírico de la observación contrastada;
+  - el plan citado en `base_refs` es el único vigente vinculado a esa afirmación;
+  - los cuatro indicadores van en el nivel superior para la adecuación (C2) y siguen prohibidos en la predicción escalar (H3b);
+  - la evidencia del artefacto de detalle sostiene los indicadores, sin recalcular toda la adjudicación en el contrato;
   - `dominio_compatible_vacio: true` exige alcance `finito_exhaustivo` en todas las realizaciones y ninguna pendiente ni fallida, según el artefacto de detalle;
   - `sin_supervivientes_…` y `dominio_compatible_vacio` no son ambos verdaderos;
   - un `no_cumple` de modelo sin certificados se rechaza;
@@ -121,12 +130,15 @@ E4 lleva además `estado_es_auxiliar`, el detalle por modelo, `diagnostico: true
 ### 2.5 Documentación
 
 - **SPEC-006:** 0.4 d/e pasan a implementadas, con el formato del plan de diagnóstico, el vínculo con el compromiso (Q2) y el perfil con brazo (Q4).
-- **SPEC-003:** delta 0.3.1 aditivo: un perfil de una fuente con columna `brazo` declara el brazo y la comprobación de origen filtra por él (Q4).
+- **SPEC-003:** delta 0.3.1 aditivo (aprobado): un perfil de una fuente con columna `brazo` declara el brazo; se incorpora en R05 (origen de la serie) y en R12 (correspondencia con el escenario). Se documentan las restricciones vigentes del ejecutor pareado: una sola serie de entrada para ambos brazos, horizonte fijo de 60 minutos y estado inicial 0. El ejecutor no se extiende ahora (Q4).
+- **SPEC-006:** se corrige «citado por un compromiso» por «vinculado a un compromiso» (Q2).
 - **Compromiso:** esquema 0.1 → 0.1.1 aditivo. `experimento_ref` pasa a ser obligatorio en una adecuación sobre una fuente con dos brazos (Q3).
 - **Matriz de regresiones:** sección 2.6, «Cobertura del PR 5».
 - **Trazabilidad:** cierre del PR 4 con el SHA de integración y las decisiones de este plan.
 
-## 3. Decisiones que pido (con recomendación)
+## 3. Decisiones (aprobadas el 10 de diciembre de 2026)
+
+Dictamen de GPT sobre `a8d47d1`: Q1–Q9 aprobadas con las precisiones que recoge el diseño (sección 2) y que se resumen tras la tabla. La tabla conserva la propuesta original.
 
 | # | Decisión | Recomendación | Por qué |
 | --- | --- | --- | --- |
@@ -140,6 +152,20 @@ E4 lleva además `estado_es_auxiliar`, el detalle por modelo, `diagnostico: true
 | Q8 | `conclusion_diferente` | Es declarativa. Cualquier testigo compatible cuenta como contradicción de la conclusión, sin interpretar el texto | R03/R16: ninguna regla lee texto ni nombres. Así lo hace el oráculo |
 | Q9 | Coste de las pruebas | Unas 45 corridas PySD registradas en fixtures de clase compartidos, cada familia una vez: E4 original, E4 alterado, K06, K12, K15, K03, C1, C2 y A01. Estimación: entre 8 y 12 minutos más en la batería (por medir en el primer paso). No se optimiza la validación. Las mutaciones corren sobre una instantánea con las corridas ya registradas | Respeta la exclusión de la optimización. Medición desglosada (PySD, validación, persistencia) en el informe del PR |
 
+### 3.1 Precisiones del dictamen
+
+- **Q1.** E5 como componente probado, sin registrar hasta el PR 6. Se conserva la adjudicación escalar del PR 4.
+- **Q2.** Compromiso versionado y afirmación local; `derivado_de` solo con referencias válidas; único plan vigente con historia conservada; corrección de SPEC-006.
+- **Q3.** Correspondencia entre experimento, intervención observada, intervención del plan y parámetros efectivos de las corridas. Sin E7.
+- **Q4.** Delta SPEC-003 0.3.1 en R05 y R12. A08 queda `fuera_de_capacidad` de E4 con el ejecutor pareado cuando los brazos requieren entradas independientes; esa limitación no se convierte en exclusión matemática. Se documentan horizonte y estado inicial. Sin extender el ejecutor.
+- **Q5.** Fallida y pendiente son estados operativos. Los certificados válidos de otras jornadas del mismo vector se conservan. Los diagnósticos de fallos se vinculan al escenario exacto del plan (`escenario_id`).
+- **Q6.** E4 de trayectoria; Δ en el PR 6. Testigo con subconjunto estricto: excluible, nunca compatible respecto de la afirmación completa.
+- **Q7.** EMPATE y segundo testigo sobre copias con la compuerta real de SPEC-002. Supuestos [2, 5] autorizados; el dominio finito comprometido no excluye el intervalo. G12 (E4) y los componentes de A08 no soportados se documentan como **cobertura pendiente**, no como regresiones superadas. Las adaptaciones de fixtures no se presentan como reproducciones exactas de las entradas abstractas del oráculo.
+- **Q8.** `conclusion_diferente` sin interpretación automática; premisa declarada por el compromiso confirmado.
+- **Q9.** Corridas registradas reutilizadas sobre instantáneas inmutables, con cada prueba aislada en su copia. Medición separada de PySD, validación, persistencia y adjudicación. Sin optimizar el registro.
+- **C1.** `origenes` solo con fuentes adjudicadas.
+- **C2.** Los cuatro indicadores existentes en el nivel superior para la adecuación.
+
 ## 4. Pruebas
 
 Son pruebas de producto sobre copias del expediente cerrado con los contratos instalados, como en el PR 4. Los casos de atribución del oráculo se prueban en su variante de adecuación, con los mismos datos, dominio y observables de trayectoria. Se comprueban el E4 por modelo, los indicadores y, como componente, el E5 frente a `salidas.json`; E6 y E7 quedan para el PR 6.
@@ -151,13 +177,18 @@ Son pruebas de producto sobre copias del expediente cerrado con los contratos in
 | G04, G04b, K15 | E4 alterado; K15 sin minutos 30–59 | Todas `no_cumple`; `dominio_compatible_vacio: true`. K15 con `cobertura_completa: false` y certificados conservados. G04b con E1 `no_cumple` y `diagnostico_matematico` | E6 (PR 6) |
 | G06, G06b, A21 | C1 (sintético) | MAQ `no_cumple` y PER `cumple` solo h1. G06b: EMPATE excluido exhaustivamente y E5 componente `cumple` (identificada frente a testigos). A21: con tolerancia 1, MAQ `cumple` | E6 (PR 6) |
 | K21a/b/c, A06, A19 | C1, E4 original | E5 componente `parcial` con `testigos_no_excluidos`: testigo pendiente, en muestra, con subconjunto de observables o fallido. A19: `no_cumple` | E6 (PR 6) |
-| G07, G08, K01, K02, K10, A13_pendiente | C2 (sintético) | G07 `parcial`, porque el plan solo cubre la jornada 1. G08: certificado por vector, con las desviaciones 0/60/60, 60/0/60, 119/42/119 y 126/42/126. K01 `no_cumple`. K02 `cumple` «parámetros por jornada». K10 «en los puntos explorados» con `sin_supervivientes…: true`. A13 búsqueda incompleta | K02 atribución (PR 6) |
+| G07, G08, K01, K02, K10, A13_pendiente | C2 (sintético; supuestos [2, 5] en la copia) | G07 `parcial`, porque el plan solo cubre la jornada 1. G08: certificado por vector, con las desviaciones 0/60/60, 60/0/60, 119/42/119 y 126/42/126. K01 `no_cumple`. K02 `cumple` «parámetros por jornada». K10 «en los puntos explorados» con `sin_supervivientes…: true`. A13 búsqueda incompleta | K02 atribución (PR 6) |
 | K03, A07 | K03 (sin `pendientes`) | `no_evaluado` «no recibido». En A07, la rival certificada por el otro observable queda `no_cumple`. Sin dominio vacío | — |
 | K05, K06, K12 | E4 original con etiquetas intercambiadas, reordenado y CRLF | E4 idéntico salvo el intercambio (R16). K06/K12 con su uso de R04a | E6 (PR 6) |
 | K08, K18, A02, A22 | E4 original | PER `parcial` por pendiente; MAQ `cumple` con enumeración parcial; fallida con `SPEC008-OPERACION`; todo pendiente da `no_evaluado`, sin indicadores | E6 (PR 6) |
 | K13 | E4 original, máscara parcial | MAQ `cumple` respecto de la máscara; minutos 30–59 fuera de alcance | — |
-| K16 (Q7) | E4 original | `rival_compatible: false`, `realizacion_compatible: true`, `dominio_compatible_vacio: false`; E5 componente `no_evaluado` | E6 (PR 6) |
-| A01, A13_indeterminado, A23 | A01 (filas incompletas) | `indeterminado` sin certificado no excluye; ni dominio vacío ni «sin supervivientes» | — |
+| K16 (adaptación, Q7) | E4 original | `rival_compatible: false`, `realizacion_compatible: true`, `dominio_compatible_vacio: false`; E5 componente `no_evaluado` | E6 (PR 6) |
+| A01, A13_indeterminado, A23 (adaptaciones con MAQ) | A01 (filas incompletas) | `indeterminado` sin certificado no excluye; ni dominio vacío ni «sin supervivientes» | — |
+
+| A08 | A08 (entradas distintas entre brazos) | E4 `fuera_de_capacidad` por limitación del ejecutor pareado, sin exclusión; E2 ya cubierta en el PR 4 | Cobertura pendiente |
+| G12 | C6 | Sin E4 (estado inicial ≠ 0 no representable); E2 ya cubierta | Cobertura pendiente |
+
+**Controles matemáticos añadidos:** dominio vacío por verdad vacía (sin vectores) da falso; enumeración marcada parcial con un vector indeterminado; certificado de una jornada conservado con otra jornada pendiente o fallida; E2 `no_cumple` no cambia el uso; `origenes` con una corrida rechazado por el contrato; indicador sin evidencia en el artefacto rechazado.
 
 **Controles del plan de diagnóstico** (cada uno rechazado con su diagnóstico):
 
@@ -198,4 +229,5 @@ Son pruebas de producto sobre copias del expediente cerrado con los contratos in
 - El validador da 73 OK.
 - El oráculo se reproduce byte a byte, sin cambios en `oraculo/`, en el expediente histórico ni en `main`.
 - Coincidencia con `salidas.json` en los campos de E4 y E5 de los casos de la sección 4. Cualquier discrepancia material se informa antes de seguir.
+- Medición desglosada (PySD, validación, persistencia, adjudicación) en el informe del PR.
 - PR en borrador contra `propuesta-t0-t1`, sin fusionar hasta la autorización expresa del investigador. El PR 6 no comienza.
