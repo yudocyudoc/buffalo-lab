@@ -1,0 +1,237 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://buffalo-lab/schema/compromiso-0.1.schema.json",
+  "title": "Compromiso científico mínimo (SPEC-008 R01, R01a, R11a) · formato 0.1",
+  "description": "Artefacto JSON de una decisión de clase compromiso. Exactamente ocho campos obligatorios de primer nivel (R01). Este esquema solo fija la forma; las referencias, la pertenencia de los observables a sus fuentes y las relaciones entre campos las comprueba buffalo_lab.adjudicacion (SPEC008-COMPROMISO). Ninguna regla depende de nombres de mecanismos ni de constantes del caso (R03, R16).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["pregunta", "familia", "contexto_comun", "afirmaciones", "regla_aceptacion", "fuentes", "roles_datos", "aplicabilidad"],
+  "properties": {
+    "pregunta": {
+      "type": "object", "additionalProperties": false, "required": ["texto", "ficha_problema_ref"],
+      "properties": {"texto": {"$ref": "#/$defs/texto"}, "ficha_problema_ref": {"$ref": "#/$defs/ref"}}
+    },
+    "familia": {
+      "type": "object", "additionalProperties": false, "required": ["rivales"],
+      "properties": {
+        "rivales": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["hipotesis_ref", "modelo_refs"],
+            "properties": {"hipotesis_ref": {"$ref": "#/$defs/ref"}, "modelo_refs": {"$ref": "#/$defs/refs_no_vacias"}}
+          }
+        },
+        "testigos": {"type": "array", "items": {"$ref": "#/$defs/testigo"}}
+      }
+    },
+    "contexto_comun": {
+      "type": "object", "additionalProperties": false,
+      "required": ["brazos", "columnas", "entradas", "entradas_identicas_entre_brazos", "estado_inicial", "reloj"],
+      "properties": {
+        "brazos": {
+          "description": "Valor de la columna de brazo que corresponde a cada rol. El delta es intervención menos referencia.",
+          "type": "object", "additionalProperties": false, "required": ["referencia", "intervencion"],
+          "properties": {"referencia": {"$ref": "#/$defs/texto"}, "intervencion": {"$ref": "#/$defs/texto"}}
+        },
+        "columnas": {
+          "description": "Nombre de la columna de la fuente que tiene cada significado físico (Q2).",
+          "type": "object", "additionalProperties": false,
+          "required": ["brazo", "jornada", "minuto", "entradas", "entregados", "pendientes"],
+          "properties": {
+            "brazo": {"$ref": "#/$defs/texto"}, "jornada": {"$ref": "#/$defs/texto"}, "minuto": {"$ref": "#/$defs/texto"},
+            "entradas": {"$ref": "#/$defs/texto"}, "entregados": {"$ref": "#/$defs/texto"}, "pendientes": {"$ref": "#/$defs/texto"}
+          }
+        },
+        "entradas": {
+          "description": "Entradas impuestas por brazo y jornada: un valor entero no negativo por paso del reloj.",
+          "type": "object", "additionalProperties": false, "required": ["perfiles"],
+          "properties": {
+            "perfiles": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["brazo", "jornada", "valores"],
+                "properties": {
+                  "brazo": {"$ref": "#/$defs/rol_brazo"}, "jornada": {"$ref": "#/$defs/entero_no_negativo"},
+                  "valores": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/entero_no_negativo"}}
+                }
+              }
+            }
+          }
+        },
+        "entradas_identicas_entre_brazos": {"type": "boolean"},
+        "estado_inicial": {
+          "type": "object", "additionalProperties": false, "required": ["pendientes"],
+          "properties": {
+            "pendientes": {"$ref": "#/$defs/entero_no_negativo"},
+            "por_grupo": {
+              "type": "array",
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["brazo", "jornada", "pendientes"],
+                "properties": {"brazo": {"$ref": "#/$defs/rol_brazo"}, "jornada": {"$ref": "#/$defs/entero_no_negativo"},
+                               "pendientes": {"$ref": "#/$defs/entero_no_negativo"}}
+              }
+            }
+          }
+        },
+        "reloj": {
+          "type": "object", "additionalProperties": false, "required": ["paso", "horizonte", "correspondencia"],
+          "properties": {
+            "paso": {"type": "object", "additionalProperties": false, "required": ["valor", "unidad"],
+                     "properties": {"valor": {"type": "number", "exclusiveMinimum": 0}, "unidad": {"$ref": "#/$defs/texto"}}},
+            "horizonte": {"description": "Pasos por jornada; los minutos válidos son 0 .. horizonte - 1.", "type": "integer", "minimum": 1},
+            "correspondencia": {"description": "SPEC-006 R04: los flujos se acumulan durante el paso y el estado se lee al final del paso.",
+                                "const": "flujo_durante_el_paso_estado_al_final"}
+          }
+        }
+      }
+    },
+    "afirmaciones": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/afirmacion"}},
+    "regla_aceptacion": {
+      "type": "object", "additionalProperties": false, "required": ["intervalos", "tolerancias"],
+      "properties": {
+        "intervalos": {"const": "cerrados"},
+        "tolerancias": {
+          "description": "Tolerancia por observable; un observable sin entrada tiene tolerancia 0 (censo exacto).",
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["observable_id", "valor"],
+                    "properties": {"observable_id": {"$ref": "#/$defs/id_local"}, "valor": {"type": "number", "minimum": 0}}}
+        }
+      }
+    },
+    "fuentes": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["fuente_ref"],
+        "properties": {
+          "fuente_ref": {"$ref": "#/$defs/ref"},
+          "huella_externa": {
+            "description": "Huella SHA-256 declarada por un tercero (por ejemplo, el custodio), transcrita de su declaración; nunca calculada sobre los bytes examinados.",
+            "type": "object", "additionalProperties": false, "required": ["sha256", "declarada_por", "referencia"],
+            "properties": {"sha256": {"$ref": "#/$defs/sha256"}, "declarada_por": {"$ref": "#/$defs/texto"}, "referencia": {"$ref": "#/$defs/texto"}}
+          },
+          "recibo": {
+            "description": "Fuente JSON con los agregados que el custodio declara para una jornada, por brazo.",
+            "type": "object", "additionalProperties": false, "required": ["fuente_ref", "jornada", "claves"],
+            "properties": {
+              "fuente_ref": {"$ref": "#/$defs/ref"}, "jornada": {"$ref": "#/$defs/entero_no_negativo"},
+              "claves": {"type": "object", "additionalProperties": false, "required": ["referencia", "intervencion"],
+                         "properties": {"referencia": {"$ref": "#/$defs/texto"}, "intervencion": {"$ref": "#/$defs/texto"}}}
+            }
+          }
+        }
+      }
+    },
+    "roles_datos": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["fuente_ref", "roles"],
+        "properties": {
+          "fuente_ref": {"$ref": "#/$defs/ref"},
+          "roles": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["calibrar", "seleccionar", "contrastar"]}}
+        }
+      }
+    },
+    "aplicabilidad": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["predicado", "forma"],
+        "properties": {
+          "predicado": {"$ref": "#/$defs/texto"},
+          "forma": {"enum": ["comprobacion_sobre_datos", "desconocido"]},
+          "comprobacion": {"$ref": "#/$defs/texto"}
+        },
+        "if": {"properties": {"forma": {"const": "comprobacion_sobre_datos"}}},
+        "then": {"required": ["comprobacion"]}
+      }
+    }
+  },
+  "$defs": {
+    "texto": {"type": "string", "minLength": 1},
+    "ref": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,127}@[1-9][0-9]*$"},
+    "refs_no_vacias": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/ref"}},
+    "id_local": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.-]{0,63}$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "entero_no_negativo": {"type": "integer", "minimum": 0},
+    "rol_brazo": {"enum": ["referencia", "intervencion"]},
+    "agregado": {"enum": ["entregados_total", "pendientes_final", "pendientes_maximo"]},
+    "mascara": {
+      "type": "array", "minItems": 1,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["brazo", "jornada", "desde", "hasta"],
+        "properties": {"brazo": {"$ref": "#/$defs/rol_brazo"}, "jornada": {"$ref": "#/$defs/entero_no_negativo"},
+                       "desde": {"$ref": "#/$defs/entero_no_negativo"}, "hasta": {"$ref": "#/$defs/entero_no_negativo"}}
+      }
+    },
+    "observable_comprometido": {
+      "type": "object", "additionalProperties": false, "required": ["fuente_ref", "observable_id", "mascara"],
+      "properties": {"fuente_ref": {"$ref": "#/$defs/ref"}, "observable_id": {"$ref": "#/$defs/id_local"}, "mascara": {"$ref": "#/$defs/mascara"}}
+    },
+    "dominio": {
+      "type": "object", "additionalProperties": false, "required": ["alcance", "vectores"],
+      "properties": {
+        "alcance": {"enum": ["finito_exhaustivo", "muestra"]},
+        "vectores": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["modelo_ref", "valores"],
+                    "properties": {"modelo_ref": {"$ref": "#/$defs/ref"}, "valores": {"type": "object", "additionalProperties": {"type": "number"}}}}
+        }
+      }
+    },
+    "condicion_informativa": {
+      "description": "R11a: predicado estructurado, justificación matemática y, aparte, su comprobación (que no se declara: la calcula E6, PR 6).",
+      "type": "object", "additionalProperties": false, "required": ["via", "predicado", "justificacion"],
+      "properties": {
+        "via": {"enum": ["E3", "E4"]},
+        "predicado": {
+          "type": "object", "additionalProperties": false, "required": ["brazo", "jornada", "agregado", "operador", "valor", "unidad"],
+          "properties": {"brazo": {"$ref": "#/$defs/rol_brazo"}, "jornada": {"$ref": "#/$defs/entero_no_negativo"},
+                         "agregado": {"$ref": "#/$defs/agregado"}, "operador": {"enum": [">", ">=", "=", "!="]},
+                         "valor": {"type": "number"}, "unidad": {"$ref": "#/$defs/texto"}}
+        },
+        "justificacion": {
+          "type": "object", "additionalProperties": false, "required": ["ref", "premisas", "alcance"],
+          "properties": {"ref": {"$ref": "#/$defs/ref"}, "premisas": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/texto"}},
+                         "alcance": {"$ref": "#/$defs/texto"}}
+        }
+      }
+    },
+    "afirmacion": {
+      "type": "object", "additionalProperties": false, "required": ["id", "tipo", "observables", "parametros", "dominio"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id_local"},
+        "tipo": {"enum": ["prediccion_escalar", "adecuacion", "atribucion"]},
+        "observables": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/observable_comprometido"}},
+        "parametros": {"enum": ["compartidos", "libres_por_jornada"]},
+        "dominio": {"$ref": "#/$defs/dominio"},
+        "prediccion_refs": {"$ref": "#/$defs/refs_no_vacias"},
+        "metrica": {"$ref": "#/$defs/agregado"},
+        "condiciones_informativas": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/condicion_informativa"}}
+      },
+      "allOf": [
+        {"if": {"properties": {"tipo": {"const": "prediccion_escalar"}}},
+         "then": {"required": ["prediccion_refs", "metrica"]}},
+        {"if": {"properties": {"tipo": {"const": "atribucion"}}},
+         "then": {"required": ["condiciones_informativas"]}},
+        {"if": {"properties": {"tipo": {"not": {"const": "atribucion"}}}},
+         "then": {"not": {"required": ["condiciones_informativas"]}}}
+      ]
+    },
+    "testigo": {
+      "type": "object", "additionalProperties": false,
+      "required": ["modelo_ref", "afirmacion_ref", "observables", "dominio", "conclusion_diferente", "base"],
+      "properties": {
+        "modelo_ref": {"$ref": "#/$defs/ref"},
+        "afirmacion_ref": {"$ref": "#/$defs/id_local"},
+        "observables": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "additionalProperties": false, "required": ["fuente_ref", "observable_id"],
+                    "properties": {"fuente_ref": {"$ref": "#/$defs/ref"}, "observable_id": {"$ref": "#/$defs/id_local"}}}
+        },
+        "dominio": {"$ref": "#/$defs/dominio"},
+        "conclusion_diferente": {"$ref": "#/$defs/texto"},
+        "base": {"type": "object", "additionalProperties": false, "required": ["tipo", "ref"],
+                 "properties": {"tipo": {"enum": ["equivalencia", "contraejemplo"]}, "ref": {"$ref": "#/$defs/ref"}}}
+      }
+    }
+  }
+}

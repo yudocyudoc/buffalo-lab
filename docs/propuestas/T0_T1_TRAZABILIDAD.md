@@ -157,4 +157,25 @@ Se conservan HX01–HX03, los 73 controles del validador y la integridad del or�
 
 Los controles G07-S6 a G10-S6 son de SPEC-006 y no implementan E3, E4 ni E7.
 
-**Lo que sigue pendiente.** Las mutaciones del código de producción de los PR siguientes, el presupuesto real de O1 y la integración (PR 4–8).
+**Cierre del PR 3 y autorización del PR 4 (10 de diciembre de 2026).** GPT emitió dictamen favorable sobre el PR #13 tras el incremento `e891350` (advertencia de valores alcanzados obligatoria al registrar y mensaje de cobertura en F05), y aprobó el plan del PR 4 (PR #14, commit `ba94e54`) con las decisiones Q1–Q7 y tres precisiones: E3 por predicción en el artefacto de detalle, controles A08 y A09, y tres clases de falta. El investigador autorizó fusionar el PR #13 en `propuesta-t0-t1` (fusión `1767b57`) e implementar el PR 4 en un PR separado del documental, sin anticipar E4–E7 y conservando el expediente histórico, el oráculo r3 y `main`.
+
+**PR 4 (compromiso estructurado, E1–E3, cobertura, momentos y vocabulario).** Implementación en `buffalo_lab/adjudicacion.py` y `schema/compromiso-0.1.schema.json`; pruebas en `tests/test_adjudicacion.py`. Cómo se recoge cada decisión:
+
+- **Q1.** Esquema JSON versionado más validación referencial, instalada como contrato (`adjudicacion.instalar`). Las pruebas abren el registro con los contratos instalados como en el producto, y `adjudicar()` vuelve a validar el compromiso, incluso uno que entró sin el contrato.
+- **Q2.** Roles de brazo, columnas físicas y perfiles de entradas declarados en `contexto_comun`, con máscara explícita por observable. La cobertura separa las filas usadas para agregados (E3) de las evaluadas como trayectoria (E4, PR 5); las filas fuera de toda máscara se informan aparte (`recibidas_fuera_de_mascara`) y no cambian ningún estado.
+- **Q3.** Con una envolvente sin `valores_alcanzados`, `en_valores_alcanzados` se omite por predicción y en el resumen, y la nota declara el desconocimiento.
+- **Q4.** `momento_regla` es el momento del compromiso; la nota registra la versión del código (`VERSION_CODIGO`) sin atribuirle antigüedad. Como el compromiso cita sus fuentes, en T1 siempre es posterior a ellas: compromiso y regla resultan retrospectivos.
+- **Q5.** Solo se registran adjudicaciones de `prediccion_escalar`; adecuación y atribución dan `SPEC008-OPERACION` y no registran nada. K03, K13 (cobertura) y K11 (momentos) se prueban como componentes o sobre una predicción escalar; K20 conserva la precedencia de la integridad interna.
+- **Q6.** G01 normativo registra los bytes exactos de E4 por el canal importador con procedencia `importado`; el control de procedencia histórica usa las fuentes originales (procedencia `declarado`) y da origen `sintetico`. Las huellas del custodio son constantes de las pruebas transcritas de `sesion_17_e4.py` en `0ae4aa6` (líneas 4–6) y contrastadas con ese texto, nunca con los bytes de E4.
+- **Q7.** E2 es una función pura que devuelve certificados; el control de equivalencia con `mundo.comprobar_coherencia` sobre E4 original (y sobre una variante incoherente) no es una demostración general.
+- **Precisiones.** El detalle por predicción, los certificados de E2, la cobertura y los momentos van en el artefacto de detalle de la adjudicación (con hash); los campos de resumen siguen el esquema 0.3.0 sin cambios. Ausencia de datos da `no_evaluado` o `parcial`; un dato mal formado da `SPEC008-OPERACION` con E2 y E3 `no_evaluado`; una violación física da `no_cumple` con certificado.
+
+**Decisiones de implementación que conviene revisar.**
+
+1. *E3 sin agregado.* Si la jornada no está completa en ambos brazos, el delta no se puede calcular y E3 queda `no_evaluado` (como el oráculo), no `parcial`: con filas parciales no hay agregado de la jornada que comparar.
+2. *Resumen de E3.* `estado` es `cumple` si alguna predicción citada está en su envolvente (como el oráculo); `en_envolvente` es la misma disyunción; `en_valores_alcanzados` es `true` si alguna predicción tiene el valor entre sus valores alcanzados, `false` si todas los registran y ninguna lo tiene, y se omite en otro caso.
+3. *Uso autorizado con varias fuentes.* La adjudicación de una predicción escalar evalúa la fuente contrastada y su recibo; el uso global es el más restrictivo de los dos.
+4. *Grupo sin contexto.* Un brazo y jornada presentes en la fuente sin perfil declarado no se evalúan en E2: dejan la cobertura incompleta (`parcial`), no un certificado de violación. El oráculo lo trataba como fallo; ninguna de sus entradas lo ejercita.
+5. *Máscara de una predicción escalar.* Cada observable debe cubrir la misma jornada completa en ambos brazos, que es el dominio del agregado.
+
+**Lo que sigue pendiente.** E4–E7 y los planes de diagnóstico (PR 5 y PR 6), el presupuesto real de O1 y la integración (PR 7–8).

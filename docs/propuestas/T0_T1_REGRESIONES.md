@@ -98,6 +98,33 @@ Entradas adicionales del oráculo que fijan las precedencias ratificadas en 0.2.
 | A18_conflicto_vias | E3 favorece una rival y E4 otra | E6 `abstencion` | R11 |
 | A21_tolerancia | Tolerancia 1 declarada | MAQ compatible en C1 (frente a `no_cumple` con tolerancia 0 en G06) | R01, R08 |
 
+### 2.5 Cobertura del PR 4 (E1–E3)
+
+El PR 4 implementa el compromiso estructurado, E1–E3, la cobertura de filas, los momentos y el vocabulario. Solo adjudica afirmaciones `prediccion_escalar` (Q5); las partes E4–E7 de cada caso quedan para los PR 5 y 6. Pruebas en `tests/test_adjudicacion.py`, sobre copias del expediente cerrado (`0ae4aa6`) con los contratos instalados como en el producto.
+
+| ID | Prueba | PR 4 cubre | Pendiente |
+| --- | --- | --- | --- |
+| G01 normativo | `test_G01_normativo` | E1 `cumple` con la huella del custodio; E2 `cumple`; E3 `cumple` (MAQ dentro, PER fuera; Δ = 0); `en_valores_alcanzados` omitido (Q3); momentos (predicción prospectiva, compromiso y regla retrospectivos); E4–E7 `fuera_de_alcance`; `empirico_autenticado`; 120 filas recibidas fuera de alcance | E7 (PR 6) |
+| G01 procedencia histórica | `test_G01_procedencia_historica` | Fuentes originales con procedencia `declarado`: origen `sintetico`, `diagnostico_matematico` | — |
+| G03 | `test_G03_alterado` | Bytes iguales a los del fixture del oráculo (SHA-256 comprobado); E1 `no_cumple` frente a la huella; E2 `cumple`; E3 como G01; `sintetico`, `diagnostico_matematico` | — |
+| G10 | `test_G10_envolvente_sin_valor_alcanzado` | Fixture C4 (SHA-256 del oráculo) con envolventes fabricadas: E3 `cumple`, `en_envolvente: true`, `en_valores_alcanzados: false`, nota de coincidencia sin valor alcanzado; E4 `fuera_de_alcance`; `diagnostico_matematico` | E7 «perfil fuera del plan» (PR 6) |
+| K03 | `test_K03_cobertura_observable_no_recibido` | Componente de cobertura: observable no recibido, sin filas evaluadas | E4 `no_evaluado` (PR 5) |
+| K04 | `test_K04_filas_fuera_de_la_mascara` | Una jornada extra fuera de la máscara aparece en `recibidas_fuera_de_mascara` y no cambia ningún estado | — |
+| K07 | `test_K07_retrospectivo`, `test_K07_misma_revision_es_retrospectivo` | Predicción posterior a la fuente, o en la misma revisión: `retrospectivo`, y la nota niega un acierto prospectivo | — |
+| K11 | `test_G01_normativo` | Momentos mixtos: predicción prospectiva; compromiso y regla retrospectivos | E6 `retrospectiva` (PR 6) |
+| K12 (a, b) | `test_K12_crlf` | CRLF (SHA-256 del oráculo), empírico y sintético: E1 `no_cumple`, `diagnostico_matematico`, nunca `empirico_autenticado`; E2–E3 iguales a G01 | E6 `abstencion` (PR 6) |
+| K13 | `test_K13_cobertura_mascara_parcial` | Componente de cobertura: máscara parcial completa; minutos 30–59 y el otro brazo recibidos fuera de alcance | E4 `cumple` (PR 5) |
+| K19 (a, b) | `test_K19_solo_integridad_interna` | Solo integridad interna: `empirico_sin_huella_externa` y `diagnostico_matematico`; mismos E2–E3 | — |
+| K20 | `test_K20_integridad_interna` | E1 `no_cumple`; E2–E7 `no_evaluado`; `SPEC008-OPERACION`; `uso_autorizado: ninguno`; el artefacto de detalle no conserva E2, E3, cobertura ni momentos | — |
+| T0 | `Compromiso.*` | `SPEC008-COMPROMISO` al registrar: campo ausente o sobrante, referencia inexistente o de otro tipo, escalar sin predicciones, observable que la fuente no declara, métrica distinta de la cifra, predicción de una hipótesis que no es rival, testigo que es modelo de una rival o amplía el alcance, máscara parcial en una escalar, perfiles distintos con entradas idénticas declaradas, rol de datos ausente, artefacto ausente o ilegible; `adjudicar()` revalida | — |
+| Q5 | `test_Q5_adecuacion_y_atribucion_no_se_registran` | Adecuación y atribución: `SPEC008-OPERACION`, nada registrado | PR 5 y PR 6 |
+| R16 | `test_R16_*` | Orden de rivales y de predicciones; orden de brazos en la fuente; etiquetas de brazo intercambiadas en la fuente y en el contexto | E4–E6 (PR 5 y PR 6) |
+| R03 | `test_R03_sin_nombres_del_caso` | El módulo no contiene nombres de mecanismos, identificadores ni columnas del caso, ni importa `mundo` | — |
+| A08 | `test_A08_contexto_comun` | E2: entradas distintas entre brazos con y sin declaración, perfil declarado distinto, estado inicial declarado, grupo sin contexto, negatividad, entregas mayores que lo disponible, recibo distinto | E6 `abstencion` (PR 6) |
+| A09 | `test_A09_origen` | Origen: canal, soporte, `ficticio` heredado, simulación heredada, procedencia histórica; tabla de uso autorizado | — |
+| Faltas | `test_faltas_*`, `test_precedencia_no_cumple_antes_que_parcial` | Ausencia (`parcial` o `no_evaluado`), dato mal formado (`SPEC008-OPERACION`, nunca `no_cumple`), violación física (`no_cumple` con certificado); `no_cumple` precede a `parcial` | — |
+| Q7 | `test_Q7_equivalencia_con_mundo_en_E4` | Control de equivalencia de E2 con `mundo.comprobar_coherencia` en E4 original y en una variante incoherente | — |
+
 ## 3. Contrastes que deben distinguirse
 
 | Distinción | Pares de regresiones |
