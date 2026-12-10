@@ -656,6 +656,16 @@ class E4Original(BaseDiag):
             ref = d["E4"]["corridas"].pop(0)
             c["evaluaciones"]["E4"]["base_refs"].remove(ref)
 
+        def intercambiar(c, d):
+            v0, v1 = d["E4"]["modelos"][maq_i]["vectores"][:2]
+            a, b = v0["por_jornada"]["6"]["corrida_ref"], v1["por_jornada"]["6"]["corrida_ref"]
+            v0["por_jornada"]["6"]["corrida_ref"], v1["por_jornada"]["6"]["corrida_ref"] = b, a
+
+        def k20_sin_indicadores(c, d):  # sin indicadores superiores, pero con el detalle de E4 conservado
+            k20_con_indicadores(c, d)
+            for k in adjudicacion.INDICADORES:
+                c.pop(k, None)
+
         def k20_con_indicadores(c, d):
             for e, ev in c["evaluaciones"].items():
                 c["evaluaciones"][e] = ({"estado": "no_cumple" if e == "E1" else "no_evaluado", "uso_autorizado": "ninguno",
@@ -684,7 +694,10 @@ class E4Original(BaseDiag):
             "familia_recortada": (recortar_familia, "familia comprometida"),
             "vector_omitido": (lambda c, d: d["E4"]["modelos"][maq_i]["vectores"].pop(), "vectores del detalle no son"),
             "corrida_ajena": (lambda c, d: d["E4"]["modelos"][maq_i]["vectores"][0]["por_jornada"]["6"].update(
-                corrida_ref="corr-ajena@1"), "no es una corrida vigente del plan"),
+                corrida_ref="corr-ajena@1"), "no es la corrida de su escenario"),
+            # [H3] Referencias legítimas del mismo plan intercambiadas entre dos vectores.
+            "corridas_intercambiadas": (intercambiar, "no es la corrida de su escenario"),
+            "k20_detalle_con_resultados": (k20_sin_indicadores, "artefacto de detalle conserva resultados"),
             "pendiente_con_corrida": (sin_corrida, "sí tiene corrida registrada"),
             "realizaciones_alteradas": (lambda c, d: d["E4"]["modelos"][maq_i]["realizaciones"].update(compatibles=0),
                                         "resumen de realizaciones"),
@@ -897,13 +910,17 @@ class C2(BaseDiag):
                afirmacion("af-a13", fref, dominio, mascaras=m2),
                afirmacion("af-k02b", fref, dominio, mascaras=m2, parametros="libres_por_jornada"),
                afirmacion("af-k02m", fref, dominio, mascaras=m2, parametros="libres_por_jornada", por_modelo={PER: "muestra"}),
-               afirmacion("af-r08", fref, dominio, mascaras=m2)]
-        fam = self.familia_e4(reg, fref, contenido, afs, jornadas={"af-g07": [1]}, correr=False)
+               afirmacion("af-r08", fref, dominio, mascaras=m2),
+               afirmacion("af-fm", fref, dominio, mascaras={o: mascara(jornadas=(1,), roles=("referencia",))
+                                                            for o in ("entregados", "pendientes_fin")})]
+        fam = self.familia_e4(reg, fref, contenido, afs, jornadas={"af-g07": [1], "af-fm": [1, 2]}, correr=False)
         for aid, (pref, plan) in fam["planes"].items():
             omitir = {"af-a13": [(PER, 1, 2), (PER, 1, 1)],
                       "af-k02b": [(MAQ, 1, 2)],  # el único compatible de la jornada 2
                       "af-r08": [(MAQ, 0, 1)]}.get(aid, [])
             omitir = {self.escenario(plan, *x) for x in omitir}
+            if aid == "af-fm":  # los escenarios de la jornada 2, fuera de la máscara, quedan sin correr
+                omitir = {e["id"] for e in plan["escenarios"] if next(iter(e["series"].values()))["jornada"] == 2}
             self.correr(reg, pref, plan, omitir=omitir)
         return fam
 
@@ -1037,6 +1054,38 @@ class C2(BaseDiag):
                 self.assertEqual(m[PER]["realizaciones"]["ejecutadas_sin_certificado"], 0)  # el contraejemplo discrimina
                 self.assertFalse(el["contenido"]["sin_supervivientes_en_busqueda_incompleta"])
                 self.assertFalse(el["contenido"]["dominio_compatible_vacio"])
+
+    def test_H3_escenarios_fuera_de_la_mascara(self):
+        """[H3] El plan cubre las jornadas 1 y 2 y la máscara solo la 1: los escenarios de la jornada 2 se listan
+        fuera de la máscara efectiva, no cuentan como pendientes y la adjudicación se registra. Declararlos
+        dentro se rechaza."""
+        reg, fam = self.familia()
+        el, d, _ = self.adj(reg, fam, "af-fm")
+        pref, plan = fam["planes"]["af-fm"]
+        m = por_modelo(d)[MAQ]
+        v0 = m["vectores"][0]
+        self.assertEqual(v0["escenarios_fuera_de_mascara"], [self.escenario(plan, MAQ, 0, 2)])
+        self.assertEqual(sorted(v0["por_jornada"]), ["1"])
+        self.assertEqual((m["pendientes"], m["estado"]), ([], "cumple"))
+        def dentro(v):
+            v["escenarios"][v.pop("escenarios_fuera_de_mascara")[0]] = "pendiente"
+            v["escenarios_fuera_de_mascara"] = []
+
+        def omitidos(v):  # la lista de escenarios fuera de la máscara no puede ocultar escenarios del plan
+            v["escenarios_fuera_de_mascara"] = []
+        for i, alterar in enumerate((dentro, omitidos)):
+            with self.subTest(control=alterar.__name__):
+                c, det = copy.deepcopy(el["contenido"]), copy.deepcopy(d)
+                alterar(por_modelo(det)[MAQ]["vectores"][0])
+                s = Almacen(reg.directorio).guardar(json.dumps(det, sort_keys=True).encode())
+                c["artefacto"] = {"localizador": f"artefactos/{s}", "sha256": s, "formato": "json"}
+                prop = {"id": f"adj-prueba-fm-{i}", "tipo": "adjudicacion", "motivo": "propuesta directa",
+                        "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [fam["cref"], fam["fuente"]]},
+                                      "incertidumbre": {"forma": "no_aplica"}, "soporte": {"estado": "NO_APLICA"}},
+                        "contenido": c}
+                r = reg.proponer(dict(MOTOR_ADJUDICACION), reg.cabecera["id"], reg.revision, f"k-fm-{i}-{reg.revision}", [prop])
+                self.assertTrue(r["resultado"].startswith("rechazado"), r["resultado"])
+                self.assertTrue(any("dentro y fuera de la máscara" in x["mensaje"] for x in r["diagnosticos"]), r["diagnosticos"])
 
     def test_Q5_fallida_precede_a_pendiente(self):
         """PER h1: jornada 1 rechazada por el ejecutor y jornada 2 sin corrida. La realización es fallida

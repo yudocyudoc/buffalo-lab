@@ -498,7 +498,9 @@ def evaluar_modelo(modelo_ref: str, f: dict, esperadas: set, filas: dict, escena
         logico = ("incompatible" if certificados else
                   "compatible" if completa and ejecucion == "ejecutada" and not subconjunto else "indeterminado")
         evaluadas_modelo |= evaluadas
+        fuera_mascara = sorted(e["id"] for (vv, j), e in escenarios.items() if vv == v and j not in jornadas_esperadas)
         vectores.append({"vector": v, "valores": valores, "estado": logico, "ejecucion": ejecucion,
+                         "escenarios_fuera_de_mascara": fuera_mascara,
                          "certificados": certificados[:20], "filas_con_residuo": len(certificados),
                          "evaluadas": len(evaluadas), "cobertura_completa": completa,
                          "escenarios": {e_id: s for e_id, s in sorted(operativo.items())},

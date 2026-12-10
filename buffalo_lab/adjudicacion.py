@@ -419,6 +419,11 @@ def contrato_spec008(registro, lote: list, actor: dict) -> list:
     return errores
 
 
+# Lo único que conserva el artefacto de detalle tras un fallo de integridad interna (K20): identificación,
+# E1 y las operaciones fallidas.
+CLAVES_DETALLE_K20 = {"formato", "version", "codigo", "compromiso_ref", "afirmacion_id", "tipo", "E1", "operaciones"}
+
+
 def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> list:
     """[H3] Invariantes estructurales y de alcance de una adjudicación propuesta al registro, sin recalcularla:
     la afirmación existe y es de un tipo que T1 adjudica; las evaluaciones exigidas no quedan fuera de alcance;
@@ -474,6 +479,16 @@ def invariantes_adjudicacion(vista, almacen: Almacen, el: dict, dec: dict) -> li
     if usos & {"empirico_autenticado", "empirico_sin_huella_externa"} and any(o["origen"] != "empirico" for o in c["origenes"]):
         errores.append(mal("SPEC008-ALCANCE", "uso empírico con una fuente de origen no empírico (R04a)"))
     if "ninguno" in usos:
+        sobrantes = []
+        if "artefacto" in c:  # el artefacto de detalle es opcional en el esquema; si se declara, se comprueba
+            try:
+                detalle = json.loads(almacen.leer(c["artefacto"]["sha256"]).decode("utf-8"))
+            except Exception:  # noqa: BLE001
+                detalle = None
+            sobrantes = sorted(set(detalle) - CLAVES_DETALLE_K20) if isinstance(detalle, dict) else ["(ilegible)"]
+        if sobrantes:  # [H3] el artefacto de detalle tampoco conserva resultados matemáticos (K20)
+            errores.append(mal("SPEC008-ALCANCE", "tras un fallo de integridad interna el artefacto de detalle conserva "
+                                                  f"resultados (K20): {', '.join(sobrantes)}"))
         if evals["E1"]["estado"] not in (NO_CUMPLE, NO_EVALUADO):
             errores.append(mal("SPEC008-ALCANCE", "uso «ninguno» exige E1 no_cumple o no_evaluado"))
         for e in EVALUACIONES[1:]:
@@ -535,7 +550,6 @@ def _correspondencia_e4(vista, almacen: Almacen, c: dict, e4: dict, datos: dict,
     if not set(e4.get("corridas", [])) <= set(c["evaluaciones"]["E4"].get("base_refs", [])):
         errores.append(mal("SPEC008-ALCANCE", "E4 no cita en base_refs todas las corridas de su detalle"))
     ctx = datos["contexto_comun"]
-    jornadas = sorted(str(j) for j in diagnostico.jornadas_en_mascara(afirmacion))
     for m in modelos:
         ref, f = m["modelo_ref"], fam[m["modelo_ref"]]
         if (m.get("rol"), m.get("alcance_dominio"), m.get("hipotesis_ref"), m.get("parametros")) != \
@@ -554,10 +568,18 @@ def _correspondencia_e4(vista, almacen: Almacen, c: dict, e4: dict, datos: dict,
             errores.append(mal("SPEC008-ALCANCE", f"{ref}: el resumen de realizaciones no corresponde a sus vectores (H1)"))
         if plan is None:
             continue
+        # [H3] Máscara efectiva de este modelo o testigo: sus jornadas; los escenarios del plan en otras
+        # jornadas se listan aparte (fuera de la máscara) y no se evalúan.
+        jornadas = sorted({str(k[1]) for k in esperadas})
+        entrada = plan["modelos"][ref]["entrada"]
         for v in vectores:
-            del_plan = sorted(e["id"] for e in plan["escenarios"] if e["modelo_ref"] == ref and e["vector"] == v["vector"])
-            if sorted(v.get("escenarios", {})) != del_plan:
-                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: escenarios distintos de los del plan"))
+            del_plan = {str(e["series"][entrada]["jornada"]): e["id"] for e in plan["escenarios"]
+                        if e["modelo_ref"] == ref and e["vector"] == v["vector"]}
+            dentro = sorted(i for j, i in del_plan.items() if j in jornadas)
+            fuera = sorted(i for j, i in del_plan.items() if j not in jornadas)
+            if sorted(v.get("escenarios", {})) != dentro or sorted(v.get("escenarios_fuera_de_mascara", [])) != fuera:
+                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: escenarios distintos de los del plan "
+                                                      "dentro y fuera de la máscara efectiva"))
                 continue
             for e_id, estado in v["escenarios"].items():
                 # Una fallida puede tener corrida si sus parámetros efectivos no son los del escenario (Q3),
@@ -568,11 +590,13 @@ def _correspondencia_e4(vista, almacen: Almacen, c: dict, e4: dict, datos: dict,
                     errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: el escenario {e_id} figura como "
                                                           f"{estado} y {'sí' if e_id in corridas else 'no'} tiene corrida registrada"))
             if sorted(v.get("por_jornada", {})) != jornadas:
-                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: jornadas distintas de las de la máscara"))
+                errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}: jornadas distintas de las de la máscara efectiva"))
             for j, pj in v.get("por_jornada", {}).items():
-                if "corrida_ref" in pj and pj["corrida_ref"] not in corridas.values():
+                # Cada corrida citada es la corrida vigente del escenario exacto (modelo, vector, jornada).
+                ejecutado = pj.get("estado") in diagnostico.EJECUTADOS
+                if ("corrida_ref" in pj or ejecutado) and (corridas.get(del_plan.get(j)) != pj.get("corrida_ref") or not ejecutado):
                     errores.append(mal("SPEC008-ALCANCE", f"{ref} vector {v['vector']}, jornada {j}: la corrida citada no es "
-                                                          "una corrida vigente del plan"))
+                                                          "la corrida de su escenario"))
     return errores
 
 

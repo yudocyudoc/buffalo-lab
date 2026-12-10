@@ -245,4 +245,12 @@ Los controles G07-S6 a G10-S6 son de SPEC-006 y no implementan E3, E4 ni E7.
 
 **Verificación del incremento.** Batería completa con PySD 3.15.0: 245 passed, sin skips (31 min; 44 pruebas de `test_diagnostico.py`). Validador 73 OK. Oráculo r3 byte a byte; sin cambios en `oraculo/`, en el expediente histórico ni en `main`. Mutaciones de las correcciones: 19 nuevas (H1–H3) y 3 ajustadas al código nuevo. Se detectan todas salvo una, que pasa a ser equivalente: `not hay` en «sin supervivientes», porque desde H1 una realización compatible está ejecutada y sin certificado. Las otras 62 mutaciones del PR 5 se verificaron sobre `e4ac29a`, y sus textos siguen aplicando al código nuevo.
 
+**Dictamen diferencial sobre `f2c2468` y cierre de H3 (10 de diciembre de 2026).** GPT aprobó H1 y H2 (incluida la equivalencia de la mutación `not hay`) y pidió cerrar H3 con cambios mínimos:
+
+- cada `corrida_ref` del detalle debe ser la corrida vigente del escenario exacto (modelo, vector, jornada), y una jornada evaluada debe citarla. Control: referencias legítimas del mismo plan intercambiadas entre dos vectores;
+- las jornadas y los escenarios se comprueban respecto de la máscara efectiva de cada modelo o testigo. Los escenarios del plan en jornadas fuera de esa máscara se listan aparte (`escenarios_fuera_de_mascara`), no se evalúan y no cuentan como pendientes. Control: plan con las jornadas 1 y 2 y máscara de la jornada 1, y propuesta que los declara dentro;
+- en K20 el artefacto de detalle solo conserva la identificación, E1 y las operaciones fallidas. Control: K20 sin indicadores superiores pero con el detalle de E4. El artefacto de detalle es opcional en el esquema; si la adjudicación no lo declara, no hay detalle que comprobar, y si lo declara y no se puede leer, se rechaza.
+
+El investigador autorizó fusionar el PR 5 tras aplicar este cierre con sus pruebas.
+
 **Lo que sigue pendiente.** E5 registrado, E6, E7, la atribución y Δ en E4 (PR 6); el ejecutor con entradas independientes por brazo, estado inicial distinto de 0 u otro reloj (cobertura pendiente de A08 y G12, sin PR asignado); el presupuesto real de O1 y K09 (PR 7); la integración (PR 8).
