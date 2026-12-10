@@ -14,6 +14,7 @@ import math
 import re
 from collections import Counter
 
+from . import diagnostico
 from .contrato import MECANISMOS, MENU, METRICAS, REFERENCIA
 from .ejecutor import (PERIODO_JORNADA, Almacen, ErrorDeEjecucion, colas, manifiesto, resultados_de,
                        variables_delta)
@@ -60,10 +61,16 @@ def _filas_fuente(almacen: Almacen, fuente: dict) -> list:
         return []
 
 
-def serie_de_fuente(almacen: Almacen, fuente: dict, observable_id: str, jornada) -> list | None:
-    """Serie de 60 minutos de un observable en una jornada, o None si la fuente no la tiene."""
-    datos = sorted((int(f["minuto"]), float(f[observable_id])) for f in _filas_fuente(almacen, fuente)
-                   if observable_id in f and f[observable_id] not in (None, "") and str(f.get("jornada")) == str(jornada))
+def serie_de_fuente(almacen: Almacen, fuente: dict, observable_id: str, jornada, brazo: str | None = None) -> list | None:
+    """Serie de 60 minutos de un observable en una jornada (y en un brazo, si la fuente tiene columna brazo:
+    SPEC-003 0.3.1), o None si la fuente no la tiene."""
+    filas = _filas_fuente(almacen, fuente)
+    con_brazos = bool(filas) and "brazo" in filas[0]
+    if con_brazos != (brazo is not None):
+        return None
+    datos = sorted((int(f["minuto"]), float(f[observable_id])) for f in filas
+                   if observable_id in f and f[observable_id] not in (None, "") and str(f.get("jornada")) == str(jornada)
+                   and (brazo is None or f.get("brazo") == brazo))
     if [m for m, _ in datos] != list(range(60)):
         return None
     return [v for _, v in datos]
@@ -152,6 +159,10 @@ def validar_plan(vista, almacen: Almacen, decision: dict) -> list:
     if datos is None:
         err("la decision no identifica en contenido.artefacto un plan con escenarios")
         return errores
+    if diagnostico.es_plan_diagnostico(datos):
+        # [0.4 d/e] Plan de diagnóstico vinculado a un compromiso (SPEC-008 R15): reglas propias. Los planes
+        # de predicción conservan todos los requisitos de abajo, sin debilitarlos.
+        return diagnostico.validar_plan_diagnostico(vista, almacen, decision, datos)
     if decision["contenido"].get("clase") != "avance":
         err("el plan es una decision de clase avance")
     requeridos = {"modelos": dict, "perfiles": list, "intervenciones": list, "conteo": dict, "escenarios": list, "brazos": dict}
@@ -287,7 +298,7 @@ def construir_plan(modelos: dict, perfiles: list, intervenciones: list, brazos: 
     return datos
 
 
-def _plan(registro, plan_ref: str):
+def _plan(registro, plan_ref: str, admite_diagnostico: bool = False):
     vista = registro.vista()
     almacen = Almacen(registro.directorio)
     decision = vista.por_clave.get(plan_ref) if isinstance(plan_ref, str) else None
@@ -296,7 +307,10 @@ def _plan(registro, plan_ref: str):
     errores = validar_plan(vista, almacen, decision)
     if errores:
         raise ErrorDeAnalisis(errores)
-    return vista, almacen, datos_de_plan(vista, almacen, decision)
+    datos = datos_de_plan(vista, almacen, decision)
+    if diagnostico.es_plan_diagnostico(datos) and not admite_diagnostico:
+        _error("SPEC006-PLAN", plan_ref, "un plan de diagnóstico no produce contrastes, envolventes ni predicciones (0.4 d)")
+    return vista, almacen, datos
 
 
 # --------------------------------------------------------------------------
@@ -322,7 +336,7 @@ def correr_plan(registro, ejecutor, plan_ref: str, solo: set | None = None) -> d
     """Corre cada escenario sin corrida registrada (o solo los de `solo`). Devuelve {escenario_id:
     diagnósticos} de los que el ejecutor rechazó: quedan sin evaluar y no cuentan como evidencia en
     contra [R02, R04]."""
-    vista, almacen, datos = _plan(registro, plan_ref)
+    vista, almacen, datos = _plan(registro, plan_ref, admite_diagnostico=True)
     hechas = corridas_del_plan(registro, plan_ref)
     fallos = {}
     plan_id = _sin_version(plan_ref)
@@ -336,11 +350,18 @@ def correr_plan(registro, ejecutor, plan_ref: str, solo: set | None = None) -> d
             parametros[nombre] = {"valor": valor, "origen": origen}
         for nombre, perfil in e["series"].items():
             fuente = vista.por_clave[perfil["fuente_ref"]]
-            parametros[nombre] = {"serie": serie_de_fuente(almacen, fuente, perfil["observable_id"], perfil["jornada"]),
+            parametros[nombre] = {"serie": serie_de_fuente(almacen, fuente, perfil["observable_id"], perfil["jornada"],
+                                                          perfil.get("brazo")),
                                   "origen": perfil["fuente_ref"], "observable_id": perfil["observable_id"],
                                   "jornada": perfil["jornada"]}
-        etiqueta = (f"reproduccion-jornada-{next(iter(e['series'].values()))['jornada']}" if e["tipo"] == "reproduccion"
-                    else f"{e['intervencion']}-menos-{REFERENCIA}")
+            if "brazo" in perfil:  # SPEC-003 0.3.1: planes de diagnóstico sobre fuentes con brazos
+                parametros[nombre]["brazo"] = perfil["brazo"]
+        if e["tipo"] == "reproduccion":
+            etiqueta = f"reproduccion-jornada-{next(iter(e['series'].values()))['jornada']}"
+        elif e["tipo"] == diagnostico.CLASE:
+            etiqueta = f"diagnostico-{e['intervencion']}-jornada-{next(iter(e['series'].values()))['jornada']}"
+        else:
+            etiqueta = f"{e['intervencion']}-menos-{REFERENCIA}"
         try:
             recibo = ejecutor.correr(e["modelo_ref"], _id_seguro("corr", plan_id, e["id"]), etiqueta, parametros,
                                      neutros=cfg["intervencion"]["valores"][REFERENCIA],
@@ -730,8 +751,18 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
         return planes[ref]
 
     for el in lote:
-        if el["tipo"] == "decision" and datos_de_plan(vista, almacen, el) is not None:
+        datos = datos_de_plan(vista, almacen, el) if el["tipo"] == "decision" else None
+        if datos is not None:
             errores += validar_plan(vista, almacen, el)
+            if diagnostico.es_plan_diagnostico(datos):
+                # [Q2] Un único plan de diagnóstico vigente por afirmación; las versiones anteriores del mismo
+                # plan se conservan como historia.
+                otros = [ref for ref, _ in diagnostico.planes_vinculados(vista, almacen, datos.get("compromiso_ref"),
+                                                                         datos.get("afirmacion_ref"))
+                         if ref.rsplit("@", 1)[0] != el["id"]]
+                if otros:
+                    errores.append(diag("SPEC006-PLAN", f"{el['id']}@{el['version']}",
+                                        f"ya hay un plan de diagnóstico vigente para esa afirmación: {', '.join(otros)}"))
 
     evaluaciones = {}
     for el in lote:
@@ -743,6 +774,10 @@ def contrato_spec006(registro, lote: list, actor: dict) -> list:
         else:
             continue
         if not citados:
+            continue
+        if diagnostico.es_plan_diagnostico(plan_de(citados[0])):
+            errores.append(diag("SPEC006-PLAN", clave, "un plan de diagnóstico no produce envolventes ni evaluaciones "
+                                                       "de hipótesis (0.4 d)"))
             continue
         if actor != ACTOR:
             errores.append(diag("SPEC006-CANAL", clave, "solo el canal motor/analisis registra resultados de SPEC-006"))

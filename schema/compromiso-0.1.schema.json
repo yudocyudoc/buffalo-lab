@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://buffalo-lab/schema/compromiso-0.1.schema.json",
-  "title": "Compromiso científico mínimo (SPEC-008 R01, R01a, R11a) · formato 0.1",
+  "title": "Compromiso científico mínimo (SPEC-008 R01, R01a, R11a) · formato 0.1 (revisión aditiva 0.1.1)",
   "description": "Artefacto JSON de una decisión de clase compromiso. Exactamente ocho campos obligatorios de primer nivel (R01). Este esquema solo fija la forma; las referencias, la pertenencia de los observables a sus fuentes y las relaciones entre campos las comprueba buffalo_lab.adjudicacion (SPEC008-COMPROMISO). Ninguna regla depende de nombres de mecanismos ni de constantes del caso (R03, R16).",
   "type": "object",
   "additionalProperties": false,
@@ -170,6 +170,10 @@
       "type": "object", "additionalProperties": false, "required": ["alcance", "vectores"],
       "properties": {
         "alcance": {"enum": ["finito_exhaustivo", "muestra"]},
+        "alcance_por_modelo": {
+          "description": "0.1.1 (aditivo, PR 5): alcance propio de un modelo de la familia que difiere del general (por ejemplo, una rival cuyo dominio es una muestra, K17).",
+          "type": "object", "propertyNames": {"$ref": "#/$defs/ref"}, "additionalProperties": {"enum": ["finito_exhaustivo", "muestra"]}
+        },
         "vectores": {
           "type": "array",
           "items": {"type": "object", "additionalProperties": false, "required": ["modelo_ref", "valores"],
