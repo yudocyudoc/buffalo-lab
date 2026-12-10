@@ -1,4 +1,4 @@
-# T0/T1 · Anexo de trazabilidad de SPEC-008 0.2
+# T0/T1 · Anexo de trazabilidad de SPEC-008 (0.2 → 0.2.3)
 
 Documento de revisión, 9 de diciembre de 2026. Vincula cada requisito y regresión de [SPEC-008 0.2](../specs/SPEC-008-adjudicacion-con-alcance.md) con su fuente verificable. No duplica las auditorías: las cita.
 
@@ -329,3 +329,31 @@ El investigador ratificó Q1–Q7 del plan (`docs/propuestas/PLAN_PR6.md`), con 
 - Las envolventes históricas de `0ae4aa6` no registran valores alcanzados (son anteriores a R14). En G02, K05, K06 y K11, `en_valores_alcanzados` se omite donde el oráculo da `true`.
 - K05 se prueba invirtiendo el orden de rivales, predicciones y vectores (R16), no renombrando los mecanismos.
 - A18 usa predicciones fabricadas sobre C4 en conflicto con la vía E4.
+
+## 11. Auditoría científica del PR 6 (AST-PR6) y corrección documental 0.2.3 (10 de diciembre de 2026)
+
+**Fuentes.** La auditoría científica independiente de Astra sobre `cd3041a` (PR 21) llegó como un paquete con el dictamen, las predicciones previas, el script de contraste y los registros. Se conserva sin cambios fuera del repositorio. La revisión de Claude contrastó cada hallazgo con el código: confirmó H1–H6 y añadió C1 (el parcial precede al conflicto entre vías) y C2 (el esquema no tiene el ámbito temporal de R11a). El dictamen del revisor (GPT) se emitió sobre esa revisión, sin una ejecución independiente del producto. El investigador aprobó D1–D7 con las precisiones del revisor.
+
+**Decisiones aprobadas (10 de diciembre de 2026).**
+
+| # | Decisión | Precisión aprobada | Dónde |
+| --- | --- | --- | --- |
+| D1 | Justificaciones | Distinguir acreditación documental, pertinencia respecto del predicado y la vía, y comprobación matemática. No presentar una referencia válida como demostración. Una premisa desconocida o no evaluable no pasa a asumida: solo es asumida si el compromiso lo declara. Una refutada impide la atribución | R11, R11a |
+| D2 | Prerrequisitos por agregado | Cada cálculo exige solo lo que matemáticamente necesita. E2 conserva su evaluación. Se revisan todos los consumidores (máscaras, condiciones, fila Δ) | R06a, R08 |
+| D3 | Preferencia solo predictiva con parámetros libres | No implica constancia paramétrica ni atribución estructural | R08, R11 |
+| D4 | Conflicto entre vías antes que parcial | Conservar los resultados de ambas vías aunque E6 se abstenga | R11.5 |
+| D5 | Ámbito temporal | Ajustar R11a a lo representado en T1 (jornada completa) y registrar el resto para T2 | R11a, sección 2 |
+| D6 | Modelo compartido entre rivales | Rechazo provisional con la vía E4 como **restricción de representación de T1**, sin declarar inválida la familia. La relación múltiple entre modelos e hipótesis debe poder representarse más adelante | R01b, sección 8 |
+| D7 | Implementación | En el PR 21, consolidada, con verificación en GitHub Actions. La fusión depende de la revisión diferencial de Astra | — |
+
+También se aprobaron H2 (la exigencia de una predicción por rival se limita a la adjudicación comparativa de E6 por la vía E3), H3a–H3d, H4, la restricción del ejecutor y el caso pendiente del PR 5 (sección 9). No se amplía la infraestructura, no se implementan motores de inversión ni de factibilidad y no se inicia T2.
+
+**Interpretaciones de redacción de Claude (a confirmar en la revisión de 0.2.3).**
+
+1. *Premisa desconocida → `abstencion`.* D1 prohíbe convertirla en asumida, pero no dice el estado resultante. Se elige `abstencion`, porque R04 define la abstención como el estado en que «la condición que hace informativa la evaluación […] no está justificada [o] no es evaluable». Una premisa de la justificación sin resultado es exactamente eso.
+2. *Elemento específico de justificación.* Se usa una `decision` de clase nueva `justificacion_matematica` (esquema 0.3.1, aditivo). No se usa el elemento `justificacion` del ATMS, cuya forma (antecedentes y consecuente) no representa un enunciado matemático. La pertinencia se comprueba sobre el alcance que declara el compromiso (`via`, `agregado`); el motor no lee el enunciado.
+3. *Esquema del compromiso 0.2.0.* Alcance estructurado y premisas declaradas. Rompe la compatibilidad con 0.1.x, lo que se acepta porque no hay compromisos registrados fuera de las pruebas de T0/T1.
+4. *H4 y admisión.* El caso de Astra lo cierra la regla de admisión de R08: una máscara que no cubre la Δ se rechaza. La regla por modelo se conserva como defensa. Con tolerancia 0, entradas idénticas y E2 `cumple`, reproducir los pendientes de ambos brazos implica reproducir la Δ (matriz de cambios, nota de S6).
+5. *Caso pendiente del PR 5.* Solo se admite `sin_escenario` para una jornada de la máscara sin escenario. Un plan que no cubre toda la máscara sigue siendo legítimo, con cobertura incompleta.
+
+**Oráculo.** r3 no se modifica: ejecutaba fielmente decisiones que la auditoría mostró insuficientes. Las reglas que cambian (S1–S6 de [`T0_T1_CAMBIOS_0.2.3.md`](T0_T1_CAMBIOS_0.2.3.md)) se comprobarán con un delta r4 independiente. Las demás son de admisión o del producto, y las cubren las pruebas K22–K33 (matriz de regresiones, sección 2.7).
