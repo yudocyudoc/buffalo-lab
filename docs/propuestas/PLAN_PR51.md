@@ -1,6 +1,6 @@
 # Plan del PR 5.1 de T0/T1 · infraestructura experimental de pruebas
 
-Documento de plan, 10 de diciembre de 2026. Lo pide el dictamen de GPT sobre el PR 5 (`e4ac29a`) antes del PR 6. **Solo plan**: no se implementa sin la autorización expresa del investigador.
+Documento de plan, 10 de diciembre de 2026. Lo pide el dictamen de GPT sobre el PR 5 (`e4ac29a`) antes del PR 6. **Versión 2:** incorpora las decisiones P1–P5 del dictamen diferencial (sección 4) y su procedimiento de verificación (sección 5). **Solo plan:** se implementará en un PR separado tras cerrar y fusionar el PR 5, previa autorización expresa del investigador.
 
 Base de medición: [`rendimiento/RENDIMIENTO_PR5.md`](rendimiento/RENDIMIENTO_PR5.md) (PR #18).
 
@@ -85,20 +85,34 @@ Temporizadores en los ayudantes de prueba, nunca en el producto:
 
 Se informan por clase y por mutación.
 
-## 4. Decisiones para el investigador
+## 4. Decisiones (dictamen diferencial, 10 de diciembre de 2026)
 
-| # | Decisión | Recomendación |
-| --- | --- | --- |
-| P1 | Dónde versionar el script | `tests/mutaciones/`, con manifiestos por PR |
-| P2 | Granularidad de la invalidación | Por archivo (conservadora) |
-| P3 | Reutilización en la batería normal | No: solo con variable de entorno para las mutaciones y el desarrollo; CI y revisión construyen todo |
-| P4 | Paralelización | Mantener los procesos separados (3–4 trabajadores) y añadir `pytest-xdist` solo si no cambia los resultados |
-| P5 | Medir PySD sin tocar el producto | Envoltorio en la prueba alrededor de la llamada al modelo, o perfilado externo (`cProfile`) |
+Las secciones 3.1–3.5 quedan sujetas a estas decisiones; donde difieran, rigen estas.
 
-## 5. Criterio de aceptación
+- **P1. Script versionado.** Aprobado `tests/mutaciones/`, con manifiestos por PR y un ejecutor común. Cada mutación registra el SHA original del archivo, la selección de pruebas, la sustitución exacta y la clasificación del resultado. Clasificaciones: detectada, sobrevive, equivalente (con motivo), no aplicable o error de infraestructura. Ni los errores de infraestructura ni las mutaciones no aplicables cuentan como detectadas.
+- **P2. Invalidación híbrida.**
+  - Regla conservadora por archivo.
+  - Una lista explícita de funciones de evaluación que pueden reutilizar instantáneas, tras comprobar a mano sus dependencias. `diagnostico.py` contiene productores (validación del plan) y consumidores (`evaluar_*`, `indicadores`, `resumen_realizaciones`).
+  - Ante duda, se reconstruye. No se desarrolla un analizador automático de dependencias.
+  - La clave vincula: SHA de referencia, familia experimental, entradas, código productor, esquemas, modelos, fixtures, expediente histórico (`0ae4aa6`) y entorno relevante (Python, PySD 3.15.0).
+  - Las instantáneas son inmutables y verificadas por hash, se usan mediante copias aisladas y se publican de forma atómica.
+- **P3.** Aprobado: reutilización desactivada por defecto. La batería integral en frío es la referencia.
+- **P4.** Tres trabajadores al principio; todavía no se introduce `pytest-xdist`. Los tiempos se comparan sin otra batería concurrente y con el mismo número de trabajadores.
+- **P5.** Aprobado: la medición va en los ayudantes de prueba, sin tocar el producto. Se separan PySD, validación, persistencia, copia y adjudicación, sin contar dos veces el mismo tiempo.
+
+## 5. Verificación del PR 5.1
+
+- **Consolidación.** La comparación en frío y con reutilización consolida todas las mutaciones aplicables del PR 5 sobre el código científico definitivo (tras la fusión del PR 5). No se repiten antes, por separado, las 62 mutaciones anteriores.
+- **Manifiestos históricos.** Se conservan con sus SHA originales. Se distinguen las mutaciones que siguen siendo aplicables de las que requieren una adaptación justificada.
+- **Líneas base.** Sin mutación, en ambas modalidades.
+- **Comparación por mutante:** detección, identidad de las pruebas que fallan y motivo del fallo. Si se usa `-x`, el primer fallo observado no se presenta como el conjunto completo de fallos.
+- **Objetivo deseable:** reducir un 50 % el tiempo de pared, incluida la preparación de las instantáneas. No es una estimación medida ni un umbral obligatorio. La equivalencia de detección sí es obligatoria.
+- **Lo que queda intacto:** `buffalo_lab/` durante todo el PR 5.1, el oráculo, el expediente histórico y `main`.
+
+## 6. Criterio de aceptación
 
 - Ningún cambio en `buffalo_lab/`, en el oráculo, en el expediente histórico ni en `main`.
 - Batería completa con PySD 3.15.0 sin cambios de resultado: mismas pruebas, sin skips.
-- Detección idéntica con y sin reutilización en todos los manifiestos (PR 2–5).
-- Informe con tiempos antes y después y desglose por componente.
+- Detección equivalente con y sin reutilización en todos los manifiestos aplicables (mutante, pruebas que fallan, motivo).
+- Informe con tiempos en frío y con reutilización, mismas condiciones, desglose por componente.
 - PR en borrador contra `propuesta-t0-t1`, sin fusionar hasta la autorización expresa.
