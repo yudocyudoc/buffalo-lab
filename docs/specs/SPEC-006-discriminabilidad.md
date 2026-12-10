@@ -3,10 +3,19 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Aprobada |
-| Versión | 0.3 |
-| Depende de | SPEC-001 (registro), SPEC-002 (modelos admitidos), SPEC-003 0.3 (corridas, C5 y contexto de plan), SPEC-005 (entregas y predicciones), esquema del expediente 0.2.0 (se entrega con la implementación de esta especificación) |
+| Versión | 0.4 |
+| Depende de | SPEC-001 (registro), SPEC-002 (modelos admitidos), SPEC-003 0.3 (corridas, C5 y contexto de plan), SPEC-005 (entregas y predicciones), esquema del expediente 0.3.0 (`incertidumbre.valores_alcanzados`); SPEC-008 0.2.2 (los cambios d y e sirven a sus planes de diagnóstico) |
 | Corte vertical A | Pasos 4 y 5 |
 | Principios de arquitectura | 5 (abstenerse es válido), 6 (hipótesis rivales vivas hasta que la evidencia las separe), 4 (compatibilidad observacional no es validez) |
+
+**Cambios 0.4 (T0/T1, delta `docs/propuestas/deltas/SPEC-006-0.4.md`, aprobado por el investigador con P1–P5):**
+
+- (a) R04 juzga la reproducción frente a todas las jornadas recibidas de la fuente contrastada. Distingue jornadas recibidas, completas y evaluadas. Una jornada recibida y no evaluada, incluida una recibida de forma parcial, impide `compatible` y obliga a `insuficiente`.
+- (b) R05 calcula «dentro de la muestra» con el linaje transitivo y registra la ruta versionada.
+- (c) R06 y R07: toda envolvente nueva registra sus valores alcanzados, y R07 los comprueba por igualdad exacta.
+- (d) y (e) R01: escenarios de diagnóstico con testigos y alcance del dominio. **Pendientes de implementación en el PR 5 de T0/T1:** hasta entonces el código rechaza esos planes como antes.
+
+Las evaluaciones y envolventes históricas no se recalculan. La regla de `insuficiente` por cobertura incompleta es de SPEC-006 y no se extiende a E4 de SPEC-008, que tiene su propia cobertura de filas (SPEC-008 R13).
 
 **Cambios 0.3 (revisión acotada del commit 67e7bdb; aprobada con dos precisiones: brazos declarados en el plan, SPEC-003 R14, y verificación del conjunto exacto de combinaciones, R01):** el plan debe incluir todas las hipótesis rivales y `discriminante: true` exige la evaluación completa de todas (R01, R04, F11e a F11h); una corrida fallida, inválida o pendiente no es evidencia contra una hipótesis: si ningún escenario válido reproduce y quedan escenarios sin evaluar, la evaluación es `insuficiente` (R04); no se producen envolventes desde planes incompletos (R07); los escenarios son el producto cartesiano explícito de valores y perfiles (R01); las corridas que alimentan esta especificación pasan las garantías de SPEC-003 0.3 R13 y R14 (R02); el plan declara el número exacto de corridas (R01) e identifica su artefacto en un campo estructurado `contenido.artefacto` de la `decision`, que el esquema 0.1.0 no tiene y se añade al 0.2.0 (sección 7); el contexto de plan del ejecutor queda especificado en SPEC-003 0.3 R12, incluida en este mismo cambio.
 
@@ -58,6 +67,15 @@ Para que sus escenarios se puedan reconstruir, el plan guarda esa misma informac
 
 **Escenarios y tamaño del plan.** Los escenarios de reproducción de cada modelo son el **producto cartesiano** de los valores seleccionados de cada uno de sus parámetros por los perfiles previstos; los de predicción, ese producto por las intervenciones exploradas. El plan no selecciona subconjuntos de ese producto. Se verifica el **conjunto exacto** de combinaciones, no solo su número: cada combinación del producto aparece exactamente una vez, de modo que una combinación duplicada no puede compensar otra omitida. El artefacto declara además los brazos de cada modelo pareado (SPEC-003 R14). El enunciado declara el número exacto de corridas, separado en reproducción y predicción, y ese número debe coincidir con el de escenarios del artefacto. Para la reproducción es la suma, sobre los modelos del plan, del producto del número de valores de cada parámetro por el número de jornadas: con dos modelos, cinco jornadas y dos parámetros de dos valores cada uno, 2 × 2 × 2 × 5 = **40** corridas; con tres valores por parámetro, 2 × 3 × 3 × 5 = **90**. La predicción multiplica además por las intervenciones exploradas.
 
+**Planes de diagnóstico (0.4 d y e; pendiente de implementación en el PR 5).** Un plan de diagnóstico, citado por un compromiso de SPEC-008, puede tener escenarios `tipo: diagnostico`:
+
+- sus entradas proceden de una fuente ya recibida;
+- no produce envolventes ni predicciones;
+- no se le exigen los extremos de los supuestos acotados si el compromiso declara el dominio;
+- puede incluir modelos sin `hipotesis_ref` cuando el compromiso que cita el plan les asigna el rol de testigo. Esos modelos no cuentan como rivales ni participan en la regla conjunta de R04 (SPEC-008 R01a, R15).
+
+El plan de diagnóstico declara el alcance de su dominio: `finito_exhaustivo` o `muestra` (SPEC-008 R08, R09). Los planes de predicción conservan todos los requisitos anteriores sin debilitarlos: un plan de predicción con un modelo sin `hipotesis_ref` sigue rechazándose con `SPEC006-PLAN`.
+
 Un procedimiento sin plan, o con un plan que omite una hipótesis rival, el mínimo o el máximo de un supuesto acotado, o que tiene un perfil que no sea una jornada observada de una fuente, cuyo número declarado de corridas no coincide con el artefacto, o cuyos escenarios no son exactamente el producto cartesiano (con una combinación duplicada, omitida o ajena a él), se rechaza con `SPEC006-PLAN`.
 
 **R02. Corridas del plan.** Cada escenario del plan se corre con el ejecutor de SPEC-003 y queda registrado como corrida. Se pide con contexto de plan (SPEC-003 0.3 R12): el ejecutor comprueba que la corrida es la que declara el escenario, agrega el plan a su `derivado_de` y registra el identificador del escenario en su artefacto. Así sus limitaciones se propagan y R04 y R07 pueden confiar en la cobertura declarada sin volver a comparar cada corrida con el plan. Una corrida registrada pasó además las garantías de SPEC-003 0.3 sobre la corrida efectiva: restricciones de cada cola (R13) y deltas recalculados desde los brazos (R14). Un escenario cuya corrida el ejecutor rechazó, por cualquier diagnóstico, o que no se ha corrido, queda **sin evaluar**. Las corridas de un plan pueden registrarse en un solo lote.
@@ -74,13 +92,21 @@ Un procedimiento sin plan, o con un plan que omite una hipótesis rival, el mín
 
 *Correspondencia temporal* (SPEC-003, sección 3): `entregados[t]` de la entrega se compara con el flujo del modelo en el minuto *t* (t = 0 a 59), y `pendientes_fin[t]` con el estado del modelo en *t + 1*, de modo que el cierre del minuto 59 se compara con el estado en t = 60. En general, cada observable que distingue (R03) se compara con la variable que le corresponde según el sistema de observación, con esta misma regla para flujos y estados.
 
-*Estado de cada hipótesis.* Una corrida fallida, inválida o pendiente no es evidencia contra una hipótesis:
+*Jornadas de la fuente (0.4 a).* La reproducción se juzga frente a **todas las jornadas recibidas de la fuente contrastada**, no solo las del plan. Para cada fuente se distinguen tres conjuntos de jornadas:
+
+- **recibidas:** alguna fila trae valor de algún observable que distingue;
+- **completas:** la serie de 60 minutos de cada observable que distingue está entera;
+- **evaluadas:** comparadas efectivamente con las corridas de un conjunto de parámetros.
+
+Una jornada recibida pero incompleta sigue siendo visible: no se puede evaluar, y por tanto impide concluir que la cobertura es completa. Un perfil del plan que la fuente contrastada no trae en absoluto es un error del plan (`SPEC006-PLAN`), como en 0.3.
+
+*Estado de cada hipótesis.* Una corrida fallida, inválida o pendiente no es evidencia contra una hipótesis. La compatibilidad es existencial: basta un conjunto compartido de parámetros que reproduzca todas las jornadas recibidas, y que otros conjuntos queden sin evaluar no la invalida. Las jornadas reproducidas por conjuntos distintos no se combinan.
 
 | Si | Estado |
 | --- | --- |
-| Algún conjunto de parámetros del plan tiene registradas las corridas de todas las jornadas y las reproduce | `compatible` |
-| Todos los escenarios de reproducción de la hipótesis tienen corrida registrada y ningún conjunto reproduce | `contradicho` |
-| Ningún conjunto con corridas completas reproduce y queda al menos un escenario sin evaluar | `insuficiente`; la nota lista los escenarios sin evaluar y el motivo de cada uno |
+| Algún conjunto de parámetros del plan tiene registradas las corridas de todas sus jornadas, evalúa todas las jornadas recibidas de la fuente y las reproduce | `compatible` |
+| Todos los escenarios de reproducción de la hipótesis tienen corrida registrada, cada conjunto evalúa todas las jornadas recibidas y ningún conjunto reproduce | `contradicho` |
+| Ningún conjunto reproduce y queda al menos un escenario sin evaluar, o alguna jornada recibida (completa o no) queda sin evaluar | `insuficiente`. La nota lista los escenarios sin evaluar con su motivo, y las jornadas recibidas, completas, evaluadas y no evaluadas. Vale aunque los conjuntos ya fallen en las jornadas evaluadas, porque esta especificación no tiene una marca de cobertura incompleta |
 
 *Regla conjunta.* El motor evalúa a la vez todas las hipótesis del plan, que son todas las rivales (R01), y registra en un mismo lote una evaluación por hipótesis rival, todas citando el mismo plan. Si el lote omite la evaluación de una rival, no se registra ninguna (`SPEC006-INCOMPLETO`). `discriminante` vale `true` en todas solo si exactamente una hipótesis es `compatible` y todas las demás son `contradicho`, es decir, con la evaluación completa de cada rival; en cualquier otro caso, incluido cualquier `insuficiente`, vale `false` en todas:
 
@@ -97,7 +123,14 @@ La evaluación cita en `base_refs` las corridas y las fuentes, e informa la máx
 
 - que es compatibilidad observacional y no identifica el mecanismo;
 - que está condicionada a los escenarios del plan, y que un `contradicho` puede deberse a escenarios insuficientes y no solo al modelo;
-- si algún parámetro del escenario viene de un supuesto derivado de la misma fuente con que se compara, que la reproducción es dentro de la muestra.
+- si el linaje de algún parámetro o de algún origen de la intervención alcanza la fuente con que se compara, que la reproducción es posiblemente dentro de la muestra (0.4 b). El linaje se recorre en anchura por `procedencia.fuente_ref` y `procedencia.derivado_de`, de forma transitiva y sin repetir nodos (control de ciclos). La coincidencia es por `id` de la fuente, en cualquier versión. La nota da:
+  - el origen;
+  - la ruta versionada más corta (`id@version` de cada salto);
+  - `directo` (un salto) o `indirecto` (más de uno);
+  - la fuente alcanzada y la fuente contrastada con sus referencias versionadas;
+  - si la coincidencia es exacta o entre versiones distintas.
+
+  La advertencia es conservadora: no afirma dependencia estadística ni presume independencia. La granularidad es la fuente.
 
 ### Envolventes y tabla de discriminabilidad
 
@@ -107,13 +140,15 @@ La evaluación cita en `base_refs` las corridas y las fuentes, e informa la máx
 - `escenario`: la intervención frente a la referencia, por ejemplo `MAQ-menos-REF`;
 - `periodo`: minutos 0 a 59; `unidad`: `pedidos`; `estadistico`: `final`;
 - sin `valor`; `incertidumbre.forma = intervalo`, con `minimo` y `maximo` iguales al mínimo y al máximo del delta final en las corridas del plan para esa hipótesis e intervención;
+- `incertidumbre.valores_alcanzados` (0.4 c): el conjunto de deltas finales de esas corridas, ordenado y sin duplicados. Es obligatorio en toda envolvente nueva, cualquiera que sea la versión de cabecera del expediente. Las envolventes registradas antes de 0.4 no lo tienen y se siguen leyendo;
 - `procedencia.tipo = derivado`, con `derivado_de` hacia esas corridas y el plan;
-- `incertidumbre.descripcion`: cuántos escenarios y cuáles perfiles se usaron; que es una envolvente condicionada a ellos y no un intervalo de confianza; y, literalmente, la frase: «si la jornada 6 presenta un perfil fuera de los explorados, el delta puede quedar fuera de la envolvente aun con el mecanismo correcto».
+- `incertidumbre.descripcion`: cuántos escenarios y cuáles perfiles se usaron; que es una envolvente condicionada a ellos y no un intervalo de confianza; y, literalmente, la frase: «si la jornada 6 presenta un perfil fuera de los explorados, el delta puede quedar fuera de la envolvente aun con el mecanismo correcto». Desde 0.4 añade que un valor dentro del intervalo puede no estar entre los valores alcanzados; esta advertencia es obligatoria al registrar una envolvente nueva (`SPEC006-ENVOLVENTE`) y no se exige en lectura histórica.
 
 **R07. Contrato de la envolvente.** No se producen envolventes desde planes incompletos: si algún escenario de predicción de esa hipótesis e intervención quedó sin evaluar (R02), no se registra ninguna envolvente para ellas, ni provisional ni parcial. Para seguir hay que registrar una nueva versión del plan, cuya justificación explique el cambio. Una cifra de envolvente se registra solo si:
 
 - **cubre el plan completo:** cita exactamente las corridas de todos los escenarios que el plan prevé para esa hipótesis e intervención, ni una menos ni una de fuera; por ejemplo, si los deltas del plan son 0, 4 y 10, una envolvente que cite solo las dos primeras corridas se rechaza aunque [0, 4] coincida con ellas;
 - sus límites coinciden exactamente con el mínimo y el máximo del delta final de esas corridas;
+- si declara `valores_alcanzados`, coinciden exactamente con el conjunto ordenado y sin duplicados de esos deltas: un valor de más, de menos, cambiado, repetido o desordenado se rechaza. Al registrar una envolvente nueva el campo es obligatorio;
 - todas usan modelos de la misma versión de hipótesis y la misma intervención;
 - su descripción contiene la frase de R06 y, si alguna corrida tiene el aviso `SPEC002-CONTEO`, lo declara.
 
@@ -133,7 +168,7 @@ Si no, `SPEC006-ENVOLVENTE`. Los límites no se ajustan a mano: para cambiarlos 
 | --- | --- |
 | `SPEC006-PLAN` | Procedimiento sin plan, o plan que omite una hipótesis rival o los extremos de un supuesto acotado, con un perfil que no es una jornada observada, o con un número de corridas declarado distinto del de escenarios |
 | `SPEC006-INCOMPLETO` | Lote de R04 que no trae la evaluación de cada hipótesis rival |
-| `SPEC006-ENVOLVENTE` | Envolvente de un plan con escenarios sin evaluar, que no cubre todos los escenarios del plan, con límites que no coinciden, con corridas mezcladas, sin la frase de R06 o con un aviso de conteos no declarado |
+| `SPEC006-ENVOLVENTE` | Envolvente de un plan con escenarios sin evaluar, que no cubre todos los escenarios del plan, con límites o valores alcanzados que no coinciden, nueva y sin valores alcanzados o sin su advertencia, con corridas mezcladas, sin la frase de R06 o con un aviso de conteos no declarado |
 | `SPEC006-CANAL` | Resultado de esta especificación registrado fuera del canal `motor/analisis` |
 
 ## 6. Criterios de aceptación
@@ -145,7 +180,7 @@ Con modelos, entregas y planes fabricados para desarrollo; ningún dato del mund
 | F01 | Corridas sin plan | Se pide una envolvente | `SPEC006-PLAN` | R01 |
 | F02 | Un plan que omite el máximo de un supuesto acotado, otro con un perfil que no es una jornada observada, otro que declara 40 corridas de reproducción con 39 escenarios, y otro con 40 escenarios en el que una combinación está duplicada y otra omitida | Se ejecuta | `SPEC006-PLAN` en los cuatro | R01 |
 | F03 | Un plan válido | Se ejecuta | Corridas registradas con el plan en su `derivado_de` y el identificador de escenario en su artefacto; el artefacto del plan reconstruye los escenarios | R01, R02 |
-| F04 | El plan de F03 y el esquema 0.2.0 entregado | Se calculan las envolventes | Una cifra por hipótesis, intervención y métrica, sin `valor`, con límites iguales al mínimo y máximo de las corridas y la descripción con la frase de R06; valida contra el esquema 0.2.0 | R06 |
+| F04 | El plan de F03 y el esquema 0.3.0 | Se calculan las envolventes | Una cifra por hipótesis, intervención y métrica, sin `valor`, con límites iguales al mínimo y máximo de las corridas, sus valores alcanzados y la descripción con la frase de R06; valida contra el esquema 0.3.0 | R06 |
 | F05 | Una envolvente correcta | Se propone otra con un límite movido a mano, y otra sin la frase de R06 | `SPEC006-ENVOLVENTE` en ambas | R07 |
 | F05b | Un plan cuyas corridas dan deltas 0, 4 y 10 | Se propone una envolvente [0, 4] que cita solo las dos primeras | `SPEC006-ENVOLVENTE` por cobertura | R07 |
 | F06 | Corridas de dos hipótesis, de dos intervenciones o de fuera del plan | Se propone una envolvente que las mezcla | `SPEC006-ENVOLVENTE` | R07 |
@@ -165,12 +200,23 @@ Con modelos, entregas y planes fabricados para desarrollo; ningún dato del mund
 | F12 | Un escenario con un supuesto derivado de la fuente contrastada | Se contrasta | La nota declara compatibilidad observacional, dependencia de los escenarios y reproducción dentro de la muestra | R05 |
 | F13 | Resultados válidos | La función LLM intenta registrarlos | `SPEC006-CANAL` | R09 |
 | F14 | Los casos F04, F05b, F07b, F08 y F09 a F11h | Se repiten con las etiquetas de las hipótesis intercambiadas | Resultados simétricos en evaluaciones, envolventes y tabla | R10 |
+| F15 | Una fuente con tres jornadas completas y un plan que solo evalúa dos | Se contrasta | `insuficiente` en todas; la nota nombra la jornada recibida y no evaluada; frente a una fuente con solo las dos jornadas del plan, la misma hipótesis es `compatible` | R04 (0.4 a) |
+| F16 | Una fuente cuya tercera jornada solo trae los primeros 30 minutos | Se contrasta con un plan de tres jornadas y con uno de dos | `insuficiente`; la jornada figura como recibida, no completa, «recibida incompleta» | R04 (0.4 a) |
+| F17 | Un conjunto de parámetros reproduce todas las jornadas y otro de la misma hipótesis tiene una corrida pendiente | Se contrasta | `compatible` (semántica existencial) | R04 (0.4 a) |
+| G07-S6 | Fuente con capacidad 2 y 3 por jornada (C2); plan solo con la jornada 1 | Se contrasta | Ninguna `compatible`; `insuficiente` con la jornada 2 en la nota, también para la hipótesis que ya falla en la jornada 1 | R04 (0.4 a) |
+| G08-S6 | C2 con ambas jornadas | Se contrasta | Las dos `contradicho`, sin combinar vectores; mejor desviación conjunta 60 y 119 | R04 |
+| G09-S6 | Un parámetro derivado de un resumen derivado de la fuente contrastada; otro derivado de la fuente directamente; un ciclo; otra versión de la fuente | Se contrasta | «indirecto» y «directo» con la ruta versionada; el ciclo termina sin advertencia; la coincidencia entre versiones se nombra con ambas referencias | R05 (0.4 b) |
+| G10-S6 | Un plan con deltas repetidos | Se calculan las envolventes | `valores_alcanzados` es el conjunto ordenado sin duplicados; la descripción añade la frase de los valores alcanzados | R06 (0.4 c) |
+| F05c | Una envolvente con valores alcanzados de más, de menos, cambiados, duplicados o desordenados; otra nueva sin el campo, también en un expediente con cabecera 0.2.0 | Se propone | `SPEC006-ENVOLVENTE` en todas | R07 (0.4 c) |
+| F05d | Una envolvente registrada antes de 0.4, sin el campo | Se verifica contra su plan (lectura histórica) | Se verifica sin error | R07 (0.4 c) |
+
+Los controles G07-S6 a G10-S6 prueban solo las capacidades de SPEC-006 que SPEC-008 necesita para G07–G10; no implementan E3, E4 ni E7 (PR 4–6 de T0/T1).
 
 ## 7. Lo que esta especificación exige a otras
 
 | A quién | Qué |
 | --- | --- |
-| Esquema 0.2.0 | Dos cambios aditivos. Primero, `cifra.valor` opcional cuando `incertidumbre.forma = intervalo` (aprobado en SPEC-005). Segundo, aprobado: un campo opcional `artefacto` en el contenido de `decision`, con la misma estructura que en `fuente` y `modelo` (localizador, sha256, formato), para que el plan identifique su artefacto sin depender del texto; las demás decisiones no cambian. Entregado con la implementación de esta especificación, con sus pruebas |
+| Esquema 0.3.0 | `incertidumbre.valores_alcanzados` (0.4 c), entregado en el PR 2 de T0/T1. Antes, en 0.2.0, dos cambios aditivos. Primero, `cifra.valor` opcional cuando `incertidumbre.forma = intervalo` (aprobado en SPEC-005). Segundo, aprobado: un campo opcional `artefacto` en el contenido de `decision`, con la misma estructura que en `fuente` y `modelo` (localizador, sha256, formato), para que el plan identifique su artefacto sin depender del texto; las demás decisiones no cambian. Entregado con la implementación de esta especificación, con sus pruebas |
 | SPEC-003 0.3 (ejecutor) | Las garantías sobre la corrida efectiva (R13, restricciones de cada cola; R14, deltas recalculados desde los brazos), que deben estar implementadas antes de generar envolventes, y el contexto de plan de R12; todo incluido en este cambio con su nota de versión y los criterios D15 a D20. Sobre el contexto de plan: el ejecutor comprueba la corrida contra el escenario, agrega el plan al `derivado_de` y guarda el escenario en el artefacto. El escenario forma parte del hash de resultados; una corrida sin contexto conserva el hash de 0.2. La implementación de SPEC-006 empieza por la de SPEC-003 0.3 |
 | SPEC-005 | Sus predicciones citan cifras de R06; su experimento cita las cifras en que basa la elección |
 

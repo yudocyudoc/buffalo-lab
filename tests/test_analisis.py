@@ -1,4 +1,5 @@
-"""Criterios de aceptación de SPEC-006 v0.3 (F01 a F14), con modelos, entregas y planes fabricados.
+"""Criterios de aceptación de SPEC-006 v0.4 (F01 a F14 y controles G07-S6 a G10-S6 de los cambios a-c),
+con modelos, entregas y planes fabricados.
 
 Ningún dato del mundo: las entregas de prueba se generan con la semántica pública del contrato y
 capacidades inventadas. Uso: python -m unittest tests.test_analisis -v
@@ -61,11 +62,13 @@ def csv_e1(jornadas):
     return "jornada,minuto,pedidos_aceptados\n" + "".join(f"{j},{m},{a}\n" for j in jornadas for m, a in enumerate(LLEGADAS[j]))
 
 
-def csv_e2(capacidad_por_jornada):
+def csv_e2(capacidad_por_jornada, parciales=None):
+    """`parciales`: {jornada: minutos recibidos}; esas jornadas solo traen sus primeros minutos."""
     filas = []
     for j, cap in capacidad_por_jornada.items():
         entregados, cierre = simular_brazo(LLEGADAS[j], [cap] * 60)
-        filas += [f"{j},{m},{e:g},{p:g}\n" for m, (e, p) in enumerate(zip(entregados, cierre))]
+        recibidos = (parciales or {}).get(j, 60)
+        filas += [f"{j},{m},{e:g},{p:g}\n" for m, (e, p) in enumerate(zip(entregados, cierre)) if m < recibidos]
     return "jornada,minuto,entregados,pendientes_fin\n" + "".join(filas)
 
 
@@ -113,13 +116,20 @@ class Expediente:
                  ("fen-acept", "pedidos aceptados"), ("fen-entregados", "pedidos entregados por minuto"),
                  ("fen-pendientes", "pedidos pendientes al cierre"))]
         lote += [self.fuente("fuente-e1", csv_e1([1, 2, 3]), [("pedidos_aceptados", "Pedidos aceptados")]),
-                 self.fuente("fuente-e2", csv_e2({1: 3, 2: 3, 3: 3}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
+                 # [0.4a, P1] Cada fuente contrastada trae exactamente las jornadas que su criterio necesita.
+                 self.fuente("fuente-e2", csv_e2({1: 3, 2: 3}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
+                 self.fuente("fuente-e2-j3", csv_e2({3: 3}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
+                 # Control negativo de P1: las tres jornadas originales de fuente-e2.
+                 self.fuente("fuente-e2-3j", csv_e2({1: 3, 2: 3, 3: 3}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
+                 # Jornada 3 recibida solo en sus primeros 30 minutos.
+                 self.fuente("fuente-e2-parcial", csv_e2({1: 3, 2: 3, 3: 3}, parciales={3: 30}),
+                             [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
                  self.fuente("fuente-e2-c7", csv_e2({1: 7, 2: 7}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")]),
                  self.fuente("fuente-e2-mixta", csv_e2({1: 2, 2: 3}), [("entregados", "Entregados"), ("pendientes_fin", "Pendientes")])]
-        for fuente, obs, fen in (("fuente-e1", "pedidos_aceptados", "fen-acept"), ("fuente-e2", "entregados", "fen-entregados"),
-                                 ("fuente-e2", "pendientes_fin", "fen-pendientes"), ("fuente-e2-c7", "entregados", "fen-entregados"),
-                                 ("fuente-e2-c7", "pendientes_fin", "fen-pendientes"), ("fuente-e2-mixta", "entregados", "fen-entregados"),
-                                 ("fuente-e2-mixta", "pendientes_fin", "fen-pendientes")):
+        pares = [("fuente-e1", "pedidos_aceptados", "fen-acept")] + [
+            (f, obs, fen) for f in ("fuente-e2", "fuente-e2-c7", "fuente-e2-mixta", "fuente-e2-j3", "fuente-e2-3j", "fuente-e2-parcial")
+            for obs, fen in (("entregados", "fen-entregados"), ("pendientes_fin", "fen-pendientes"))]
+        for fuente, obs, fen in pares:
             lote.append(el(f"so-{fuente}-{obs}".replace("_", "-"), "sistema_observacion",
                            {"fenomeno_ref": f"{fen}@1", "observable": {"fuente_ref": f"{fuente}@1", "observable_id": obs},
                             "operador": {"forma": "formal", "expresion": "y_t = x_t"}, "limitaciones": ["Censo fabricado"]}))
@@ -131,7 +141,11 @@ class Expediente:
                  supuesto("sup-p-capm", valor=10), supuesto("sup-p-capp", intervalo=(2, 3)),
                  supuesto("sup-p-capp-alta", intervalo=(4, 5)), supuesto("sup-frac", valor=2.5),
                  supuesto("sup-inc-m", intervalo=(0, 2)), supuesto("sup-inc-p", intervalo=(0, 2)),
-                 supuesto("sup-m-capm-e2", intervalo=(2, 3), derivado_de=["fuente-e2@1"])]
+                 supuesto("sup-m-capm-e2", intervalo=(2, 3), derivado_de=["fuente-e2@1"]),
+                 # [0.4b] Linaje indirecto: un resumen derivado de la fuente y un parámetro derivado del resumen.
+                 supuesto("sup-resumen-e2", valor=3, derivado_de=["fuente-e2@1"])]
+        self.proponer(PERSONA, lote)
+        lote = [supuesto("sup-m-capm-ind", intervalo=(2, 3), derivado_de=["sup-resumen-e2@1"])]
         self.proponer(PERSONA, lote)
         self.modelo("mod-maq")
         self.modelo("mod-per")
@@ -316,10 +330,14 @@ class CriteriosSPEC006(unittest.TestCase):
         deltas = {r: resultados_de(x.reg, x.reg.elemento(r))["salidas"]["Delta entregados total"][-1] for r in citadas}
         menores = [r for r in citadas if deltas[r] == min(deltas.values())]
         parcial["atributos"]["procedencia"]["derivado_de"] = ["plan-completo@1"] + menores
-        parcial["atributos"]["incertidumbre"].update(minimo=min(deltas.values()), maximo=min(deltas.values()))
-        for nombre, cifra in (("límite movido", movida), ("sin frase", sin_frase), ("cobertura", parcial)):
+        parcial["atributos"]["incertidumbre"].update(minimo=min(deltas.values()), maximo=min(deltas.values()),
+                                                     valores_alcanzados=[min(deltas.values())])  # falsificación coherente
+        for nombre, cifra, mensaje in (("límite movido", movida, "límites"), ("sin frase", sin_frase, "frase obligatoria"),
+                                       ("cobertura", parcial, "no cubre el plan completo")):
             with self.subTest(caso=nombre):
-                self.assertEqual(self.codigos(self.proponer_cifra(cifra)), {"SPEC006-ENVOLVENTE"})
+                recibo = self.proponer_cifra(cifra)
+                self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
+                self.assertIn(mensaje, recibo["diagnosticos"][0]["mensaje"])
         self.assertEqual(self.proponer_cifra(base)["resultado"], "registrado")
 
     # F06 [R07]
@@ -387,7 +405,8 @@ class CriteriosSPEC006(unittest.TestCase):
         nombre = {"v_d_ent": "Delta entregados total", "v_d_fin": "Delta pendientes final",
                   "v_d_max": "Delta pendientes maximo"}[forzada["contenido"]["variable"]["variable_id"]]
         valores = [resultados_de(x.reg, x.reg.elemento(r))["salidas"][nombre][-1] for r in hechas]
-        forzada["atributos"]["incertidumbre"].update(minimo=min(valores), maximo=max(valores))
+        forzada["atributos"]["incertidumbre"].update(minimo=min(valores), maximo=max(valores),
+                                                     valores_alcanzados=sorted(set(valores)))  # falsificación coherente
         recibo = self.proponer_cifra(forzada)
         self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
         self.assertIn("plan incompleto", recibo["diagnosticos"][0]["mensaje"])
@@ -446,7 +465,7 @@ class CriteriosSPEC006(unittest.TestCase):
         _, cierre = simular_brazo(LLEGADAS[3], [3] * 60)
         self.assertEqual((cierre[0], cierre[58], cierre[59]), (2, 0, 2))
         plan_ref, fallos, _ = self.plan_corrido(x, "plan-f11c", jornadas=(3,))
-        estados = self.estados(x, analisis.contrastar(x.reg, plan_ref, "fuente-e2@1", fallos))
+        estados = self.estados(x, analisis.contrastar(x.reg, plan_ref, "fuente-e2-j3@1", fallos))
         self.assertEqual(estados[x.hip["mod-maq"]][0], "compatible")
 
     # F11d [R04]
@@ -558,7 +577,7 @@ class CriteriosSPEC006(unittest.TestCase):
                 por_modelo[("F08", fila["intervencion"], fila["metrica"])] = fila["separadas"]
             # F11c: primer y último minuto.
             plan_c, fallos_c, _ = self.plan_corrido(x, "plan-sim-c", jornadas=(3,))
-            calculo = analisis.evaluar_reproduccion(x.reg, plan_c, "fuente-e2@1", fallos_c)
+            calculo = analisis.evaluar_reproduccion(x.reg, plan_c, "fuente-e2-j3@1", fallos_c)
             for modelo in ("mod-maq", "mod-per"):
                 por_modelo[("F11c", modelo)] = calculo["estados"][x.hip[modelo]]["estado"]
             # F11f: corrida pendiente de la rival.
@@ -603,6 +622,221 @@ class CriteriosSPEC006(unittest.TestCase):
         self.assertEqual(resultados[False][("F11f", "mod-per")], ("insuficiente", False))
         self.assertEqual(resultados[False][("F07b",)], [("mod-per", "AMB"), ("mod-per", "PER")])
         self.assertEqual(resultados[False][("F05b",)], {"SPEC006-ENVOLVENTE"})
+
+
+    # ------------------------------------------------------------------
+    # SPEC-006 0.4, cambios a-c. Los controles G07-S6 a G10-S6 prueban solo capacidades de SPEC-006
+    # (cobertura de R04, linaje de R05, valores alcanzados de R06-R07); no implementan E3, E4 ni E7.
+    # ------------------------------------------------------------------
+
+    def calculo(self, x, plan_ref, fuente, fallos=None):
+        return analisis.evaluar_reproduccion(x.reg, plan_ref, fuente, fallos)
+
+    # [0.4a, P1] Control negativo: las tres jornadas originales de fuente-e2 y un plan que solo evalúa dos.
+    def test_cobertura_tres_jornadas_y_plan_de_dos(self):
+        x = self.x
+        estados = self.estados(x, analisis.contrastar(x.reg, "plan-completo@1", "fuente-e2-3j@1"))
+        self.assertEqual({e[:2] for e in estados.values()}, {("insuficiente", False)})
+        for _, _, nota in estados.values():
+            self.assertIn("Jornadas recibidas y no evaluadas: 3;", nota)
+            self.assertIn("recibidas 1, 2, 3; completas 1, 2, 3; evaluadas 1, 2.", nota)
+        s = self.calculo(x, "plan-completo@1", "fuente-e2-3j@1")["estados"][x.hip["mod-maq"]]
+        self.assertEqual((s["jornadas_recibidas"], s["jornadas_completas"], s["jornadas_evaluadas"], s["jornadas_no_evaluadas"]),
+                         (["1", "2", "3"], ["1", "2", "3"], ["1", "2"], ["3"]))
+        # La misma hipótesis sí es compatible frente a una fuente con exactamente las jornadas del plan (F11).
+        self.assertEqual(self.calculo(x, "plan-completo@1", "fuente-e2@1")["estados"][x.hip["mod-maq"]]["estado"], "compatible")
+
+    # [0.4a] Una jornada recibida parcialmente sigue visible y no permite concluir cobertura completa.
+    def test_cobertura_jornada_parcialmente_recibida(self):
+        x = self.x
+        plan_ref, fallos, _ = self.plan_corrido(x, "plan-parcial", jornadas=(1, 2, 3))
+        estados = self.estados(x, analisis.contrastar(x.reg, plan_ref, "fuente-e2-parcial@1", fallos))
+        self.assertEqual({e[:2] for e in estados.values()}, {("insuficiente", False)})
+        nota = estados[x.hip["mod-maq"]][2]
+        self.assertIn("recibidas 1, 2, 3; completas 1, 2; evaluadas 1, 2.", nota)
+        self.assertIn("3 (recibida incompleta)", nota)
+        # Con el plan de dos jornadas pasa lo mismo: la jornada parcial no desaparece.
+        s = self.calculo(x, "plan-completo@1", "fuente-e2-parcial@1")["estados"][x.hip["mod-maq"]]
+        self.assertEqual((s["estado"], s["jornadas_recibidas"], s["jornadas_completas"], s["jornadas_no_evaluadas"]),
+                         ("insuficiente", ["1", "2", "3"], ["1", "2"], ["3"]))
+
+    # [0.4a] Semántica existencial: un conjunto compartido que reproduce todas las jornadas basta, aunque
+    # otro conjunto de la misma hipótesis no esté evaluado.
+    def test_cobertura_compatibilidad_existencial(self):
+        x = self.x
+        datos = x.plan_datos(per=("sup-p-capp-alta@1", [4, 5]))
+        self.assertEqual(x.registrar_plan("plan-exist", datos)["resultado"], "registrado")
+        pendiente = next(e["id"] for e in datos["escenarios"] if e["modelo_ref"] == "mod-maq@1"
+                         and e["parametros"]["Capacidad maquina"] == 2 and next(iter(e["series"].values()))["jornada"] == 2)
+        fallos = analisis.correr_plan(x.reg, x.ejecutor, "plan-exist@1", solo={e["id"] for e in datos["escenarios"]} - {pendiente})
+        s = self.calculo(x, "plan-exist@1", "fuente-e2@1", fallos)["estados"][x.hip["mod-maq"]]
+        self.assertEqual(s["estado"], "compatible")
+        self.assertTrue(s["sin_evaluar"])  # el otro conjunto sigue sin evaluar, y no invalida la compatibilidad
+        self.assertEqual(s["jornadas_evaluadas"], ["1", "2"])
+
+    # G07-S6 [0.4a] Fuente con capacidad 2 y 3 (C2); plan solo con la jornada 1.
+    def test_G07_S6_jornada_recibida_no_evaluada(self):
+        x = self.x
+        plan_ref, fallos, _ = self.plan_corrido(x, "plan-g07", jornadas=(1,), per=("sup-p-capp-alta@1", [4, 5]))
+        estados = self.estados(x, analisis.contrastar(x.reg, plan_ref, "fuente-e2-mixta@1", fallos))
+        # MAQ con capacidad 2 reproduce la jornada 1, pero la jornada 2 recibida no se evaluó: nunca compatible.
+        self.assertEqual(estados[x.hip["mod-maq"]][:2], ("insuficiente", False))
+        self.assertIn("Jornadas recibidas y no evaluadas: 2;", estados[x.hip["mod-maq"]][2])
+        # G07b [P2]: PER ya falla en la jornada evaluada y aun así queda insuficiente, no contradicho.
+        self.assertEqual(estados[x.hip["mod-per"]][:2], ("insuficiente", False))
+        calculo = self.calculo(x, plan_ref, "fuente-e2-mixta@1", fallos)
+        self.assertEqual(calculo["estados"][x.hip["mod-per"]]["mejor_desviacion"], 119)
+        self.assertEqual(calculo["estados"][x.hip["mod-maq"]]["mejor_desviacion"], 0)
+
+    # G08-S6 [0.4a] C2 con ambas jornadas: ningún vector compartido reproduce las dos; no se combinan vectores.
+    def test_G08_S6_ambas_jornadas_sin_vector_compartido(self):
+        x = self.x
+        plan_ref, fallos, _ = self.plan_corrido(x, "plan-g08", per=("sup-p-capp-alta@1", [4, 5]))
+        calculo = self.calculo(x, plan_ref, "fuente-e2-mixta@1", fallos)
+        estados = calculo["estados"]
+        self.assertEqual({h: s["estado"] for h, s in estados.items()}, {x.hip["mod-maq"]: "contradicho", x.hip["mod-per"]: "contradicho"})
+        self.assertFalse(calculo["discriminante"])
+        # Mejor desviación conjunta del revisor y del oráculo (constantes copiadas; el oráculo no se importa).
+        self.assertEqual((estados[x.hip["mod-maq"]]["mejor_desviacion"], estados[x.hip["mod-per"]]["mejor_desviacion"]), (60, 119))
+
+    # G09-S6 [0.4b] Parámetro que cita un resumen derivado de la fuente contrastada.
+    def test_G09_S6_linaje_indirecto(self):
+        x = self.x
+        plan_ref, fallos, _ = self.plan_corrido(x, "plan-g09", maq=("sup-m-capm-ind@1", [2, 3]))
+        estados = self.estados(x, analisis.contrastar(x.reg, plan_ref, "fuente-e2@1", fallos))
+        nota = estados[x.hip["mod-maq"]][2]
+        self.assertIn("Posible reutilización dentro de la muestra (indirecto; coincidencia exacta de versión)", nota)
+        self.assertIn("el origen sup-m-capm-ind@1 alcanza la fuente fuente-e2@1, y la fuente contrastada es fuente-e2@1", nota)
+        self.assertIn("ruta sup-m-capm-ind@1 → sup-resumen-e2@1 → fuente-e2@1", nota)
+        self.assertIn("no afirma dependencia estadística", nota)
+        self.assertNotIn("dentro de la muestra", estados[x.hip["mod-per"]][2])
+        # Un supuesto derivado directamente de la fuente es «directo» (F12).
+        plan_d, fallos_d, _ = self.plan_corrido(x, "plan-g09d", maq=("sup-m-capm-e2@1", [2, 3]))
+        nota_d = self.estados(x, analisis.contrastar(x.reg, plan_d, "fuente-e2@1", fallos_d))[x.hip["mod-maq"]][2]
+        self.assertIn("(directo; coincidencia exacta de versión)", nota_d)
+        self.assertIn("ruta sup-m-capm-e2@1 → fuente-e2@1", nota_d)
+
+    # G10-S6 [0.4c] Valores alcanzados: conjunto ordenado y sin duplicados de los deltas finales.
+    def test_G10_S6_valores_alcanzados(self):
+        x = self.x
+        r = analisis.envolventes(x.reg, "plan-completo@1")
+        self.assertEqual(r["recibo"]["resultado"], "registrado", r["recibo"]["diagnosticos"])
+        con_repetidos = 0
+        for item in r["recibo"]["elementos"]:
+            cifra = x.reg.elemento(item["ref"])
+            inc = cifra["atributos"]["incertidumbre"]
+            citadas = [c for c in cifra["atributos"]["procedencia"]["derivado_de"] if c.startswith("corr-")]
+            nombre = {"v_d_ent": "Delta entregados total", "v_d_fin": "Delta pendientes final",
+                      "v_d_max": "Delta pendientes maximo"}[cifra["contenido"]["variable"]["variable_id"]]
+            valores = [resultados_de(x.reg, x.reg.elemento(c))["salidas"][nombre][-1] for c in citadas]
+            self.assertEqual(inc["valores_alcanzados"], sorted(set(valores)))
+            self.assertIn(analisis.FRASE_ALCANZADOS, inc["descripcion"])
+            con_repetidos += len(set(valores)) < len(valores)
+        self.assertGreater(con_repetidos, 0, "el plan debe producir deltas repetidos para ejercitar la deduplicación")
+
+    # F05c [0.4c] Valores alcanzados alterados o ausentes en una envolvente nueva.
+    def test_F05c_valores_alcanzados_alterados_o_ausentes(self):
+        base = self._envolvente_valida()
+        alcanzados = base["atributos"]["incertidumbre"]["valores_alcanzados"]
+        self.assertGreaterEqual(len(alcanzados), 2)
+        inc = base["atributos"]["incertidumbre"]
+        casos = {"uno de más": alcanzados + [(inc["minimo"] + inc["maximo"]) / 2 + 0.25],
+                 "uno de menos": alcanzados[1:], "uno cambiado": [alcanzados[0] + 0.5] + alcanzados[1:],
+                 "duplicado": alcanzados + [alcanzados[-1]], "desordenado": list(reversed(alcanzados))}
+        for nombre, valores in casos.items():
+            with self.subTest(caso=nombre):
+                cifra = copy.deepcopy(base)
+                cifra["id"] = f"env-va-{len(nombre)}-{next(_claves)}"
+                cifra["atributos"]["incertidumbre"]["valores_alcanzados"] = valores
+                recibo = self.proponer_cifra(cifra)
+                self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"}, recibo["diagnosticos"])
+                self.assertIn("valores alcanzados", recibo["diagnosticos"][0]["mensaje"])
+        sin_campo = copy.deepcopy(base)
+        sin_campo["id"] = "env-sin-alcanzados"
+        del sin_campo["atributos"]["incertidumbre"]["valores_alcanzados"]
+        recibo = self.proponer_cifra(sin_campo)
+        self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
+        self.assertIn("debe registrar sus valores alcanzados", recibo["diagnosticos"][0]["mensaje"])
+        sin_advertencia = copy.deepcopy(base)
+        sin_advertencia["id"] = "env-sin-advertencia"
+        inc_sa = sin_advertencia["atributos"]["incertidumbre"]
+        inc_sa["descripcion"] = inc_sa["descripcion"].replace(analisis.FRASE_ALCANZADOS, "")
+        recibo = self.proponer_cifra(sin_advertencia)
+        self.assertEqual(self.codigos(recibo), {"SPEC006-ENVOLVENTE"})
+        self.assertIn("puede no estar entre los valores alcanzados", recibo["diagnosticos"][0]["mensaje"])
+        self.assertEqual(self.proponer_cifra(base)["resultado"], "registrado")
+
+    # F05c [0.4c, P4] La obligación vale también en un expediente con cabecera 0.2.0.
+    def test_F05c_obligacion_independiente_de_la_cabecera(self):
+        x = self.x
+        ruta = x.reg.directorio / "cabecera.json"
+        cabecera = json.loads(ruta.read_text(encoding="utf-8"))
+        cabecera["version_esquema"] = "0.2.0"
+        ruta.write_text(json.dumps(cabecera, ensure_ascii=False, indent=2), encoding="utf-8")
+        x.reg = abrir(x.reg.directorio)
+        self.assertEqual(x.reg.cabecera["version_esquema"], "0.2.0")
+        sin_campo = copy.deepcopy(self._envolvente_valida())
+        del sin_campo["atributos"]["incertidumbre"]["valores_alcanzados"]
+        self.assertEqual(self.codigos(self.proponer_cifra(sin_campo)), {"SPEC006-ENVOLVENTE"})
+
+    # F05d [0.4c, P4] Lectura histórica: una envolvente sin el campo se sigue verificando contra su plan.
+    def test_F05d_envolvente_historica_sin_valores_alcanzados(self):
+        x = self.x
+        historica = copy.deepcopy(self._envolvente_valida())
+        del historica["atributos"]["incertidumbre"]["valores_alcanzados"]
+        inc_h = historica["atributos"]["incertidumbre"]
+        inc_h["descripcion"] = inc_h["descripcion"].replace(analisis.FRASE_ALCANZADOS, "")  # anterior a 0.4
+        vista = x.reg.vista()
+        datos = analisis.datos_de_plan(vista, x.almacen, x.reg.elemento("plan-completo@1"))
+        self.assertEqual(analisis.verificar_envolvente(x.reg, vista, historica, "env-historica@1", "plan-completo@1", datos), [])
+        alterada = copy.deepcopy(self._envolvente_valida())
+        alterada["atributos"]["incertidumbre"]["valores_alcanzados"].append(10**6)
+        self.assertEqual({d["codigo"] for d in analisis.verificar_envolvente(
+            x.reg, vista, alterada, "env-alterada@1", "plan-completo@1", datos)}, {"SPEC006-ENVOLVENTE"})
+
+
+@unittest.skipIf(pysd is None, "PySD no está instalado")
+class LinajeSPEC006(unittest.TestCase):
+    """[0.4b] Recorrido en anchura del linaje, sin el ejecutor: coincidencia por id, versión y ciclos."""
+
+    @staticmethod
+    def nodo(clave, tipo="supuesto", fuente_ref=None, derivado_de=()):
+        eid, version = clave.rsplit("@", 1)
+        proc = {"tipo": "derivado" if derivado_de else "declarado"}
+        if fuente_ref:
+            proc["fuente_ref"] = fuente_ref
+        if derivado_de:
+            proc["derivado_de"] = list(derivado_de)
+        return clave, {"id": eid, "version": int(version), "tipo": tipo, "atributos": {"procedencia": proc}}
+
+    def vista(self, *nodos):
+        return type("Vista", (), {"por_clave": dict(nodos)})()
+
+    def datos(self, origen):
+        return {"modelos": {"m@1": {"parametros": {"p": {"origen": origen}}, "intervencion": {"origenes": {}}}}}
+
+    def test_G09c_coincidencia_entre_versiones_distintas(self):
+        v = self.vista(self.nodo("f@1", "fuente"), self.nodo("f@2", "fuente"), self.nodo("res@1", derivado_de=["f@1"]),
+                       self.nodo("par@1", derivado_de=["res@1"]))
+        (h,) = analisis.linaje_de_muestra(v, self.datos("par@1"), ["m@1"], "f@2")
+        self.assertEqual((h["alcanzada"], h["contrastada"], h["coincidencia"], h["alcance"], h["ruta"]),
+                         ("f@1", "f@2", "otra_version", "indirecto", ["par@1", "res@1", "f@1"]))
+        nota = analisis._nota_linaje([h])
+        self.assertIn("coincidencia de fuente entre versiones distintas", nota)
+        self.assertIn("alcanza la fuente f@1, y la fuente contrastada es f@2", nota)
+
+    def test_G09b_ciclo_sin_advertencia_espuria(self):
+        v = self.vista(self.nodo("a@1", derivado_de=["b@1"]), self.nodo("b@1", derivado_de=["a@1"]),
+                       self.nodo("f@1", "fuente"))
+        self.assertIsNone(analisis.ruta_a_fuente(v.por_clave, "a@1", "f@1"))
+        self.assertEqual(analisis.linaje_de_muestra(v, self.datos("a@1"), ["m@1"], "f@1"), [])
+
+    def test_ruta_mas_corta_y_fuente_ref(self):
+        v = self.vista(self.nodo("f@1", "fuente"), self.nodo("x@1", derivado_de=["f@1"]),
+                       self.nodo("par@1", fuente_ref="f@1", derivado_de=["x@1"]))
+        self.assertEqual(analisis.ruta_a_fuente(v.por_clave, "par@1", "f@1"), ["par@1", "f@1"])
+        # Otra fuente con id distinto no cuenta.
+        self.assertIsNone(analisis.ruta_a_fuente(v.por_clave, "par@1", "g@1"))
 
 
 if __name__ == "__main__":
