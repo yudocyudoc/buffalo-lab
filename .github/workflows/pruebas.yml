@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       mutaciones:
-        description: "Manifiestos de mutaciones (p. ej. «pr5.json pr6.json»); vacío = sin mutaciones"
+        description: "Manifiestos de mutaciones (p. ej. «pr6.json»); vacío = sin mutaciones"
         required: false
         default: ""
 
@@ -97,6 +97,11 @@ jobs:
         run: |
           set -o pipefail
           python -m pytest -p no:cacheprovider -q -rfEs --junitxml out/junit.xml ${{ matrix.objetivo }} 2>&1 | tee out/pytest.log
+      - if: failure()
+        name: Anotación con los fallos (legible por la API sin descargar artefactos)
+        run: |
+          tail -n 400 out/pytest.log > out/fallos.txt || true
+          python tests/ci/anotar.py "Fallos ${{ matrix.nombre }} $SHA" out/fallos.txt
       - if: always()
         run: python tests/ci/procedencia.py out/procedencia.json fin
       - if: always()
@@ -119,6 +124,7 @@ jobs:
         run: |
           python tests/ci/resumen.py artefactos "$SHA" --salida "resumen-$SHA.json" --markdown resumen.md || estado=$?
           cat resumen.md >> "$GITHUB_STEP_SUMMARY"
+          python tests/ci/anotar.py "Resumen de la batería $SHA" resumen.md
           exit ${estado:-0}
       - if: always()
         uses: actions/upload-artifact@v4
@@ -145,7 +151,7 @@ jobs:
           MENSAJE: ${{ github.event.head_commit.message }}
         run: |
           if [ -n "$ENTRADA" ]; then m="$ENTRADA"; else m=$(printf '%s' "$MENSAJE" | sed -n 's/.*\[mutaciones:\{0,1\} *\([^]]*\)\].*/\1/p' | head -1); fi
-          [ -n "$m" ] || m="pr5.json pr6.json"
+          [ -n "$m" ] || m="pr6.json"
           echo "manifiestos=$m" >> "$GITHUB_OUTPUT"
           echo "Manifiestos: $m"
       - run: python tests/ci/procedencia.py out/procedencia.json inicio
@@ -211,6 +217,7 @@ jobs:
           python tests/mutaciones/agregar.py artefactos/mutaciones-preparacion-*/preparacion.json \
             artefactos/mutaciones-fragmento-*/fragmento-*.json --salida "mutaciones-$SHA.json" --resumen mut.md || estado=$?
           cat mut.md >> "$GITHUB_STEP_SUMMARY"
+          python tests/ci/anotar.py "Mutaciones $SHA" mut.md
           exit ${estado:-0}
       - if: always()
         uses: actions/upload-artifact@v4
