@@ -1,0 +1,3051 @@
+{
+ "formato": "buffalo-lab/resultado-mutaciones 1",
+ "modo": "frio",
+ "trabajadores": 3,
+ "python": "/tmp/venv-pysd/bin/python",
+ "repo_head": "502c8982923029ca4bf43e1c5bdb2ebe01e637fa",
+ "manifiestos": [
+  "pr2.json",
+  "pr3.json",
+  "pr4.json"
+ ],
+ "completa": false,
+ "pared_total_s": 2211.2,
+ "pared_copia_base_s": 3.0,
+ "pared_linea_base_s": 255.5,
+ "pared_mutaciones_s": 1952.7,
+ "suma_mutaciones_s": 3755.3,
+ "clasificaciones": {
+  "detectada": 76,
+  "error_infraestructura": 2,
+  "no_aplicable": 2
+ },
+ "lineas_base": [
+  {
+   "objetivo": "tests/test_adjudicacion.py",
+   "k": "(A08) or (A09) or (G01_normativo) or (G03) or (G03 or K12) or (G10) or (H1_experimento) or (H1_prediccion) or (H1_sellado) or (H1b) or (H2) or (H2 or K04_contexto_fijo) or (H3) or (K07_misma) or (K19) or (K20) or (Q5) or (T0) or (T0 or artefacto_ausente) or (mal_formado) or (precedencia) or (revalida)",
+   "ok": true,
+   "segundos": 255.5,
+   "resumen": "22 passed, 15 deselected, 47 subtests passed in 253.11s (0:04:13)",
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 253.033,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 236.206,
+     "contratos": 0.181,
+     "persistencia": 0.125,
+     "apertura": 0.922,
+     "adjudicacion": 2.26,
+     "copia": 2.079,
+     "almacen": 0.0
+    }
+   }
+  },
+  {
+   "objetivo": "tests/test_analisis.py",
+   "k": "(G09 or F12 or Linaje) or (G10 or F05 or F04 or F07b or F14) or (cobertura or G07 or G08 or F11 or F10 or F12)",
+   "ok": true,
+   "segundos": 130.2,
+   "resumen": "27 passed, 8 deselected, 31 warnings, 8 subtests passed in 127.80s (0:02:07)",
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 127.735,
+    "categorias_s": {
+     "pysd": 42.9,
+     "validacion": 77.611,
+     "contratos": 0.064,
+     "persistencia": 0.495,
+     "apertura": 0.079,
+     "adjudicacion": 0.0,
+     "copia": 0.128,
+     "almacen": 0.0
+    }
+   }
+  },
+  {
+   "objetivo": "tests/test_frontera_oraculo.py",
+   "k": null,
+   "ok": true,
+   "segundos": 2.5,
+   "resumen": "2 passed in 0.18s",
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.167,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   }
+  },
+  {
+   "objetivo": "tests/test_historico.py",
+   "k": null,
+   "ok": true,
+   "segundos": 13.7,
+   "resumen": "4 passed in 12.40s",
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 12.326,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 4.97,
+     "contratos": 0.003,
+     "persistencia": 0.003,
+     "apertura": 0.247,
+     "adjudicacion": 0.0,
+     "copia": 0.093,
+     "almacen": 0.0
+    }
+   }
+  },
+  {
+   "objetivo": "tests/test_registro.py",
+   "k": null,
+   "ok": true,
+   "segundos": 8.0,
+   "resumen": "50 passed in 6.42s",
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 6.387,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 5.587,
+     "contratos": 0.019,
+     "persistencia": 0.208,
+     "apertura": 0.004,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   }
+  },
+  {
+   "objetivo": "scripts/validate.py",
+   "k": null,
+   "ok": true,
+   "segundos": 2.0,
+   "resumen": "Todo correcto",
+   "eventos_almacen": {},
+   "medicion": null
+  }
+ ],
+ "mutaciones": [
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "enum version solo 0.2.0",
+   "archivo": "schema/expediente.schema.json",
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "el script rechaza",
+   "fallos": [
+    {
+     "prueba": "script",
+     "motivo": "QUEMA version_esquema: [enum] '0.3.0' is not one of ['0.2.0']\nOK    positiva: Esquema 0.3.0: compromiso y adjudicación mínima\nOK    positiva: Esquema 0.3.0: adjudicación con dominio vacío y campos estructurados de E5 y E6\nOK    positiva: Esquema 0.3.0: envolvente con sus valores alcanzados\nFALLAS: 2"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 3.2,
+   "segundos_copia": 0.4,
+   "segundos_pruebas": 2.7
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "enum version solo 0.3.0 (rompe históricos)",
+   "archivo": "schema/expediente.schema.json",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 2 passed in 5.84s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_historico.py::Historico::test_HX01_apertura_con_esquema_030",
+     "motivo": "AssertionError: Lists differ: [Diagnostico(codigo='ESQUEMA', lugar='vers[59 chars]']\")] != []"
+    },
+    {
+     "prueba": "FAILED tests/test_historico.py::Historico::test_HX03_vista_historica_tras_una_adjudicacion",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 5.818,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 1.278,
+     "contratos": 0.0,
+     "persistencia": 0.002,
+     "apertura": 0.191,
+     "adjudicacion": 0.0,
+     "copia": 0.636,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 8.0,
+   "segundos_copia": 0.5,
+   "segundos_pruebas": 7.5
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "crear sigue en 0.2.0",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 7.38s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_expediente_nuevo_se_crea_con_esquema_030",
+     "motivo": "AssertionError: '0.2.0' != '0.3.0'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.344,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.459,
+     "contratos": 0.024,
+     "persistencia": 0.193,
+     "apertura": 0.004,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.5,
+   "segundos_copia": 0.6,
+   "segundos_pruebas": 8.8
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "valores_alcanzados sin exigir intervalo",
+   "archivo": "schema/expediente.schema.json",
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "error_infraestructura",
+   "motivo": "el script termina con una traza",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 1.7,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 1.5
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "compromiso sin exigir artefacto",
+   "archivo": "schema/expediente.schema.json",
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "el script rechaza",
+   "fallos": [
+    {
+     "prueba": "script",
+     "motivo": "OK    positiva: Esquema 0.3.0: expediente con cabecera 0.3.0\nOK    positiva: Esquema 0.3.0: compromiso y adjudicación mínima\nOK    positiva: Esquema 0.3.0: adjudicación con dominio vacío y campos estructurados de E5 y E6\nOK    positiva: Esquema 0.3.0: envolvente con sus valores alcanzados\nFALLAS: 1"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 2.6,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 2.4
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "sin C19",
+   "archivo": "buffalo_lab/validacion.py",
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "el script rechaza",
+   "fallos": [
+    {
+     "prueba": "script",
+     "motivo": "OK    positiva: Esquema 0.3.0: expediente con cabecera 0.3.0\nOK    positiva: Esquema 0.3.0: compromiso y adjudicación mínima\nOK    positiva: Esquema 0.3.0: adjudicación con dominio vacío y campos estructurados de E5 y E6\nOK    positiva: Esquema 0.3.0: envolvente con sus valores alcanzados\nFALLAS: 1"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 2.5,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 2.2
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "sin SPEC008-COMPROMISO",
+   "archivo": "buffalo_lab/validacion.py",
+   "prueba": {
+    "tipo": "script",
+    "argv": [
+     "scripts/validate.py"
+    ]
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "el script rechaza",
+   "fallos": [
+    {
+     "prueba": "script",
+     "motivo": "OK    positiva: Esquema 0.3.0: expediente con cabecera 0.3.0\nOK    positiva: Esquema 0.3.0: compromiso y adjudicación mínima\nOK    positiva: Esquema 0.3.0: adjudicación con dominio vacío y campos estructurados de E5 y E6\nOK    positiva: Esquema 0.3.0: envolvente con sus valores alcanzados\nFALLAS: 1"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 2.9,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 2.5
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "sin C16",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 7.40s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C16_adjudicacion_por_otro_actor",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.36,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.483,
+     "contratos": 0.023,
+     "persistencia": 0.195,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.4,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 9.1
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "sin C17",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 6.88s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C17_lote_mixto_que_versiona_otro_elemento",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 6.845,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 5.946,
+     "contratos": 0.019,
+     "persistencia": 0.255,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 8.6,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 8.3
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "C17 también prohíbe nuevos",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 48 passed in 7.76s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C17_permite_elementos_nuevos_en_el_lote",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_en_el_mismo_lote_no_esta_confirmado",
+     "motivo": "AssertionError: 'C18' not found in {'SPEC008-HISTORIA'} : [{'codigo': 'SPEC008-HISTORIA', 'lugar': 'dec-compromiso@1', 'mensaje': 'un lote con una adjudicación no puede versionar elementos existentes', 'nivel': 'error'}]"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.72,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.72,
+     "contratos": 0.023,
+     "persistencia": 0.297,
+     "apertura": 0.004,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.6,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 9.4
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "sin C18",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "5 failed, 45 passed in 7.42s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_admitido_por_otra_compuerta_sin_persona",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_en_el_mismo_lote_no_esta_confirmado",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_no_vigente",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_pendiente",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_rechazado",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.388,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.416,
+     "contratos": 0.02,
+     "persistencia": 0.173,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.0,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 8.7
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "C18 solo 'no pendiente'",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 7.25s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_rechazado",
+     "motivo": "AssertionError: False is not true : [{'codigo': 'C18', 'lugar': 'adj-1@1', 'mensaje': 'dec-compromiso@1 está admitido sin confirmación de una persona', 'nivel': 'error'}]"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.22,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.345,
+     "contratos": 0.023,
+     "persistencia": 0.208,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.1,
+   "segundos_copia": 0.3,
+   "segundos_pruebas": 8.7
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "C18 sin vigencia",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 7.30s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_no_vigente",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.261,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.344,
+     "contratos": 0.022,
+     "persistencia": 0.215,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 8.9
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "C18 sin confirmación de persona",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 49 passed in 7.30s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_admitido_por_otra_compuerta_sin_persona",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.254,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.375,
+     "contratos": 0.022,
+     "persistencia": 0.199,
+     "apertura": 0.002,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.2,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 9.0
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "compromiso solo_registro",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_registro.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "6 failed, 44 passed in 6.95s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C17_permite_elementos_nuevos_en_el_lote",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_admitido_por_otra_compuerta_sin_persona",
+     "motivo": "AssertionError: 'solo_registro' != 'admitido'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_C18_compromiso_rechazado",
+     "motivo": "AssertionError: 'solo_registro' != 'rechazado'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_adjudicacion_no_se_reevalua",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_compromiso_confirmado_despues_por_una_persona",
+     "motivo": "AssertionError: 'solo_registro' != 'pendiente'"
+    },
+    {
+     "prueba": "FAILED tests/test_registro.py::Adjudicacion032::test_compromiso_confirmado_y_adjudicacion_registrada",
+     "motivo": "AssertionError: 'solo_registro' != 'admitido'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 6.906,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 5.99,
+     "contratos": 0.021,
+     "persistencia": 0.181,
+     "apertura": 0.003,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 8.9,
+   "segundos_copia": 0.3,
+   "segundos_pruebas": 8.5
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "abrir migra la cabecera a 0.3.0",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 2 passed in 12.97s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_historico.py::Historico::test_HX01_apertura_con_esquema_030",
+     "motivo": "AssertionError: '0.3.0' != '0.2.0'"
+    },
+    {
+     "prueba": "FAILED tests/test_historico.py::Historico::test_HX02_informe_historico_byte_a_byte",
+     "motivo": "AssertionError: {'art[119520 chars]n': '8d31ba3951df0192d117ac6a4715995cd4743e9ce[109 chars]182'} != {'art[119520 chars]n': '10e8b05b1fb9bcac3f739c84c6b2816123ce6ef1d[109 chars]182'}"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 12.942,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 4.86,
+     "contratos": 0.003,
+     "persistencia": 0.003,
+     "apertura": 0.294,
+     "adjudicacion": 0.0,
+     "copia": 1.006,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 14.9,
+   "segundos_copia": 0.3,
+   "segundos_pruebas": 14.4
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "abrir migra solo en memoria",
+   "archivo": "buffalo_lab/registro.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_historico.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 3 passed in 13.45s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_historico.py::Historico::test_HX01_apertura_con_esquema_030",
+     "motivo": "AssertionError: '0.3.0' != '0.2.0'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 13.427,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 5.227,
+     "contratos": 0.003,
+     "persistencia": 0.003,
+     "apertura": 0.293,
+     "adjudicacion": 0.0,
+     "copia": 0.942,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 15.3,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 15.0
+  },
+  {
+   "manifiesto": "pr2.json",
+   "nombre": "producto importa el oráculo",
+   "archivo": "buffalo_lab/__init__.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_frontera_oraculo.py",
+    "k": null
+   },
+   "archivo_cambiado_desde_referencia": false,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed in 0.05s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_frontera_oraculo.py::FronteraOraculo::test_el_producto_no_importa_el_oraculo",
+     "motivo": "AssertionError: True is not false : <tmp> importa oraculo"
+    },
+    {
+     "prueba": "FAILED tests/test_frontera_oraculo.py::FronteraOraculo::test_el_producto_no_menciona_la_ruta_del_oraculo",
+     "motivo": "AssertionError: 'oraculo' unexpectedly found in '\"\"\"Buffalo-Lab: expediente de investigación y su registro (SPEC-001).\"\"\"\\n\\ntry:\\n    import oraculo  # noqa\\nexcept ImportError:\\n    pass\\n' : <tmp> menciona el oráculo"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.037,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.0,
+   "segundos_copia": 0.3,
+   "segundos_pruebas": 1.6
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "solo jornadas del plan (sin exigir cobertura)",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "3 failed, 13 passed, 19 deselected, 7 warnings, 3 subtests passed in 62.09s (0:01:02)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G07_S6_jornada_recibida_no_evaluada",
+     "motivo": "AssertionError: Tuples differ: ('compatible', True) != ('insuficiente', False)"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_jornada_parcialmente_recibida",
+     "motivo": "AssertionError: Items in the first set but not the second:"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_tres_jornadas_y_plan_de_dos",
+     "motivo": "AssertionError: Items in the first set but not the second:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 62.019,
+    "categorias_s": {
+     "pysd": 24.193,
+     "validacion": 34.721,
+     "contratos": 0.026,
+     "persistencia": 0.186,
+     "apertura": 0.052,
+     "adjudicacion": 0.0,
+     "copia": 0.055,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 64.4,
+   "segundos_copia": 0.3,
+   "segundos_pruebas": 63.8
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "contradicho con cobertura incompleta",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "3 failed, 13 passed, 19 deselected, 7 warnings, 3 subtests passed in 60.75s (0:01:00)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G07_S6_jornada_recibida_no_evaluada",
+     "motivo": "AssertionError: Tuples differ: ('contradicho', False) != ('insuficiente', False)"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_jornada_parcialmente_recibida",
+     "motivo": "AssertionError: Items in the first set but not the second:"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_tres_jornadas_y_plan_de_dos",
+     "motivo": "AssertionError: Items in the first set but not the second:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 60.705,
+    "categorias_s": {
+     "pysd": 23.725,
+     "validacion": 33.848,
+     "contratos": 0.028,
+     "persistencia": 0.193,
+     "apertura": 0.053,
+     "adjudicacion": 0.0,
+     "copia": 0.094,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 63.1,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 62.5
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "jornada parcial oculta (recibida = completa)",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 15 passed, 19 deselected, 7 warnings, 3 subtests passed in 63.54s (0:01:03)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_jornada_parcialmente_recibida",
+     "motivo": "buffalo_lab.analisis.ErrorDeAnalisis: SPEC006-PLAN: la fuente contrastada no tiene la jornada 3"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 63.478,
+    "categorias_s": {
+     "pysd": 24.769,
+     "validacion": 35.453,
+     "contratos": 0.029,
+     "persistencia": 0.184,
+     "apertura": 0.048,
+     "adjudicacion": 0.0,
+     "copia": 0.061,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 65.8,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 65.4
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "combinar jornadas de vectores distintos",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 14 passed, 19 deselected, 7 warnings, 3 subtests passed in 63.65s (0:01:03)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F11d_ajuste_por_jornada_no_reproduce",
+     "motivo": "AssertionError: 'compatible' != 'contradicho'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G08_S6_ambas_jornadas_sin_vector_compartido",
+     "motivo": "AssertionError: {'hip-maq@1': 'compatible', 'hip-per@1': 'contradicho'} != {'hip-maq@1': 'contradicho', 'hip-per@1': 'contradicho'}"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 63.609,
+    "categorias_s": {
+     "pysd": 24.498,
+     "validacion": 35.83,
+     "contratos": 0.029,
+     "persistencia": 0.195,
+     "apertura": 0.052,
+     "adjudicacion": 0.0,
+     "copia": 0.05,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 65.5,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 65.1
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "compatibilidad no existencial (exige todos los conjuntos)",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "cobertura or G07 or G08 or F11 or F10 or F12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 15 passed, 19 deselected, 7 warnings, 3 subtests passed in 61.81s (0:01:01)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_cobertura_compatibilidad_existencial",
+     "motivo": "AssertionError: 'insuficiente' != 'compatible'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 61.739,
+    "categorias_s": {
+     "pysd": 24.047,
+     "validacion": 34.601,
+     "contratos": 0.027,
+     "persistencia": 0.206,
+     "apertura": 0.051,
+     "adjudicacion": 0.0,
+     "copia": 0.046,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 64.0,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 63.7
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "linaje de un solo salto",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 3 passed, 30 deselected in 32.55s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G09_S6_linaje_indirecto",
+     "motivo": "AssertionError: 'Posible reutilización dentro de la muestra (indirecto; coincidencia exacta de versión)' not found in \"Compatibilidad observacional: no identifica el mecanismo. Está condicionada a los escenarios del plan; un 'contradicho' puede deberse a escenarios insuficientes y no solo al modelo. Máxima desviación del mejor conjunto de parámetros: 0 (tolerancia 0). Observables comparados: entregados, pendientes_fin. Jornadas de fuente-e2@1: recibidas 1, 2; completas 1, 2; evaluadas 1, 2.\""
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::LinajeSPEC006::test_G09c_coincidencia_entre_versiones_distintas",
+     "motivo": "ValueError: not enough values to unpack (expected 1, got 0)"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 32.5,
+    "categorias_s": {
+     "pysd": 14.136,
+     "validacion": 16.803,
+     "contratos": 0.014,
+     "persistencia": 0.1,
+     "apertura": 0.006,
+     "adjudicacion": 0.0,
+     "copia": 0.008,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 34.5,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 34.2
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "recorrido sin control de ciclos (no termina)",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "error_infraestructura",
+   "motivo": "tiempo agotado",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": null,
+   "segundos": 1800.3,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 1800.1
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "coincidencia por id@version exacto",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 4 passed, 30 deselected in 35.06s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::LinajeSPEC006::test_G09c_coincidencia_entre_versiones_distintas",
+     "motivo": "ValueError: not enough values to unpack (expected 1, got 0)"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 35.017,
+    "categorias_s": {
+     "pysd": 14.99,
+     "validacion": 18.386,
+     "contratos": 0.016,
+     "persistencia": 0.092,
+     "apertura": 0.007,
+     "adjudicacion": 0.0,
+     "copia": 0.009,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 36.9,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 36.7
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "nota sin distinguir versión",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G09 or F12 or Linaje"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 4 passed, 30 deselected in 35.19s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::LinajeSPEC006::test_G09c_coincidencia_entre_versiones_distintas",
+     "motivo": "AssertionError: Tuples differ: ('f@1', 'f@2', 'exacta', 'indirecto', ['par@1', 'res@1', 'f@1']) != ('f@1', 'f@2', 'otra_version', 'indirecto', ['par@1', 'res@1', 'f@1'])"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 35.143,
+    "categorias_s": {
+     "pysd": 15.236,
+     "validacion": 18.296,
+     "contratos": 0.015,
+     "persistencia": 0.091,
+     "apertura": 0.007,
+     "adjudicacion": 0.0,
+     "copia": 0.009,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 37.1,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 36.9
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "no registrar valores_alcanzados",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "7 failed, 1 passed, 27 deselected, 24 warnings, 3 subtests passed in 79.39s (0:01:19)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F04_envolventes",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05_limites_movidos_frase_y_cobertura",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_obligacion_independiente_de_la_cabecera",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05d_envolvente_historica_sin_valores_alcanzados",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F07b_plan_incompleto_sin_envolventes",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G10_S6_valores_alcanzados",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 79.335,
+    "categorias_s": {
+     "pysd": 29.175,
+     "validacion": 45.431,
+     "contratos": 0.038,
+     "persistencia": 0.192,
+     "apertura": 0.032,
+     "adjudicacion": 0.0,
+     "copia": 0.027,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 81.0,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 80.8
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "valores alcanzados con duplicados",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "3 failed, 5 passed, 27 deselected, 24 warnings, 8 subtests passed in 80.89s (0:01:20)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F04_envolventes",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F07b_plan_incompleto_sin_envolventes",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_G10_S6_valores_alcanzados",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 80.842,
+    "categorias_s": {
+     "pysd": 29.385,
+     "validacion": 46.608,
+     "contratos": 0.039,
+     "persistencia": 0.21,
+     "apertura": 0.032,
+     "adjudicacion": 0.0,
+     "copia": 0.043,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 82.7,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 82.4
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "comprobar por intervalo y no por igualdad",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "5 failed, 8 passed, 27 deselected, 24 warnings, 3 subtests passed in 93.42s (0:01:33)",
+   "fallos": [
+    {
+     "prueba": "SUBFAILED(caso='desordenado') tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    },
+    {
+     "prueba": "SUBFAILED(caso='duplicado') tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 93.377,
+    "categorias_s": {
+     "pysd": 30.423,
+     "validacion": 57.105,
+     "contratos": 0.045,
+     "persistencia": 0.227,
+     "apertura": 0.034,
+     "adjudicacion": 0.0,
+     "copia": 0.036,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 95.3,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 95.1
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "comprobar como conjunto (ignora duplicados y orden)",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 8 passed, 27 deselected, 24 warnings, 6 subtests passed in 89.48s (0:01:29)",
+   "fallos": [
+    {
+     "prueba": "SUBFAILED(caso='desordenado') tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    },
+    {
+     "prueba": "SUBFAILED(caso='duplicado') tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 89.43,
+    "categorias_s": {
+     "pysd": 29.958,
+     "validacion": 54.109,
+     "contratos": 0.04,
+     "persistencia": 0.246,
+     "apertura": 0.034,
+     "adjudicacion": 0.0,
+     "copia": 0.05,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 91.5,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 91.2
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "exigir el campo en lectura histórica",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "3 failed, 5 passed, 27 deselected, 24 warnings, 8 subtests passed in 87.72s (0:01:27)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_obligacion_independiente_de_la_cabecera",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05d_envolvente_historica_sin_valores_alcanzados",
+     "motivo": "KeyError: 'valores_alcanzados'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 87.658,
+    "categorias_s": {
+     "pysd": 29.892,
+     "validacion": 52.223,
+     "contratos": 0.042,
+     "persistencia": 0.192,
+     "apertura": 0.033,
+     "adjudicacion": 0.0,
+     "copia": 0.033,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 89.9,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 89.6
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "no exigir el campo al registrar",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 6 passed, 27 deselected, 24 warnings, 8 subtests passed in 90.05s (0:01:30)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_obligacion_independiente_de_la_cabecera",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    },
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_valores_alcanzados_alterados_o_ausentes",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 89.988,
+    "categorias_s": {
+     "pysd": 31.133,
+     "validacion": 53.744,
+     "contratos": 0.041,
+     "persistencia": 0.212,
+     "apertura": 0.028,
+     "adjudicacion": 0.0,
+     "copia": 0.029,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 92.3,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 92.0
+  },
+  {
+   "manifiesto": "pr3.json",
+   "nombre": "exigir el campo solo con cabecera 0.3.0",
+   "archivo": "buffalo_lab/analisis.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_analisis.py",
+    "k": "G10 or F05 or F04 or F07b or F14"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 7 passed, 27 deselected, 24 warnings, 8 subtests passed in 89.79s (0:01:29)",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_analisis.py::CriteriosSPEC006::test_F05c_obligacion_independiente_de_la_cabecera",
+     "motivo": "AssertionError: Items in the second set but not the first:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 89.731,
+    "categorias_s": {
+     "pysd": 29.811,
+     "validacion": 54.545,
+     "contratos": 0.042,
+     "persistencia": 0.207,
+     "apertura": 0.031,
+     "adjudicacion": 0.0,
+     "copia": 0.049,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 91.9,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 91.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "E1 sin huella externa",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G03"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 7.88s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G03_alterado",
+     "motivo": "AssertionError: 'cumple' != 'no_cumple'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 7.808,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 7.073,
+     "contratos": 0.003,
+     "persistencia": 0.004,
+     "apertura": 0.054,
+     "adjudicacion": 0.109,
+     "copia": 0.05,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 9.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 9.3
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "origen derivado sin la limitación ficticio",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A09"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 5 subtests passed in 14.72s",
+   "fallos": [
+    {
+     "prueba": "SUBFAILED(ref='a09-ficticio-heredado@1') tests/test_adjudicacion.py::Propiedades::test_A09_origen",
+     "motivo": "AssertionError: 'empirico' != 'sintetico'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 14.655,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 13.698,
+     "contratos": 0.008,
+     "persistencia": 0.006,
+     "apertura": 0.04,
+     "adjudicacion": 0.0,
+     "copia": 0.063,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 16.5,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 16.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "empirico_autenticado sin huella",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "K19"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 1 subtests passed in 15.51s",
+   "fallos": [
+    {
+     "prueba": "SUBFAILED(variante='empirico') tests/test_adjudicacion.py::Regresiones::test_K19_solo_integridad_interna",
+     "motivo": "AssertionError: 'empirico_autenticado' != 'empirico_sin_huella_externa'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 15.444,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 14.168,
+     "contratos": 0.007,
+     "persistencia": 0.009,
+     "apertura": 0.091,
+     "adjudicacion": 0.163,
+     "copia": 0.166,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 17.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 17.0
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "E3 con intervalo abierto",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G01_normativo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 10.40s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G01_normativo",
+     "motivo": "AssertionError: 'no_cumple' != 'cumple'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 10.302,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 9.528,
+     "contratos": 0.005,
+     "persistencia": 0.004,
+     "apertura": 0.054,
+     "adjudicacion": 0.075,
+     "copia": 0.038,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 12.0,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 11.8
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "pertenencia al intervalo como valor alcanzado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G10"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 11.22s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G10_envolvente_sin_valor_alcanzado",
+     "motivo": "AssertionError: True is not False"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 11.152,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 10.329,
+     "contratos": 0.005,
+     "persistencia": 0.005,
+     "apertura": 0.036,
+     "adjudicacion": 0.076,
+     "copia": 0.054,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 12.8,
+   "segundos_copia": 0.0,
+   "segundos_pruebas": 12.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "cobertura que oculta lo recibido fuera de alcance",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G01_normativo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "clasificacion": "no_aplicable",
+   "motivo": "el texto original aparece 0 veces (política unica)",
+   "fallos": [],
+   "segundos": 0.0
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "momento con <= en lugar de <",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "K07_misma"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 9.92s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_K07_misma_revision_es_retrospectivo",
+     "motivo": "AssertionError: 'prospectivo' != 'retrospectivo'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 9.844,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 8.95,
+     "contratos": 0.005,
+     "persistencia": 0.004,
+     "apertura": 0.04,
+     "adjudicacion": 0.101,
+     "copia": 0.087,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 11.6,
+   "segundos_copia": 0.0,
+   "segundos_pruebas": 11.4
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "momento_regla tomado de la versión del código",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G01_normativo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 10.73s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G01_normativo",
+     "motivo": "AssertionError: {'momento_compromiso': 'retrospectivo', 'momento_re[74 chars]ivo'} != {'momento_prediccion': 'prospectivo', 'momento_comp[76 chars]alse}"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 10.636,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 9.543,
+     "contratos": 0.005,
+     "persistencia": 0.004,
+     "apertura": 0.039,
+     "adjudicacion": 0.113,
+     "copia": 0.13,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 12.3,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 12.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "ausencia de valores alcanzados tratada como false",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G01_normativo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 10.43s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G01_normativo",
+     "motivo": "AssertionError: False is not true"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 10.329,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 9.35,
+     "contratos": 0.005,
+     "persistencia": 0.004,
+     "apertura": 0.057,
+     "adjudicacion": 0.065,
+     "copia": 0.092,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 12.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 11.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "huella externa calculada con los bytes examinados",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G03 or K12"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "3 failed, 1 passed, 35 deselected in 22.54s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G03_alterado",
+     "motivo": "AssertionError: 'cumple' != 'no_cumple'"
+    },
+    {
+     "prueba": "SUBFAILED(variante='empirico') tests/test_adjudicacion.py::Regresiones::test_K12_crlf",
+     "motivo": "AssertionError: 'cumple' != 'no_cumple'"
+    },
+    {
+     "prueba": "SUBFAILED(variante='sintetico') tests/test_adjudicacion.py::Regresiones::test_K12_crlf",
+     "motivo": "AssertionError: 'cumple' != 'no_cumple'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 22.473,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 20.262,
+     "contratos": 0.013,
+     "persistencia": 0.012,
+     "apertura": 0.133,
+     "adjudicacion": 0.343,
+     "copia": 0.478,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 24.2,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 23.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "dato mal formado tratado como violación física",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "mal_formado"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected, 2 subtests passed in 32.26s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 32.189,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 30.065,
+     "contratos": 0.016,
+     "persistencia": 0.01,
+     "apertura": 0.05,
+     "adjudicacion": 0.321,
+     "copia": 0.243,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 34.0,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 33.8
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "validación del compromiso solo con el contrato instalado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "revalida"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 6.30s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Compromiso::test_adjudicar_revalida_aunque_el_contrato_no_este_instalado",
+     "motivo": "AssertionError: ErrorDeAdjudicacion not raised"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 6.22,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 5.217,
+     "contratos": 0.003,
+     "persistencia": 0.003,
+     "apertura": 0.056,
+     "adjudicacion": 0.088,
+     "copia": 0.305,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 7.9,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 7.8
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "precedencia con parcial antes de no_cumple",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "precedencia"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.82s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Propiedades::test_precedencia_no_cumple_antes_que_parcial",
+     "motivo": "AssertionError: Tuples differ: ('parcial', False) != ('no_cumple', False)"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.721,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.7,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 2.5
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "falta de integridad interna que conserva resultados",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "K20"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 8.85s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_K20_integridad_interna",
+     "motivo": "AssertionError: 'rechazado_en_entrada' != 'registrado'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 8.766,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 7.509,
+     "contratos": 0.005,
+     "persistencia": 0.004,
+     "apertura": 0.041,
+     "adjudicacion": 0.045,
+     "copia": 0.284,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 10.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 10.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "compromiso sin comprobación referencial",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "T0"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 12 subtests passed in 17.57s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 17.488,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 16.223,
+     "contratos": 0.016,
+     "persistencia": 0.01,
+     "apertura": 0.038,
+     "adjudicacion": 0.0,
+     "copia": 0.118,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 19.1,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 18.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "testigo que es modelo de una rival",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "T0"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected, 11 subtests passed in 18.30s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 18.192,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 16.32,
+     "contratos": 0.018,
+     "persistencia": 0.012,
+     "apertura": 0.059,
+     "adjudicacion": 0.0,
+     "copia": 0.37,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 20.2,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 20.0
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "contrato que no valida compromisos",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "T0 or artefacto_ausente"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "14 failed, 1 passed, 35 deselected in 35.02s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Compromiso::test_artefacto_ausente_o_ilegible",
+     "motivo": "AssertionError: 'SPEC008-COMPROMISO' not found in set()"
+    },
+    {
+     "prueba": "SUBFAILED(fragmento='aplicabilidad') tests/test_adjudicacion.py::Compromiso::test_T0_negativos",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "SUBFAILED(fragmento='forma') tests/test_adjudicacion.py::Compromiso::test_T0_negativos",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    },
+    {
+     "prueba": "SUBFAILED(fragmento='prediccion_refs') tests/test_adjudicacion.py::Compromiso::test_T0_negativos",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 34.919,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 31.632,
+     "contratos": 0.015,
+     "persistencia": 0.012,
+     "apertura": 0.109,
+     "adjudicacion": 0.0,
+     "copia": 0.608,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 37.0,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 36.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "recibo no comparado con el CSV",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A08"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.90s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Propiedades::test_A08_contexto_comun",
+     "motivo": "IndexError: list index out of range"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.835,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.6,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 2.4
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "entradas idénticas entre brazos sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A08"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.86s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Propiedades::test_A08_contexto_comun",
+     "motivo": "AssertionError: 'cumple' != 'no_cumple'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.765,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.7,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 2.5
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "origen simulado heredado ignorado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A09"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 5 subtests passed in 15.68s",
+   "fallos": [
+    {
+     "prueba": "SUBFAILED(ref='a09-simulado-heredado@1') tests/test_adjudicacion.py::Propiedades::test_A09_origen",
+     "motivo": "AssertionError: 'sintetico' != 'simulado'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 15.591,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 14.038,
+     "contratos": 0.008,
+     "persistencia": 0.006,
+     "apertura": 0.057,
+     "adjudicacion": 0.0,
+     "copia": 0.242,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 17.5,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 17.3
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "uso global más permisivo",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A09"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected, 6 subtests passed in 14.92s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Propiedades::test_A09_origen",
+     "motivo": "AssertionError: 'empirico_autenticado' != 'empirico_sin_huella_externa'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 14.843,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 13.366,
+     "contratos": 0.008,
+     "persistencia": 0.005,
+     "apertura": 0.053,
+     "adjudicacion": 0.0,
+     "copia": 0.348,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 16.7,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 16.5
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "adecuación registrada sin E4 (Q5)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "Q5"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 3.65s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Compromiso::test_Q5_atribucion_no_se_registra",
+     "motivo": "KeyError: 'metrica'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 3.571,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 2.667,
+     "contratos": 0.002,
+     "persistencia": 0.002,
+     "apertura": 0.037,
+     "adjudicacion": 0.011,
+     "copia": 0.19,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 5.3,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 5.1
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "máscara escalar parcial aceptada",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "T0"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 12 subtests passed in 18.70s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 18.633,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 17.135,
+     "contratos": 0.02,
+     "persistencia": 0.01,
+     "apertura": 0.037,
+     "adjudicacion": 0.0,
+     "copia": 0.221,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 20.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 19.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "perfil declarado no contrastado con las entradas",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "A08"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.55s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Propiedades::test_A08_contexto_comun",
+     "motivo": "IndexError: list index out of range"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.488,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 1.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 periodo de la cifra sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1_prediccion"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 5.65s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H1_prediccion_de_60_minutos_frente_a_observacion_de_30",
+     "motivo": "AssertionError: 'registrado' != 'rechazado_en_entrada'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 5.564,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 4.506,
+     "contratos": 0.002,
+     "persistencia": 0.003,
+     "apertura": 0.038,
+     "adjudicacion": 0.0,
+     "copia": 0.271,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 7.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 7.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 experimento sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1_experimento"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 3.96s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H1_experimento_y_unidad",
+     "motivo": "AssertionError: False is not true : [{'codigo': 'C11', 'lugar': 'dec-compromiso-pr4@1/atributos/procedencia/derivado_de/1', 'mensaje': 'hip-per@2 tiene una versión posterior con otro contenido', 'nivel': 'aviso'}]"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 3.878,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 2.648,
+     "contratos": 0.002,
+     "persistencia": 0.001,
+     "apertura": 0.057,
+     "adjudicacion": 0.0,
+     "copia": 0.388,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 5.6,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 5.4
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 unidad no declarada aceptada",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1_experimento"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": false,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 8.42s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H1_experimento_y_unidad",
+     "motivo": "AssertionError: False is not true : []"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 8.32,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 6.777,
+     "contratos": 0.004,
+     "persistencia": 0.003,
+     "apertura": 0.061,
+     "adjudicacion": 0.0,
+     "copia": 0.414,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 10.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 10.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 sellado declarado tomado por acreditado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1_sellado"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected in 16.94s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 16.832,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 15.24,
+     "contratos": 0.009,
+     "persistencia": 0.006,
+     "apertura": 0.037,
+     "adjudicacion": 0.193,
+     "copia": 0.361,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 18.6,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 18.5
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 hash del acuse sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1_sellado"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 1 subtests passed in 15.78s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 15.685,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 13.888,
+     "contratos": 0.008,
+     "persistencia": 0.005,
+     "apertura": 0.056,
+     "adjudicacion": 0.178,
+     "copia": 0.486,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 17.7,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 17.4
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1 booleano sellada como acreditación",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "G10"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 12.50s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Regresiones::test_G10_envolvente_sin_valor_alcanzado",
+     "motivo": "AssertionError: Items in the first set but not the second:"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 12.404,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 11.077,
+     "contratos": 0.006,
+     "persistencia": 0.009,
+     "apertura": 0.054,
+     "adjudicacion": 0.097,
+     "copia": 0.304,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 14.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 13.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H2 negatividad solo con la fila completa",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H2"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.95s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H2_E2_por_prerrequisitos",
+     "motivo": "AssertionError: {'regla': 'entregas_mayores_que_lo_disponible', 'bra[40 chars]': 2} != {'regla': 'negatividad', 'brazo': 'referencia', 'jor[45 chars]tes'}"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.889,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.6,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 2.4
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H2 grupos sin contexto sin examinar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H2 or K04_contexto_fijo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 35 deselected in 22.40s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H2_E2_por_prerrequisitos",
+     "motivo": "AssertionError: 'parcial' != 'no_cumple'"
+    },
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_K04_contexto_fijo",
+     "motivo": "AssertionError: 'parcial' != 'no_cumple'"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 22.316,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 20.573,
+     "contratos": 0.011,
+     "persistencia": 0.011,
+     "apertura": 0.036,
+     "adjudicacion": 0.245,
+     "copia": 0.26,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 24.0,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 23.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "D4 grupo sin contexto no vuelve parcial a E2",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H2 or K04_contexto_fijo"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 35 deselected in 16.69s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H2_E2_por_prerrequisitos",
+     "motivo": "AssertionError: Tuples differ: ('cumple', [], True) != ('parcial', [], False)"
+    },
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_K04_contexto_fijo",
+     "motivo": "AssertionError: Tuples differ: ('cumple', 'cumple') != ('cumple', 'parcial')"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 16.619,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 14.76,
+     "contratos": 0.008,
+     "persistencia": 0.006,
+     "apertura": 0.037,
+     "adjudicacion": 0.185,
+     "copia": 0.358,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 18.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 18.3
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H2 estado inicial supuesto sin contexto",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H2"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 36 deselected in 0.59s",
+   "fallos": [
+    {
+     "prueba": "FAILED tests/test_adjudicacion.py::Correcciones::test_H2_E2_por_prerrequisitos",
+     "motivo": "AssertionError: Lists differ: [{'regla': 'estado_inicial', 'brazo': 'referencia', 'jornada': 5, 'minuto': 0}] != []"
+    }
+   ],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 0.523,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 0.0,
+     "contratos": 0.0,
+     "persistencia": 0.0,
+     "apertura": 0.0,
+     "adjudicacion": 0.0,
+     "copia": 0.0,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 2.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 2.1
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3 afirmación inexistente admitida",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 13 subtests passed in 24.50s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 24.408,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 22.442,
+     "contratos": 0.019,
+     "persistencia": 0.011,
+     "apertura": 0.055,
+     "adjudicacion": 0.0,
+     "copia": 0.289,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 26.2,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 26.0
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3 tipo no soportado admitido",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 13 subtests passed in 26.02s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 25.951,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 24.116,
+     "contratos": 0.021,
+     "persistencia": 0.012,
+     "apertura": 0.058,
+     "adjudicacion": 0.0,
+     "copia": 0.357,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 27.5,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 27.3
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3 E4–E7 con resultados",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected, 12 subtests passed in 27.81s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 27.723,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 25.424,
+     "contratos": 0.026,
+     "persistencia": 0.013,
+     "apertura": 0.039,
+     "adjudicacion": 0.0,
+     "copia": 0.35,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 29.3,
+   "segundos_copia": 0.0,
+   "segundos_pruebas": 29.2
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3 K20 sin proteger",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected, 12 subtests passed in 28.29s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 28.219,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 26.117,
+     "contratos": 0.023,
+     "persistencia": 0.017,
+     "apertura": 0.057,
+     "adjudicacion": 0.0,
+     "copia": 0.326,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 30.0,
+   "segundos_copia": 0.2,
+   "segundos_pruebas": 29.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1b solicitud sin comprobar su derivación",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1b"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 3 subtests passed in 31.51s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 31.443,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 29.535,
+     "contratos": 0.015,
+     "persistencia": 0.016,
+     "apertura": 0.037,
+     "adjudicacion": 0.384,
+     "copia": 0.206,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 32.9,
+   "segundos_copia": 0.0,
+   "segundos_pruebas": 32.8
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1b acuse de cualquier canal",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1b"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 3 subtests passed in 31.61s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 31.531,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 29.304,
+     "contratos": 0.015,
+     "persistencia": 0.011,
+     "apertura": 0.051,
+     "adjudicacion": 0.349,
+     "copia": 0.483,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 33.2,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 32.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H1b experimento, intervención y métrica sin comprobar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H1b"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 3 subtests passed in 29.25s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 29.163,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 27.281,
+     "contratos": 0.013,
+     "persistencia": 0.011,
+     "apertura": 0.061,
+     "adjudicacion": 0.323,
+     "copia": 0.294,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 30.9,
+   "segundos_copia": 0.0,
+   "segundos_pruebas": 30.8
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3b origen registrado sin contrastar con origen_de",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 13 subtests passed in 25.58s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 25.51,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 23.731,
+     "contratos": 0.02,
+     "persistencia": 0.012,
+     "apertura": 0.037,
+     "adjudicacion": 0.0,
+     "copia": 0.28,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 27.1,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 26.9
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3b fuentes adjudicadas sin contrastar",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 13 subtests passed in 24.40s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 24.331,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 22.955,
+     "contratos": 0.02,
+     "persistencia": 0.012,
+     "apertura": 0.04,
+     "adjudicacion": 0.0,
+     "copia": 0.042,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 25.8,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 25.7
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3b campos de resultado en E4–E7 fuera de alcance",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "2 failed, 1 passed, 36 deselected, 12 subtests passed in 26.21s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 26.147,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 23.88,
+     "contratos": 0.021,
+     "persistencia": 0.013,
+     "apertura": 0.048,
+     "adjudicacion": 0.0,
+     "copia": 0.488,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 27.8,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 27.6
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3b indicadores estructurados de E4–E6",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "clasificacion": "no_aplicable",
+   "motivo": "el texto original aparece 3 veces (política unica)",
+   "fallos": [],
+   "segundos": 0.0
+  },
+  {
+   "manifiesto": "pr4.json",
+   "nombre": "H3 uso empírico con origen no empírico",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_adjudicacion.py",
+    "k": "H3"
+   },
+   "archivo_cambiado_desde_referencia": true,
+   "huella_productora_igual_a_base": true,
+   "clasificacion": "detectada",
+   "motivo": "1 failed, 1 passed, 36 deselected, 13 subtests passed in 23.93s",
+   "fallos": [],
+   "eventos_almacen": {},
+   "medicion": {
+    "pared_s": 23.856,
+    "categorias_s": {
+     "pysd": 0.0,
+     "validacion": 22.404,
+     "contratos": 0.021,
+     "persistencia": 0.012,
+     "apertura": 0.037,
+     "adjudicacion": 0.0,
+     "copia": 0.083,
+     "almacen": 0.0
+    }
+   },
+   "segundos": 25.4,
+   "segundos_copia": 0.1,
+   "segundos_pruebas": 25.3
+  }
+ ]
+}

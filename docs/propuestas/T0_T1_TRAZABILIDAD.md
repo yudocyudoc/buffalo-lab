@@ -260,3 +260,11 @@ El investigador autorizó fusionar el PR 5 tras aplicar este cierre con sus prue
 El investigador ratificó el cierre del PR 5 (fusionado en `502c898`), aprobó la versión 2 del plan del PR 5.1 (`31a93d8`, P1–P5) y autorizó implementarlo en un PR separado. El incremento solo toca infraestructura de pruebas: `tests/instantaneas.py`, `tests/medicion.py`, `tests/conftest.py`, `tests/mutaciones/` y los ayudantes de `tests/test_diagnostico.py`. No cambia `buffalo_lab/`, el oráculo, el expediente histórico ni `main`, ni ninguna expectativa de las pruebas.
 
 **Pendiente de revisión científica: jornada declarada ejecutada sin corrida ni escenario.** En el contrato (`_correspondencia_e4`), una entrada de `por_jornada` con estado ejecutado (compatible, incompatible o indeterminado) y sin `corrida_ref` se acepta si la jornada no tiene escenario en el plan: la corrida esperada (ninguna) coincide con la citada (ninguna). Es probable que solo pueda darse cuando la máscara efectiva incluye una jornada que el plan no cubre; no se ha comprobado si la validación del plan lo impide en todos los casos. Lo que debería exigirse en ese caso (rechazo, `no_evaluado` o cobertura pendiente) es una decisión científica, no de infraestructura. Por indicación del investigador queda registrado y el producto no se modifica en este incremento.
+
+**Verificación del PR 5.1.** Los resultados y su desglose están en [`rendimiento/RENDIMIENTO_PR51.md`](rendimiento/RENDIMIENTO_PR51.md).
+
+- Batería integral en frío con PySD 3.15.0: los mismos 246 identificadores que en `502c898`, 246 passed, sin skips, 218 subpruebas.
+- Mutaciones del PR 5 consolidadas sobre el código definitivo: 86 detectadas y 4 equivalentes en las dos modalidades, con los 90 mutantes idénticos (clasificación, pruebas que fallan y motivo).
+- Tiempo de pared, incluida la preparación de las instantáneas: 74,1 min en frío y 33,1 min con reutilización (−55,3 %).
+- PR 2–4: 80 mutantes idénticos en las dos modalidades: 76 detectadas, 2 no aplicables y 2 sin detección limpia. Estas cuatro quedan pendientes de decisión.
+- Sin cambios en `buffalo_lab/`, `schema/`, `oraculo/`, el expediente histórico ni `main`.
