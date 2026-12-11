@@ -356,4 +356,10 @@ También se aprobaron H2 (la exigencia de una predicción por rival se limita a 
 4. *H4 y admisión.* El caso de Astra lo cierra la regla de admisión de R08: una máscara que no cubre la Δ se rechaza. La regla por modelo se conserva como defensa. Con tolerancia 0, entradas idénticas y E2 `cumple`, reproducir los pendientes de ambos brazos implica reproducir la Δ (matriz de cambios, nota de S6).
 5. *Caso pendiente del PR 5.* Solo se admite `sin_escenario` para una jornada de la máscara sin escenario. Un plan que no cubre toda la máscara sigue siendo legítimo, con cobertura incompleta.
 
+**Precisiones del revisor sobre b721b37 (11 de diciembre de 2026), aprobadas por el investigador.** Se confirman las interpretaciones 1 y 2, y la 3 se corrige así:
+
+- *Interpretación 1, confirmada con una precisión.* Una premisa asumida no se inmuniza frente a la evidencia que la refuta: si E7 o E2 la contradicen, queda `refutada` y E6 se abstiene. La precedencia de R04a se conserva (K26d).
+- *Interpretación 2, aprobada con una precisión.* La clase `justificacion_matematica`, el esquema 0.3.1 y el compromiso 0.2.0 quedan aprobados. Además, la justificación registrada debe llevar su propio alcance estructurado, y la pertinencia se comprueba entre la justificación, la condición y la afirmación. No basta el alcance que le atribuye el compromiso que la cita. No se introduce un verificador de demostraciones (K25b).
+- *Interpretación 4, corregida.* El revisor aportó un contraejemplo con tolerancia 0 a la observación de Claude: la afirmación compromete los entregados de ambos brazos y los pendientes solo de la referencia, y el testigo declara solo los pendientes. La afirmación supera la admisión de la Δ, y el testigo no puede quedar excluido por ella. Pasa a ser K28b, que deben ejecutar el r4 y el producto.
+
 **Oráculo.** r3 no se modifica: ejecutaba fielmente decisiones que la auditoría mostró insuficientes. Las reglas que cambian (S1–S6 de [`T0_T1_CAMBIOS_0.2.3.md`](T0_T1_CAMBIOS_0.2.3.md)) se comprobarán con un delta r4 independiente. Las demás son de admisión o del producto, y las cubren las pruebas K22–K33 (matriz de regresiones, sección 2.7).
