@@ -68,9 +68,25 @@ def preparar(apoyo, reg, hip, modelos, compartido, orden, csv):
         "criterios": {k: {"nivel": "medio"} for k in ("capacidad_discriminante", "costo", "riesgo_personas",
                                                        "reversibilidad", "tiempo", "consecuencias_error")}})
     apoyo.proponer(reg, PERSONA, [experimento])
-    just = apoyo.justificaciones(reg)["dec-just-o2"]
+    if hasattr(apoyo, "registrar_justificacion"):
+        from tests.test_adjudicacion import alcance_justificacion, premisa
+        from tests.test_atribucion import P5, premisas_lema
+        premisas = premisas_lema("E4")
+        for p in premisas:
+            if p["premisa"] == P5:
+                p["ambito"] = {"hipotesis": [hip["A"], hip["B"]]}
+        premisas.append(premisa("Igual saldo inicial de ambos brazos en la jornada 6"))
+        alcance = alcance_justificacion("E4", "pendientes_maximo", premisas=premisas)
+        just = apoyo.registrar_justificacion(reg, "dec-just-id01", alcance,
+                "Con inicios y entradas iguales, servicio codicioso y capacidades constantes, "
+                "un cierre positivo en referencia distingue las trayectorias con aumento efectivo "
+                "de capacidad de la trayectoria sin aumento, en la jornada completa exacta.")
+        condicion_e4 = condicion("E4", just, premisas=premisas)
+    else:
+        just = apoyo.justificaciones(reg)["dec-just-o2"]
+        condicion_e4 = condicion("E4", just)
     fuente = apoyo.fuente_fixture(reg, FUENTE, csv)
-    af = atribucion(AFIRMACION, fuente, vectores, [condicion("E4", just)], experimento=EXPERIMENTO + "@1")
+    af = atribucion(AFIRMACION, fuente, vectores, [condicion_e4], experimento=EXPERIMENTO + "@1")
     rivales = [{"hipotesis_ref": hip[h], "modelo_refs": [modelos[regla.modelo_de(h, compartido)]]} for h in orden]
     return apoyo.compromiso(fuente, csv, afirmaciones=[af], rivales=rivales), just
 
