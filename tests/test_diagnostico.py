@@ -15,6 +15,7 @@ Uso: python -m unittest tests.test_diagnostico -v
 """
 import copy
 import json
+import os
 import shutil
 import time
 import unittest
@@ -93,6 +94,21 @@ def decl_testigo(aid, fuente_ref, modelo=EMP, alcance="finito_exhaustivo", obser
     return dict(copy.deepcopy(TESTIGO_BASE), modelo_ref=modelo, afirmacion_ref=aid,
                 observables=[{"fuente_ref": fuente_ref, "observable_id": o} for o in observables],
                 dominio={"alcance": alcance, "vectores": [{"modelo_ref": modelo, "valores": {"Capacidad maquina": c}}]})
+
+
+def guardar_artefacto_experimental(nombre, elemento, detalle):
+    """[PR 6] Con `BUFFALO_ARTEFACTOS`, conserva la adjudicación y su detalle (artefactos experimentales de la
+    ejecución, que Actions sube asociados al SHA). Sin la variable no hace nada."""
+    destino = os.environ.get("BUFFALO_ARTEFACTOS")
+    if destino:
+        ruta = Path(destino) / f"{nombre}.json"
+        n = 1
+        while ruta.exists():
+            n += 1
+            ruta = Path(destino) / f"{nombre}.{n}.json"
+        ruta.parent.mkdir(parents=True, exist_ok=True)
+        ruta.write_text(json.dumps({"adjudicacion": elemento, "detalle": detalle}, ensure_ascii=False, indent=1,
+                                   sort_keys=True), encoding="utf-8")
 
 
 def por_modelo(detalle):
@@ -270,6 +286,7 @@ class BaseDiag(Base):
         el = reg.elemento(r["elementos"][0]["ref"])
         self.assertEqual(el["autor"], MOTOR_ADJUDICACION)
         detalle = json.loads(Almacen(reg.directorio).leer(el["contenido"]["artefacto"]["sha256"]))
+        guardar_artefacto_experimental(f"{type(self).__name__}.{self._testMethodName}.{aid}", el, detalle)
         return el, detalle, r
 
     def comprobar(self, contenido, detalle, esperado: dict, indicadores: dict, e4: str):
@@ -356,7 +373,9 @@ class E4Original(BaseDiag):
         self.assertTrue(m[MAQ]["enumeracion_completa"])
         self.assertTrue(all(v["certificados"] for v in m[PER]["vectores"]))  # certificado por vector (C2)
         ev = c["evaluaciones"]
-        self.assertEqual({e: ev[e]["estado"] for e in ("E3", "E5", "E6", "E7")}, {e: "fuera_de_alcance" for e in ("E3", "E5", "E6", "E7")})
+        self.assertEqual({e: ev[e]["estado"] for e in ("E3", "E6", "E7")}, {e: "fuera_de_alcance" for e in ("E3", "E6", "E7")})
+        # [PR 6, Q1] E5 registrado también en la adecuación (G11): el testigo EMPATE es indistinguible.
+        self.assertEqual((ev["E5"]["estado"], ev["E5"]["testigos_indistinguibles"]), ("no_cumple", [EMP]))
         self.assertEqual({x["uso_autorizado"] for x in ev.values()}, {"empirico_autenticado"})
         # [C1] Solo la fuente en `origenes`; plan y corridas en base_refs y derivado_de.
         self.assertEqual(c["origenes"], [{"fuente_ref": fam["fuente"], "origen": "empirico"}])
@@ -703,7 +722,9 @@ class E4Original(BaseDiag):
                                            "cumple sin vector compatible"),
             "pendientes_que_no_coinciden": (lambda c, d: d["E4"]["modelos"][maq_i].update(pendientes=[0]), "no coinciden"),
             "estado_e4_falso": (lambda c, d: c["evaluaciones"]["E4"].update(estado="parcial"), "no corresponde al detalle"),
-            "e5_con_resultado": (lambda c, d: c["evaluaciones"]["E5"].update(testigos_indistinguibles=[EMP]), None),
+            "e5_distinto_del_detalle": (lambda c, d: c["evaluaciones"]["E5"].update(estado="cumple",
+                                                                                   alcance="identificada_frente_a_testigos"),
+                                        "no es el que deriva el detalle"),
             "plan_ajeno": (lambda c, d: d["E4"].update(plan_ref="plan-e1@1"), "no es el único plan"),
             "plan_fuera_de_base_refs": (lambda c, d: c["evaluaciones"]["E4"]["base_refs"].remove(d["E4"]["plan_ref"]),
                                         "no cita su plan"),
@@ -976,6 +997,34 @@ class C2(BaseDiag):
         self.assertIsNone(analisis.serie_de_fuente(almacen, fuente, "pedidos_aceptados", 1))
         self.assertEqual(len(analisis.serie_de_fuente(almacen, fuente, "pedidos_aceptados", 1, "referencia")), 60)
 
+    def test_K33_jornada_sin_escenario(self):
+        """[K33, P6] Una jornada de la máscara sin escenario en el plan solo admite `sin_escenario`: una propuesta
+        directa que la declara compatible (sin corrida) se rechaza con SPEC008-ALCANCE; la propuesta calculada,
+        con `sin_escenario`, se admite."""
+        reg, fam = self.familia()
+        contenido, detalle = adjudicacion.calcular(reg, fam["cref"], "af-g07")
+
+        def proponer(det, ok):
+            cont = copy.deepcopy(contenido)
+            s = Almacen(reg.directorio).guardar(json.dumps(det, sort_keys=True).encode())
+            cont["artefacto"] = {"localizador": f"artefactos/{s}", "sha256": s, "formato": "json"}
+            el = {"id": f"adj-k33-{reg.revision}", "tipo": "adjudicacion", "motivo": "propuesta directa (K33)",
+                  "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [fam["cref"], fam["fuente"]]},
+                                "incertidumbre": {"forma": "no_aplica"}, "soporte": {"estado": "NO_APLICA"}},
+                  "contenido": cont}
+            clave = f"k33-{reg.revision}-{sha(json.dumps(cont, sort_keys=True).encode())[:12]}"
+            r = reg.proponer(dict(MOTOR_ADJUDICACION), reg.cabecera["id"], reg.revision, clave, [el])
+            self.assertEqual(r["resultado"] == "registrado", ok, r["diagnosticos"])
+            return r
+        d = copy.deepcopy(detalle)
+        maq_m = next(m for m in d["E4"]["modelos"] if m["modelo_ref"] == MAQ)
+        self.assertEqual(maq_m["vectores"][0]["por_jornada"]["2"], {"estado": "sin_escenario"})
+        maq_m["vectores"][0]["por_jornada"]["2"] = {"estado": "compatible"}
+        r = proponer(d, ok=False)
+        self.assertTrue(any(x["codigo"] == "SPEC008-ALCANCE" and "solo se admite sin_escenario" in x["mensaje"]
+                            for x in r["diagnosticos"]), r["diagnosticos"])
+        proponer(detalle, ok=True)
+
     def test_K02_libres_por_jornada(self):
         reg, fam = self.familia()
         el, d, _ = self.adj(reg, fam, "af-k02")
@@ -1140,11 +1189,16 @@ class Cobertura(BaseDiag):
                                             EMP: ("no_evaluado", [], False)},
                        {k: False for k in adjudicacion.INDICADORES}, "no_evaluado")
         self.assertIn("no recibido", por_modelo(d)[MAQ]["nota"])
+        # [S1, R06a] Consecuencia esperada de 0.2.3: sin el stock, entregados_total sigue siendo evaluable (180 en
+        # ambos brazos, como en el contraste de r4 con r3); los agregados de pendientes quedan sin valor.
+        agregados = {g: {"entregados_total": 180} for g in ("referencia:6", "intervencion:6")}
+        self.assertEqual(d["agregados"], agregados)
         reg, fam = self.instantanea("k03", k03)
         el, d, _ = self.adj(reg, fam, "af-a07")
         self.comprobar(el["contenido"], d, {MAQ: ("no_evaluado", [], False), PER: ("no_cumple", [], True),
                                             EMP: ("no_evaluado", [], False)},
                        {k: False for k in adjudicacion.INDICADORES}, "parcial")
+        self.assertEqual(d["agregados"], agregados)
 
     def test_A01_A13_A23_filas_insuficientes(self):
         """Adaptación: el modelo abstracto A del oráculo es MAQ (capacidad 2, 3 o 4 con el supuesto de
@@ -1285,21 +1339,26 @@ class Compromiso(BaseDiag):
         inicial["estado_inicial"]["pendientes"] = 2
         self.assertTrue(any("estado inicial" in m for m in diagnostico.limitaciones(inicial, a, {})))
 
-    def test_atribucion_sigue_sin_registrarse(self):
+    def test_K14_justificacion_que_no_es_justificacion(self):
+        """[PR 6] La atribución ya se registra. Su condición de la vía E4 cita como justificación una fuente, que
+        no es un elemento de justificación ni una decisión: E6 se abstiene por R11.2 aunque falte el plan (la
+        precedencia de R11 va antes que la vía E4 sin detalle)."""
         reg = self.copia()
         contenido = self.bytes_c1()
         fref = self.fuente_fixture(reg, "fuente-pr5-atr", contenido)
         a = dict(afirmacion("af", fref, [maq(3, 1), per(3, 1)]), tipo="atribucion", condiciones_informativas=[{
             "via": "E4", "predicado": {"brazo": "referencia", "jornada": 6, "agregado": "pendientes_maximo", "operador": ">",
                                        "valor": 0, "unidad": "pedidos"},
-            "justificacion": {"ref": "fuente-e0-contrato@1", "premisas": ["capacidad constante"], "alcance": "E4"}}])
+            "justificacion": {"ref": "fuente-e0-contrato@1",  # formato 0.2.0 del compromiso (S4)
+                              "premisas": [{"premisa": "capacidad constante", "declaracion": "asumida", "ambito": "familia"}]}}])
         cref = self.registrar_compromiso(reg, self.compromiso(fref, contenido, afirmaciones=[a]),
                                          derivado=["hip-maq@2", "hip-per@2", fref])
-        antes = reg.revision
-        with self.assertRaises(ErrorDeAdjudicacion) as cm:
-            adjudicacion.adjudicar(reg, cref, "af")
-        self.assertEqual(cm.exception.diagnosticos[0]["codigo"], "SPEC008-OPERACION")
-        self.assertEqual(reg.revision, antes)
+        el, d, _ = self.adj(reg, {"cref": cref}, "af")
+        ev = el["contenido"]["evaluaciones"]
+        self.assertEqual((ev["E6"]["estado"], d["E6"]["paso_r11"]), ("abstencion", 2))
+        self.assertIn("R11.2", ev["E6"]["nota"])
+        self.assertEqual((ev["E4"]["estado"], ev["E5"]["estado"], ev["E7"]["estado"]),
+                         ("no_evaluado", "fuera_de_capacidad", "cumple"))
 
     def test_sin_plan_no_evaluado(self):
         reg = self.copia()

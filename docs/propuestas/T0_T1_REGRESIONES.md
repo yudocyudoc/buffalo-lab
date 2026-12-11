@@ -1,6 +1,6 @@
-# T0/T1 · Matriz de regresiones de SPEC-008 0.2.2
+# T0/T1 · Matriz de regresiones de SPEC-008 0.2.3
 
-Documento de revisión, 9 de diciembre de 2026. Acompaña a [`SPEC-008`](../specs/SPEC-008-adjudicacion-con-alcance.md) 0.2.2, sección 6. Actualizada en la corrección 0.2.1 con G06b, G10b y K17–K21, y en la 0.2.2 con las decisiones ratificadas sobre el oráculo (K06, K12_empirico, K15, controles A01–A23).
+Documento de revisión, 9 de diciembre de 2026. Acompaña a [`SPEC-008`](../specs/SPEC-008-adjudicacion-con-alcance.md) 0.2.2, sección 6. Actualizada en la corrección 0.2.1 con G06b, G10b y K17–K21, en la 0.2.2 con las decisiones ratificadas sobre el oráculo (K06, K12_empirico, K15, controles A01–A23) y en la 0.2.3 con K22–K33 (auditoría AST-PR6, sección 2.7).
 
 **Origen de los fixtures (R04a).** E4 original importado por el canal importador es de origen `empirico`. El E4 alterado y los casos C1–C6 son de origen `sintetico`: sus resultados llevan `uso_autorizado: diagnostico_matematico` aunque E1 sea `cumple`, y se conservan como resultados matemáticos sin presentarse como observaciones.
 
@@ -164,6 +164,50 @@ El PR 5 implementa los planes de diagnóstico (SPEC-006 0.4 d/e), E4 por modelo,
 | G12 | — | Sin E4: el estado inicial distinto de 0 no es representable con el ejecutor pareado; E2 en el PR 4 | **Cobertura pendiente** |
 | T0 | `Compromiso.*` | Adecuación: dominio sin vectores (sin verdad vacía), vector repetido o de un modelo que no es rival, observables de dos fuentes, experimento ausente con brazo intervenido; atribución sin registrar; sin plan, E4 `no_evaluado` | — |
 | Q5 | `test_Q5_atribucion_no_se_registra` (`test_adjudicacion.py`) | La adecuación se registra; la atribución da `SPEC008-OPERACION` | PR 6 |
+
+### 2.7 Controles de la auditoría AST-PR6 (0.2.3)
+
+Datos sintéticos (`uso_autorizado: diagnostico_matematico`), jornada 6, horizonte 60, estado inicial 0, servicio codicioso d = min(q + a, c) y entradas idénticas en ambos brazos salvo que se indique otra cosa. Se usan dos configuraciones.
+
+- **Base Δ2.** Entradas 58×0 y luego (7, 0). Capacidad 2 en la referencia y 3 en la intervención. Referencia: entregados (2, 2) en t = 58, 59; pendientes (5, 3); total 4; final 3; máximo 5. Intervención: entregados (3, 3); pendientes (4, 1); total 6; final 1; máximo 4. Δentregados_total = 2. Predicciones: MAQ [0, 0], PER [2, 2]. Condición E3: `pendientes_final` de la referencia > 0.
+- **Puerto 5.** Entradas 58×0 y luego (5, 0). Mismas capacidades. Referencia: entregados (2, 2), pendientes (3, 1). Intervención: entregados (3, 2), pendientes (2, 0). Δ = 1. En la vía E4, MAQ@6 queda excluida (residuo en la intervención, t = 58) y PER@6 es compatible.
+
+Columna «Oráculo»: **r4** si la regla cambia respecto de r3 (matriz de cambios, sección 2); **producto** si es de admisión o del producto (sección 3).
+
+| ID | Entrada | Esperado (0.2.3) | Oráculo | Requisitos |
+| --- | --- | --- | --- | --- |
+| K22a | Puerto 5, atribución E4. Las dos rivales citan el mismo modelo, en el orden MAQ, PER | `SPEC008-COMPROMISO`: «restricción de representación de T1» | producto | R01b |
+| K22b | K22a con el orden PER, MAQ | El mismo rechazo. Propiedad R16: permutar las rivales de los compromisos existentes no cambia E4, E5 ni E6, salvo el orden de los listados | producto | R01b, R16 |
+| K23a | Base Δ2, atribución E3 con PER [0, 0] y PER [2, 2], sin predicción de MAQ | `SPEC008-COMPROMISO` (rival sin predicción) | producto | R11b |
+| K23b | Base Δ2 con MAQ [0, 0], PER [2, 2] y PER [2, 2] | `SPEC008-COMPROMISO` (rival con varias predicciones) | producto | R11b |
+| K23c | Base Δ2 con MAQ [0, 0] y PER [2, 2] (control) | E3 `cumple`; E6 `cumple`, favorece PER, `solo_predictiva`, `preferencia_condicionada` | sin cambio | R11 |
+| K24 | Base Δ2. Condición «`pendientes_final` de la referencia > 1» en «millares de pedidos», con observables en «pedidos» | `SPEC008-COMPROMISO` (unidad distinta, sin conversión en T1) | producto | R11a |
+| K25a | Base Δ2. La justificación cita la decisión que registra otro compromiso | Acreditación documental inválida; E6 `abstencion` (R11.2) | r4 | R11a, R11 |
+| K25b | Base Δ2. Se cita la justificación de G06 (autoriza `pendientes_maximo` de la referencia > 0; conclusión `E4`/`trayectorias`; carácter `suficiente`) para la condición de la vía E3 | Pertinencia incoherente (ni el predicado ni la conclusión coinciden); E6 `abstencion` (R11.2). Con la justificación de G05 (autoriza `pendientes_final` de la referencia > 0; conclusión `E3`/`entregados_total`; carácter `necesaria`), E6 `cumple`, con `comprobacion_matematica: no_realizada` y `caracter: necesaria` en `condicionada_a` | r4 | R11a, R11 |
+| K25c | Base Δ2 con la condición `pendientes_final` de la referencia = 0 y la justificación auténtica de G05 (contraejemplo de Astra) | El predicado no es el autorizado (> 0 frente a = 0): E6 `abstencion` (R11.2). E3 conserva su resultado. El lema de G05 prueba que con saldo final de referencia 0 se tiene Δ = 0 para cualquier mecanismo | r4 | R11a, R11 |
+| K26a | Base Δ2 sin exigir entradas idénticas en el contexto. Premisa del vocabulario `contexto_comun.entradas_identicas_entre_brazos` declarada `a_verificar`. Falta la entrada de la intervención en t = 12 y no hay ningún par recibido distinto | Premisa `desconocida` (`no_evaluable`, sin contraejemplo); E6 `abstencion` («premisa a verificar sin resultado») | r4 | R11, R11a, R12 |
+| K26a′ | Base Δ2 con la premisa «Sensor de demanda calibrado» (fuera del vocabulario) declarada `a_verificar` | `SPEC008-COMPROMISO`: fuera del vocabulario solo cabe `asumida` | producto | R11a |
+| K26b | K26a con la premisa declarada `asumida`; además, «Sensor de demanda calibrado» declarada `asumida` | E6 `cumple`; las dos premisas figuran en `premisas_asumidas` (la primera con resultado `desconocida`) | r4 | R11a |
+| K26c | Premisa `a_verificar` «entradas idénticas» con E7 `no_cumple` | E6 `abstencion` (refutada; sin cambio respecto de r3) | r4 | R11 |
+| K26d | K26c con la premisa declarada `asumida`, sin exigir entradas idénticas en el contexto, y con el predicado de aplicabilidad que la comprueba con `no_cumple` | Premisa `refutada` (asumir no inmuniza); E6 `abstencion` | r4 | R11, R11a |
+| K26e | K26d sin el predicado de aplicabilidad (variante de Astra): premisa `contexto_comun.entradas_identicas_entre_brazos` declarada `asumida`, entradas observadas distintas en t = 59 | La premisa del vocabulario se contrasta igualmente: `refutada`; E6 `abstencion`. Retirar la comprobación del formulario no cambia el efecto de la evidencia | r4 | R11, R11a |
+| K26f | G06 con P5 (aumento efectivo de capacidad) declarada con ámbito `hipotesis: [PER]` | El resultado de G06 no cambia. P5 figura bajo PER en `condicionada_a` y no se contrasta como premisa de familia | r4 | R11a |
+| K27a | Base Δ2 sin exigir entradas idénticas en el contexto. Falta la entrada de la intervención en t = 12, y en t = 59 las entradas son 0 (referencia) y 1 (intervención). Premisa `a_verificar` «entradas idénticas» | Comprobación `no_cumple` (t = 59), no `no_evaluable`; E6 `abstencion` (refutada) | producto | R12 |
+| K27b | Perfiles del plan: un grupo incompleto y otro completo fuera del plan | `no_cumple` por el grupo completo | producto | R12 |
+| K28a | Puerto 5, atribución E4 con `metrica: entregados_total` y la máscara de `entregados` solo en la referencia (el caso de AST-PR6) | `SPEC008-COMPROMISO`: la Δ excedería lo comprometido | producto | R08 |
+| K28b | Puerto 5, tolerancia 0 (Δ fuera del alcance del testigo). Afirmación E4 con `metrica: entregados_total`, que compromete `entregados` de ambos brazos y `pendientes` solo de la referencia (supera la admisión de la Δ). Rivales MAQ@6 y PER@6. Testigo que declara solo `pendientes`, con capacidad 2 en ambos brazos (caso discriminante del revisor) | El testigo reproduce exactamente los pendientes comprometidos de la referencia (3, 1). Su Δ simulado es 0 frente a 1 observado, pero no se le aplica la Δ: sin certificados y con subconjunto, queda `indeterminado`. MAQ queda excluida por los entregados de la intervención (t = 58) y PER es compatible. E5 `parcial` con `testigos_no_excluidos` [testigo]; E6 `cumple`, favorece PER, `preferencia_condicionada`, nunca `identificada_frente_a_testigos` | r4 | R01a, R08, R10 |
+| K28c | Puerto 5 (control positivo de Astra). Testigo que declara `entregados` en ambos brazos (Δ derivada), con capacidad 2 en ambos brazos, tolerancia por entrega 1 y tolerancia de Δ 0 | Por fila: referencia (2,2) frente a (2,2) e intervención (2,2) frente a (3,2), con residuos ≤ 1 dentro de tolerancia. Δ simulada 0 frente a 1 observada: residuo de Δ → el vector queda excluido. La Δ derivada conserva la comparación decisiva | r4 | R01a, R08 |
+| K28d | Testigo con Δ directa (`delta_entregados_total`) en una jornada sin Δ observado (falta un entregado) | Fila Δ pendiente: el testigo queda `indeterminado`, nunca excluido, con la Δ pendiente. R08 tampoco acredita la compatibilidad de las rivales cuando falta la Δ exigida, así que ninguna rival es compatible y, por precedencia de R10.2, E5 queda `no_evaluado` (no `parcial`). E4 y E6 `parcial` | r4 | R01a, R08, R10 |
+| K29a | Base Δ2 sin el stock de la intervención en t = 12 | E2 `parcial`; total de la intervención 6, final 1, máximo sin valor; Δ = 2; E3 `cumple` (PER); E6 `cumple`, `solo_predictiva`, favorece PER | r4 | R06a |
+| K29b-1 | K29a con solo `entregados` comprometido; el cierre de la referencia (t = 59) está en la fuente | Se admite. El cierre de la referencia es una lectura auxiliar autorizada por el predicado, no cuenta en la cobertura ni en E4, y se registra en `lecturas_auxiliares`. E3 `cumple` (Δ = 2); E6 `cumple`, `solo_predictiva`, favorece PER | r4 | R06a, R11a, R13 |
+| K29b-2 | K29b-1 sin el cierre de la referencia | E3 conserva Δ = 2 (`cumple`, PER). La condición es `no_evaluable` y E6 queda `abstencion` (R11.3) | r4 | R06a, R11a, R11 |
+| K29c | Base Δ2 sin el stock de la intervención en t = 59 | Total de la intervención 6 y Δ = 2 evaluables; `pendientes_final` de la intervención sin valor. Una condición sobre él es `no_evaluable` y E6 queda `abstencion` (R11.3); la condición sobre la referencia sigue valiendo | r4 | R06a, R11 |
+| K30a | Base Δ2, atribución solo E3 con `libres_por_jornada` | E6 `cumple`, `solo_predictiva`, `preferencia_condicionada`, favorece PER; la nota dice que no afirma constancia paramétrica | r4 | R08, R11 |
+| K30b | K30a con las vías E3 y E4 | E6 `abstencion` con el motivo «la vía E4 con parámetros libres por jornada no certifica la constancia» (no «no existe realización compartida»). Se conservan los ajustes de E4 y la preferencia de E3 (PER) en `resultados_por_via` | r4 (motivo y salida) | R11 |
+| K31a | Puerto 5 con las vías E3 y E4. Predicciones MAQ [1, 1] y PER [0, 0] (E3 favorece MAQ). En E4, PER compatible y MAQ excluida solo en los puntos explorados (muestra) | E6 `abstencion` por conflicto, con `resultados_por_via`: E3 → MAQ; E4 → PER compatible, MAQ `puntos_explorados` (alternativa abierta) | r4 | R11.5 |
+| K31b | K31a con MAQ excluida exhaustivamente | E6 `abstencion` por conflicto (sin cambio). `resultados_por_via`: E3 → MAQ; E4 → PER compatible, MAQ `exhaustiva`. Hay dos preferencias resueltas y opuestas | r4 (salida) | R11.5 |
+| K32 | Contexto sin exigir entradas idénticas, con las series observadas y los perfiles declarados iguales en ambos brazos | Sin el motivo «entradas independientes»; E4 evaluable | producto | R08 |
+| K33 | Detalle de E4 con una jornada de la máscara sin escenario en el plan, declarada `compatible` y sin corrida (caso pendiente del PR 5) | `SPEC008-ALCANCE`; solo se admite `sin_escenario`. Con `sin_escenario`, sus filas cuentan como no evaluadas y ningún vector es compatible | producto | R08, R13 |
 
 ## 3. Contrastes que deben distinguirse
 

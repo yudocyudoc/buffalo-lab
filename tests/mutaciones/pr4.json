@@ -100,6 +100,11 @@
     "tipo": "pytest",
     "archivo": "tests/test_adjudicacion.py",
     "k": "G01_normativo"
+   },
+   "limitacion": {
+    "clasificacion": "no_aplicable",
+    "motivo": "el PR 5 reescribió cobertura y el texto original ya no existe; requiere una adaptación justificada (RENDIMIENTO_PR51.md §4).",
+    "documentada_en": "PR 5.1"
    }
   },
   {
@@ -724,6 +729,11 @@
     "tipo": "pytest",
     "archivo": "tests/test_adjudicacion.py",
     "k": "H3"
+   },
+   "limitacion": {
+    "clasificacion": "no_aplicable",
+    "motivo": "el texto original aparece 3 veces en el código definitivo y la política es de ocurrencia única; requiere una adaptación justificada (RENDIMIENTO_PR51.md §4).",
+    "documentada_en": "PR 5.1"
    }
   },
   {

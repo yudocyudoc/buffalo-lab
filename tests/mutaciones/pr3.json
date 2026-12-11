@@ -120,6 +120,11 @@
     "tipo": "pytest",
     "archivo": "tests/test_analisis.py",
     "k": "G09 or F12 or Linaje"
+   },
+   "limitacion": {
+    "clasificacion": "error_infraestructura",
+    "motivo": "no termina y agota el límite; el script original contaba como detectada una espera de más de 300 s. Pendiente de decisión (RENDIMIENTO_PR51.md §4).",
+    "documentada_en": "PR 5.1"
    }
   },
   {

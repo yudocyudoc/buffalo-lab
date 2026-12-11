@@ -1,4 +1,4 @@
-# T0/T1 · Anexo de trazabilidad de SPEC-008 0.2
+# T0/T1 · Anexo de trazabilidad de SPEC-008 (0.2 → 0.2.3)
 
 Documento de revisión, 9 de diciembre de 2026. Vincula cada requisito y regresión de [SPEC-008 0.2](../specs/SPEC-008-adjudicacion-con-alcance.md) con su fuente verificable. No duplica las auditorías: las cita.
 
@@ -67,7 +67,7 @@ Premisas comunes (P1–P4): (P1) mismas llegadas aₜ y mismo estado inicial Q�
 
 **Lema de monotonía.** Bajo P1–P4, Q′ₜ ≤ Qₜ para todo t. Por inducción: Q′₀ = Q₀; si Q′ₜ ≤ Qₜ, entonces Q′ₜ₊₁ = max(Q′ₜ + aₜ − c′, 0) ≤ max(Qₜ + aₜ − c, 0) = Qₜ₊₁.
 
-**Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se verifica en los datos (E7/E2); P2–P4 son supuestos de la familia declarada, marcados `asumida`.
+**Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se contrasta en los datos como dos premisas del vocabulario (igualdad de entradas e igualdad del estado inicial entre brazos; 0.2.4, D2); P2–P4 son supuestos de la familia declarada, marcados `asumida`. Sin la igualdad inicial la identidad no vale: en general ΔD = (Q′₀ − Q₀) + Σ(a′ − a) + Q_final − Q′_final (contraejemplo de Astra: Q₀ = (0, 2), c = c′ = 2, Δ = 2 procede solo del inicio).
 
 **Condición de G06 (vía E4 sobre trayectorias): `pendientes_maximo` de referencia > 0, con c′ > c (P5: aumento efectivo de capacidad, holgura positiva).** Definición usada: `pendientes_maximo` es el máximo de los cierres Qₜ₊₁, t = 0…59; no incluye el estado inicial Q₀. P1 exige Q₀ = Q′₀, nulo o no.
 
@@ -78,6 +78,21 @@ Recíprocamente, si ningún minuto de la referencia se satura, la referencia ent
 Bajo P1–P5 la condición es suficiente (y también necesaria) para que las trayectorias difieran, con estados iniciales iguales nulos o no nulos. El resultado esperado de G06 no cambia (en C1, Q₀ = 0). Fuera de esas premisas no se afirma nada. En G06, P5 es parte de la hipótesis PER examinada (holgura h ≥ 1), no un hecho verificado; se marca `asumida`.
 
 Ninguna de las dos condiciones se generaliza a ruido, abandono, capacidad variable ni a otras políticas de servicio (O2).
+
+**Traducción de P1–P5 al contrato registrado (0.2.4, D2).** La demostración, el enunciado registrado, las premisas requeridas, su ámbito, su declaración y resultado y la conclusión autorizada deben concordar. La justificación registrada de G05 (L4) y la de G06 (O2) declaran como premisas requeridas exactamente las filas que se indican.
+
+| Premisa del anexo | Premisa registrada | Naturaleza | Ámbito | Declaración en los compromisos | G05 | G06 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1a · mismas llegadas aₜ | `contexto_comun.entradas_identicas_entre_brazos` | observacional (pares del universo declarado) | familia | `a_verificar` | sí | sí |
+| P1b · mismo estado inicial Q₀ | `contexto_comun.estado_inicial_igual_entre_brazos` | declarativa + observacional (minuto 0 por conservación) | familia | `a_verificar` | sí | sí |
+| P2 · servicio codicioso | «Servicio codicioso» | supuesto de modelo | familia | `asumida` | sí | sí |
+| P3 · capacidad constante en cada brazo | «Capacidad constante en cada brazo durante la jornada» | supuesto de modelo | familia | `asumida` | sí | sí |
+| P4 · c′ ≥ c | «La intervención no reduce la capacidad efectiva» | supuesto de modelo | familia | `asumida` | sí | implicada por P5 |
+| P5 · c′ > c (holgura positiva) | «Aumento efectivo de capacidad bajo la intervención (holgura positiva)» | parte de la hipótesis PER | hipótesis PER | `asumida` | no | sí |
+
+La coherencia observacional de cada estado inicial declarado (`contexto_comun.estado_inicial_declarado`) no es una premisa del lema. Se comprueba cada grupo con su propio Q₀, así que puede cumplirse con Q₀ distintos entre brazos. Por eso no sustituye a P1b. Las trayectorias completas (jornada entera) y los observables del agregado los exigen R06a y R11a (T1 fija la jornada completa). Las conclusiones autorizadas no cambian: G05, vía E3 con la métrica `entregados_total` y carácter necesaria; G06, vía E4 con trayectorias y carácter suficiente, aunque la demostración también da la necesidad bajo P1–P5. T1 no verifica las demostraciones (`comprobacion_matematica: no_realizada`), y una premisa refutada impide la inferencia aunque se haya declarado asumida.
+
+**Límite conocido.** T1 contrasta las premisas que la justificación registrada declara como requeridas. Si una justificación se registrara con una traducción incompleta del lema (por ejemplo, sin P1b), T1 no podría detectarlo, porque no tiene demostrador. Lo que T1 sí garantiza es que un compromiso que cita la justificación sin declarar alguna de sus premisas requeridas no supera la pertinencia (IN08).
 
 ## 5. Decisiones ratificadas por el investigador
 
@@ -268,3 +283,251 @@ El investigador ratificó el cierre del PR 5 (fusionado en `502c898`), aprobó l
 - Tiempo de pared, incluida la preparación de las instantáneas: 74,1 min en frío y 33,1 min con reutilización (−55,3 %).
 - PR 2–4: 80 mutantes idénticos en las dos modalidades: 76 detectadas, 2 no aplicables y 2 sin detección limpia. Estas cuatro quedan pendientes de decisión.
 - Sin cambios en `buffalo_lab/`, `schema/`, `oraculo/`, el expediente histórico ni `main`.
+
+## 10. PR 6: E5 registrado, atribución con E6 y E7, fila Δ en E4 y GitHub Actions (10 de diciembre de 2026)
+
+El investigador ratificó Q1–Q7 del plan (`docs/propuestas/PLAN_PR6.md`), con Q4 simplificada: los resultados se conservan solo como artefactos nativos de Actions durante 90 días, sin almacenamiento permanente. Autorizó la implementación sin otra revisión del plan.
+
+**Ejecución.** Toda la verificación del PR 6 se ejecuta en GitHub Actions (`.github/workflows/pruebas.yml`). Hay un validador, una batería repartida en fragmentos con la comprobación de la unión de identificadores, y mutaciones por fragmentos sobre un almacén de instantáneas preparado en la misma ejecución. Cada artefacto lleva el SHA exacto y su procedencia. Los resúmenes y los fallos se publican también como anotaciones, legibles por la API sin descargar artefactos. Las mutaciones se lanzan con `workflow_dispatch` o con un mensaje de commit que contiene `[mutaciones`. Por defecto solo `pr6.json`: las del PR 5.1 no se repiten.
+
+**Decisiones de implementación (para revisión).**
+
+1. *Vías de separación.* La vía E3 existe si la atribución cita predicciones; la vía E4, si su dominio tiene vectores. Con la vía E3, la atribución se valida como una predicción escalar: métrica, experimento y máscara de jornada completa. Con la vía E4, se valida como una adecuación. Son errores del compromiso (`SPEC008-COMPROMISO`):
+   - una atribución sin ninguna vía;
+   - una condición de una vía que la afirmación no usa (R11a: una condición de una vía no sirve para otra);
+   - un predicado sobre un grupo sin perfil de entradas;
+   - testigos de una atribución sin vía E4.
+
+   Que falte la condición de una vía usada no invalida el compromiso: E6 se abstiene (R11.1).
+2. *Justificación válida (Q3).* La referencia debe ser un elemento vigente de tipo `justificacion` o `decision`; las pruebas usan decisiones con el enunciado del §4. Una fuente u otra versión no vigente no valen: K14 da abstención por R11.2. El esquema 0.1 del compromiso lista las premisas como texto. Una premisa es `verificada` si coincide literalmente con un predicado de aplicabilidad que E7 comprueba sobre los datos, y `asumida` en otro caso. Una premisa verificada con E7 `no_cumple` está refutada (R11.4).
+3. *Orden de E6.* Es el del oráculo r3 y el de la precedencia de R04a:
+   1. dato no autenticado;
+   2. E2 `no_cumple`;
+   3. dominio compatible vacío;
+   4. R11.1–R11.4, por vía y en ese orden;
+   5. parámetros libres por jornada;
+   6. vía E3: sin agregado → `no_evaluado`; una sola predicción → abstención; exactamente una predicción en su envolvente, separación;
+   7. vía E4: varias rivales compatibles → abstención; ninguna → `no_cumple` si todas tienen exclusión exhaustiva, si no `parcial` (o `no_evaluado`); otra rival sin exclusión exhaustiva → `parcial` con `relativa_a_puntos_explorados`;
+   8. vías en conflicto → abstención;
+   9. `cumple`, con alcance `identificada_frente_a_testigos` solo con separación por E4 y E5 `cumple`.
+
+   Las rivales se comparan por hipótesis.
+4. *Campos sin lugar en el esquema 0.3.0.* `naturaleza` (`estructural_condicionada` o `solo_predictiva`), `rivales_no_excluidas` y `en_valores_alcanzados` van dentro de `condicionada_a`, que es un objeto abierto, junto con la familia, las vías, las condiciones comprobadas y las premisas asumidas y verificadas. El momento de la atribución no tiene campo propio en `momentos`. Se deriva y se comprueba en el contrato: es retrospectiva si hay vía E4 (`diagnostico: true`) o si predicción, compromiso o regla son posteriores a la fuente. Se escribe en la nota y en el detalle (`momentos.atribucion`).
+5. *E7 (R12).* Hay un vocabulario cerrado de comprobaciones sobre los datos:
+   - `contexto_comun.entradas_identicas_entre_brazos`: entradas iguales minuto a minuto en cada jornada con ambos brazos;
+   - `perfiles_del_plan:<plan_ref>`: cada perfil observado debe estar entre los perfiles del plan, leídos de las fuentes que el plan cita (C4).
+
+   Cualquier otra comprobación, o la forma `desconocido`, queda «desconocido» y da `parcial`. Sin predicados, E7 queda fuera de alcance. E7 solo se calcula en la atribución. El transporte se declara fuera de capacidad en la nota.
+6. *E5 registrado (Q1).* Se registra en la adecuación y en la atribución con vía E4:
+   - sin testigos, `fuera_de_capacidad`;
+   - con testigos y sin plan, `no_evaluado`;
+   - con E4 fuera de capacidad del ejecutor, `fuera_de_capacidad`.
+7. *Fila Δ (Q2).* Solo en la atribución con vía E4 y métrica declarada, en cada jornada cuya máscara comprende los dos brazos. El Δ simulado sale de los dos brazos de la misma corrida, y el observado de los agregados de la jornada completa. La tolerancia es la del observable `delta_<metrica>` (por defecto 0). Un residuo es un certificado del vector. Una fila Δ sin Δ observado queda sin evaluar e impide la compatibilidad. La adecuación no lleva fila Δ: su resultado no cambia respecto al PR 5.
+8. *Invariantes del contrato (E5–E7).* Se comprueban sin recalcular:
+   - E5 es el que deriva el detalle por modelo de E4;
+   - la precedencia de R04a frente a E1, E2 y el dominio vacío;
+   - `favorece` es una rival de la familia;
+   - la identificación exige E5 `cumple` y vía E4;
+   - E6 `cumple` por E4 exige una sola rival compatible, la favorecida, y exclusión exhaustiva de las demás;
+   - `condicionada_a` cita exactamente las vías, la familia y las condiciones del compromiso;
+   - una E6 sin favorecida no lleva alcance;
+   - los momentos de E6 corresponden a sus vías;
+   - E7 está presente si y solo si hay predicados de aplicabilidad.
+
+**Desviaciones respecto del plan.**
+
+- El testigo `solo_delta` no se implementa: el esquema 0.1 del compromiso no tiene ese campo. K21c conserva la adaptación del PR 5 (testigo con un subconjunto de observables), y G10b se prueba por la vía E3.
+- El flujo no se dispara en `pull_request`, para no duplicar las ejecuciones de cada empuje en una rama `claude/**`.
+
+**Adaptaciones de las regresiones frente a las entradas del oráculo.**
+
+- Las envolventes históricas de `0ae4aa6` no registran valores alcanzados (son anteriores a R14). En G02, K05, K06 y K11, `en_valores_alcanzados` se omite donde el oráculo da `true`.
+- K05 se prueba invirtiendo el orden de rivales, predicciones y vectores (R16), no renombrando los mecanismos.
+- A18 usa predicciones fabricadas sobre C4 en conflicto con la vía E4.
+
+## 11. Auditoría científica del PR 6 (AST-PR6) y corrección documental 0.2.3 (10 de diciembre de 2026)
+
+**Fuentes.** La auditoría científica independiente de Astra sobre `cd3041a` (PR 21) llegó como un paquete con el dictamen, las predicciones previas, el script de contraste y los registros. Se conserva sin cambios fuera del repositorio. La revisión de Claude contrastó cada hallazgo con el código: confirmó H1–H6 y añadió C1 (el parcial precede al conflicto entre vías) y C2 (el esquema no tiene el ámbito temporal de R11a). El dictamen del revisor (GPT) se emitió sobre esa revisión, sin una ejecución independiente del producto. El investigador aprobó D1–D7 con las precisiones del revisor.
+
+**Decisiones aprobadas (10 de diciembre de 2026).**
+
+| # | Decisión | Precisión aprobada | Dónde |
+| --- | --- | --- | --- |
+| D1 | Justificaciones | Distinguir acreditación documental, pertinencia respecto del predicado y la vía, y comprobación matemática. No presentar una referencia válida como demostración. Una premisa desconocida o no evaluable no pasa a asumida: solo es asumida si el compromiso lo declara. Una refutada impide la atribución | R11, R11a |
+| D2 | Prerrequisitos por agregado | Cada cálculo exige solo lo que matemáticamente necesita. E2 conserva su evaluación. Se revisan todos los consumidores (máscaras, condiciones, fila Δ) | R06a, R08 |
+| D3 | Preferencia solo predictiva con parámetros libres | No implica constancia paramétrica ni atribución estructural | R08, R11 |
+| D4 | Conflicto entre vías antes que parcial | Conservar los resultados de ambas vías aunque E6 se abstenga | R11.5 |
+| D5 | Ámbito temporal | Ajustar R11a a lo representado en T1 (jornada completa) y registrar el resto para T2 | R11a, sección 2 |
+| D6 | Modelo compartido entre rivales | Rechazo provisional con la vía E4 como **restricción de representación de T1**, sin declarar inválida la familia. La relación múltiple entre modelos e hipótesis debe poder representarse más adelante | R01b, sección 8 |
+| D7 | Implementación | En el PR 21, consolidada, con verificación en GitHub Actions. La fusión depende de la revisión diferencial de Astra | — |
+
+También se aprobaron H2 (la exigencia de una predicción por rival se limita a la adjudicación comparativa de E6 por la vía E3), H3a–H3d, H4, la restricción del ejecutor y el caso pendiente del PR 5 (sección 9). No se amplía la infraestructura, no se implementan motores de inversión ni de factibilidad y no se inicia T2.
+
+**Interpretaciones de redacción de Claude (a confirmar en la revisión de 0.2.3).**
+
+1. *Premisa desconocida → `abstencion`.* D1 prohíbe convertirla en asumida, pero no dice el estado resultante. Se elige `abstencion`, porque R04 define la abstención como el estado en que «la condición que hace informativa la evaluación […] no está justificada [o] no es evaluable». Una premisa de la justificación sin resultado es exactamente eso.
+2. *Elemento específico de justificación.* Se usa una `decision` de clase nueva `justificacion_matematica` (esquema 0.3.1, aditivo). No se usa el elemento `justificacion` del ATMS, cuya forma (antecedentes y consecuente) no representa un enunciado matemático. La pertinencia se comprueba sobre el alcance que declara el compromiso (`via`, `agregado`); el motor no lee el enunciado.
+3. *Esquema del compromiso 0.2.0.* Alcance estructurado y premisas declaradas. Rompe la compatibilidad con 0.1.x, lo que se acepta porque no hay compromisos registrados fuera de las pruebas de T0/T1.
+4. *H4 y admisión.* El caso de Astra lo cierra la regla de admisión de R08: una máscara que no cubre la Δ se rechaza. La regla por modelo se conserva como defensa. Con tolerancia 0, entradas idénticas y E2 `cumple`, reproducir los pendientes de ambos brazos implica reproducir la Δ (matriz de cambios, nota de S6).
+5. *Caso pendiente del PR 5.* Solo se admite `sin_escenario` para una jornada de la máscara sin escenario. Un plan que no cubre toda la máscara sigue siendo legítimo, con cobertura incompleta.
+
+**Precisiones del revisor sobre b721b37 (11 de diciembre de 2026), aprobadas por el investigador.** Se confirman las interpretaciones 1 y 2, y la 3 se corrige así:
+
+- *Interpretación 1, confirmada con una precisión.* Una premisa asumida no se inmuniza frente a la evidencia que la refuta: si E7 o E2 la contradicen, queda `refutada` y E6 se abstiene. La precedencia de R04a se conserva (K26d).
+- *Interpretación 2, aprobada con una precisión.* La clase `justificacion_matematica`, el esquema 0.3.1 y el compromiso 0.2.0 quedan aprobados. Además, la justificación registrada debe llevar su propio alcance estructurado, y la pertinencia se comprueba entre la justificación, la condición y la afirmación. No basta el alcance que le atribuye el compromiso que la cita. No se introduce un verificador de demostraciones (K25b).
+- *Interpretación 4, corregida.* El revisor aportó un contraejemplo con tolerancia 0 a la observación de Claude: la afirmación compromete los entregados de ambos brazos y los pendientes solo de la referencia, y el testigo declara solo los pendientes. La afirmación supera la admisión de la Δ, y el testigo no puede quedar excluido por ella. Pasa a ser K28b, que deben ejecutar el r4 y el producto.
+
+**Revisión diferencial de Astra sobre `8f6b064` y decisiones A1–A5 (11 de diciembre de 2026).** Astra señaló cuatro cuestiones de contrato de gravedad alta, todas confirmadas por Claude contra los documentos, y precisiones sobre R01b, R11b, S2 y S3. Su criterio de cierre de T1 es que un tercero pueda derivar del contrato cuándo conservar un acierto, cuándo admitir una preferencia condicionada y qué evidencia autoriza excluir una alternativa. El investigador aprobó A1–A5 con las precisiones del revisor:
+
+- **A1. Pertinencia hasta el predicado.** Contraejemplo: G05 con `= 0` y la misma justificación. La justificación registrada declara el predicado exacto, las premisas requeridas, el carácter y la conclusión. Se exige identidad del predicado. Una condición necesaria no se interpreta como suficiente. La comprobación es documental (K25c).
+- **A2. Premisas contrastables siempre.** Contraejemplo: una asumida sin comprobación de aplicabilidad que elude la refutación. Hay un vocabulario cerrado y se contrastan siempre que exista evidencia autorizada. Resultado y ámbito por premisa. Una premisa de una hipótesis no se extiende a la familia, y su refutación impide la inferencia que depende de ella sin excluir por sí sola la hipótesis (K26e, K26f).
+- **A3. Lecturas auxiliares.** K29b era ambiguo frente a R13. El predicado autoriza la lectura de las celdas exactas que necesita, y se distinguen los observables de E3, los de las condiciones y los de E4 (K29b-1, K29b-2).
+- **A4. Tres modos de la Δ para un testigo.** Directa, derivada y fuera de alcance. Una Δ fuera de alcance nunca excluye. Lo cubren K28b y el control positivo K28c (tolerancia 1 por entrega, 0 en Δ), además de K28d.
+- **A5. Precisiones secundarias.** R01b: E3 aparte y un rechazo que no es evidencia. R11b: designación. S2: «no certifica la constancia». S3: estado de exclusión por rival.
+
+**Oráculo.** r3 no se modifica: ejecutaba fielmente decisiones que la auditoría mostró insuficientes. Las reglas que cambian (S1–S6 de [`T0_T1_CAMBIOS_0.2.3.md`](T0_T1_CAMBIOS_0.2.3.md)) se comprobarán con un delta r4 independiente. Las demás son de admisión o del producto, y las cubren las pruebas K22–K33 (matriz de regresiones, sección 2.7).
+
+### 11.1 Delta r4 del oráculo (11 de diciembre de 2026)
+
+GPT construyó el delta independiente r4 sobre 9c2cfd5. Se copia en `oraculo/spec008_t0_t1/r4/` sin modificar r3 ni ningún archivo del paquete. El producto no lo importa.
+
+- `verificar.py`: 13 archivos del manifiesto verificados, 4 salidas regeneradas byte a byte, 24/24 pruebas y 9/9 mutaciones detectadas.
+- `replay_r3.py`: los 38 archivos de r3 coinciden con los hashes fijados; las 76 entradas históricas se reproducen y, contrastadas con 0.2.3, ninguna cambia de estado científico (tampoco E2). Diferencias no científicas: K03 y A07 recuperan `entregados_total` = 180 en ambos brazos (S1). Casos frontera: K21c (testigo `solo_delta` sin métrica en la afirmación; en 0.2.3 se rechaza en T0 y la prueba del producto debe reescribirse con métrica), A20_prediccion_unica y A22_todo_pendiente (R11b los rechaza en el producto; sus datos deben completarse allí). La mayoría de los casos usan justificaciones sintéticas de compatibilidad como adaptación.
+- Corrección documental única: **K28d**. R08 impide acreditar la compatibilidad también de las rivales cuando falta una Δ exigida; sin rival compatible, R10.2 da E5 `no_evaluado`. El testigo conserva `indeterminado` y la Δ pendiente.
+- r4 añade un control más discriminante para K25c (`K25c_G05_predicado_verdadero`): fuente histórica C1 de G05 con el predicado invertido, que sí se cumple.
+- Observación de redacción en el DICTAMEN de r4: dice que en K28d «MAQ conserva su residuo de flujo», pero la salida muestra MAQ `indeterminado` sin certificados. No afecta a ningún estado.
+
+### 11.2 Implementación consolidada de 0.2.3 en el PR 21 (11 de diciembre de 2026)
+
+Autorizada por el investigador sobre 2db7766. Implementa S1–S6, P1–P6 y A1–A5 contra el contrato aprobado y el oráculo r4, que no se modifica. Los resultados de Actions (batería, contrastes r3/r4, fronteras y mutaciones) se asocian al SHA del commit y se informan en el PR.
+
+**Producto.** `adjudicacion.py` 0.4: prerrequisitos por agregado con lecturas auxiliares (S1); abstención por libres por jornada solo con vía E4 y `resultados_por_via` (S2); conflicto entre vías antes del parcial, con exclusión exhaustiva, de puntos explorados o no resuelta (S3); premisas con declaración y ámbito, contraste siempre de las del vocabulario (incluido `contexto_comun.estado_inicial_declarado`) y abstención por premisa refutada o a verificar sin resultado (S4); justificación de clase `justificacion_matematica` con acreditación, pertinencia contra su alcance y `comprobacion_matematica: no_realizada` (S5, A1); R01b, R11b, unidad del predicado, comprobaciones exhaustivas de E7 e invariante `sin_escenario` (P1–P4, P6). `diagnostico.py`: modos de Δ directa, derivada y fuera de alcance del testigo, proyección estricta indeterminada y jornadas de la Δ directa en la máscara efectiva (S6, A4); limitación de entradas independientes solo si los brazos difieren (P5). Esquemas: `compromiso-0.2.schema.json` (0.2.0; 0.1 se conserva sin uso) y expediente 0.3.1 (alcance de la justificación y `resultados_por_via`).
+
+**Fronteras.** K21c: la afirmación incorpora la métrica y el testigo declara solo `delta_entregados_total` (representación de T1 del `solo_delta` de r3); se conserva la propiedad examinada (testigo no excluido, E5 parcial, E6 preferencia condicionada). A20: la configuración original se rechaza en T0 (R11b, MAQ sin predicción) y se añade el control admitido con las dos predicciones (E6 cumple PER); la propiedad de r3 (una sola predicción no separa) se conserva con una familia de una sola rival, que cumple R11b (E6 abstención). A22: la comprobación original de realizaciones pendientes se conserva en `test_diagnostico.py`; se añade la atribución con las dos predicciones (E3 cumple, E4 no_evaluado, E6 parcial «rivales no resueltas», como r3). K03 y A07: `entregados_total` = 180 en ambos brazos, consecuencia esperada de S1.
+
+**Errata registrada (K28d).** El DICTAMEN de r4 dice que en K28d «MAQ conserva su residuo de flujo»; la salida congelada de r4 muestra MAQ `parcial`, con el vector `indeterminado` y sin certificados. Los materiales congelados no se modifican; vale la salida.
+
+**Discrepancias con r4 y su origen.**
+
+1. *Estado del modelo testigo en K28d.* Producto `no_evaluado`; r4 `parcial`. Origen: regla del producto desde el PR 5 (un modelo sin ninguna fila evaluada es `no_evaluado`); en K28d la fila Δ es la única del testigo y queda sin evaluar. En ambos el vector es `indeterminado`, la Δ queda pendiente y E4, E5 y E6 coinciden. No se ajusta ni el oráculo ni el producto.
+2. *E6 sin rival compatible en E4 y todas sin evaluar.* r4 da `parcial` («rivales no resueltas») siempre que alguna rival no esté excluida exhaustivamente. El producto da `parcial` en ese caso, salvo cuando la vía E4 es la única y ninguna rival tiene filas evaluadas, en que da `no_evaluado` (precedencia R04 (2) del producto desde cd3041a, sin base que comparar). Ningún caso de r3 ni de r4 ejerce esa combinación; con la vía E3 presente (A22) coinciden.
+3. *Precedencia de la premisa a verificar sin resultado frente a E3 sin agregado.* Se sigue r4 (la premisa primero): la prueba que comprobaba E3 sin agregado declara ahora la premisa `asumida` y añade el caso `a_verificar` con abstención.
+
+**Adaptaciones de las regresiones nuevas** (`tests/test_regresiones_023.py`). `perfiles_del_plan:p` de r4 se representa con el plan registrado `plan-e2@1`, cuyos perfiles no contienen los observados. S3_no_resuelta deja pendiente un segundo vector de MAQ (capacidad 3) porque MAQ@6 no representa el vector (2, 3). K28_directa_igual no se reproduce: ningún modelo testigo registrado tiene capacidades (2, 3). `test_faltas_ausencia` (prueba del PR 4): sin los pendientes de la referencia, E3 pasa de `no_evaluado` a `cumple` por S1.
+
+**Mutaciones.** `tests/mutaciones/pr6.json` regenerado: 13 mutaciones dejaron de aplicar porque el código que mutaban cambió y se sustituyen por equivalentes sobre el código nuevo; se añaden las de S1–S6, P1–P6 y A1–A5. En la primera ejecución sobrevivieron 3 de 79: dos mutaban constantes de S1 que `agregados()` no usa (se sustituyen por mutaciones sobre `agregados()` y sobre la lectura auxiliar) y la de «una sola predicción», que solo es alcanzable con una familia de una rival (se añade ese control a A20) (generador en los archivos del proyecto, `t0-t1/generar_mutaciones_pr6_023.py`).
+
+### 11.3 Correcciones finales de T1: SPEC-008 0.2.4 (11 de diciembre de 2026)
+
+Las autorizó el investigador tras el dictamen científico de Astra sobre `a9b71bd` y el contraste independiente (experimento de jornadas omitidas y `inicios_distintos.py`, en los archivos del proyecto, `t0-t1/jornadas-omitidas-a9b71bd/`). Decisiones D1–D6. No hay r5: los oráculos r3 y r4 se conservan congelados y sus pruebas y contrastes siguen ejecutándose sin cambios.
+
+**Producto** (`adjudicacion.py` 0.5):
+
+- D1: las tres comprobaciones existentes recorren el universo declarado. Se añade el resultado `sin_instancias`, que como premisa es desconocida.
+- D2: comprobación `contexto_comun.estado_inicial_igual_entre_brazos`.
+- D4: soporte por premisa en `condiciones[].premisas[].soporte` y `lecturas_premisas` del detalle. El contenido registrado no cambia de forma. `condicionada_a` conserva `{premisa, declaracion, resultado}`.
+
+**Interpretaciones a confirmar:**
+
+1. En las comparaciones entre brazos, el universo es cada jornada con algún grupo declarado, con el par de brazos. Si el contexto declara un solo brazo de una jornada, el par sigue exigiéndose, de modo que la premisa queda pendiente.
+2. El estado inicial observacional de un brazo es pendientes − entradas + entregados del minuto 0, por la conservación de E2. Es una identidad de la frontera, no una ley de modelo.
+3. En los compromisos de las pruebas, la igualdad inicial lleva la misma declaración que la igualdad de entradas (las dos mitades de P1).
+4. La discordancia declarativa de `perfiles_del_plan` se registra en el soporte y en el motivo, pero no cambia el resultado observacional.
+
+**Expectativas históricas afectadas** (registradas sin alterar los resultados originales de r3/r4 ni del experimento):
+
+- Experimento sobre `a9b71bd`: los 8 escenarios que diferían (EQ-02/03/04, EQ-10, INI-02/03, PLA-02/03) dan ahora lo esperado. EQ-04 e INI-03 se resuelven con D1.
+- El contraejemplo de inicios distintos daba E6 `cumple` a favor de PER en `a9b71bd`. Ahora da abstención (paso 4, igualdad inicial refutada por la declaración) y E3 se conserva.
+- G10b y la variante S4 de entradas idénticas asumidas: `premisas_verificadas` incluye ahora también la igualdad inicial. E6 no cambia.
+- En r3/r4, todo caso que exija la vía E3 o E4 de G05/G06 requiere ahora, en el producto, la premisa de igualdad inicial en la justificación registrada. Los oráculos no la conocen, y sus salidas quedan como referencia histórica. En los fixtures transcritos (Q₀ = 0 en ambos brazos, minuto 0 completo) queda verificada, por lo que ningún estado transcrito cambia.
+
+**Aceptación dirigida.** `tests/test_aceptacion_t1.py` contiene 25 pruebas (con subcasos):
+
+- EQ-01–EQ-11 (EQ-11 es nuevo: una jornada no declarada con entradas distintas no altera la premisa).
+- INI-01–INI-04 y PLA-01–PLA-05.
+- IN01–IN08: inicios distintos, iguales nulos, iguales no nulos con la misma capacidad, iguales no nulos con capacidades distintas (control nuevo), igualdad declarada sin minuto 0 completo, contraejemplo observacional con precedencia de R04a y omisión de la igualdad inicial en el compromiso.
+- `sin_instancias`.
+
+**Mutaciones.** `tests/mutaciones/pr6.json` se regeneró con `t0-t1/generar_mutaciones_pr6_024.py`: 92 mutaciones. Se retiraron 4 cuyo código se reescribió y se sustituyeron por equivalentes; se añadieron 12 de D1, D2 y D4.
+
+**Ratificación y precisión del 11 de diciembre de 2026 (candidato `e2d5092`).** El investigador dio dictamen favorable a D1–D5 y ratificó las cuatro interpretaciones con estas precisiones:
+
+1. Toda comparación entre brazos exige el par completo, y exigir el par no autoriza leer un brazo no declarado.
+2. La reconstrucción del estado inicial por conservación se aprueba, bajo la frontera física vigente y con procedencia explícita.
+3. La misma declaración para las dos mitades de P1 vale solo para los fixtures actuales. Cada premisa conserva su declaración independiente.
+4. La discordancia declarativa se registra aparte, y se conservan las precedencias de E2 y E6.
+
+Además, acepta el límite de T1 sin demostrador.
+
+El contraste dirigido (`t0-t1/brazo-no-declarado-e2d5092/`) mostró que, en `e2d5092`, la comprobación de entradas idénticas leía el brazo no declarado de una jornada que tenía otro brazo declarado. Con él verificaba (F1, E6 `cumple` sobre datos no comprometidos) o refutaba (F3, F6, F7). La igualdad inicial también refutaba con el minuto 0 de ese brazo (F5, F6).
+
+**Corrección mínima autorizada.** Las dos comprobaciones distinguen ahora el universo de obligaciones del conjunto de observaciones autorizadas (`observaciones_autorizadas` en el soporte). Un brazo no declarado deja pendiente la obligación de su jornada (`brazos_no_declarados`, motivo «par pendiente por brazo no declarado»), y sus filas no se leen. E2 y R04a no cambian.
+
+Aceptación: `test_F1_a_F5…`, `test_F6_F7…` y `test_F8…` en `tests/test_aceptacion_t1.py`. Se añaden dos mutaciones de esta frontera.
+
+Resultado esperado de los escenarios: F1–F5 dan abstención por «premisa a verificar sin resultado» y nunca por premisa refutada, con E3 conservado. En F6, con las dos mitades de P1 asumidas, E6 conserva la preferencia condicionada y solo el estado inicial declarado figura como verificado. F7 verifica los perfiles del plan sin leer el brazo. F8 no lee la jornada no declarada.
+
+Expectativa histórica afectada: los resultados de F1, F3, F5, F6 y F7 en `e2d5092` (documentados en el contraste) cambian a los indicados. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos siguen pasando sin modificaciones (batería en Actions sobre el SHA candidato).
+
+**Pertinencia entre instancias (11 de diciembre de 2026, dictamen diferencial de Astra sobre `c27e8c2`).** El dictamen mostró que la G05 aceptaba como pertinente el cierre de la referencia de otra jornada. Con jornadas 6 y 11 declaradas, máscara en la jornada 6 y 9 pedidos en un solo minuto (capacidades 2 y 3), la condición sobre la jornada 11 se declaraba coherente. En la variante directa (pulso al minuto 0 en la jornada 6), E6 daba `cumple` a favor de MAQ con Δ = 0, apoyado en el saldo final 7 de la jornada 11. El paquete de reproducción se conserva congelado, sin modificar, en `t0-t1/astra-diferencial-c27e8c2/`.
+
+El investigador aceptó el hallazgo y fijó la distinción entre disponibilidad de la evidencia, autorización para usarla y pertinencia para la instancia concreta de la conclusión.
+
+*Decisión normativa (R11a, R11.2).* La pertinencia incluye la correspondencia entre la instancia de la condición y la de la conclusión autorizada por el lema:
+
+- En la vía E3 (G05), la jornada del predicado es la jornada del Δ que mide E3 (`jornada_e3`, la de la máscara).
+- En la vía E4 (G06), la jornada del predicado es una de las jornadas cuyas trayectorias compara E4 (`jornadas_trayectorias`: las que tienen ambos brazos en la máscara de algún observable).
+
+Una aplicación a otra instancia es una justificación no pertinente, con el motivo «instancia: …». Por R11.2, E6 se abstiene, y E3 y E2 conservan su resultado. La justificación registrada es la misma para cualquier jornada: no hay una por jornada, ni un motor de unificación, ni un lenguaje nuevo. La correspondencia se registra en `justificacion.instancia` (`jornada_condicion` y `jornada_conclusion` o `jornadas_conclusion`).
+
+*Alternativa descartada.* El rechazo en T0 (`SPEC008-COMPROMISO`) no se adopta. No hay razón contractual para preferirlo: la pertinencia ya es un nivel de la adjudicación con su precedencia, y T0 no conoce el resultado de E3 que hay que conservar.
+
+*Proyección y tolerancia en G06 (ratificado por el investigador el 11 de diciembre de 2026, 19:37 UTC).* Además de la jornada, se registra en `instancia.proyeccion`, por observable, si la máscara cubre las trayectorias de esa jornada completas en ambos brazos (`completa`) y con qué tolerancia. La completitud de la proyección y la tolerancia se registran, pero por sí mismas no son requisitos adicionales de pertinencia documental. Se distinguen expresamente tres cosas:
+
+1. La divergencia de trayectorias completas exactas que demuestra el lema de G06.
+2. La correspondencia entre la instancia de la condición y la instancia de la conclusión.
+3. La separación efectivamente acreditada por E4, bajo las máscaras, observaciones y tolerancias comprometidas.
+
+G06 no garantiza que una proyección parcial o con tolerancia conserve la divergencia. Tampoco implica que esas proyecciones sean necesariamente incapaces de discriminar rivales. Se conservan K28c, Q2 (fila Δ) y los controles del puerto 5.
+
+*Lecturas auxiliares.* Siguen permitidas fuera de la máscara. La correspondencia se exige sobre el índice de jornada, no sobre la presencia de las celdas en la máscara.
+
+*Aceptación (`tests/test_aceptacion_t1.py`).*
+
+- `test_G05_cuatro_variantes_de_Astra` usa los datos de `dias.py`, con los sha256 de los CSV comprobados contra el paquete. Resultados:
+  - Directo, condición en la jornada 6: `abstencion` en el paso 3 (condición no satisfecha, saldo 0).
+  - Directo, jornada 11: `abstencion` en el paso 2 (no pertinente).
+  - Inverso, jornada 6: `cumple` a favor de PER, preferencia condicionada.
+  - Inverso, jornada 11: `abstencion` en el paso 2.
+  - En las cuatro, E2 da `cumple` y E3 da `cumple` con jornada 6 y Δ 0 (directo) o 1 (inverso).
+- `test_G06_controles_de_instancia` (componente, sobre `evaluar_justificacion` con `dec-just-o2` registrada) cubre:
+  - jornada pertinente;
+  - jornada ajena (incluida una jornada con un solo brazo en la máscara) → incoherente;
+  - E4 con dos jornadas, con la condición pertinente sobre cualquiera de ellas;
+  - lectura auxiliar de `pendientes_maximo` con la máscara solo sobre `entregados`;
+  - proyección parcial y con tolerancia, registradas.
+
+*Mutaciones.* Se añaden cuatro al regenerador:
+
+- jornada E3 ignorada;
+- jornada E4 ignorada;
+- E4 admite jornadas con un solo brazo;
+- E4 impone una jornada única.
+
+*Expectativa histórica afectada.* En `c27e8c2`, la variante directa con la condición en la jornada 11 daba E6 `cumple` a favor de MAQ, y la inversa con la jornada 11 daba `abstencion` por condición no satisfecha. Ahora las dos se abstienen por falta de pertinencia (paso 2). Las otras dos variantes no cambian. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos no se modifican.
+
+*Candidato funcional.* `ce4e68420ce59b498eacecfae475f4ea260cfcf6`, validado en Actions (run 48855529243, 30 trabajos en verde):
+
+- batería: 339 de 339 pruebas, sin skips ni fallos;
+- validador, r3 y r4: OK;
+- `replay_r3`: 76 de 76 casos, sin diferencias;
+- mutaciones: 98 de 98 detectadas.
+
+El informe consolidado está en `t0-t1/candidato-ce4e684/INFORME.md`. Los commits posteriores a `ce4e684` son exclusivamente documentales.
+
+*Límites que permanecen (reconocidos expresamente en el informe consolidado).*
+
+1. La nueva correspondencia de instancia de G06 se ha contrastado solo a nivel de componente (`evaluar_justificacion`), no mediante una adjudicación completa nueva con PySD. Las adjudicaciones completas de G06 que ya existían siguen pasando con condiciones pertinentes, pero ninguna ejerce una condición ajena.
+2. En G06, la completitud de la proyección y la tolerancia solo se registran. La separación bajo proyecciones parciales o con tolerancia la decide E4, y el lema no se extiende a esos casos.
+3. Sin demostrador, T1 no detecta una justificación registrada con una traducción incompleta del lema. Es un límite aceptado.
+4. La correspondencia de instancia se exige sobre el índice de jornada, el único índice de instancia que representa T1. Los tramos de minutos quedan para T2.

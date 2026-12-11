@@ -167,9 +167,19 @@ def main(argv=None) -> int:
     ap.add_argument("--repo", type=Path, default=RAIZ)
     ap.add_argument("--trabajo", type=Path, default=None)
     ap.add_argument("--salida", type=Path, required=True)
+    ap.add_argument("--fragmento", default="1/1", help="i/N: solo las mutaciones de índice ≡ i−1 (mód N)")
+    ap.add_argument("--almacen", type=Path, default=None, help="almacén de instantáneas (por defecto, en --trabajo)")
+    ap.add_argument("--solo-linea-base", action="store_true", help="solo la línea base (prepara el almacén)")
+    ap.add_argument("--sin-linea-base", action="store_true",
+                    help="omite la línea base: la ejecutó un trabajo de preparación sobre el mismo SHA y almacén")
     args = ap.parse_args(argv)
     args.trabajo = args.trabajo or Path("/tmp/buffalo-mutaciones") / args.modo
-    args.almacen = args.trabajo / "almacen"
+    args.almacen = args.almacen or args.trabajo / "almacen"
+    if args.sin_linea_base and (args.modo != "reutilizacion" or not args.almacen.exists()):
+        ap.error("--sin-linea-base exige --modo reutilizacion y un --almacen ya preparado")
+    if args.almacen.resolve().is_relative_to(args.trabajo.resolve()) and args.sin_linea_base:
+        ap.error("con --sin-linea-base el almacén no puede estar dentro de --trabajo (se borraría)")
+    frag_i, frag_n = (int(x) for x in args.fragmento.split("/"))
     if args.trabajo.exists():
         shutil.rmtree(args.trabajo)
     args.trabajo.mkdir(parents=True)
@@ -212,8 +222,9 @@ def main(argv=None) -> int:
                 **({} if ok else {"salida": salida[-4000:]})}
 
     t_base = time.perf_counter()
-    with ThreadPoolExecutor(args.trabajadores) as ex:
-        lineas_base = list(ex.map(correr_base, enumerate(sorted(grupos.items(), key=lambda x: x[0]))))
+    if not args.sin_linea_base:
+        with ThreadPoolExecutor(args.trabajadores) as ex:
+            lineas_base = list(ex.map(correr_base, enumerate(sorted(grupos.items(), key=lambda x: x[0]))))
     seg_base = time.perf_counter() - t_base
     for lb in lineas_base:
         print(f"línea base {lb['objetivo']}: {lb['resumen']} [{lb['segundos']} s]", flush=True)
@@ -222,6 +233,11 @@ def main(argv=None) -> int:
             if not lb["ok"]:
                 print(lb["salida"])
         return 99
+    if args.solo_linea_base:
+        args.salida.write_text(json.dumps({"formato": "buffalo-lab/linea-base 1", "modo": args.modo,
+                                           "pared_linea_base_s": round(seg_base, 1), "lineas_base": lineas_base},
+                                          ensure_ascii=False, indent=1), encoding="utf-8")
+        return 0
 
     # ------------------------------------------------ mutaciones
     tareas = []
@@ -230,6 +246,7 @@ def main(argv=None) -> int:
             if args.solo and not any(s in mut["nombre"] for s in args.solo):
                 continue
             tareas.append((nombre_man, man, mut))
+    tareas = [t for k, t in enumerate(tareas) if k % frag_n == frag_i - 1]
 
     def correr_mut(i_tarea):
         i, (nombre_man, man, mut) = i_tarea
@@ -271,7 +288,8 @@ def main(argv=None) -> int:
     salida = {"formato": "buffalo-lab/resultado-mutaciones 1", "modo": args.modo, "trabajadores": args.trabajadores,
               "python": args.python, "repo_head": subprocess.run(["git", "rev-parse", "HEAD"], cwd=args.repo,
                                                                  capture_output=True, text=True).stdout.strip(),
-              "manifiestos": [n for n, _ in manifiestos], "completa": args.completa,
+              "manifiestos": [n for n, _ in manifiestos], "completa": args.completa, "fragmento": args.fragmento,
+              "linea_base_omitida": args.sin_linea_base,
               "pared_total_s": round(total, 1), "pared_copia_base_s": round(seg_copia_base, 1),
               "pared_linea_base_s": round(seg_base, 1), "pared_mutaciones_s": round(seg_mut, 1),
               "suma_mutaciones_s": round(sum(r["segundos"] for r in resultados), 1),
@@ -279,7 +297,15 @@ def main(argv=None) -> int:
     args.salida.write_text(json.dumps(salida, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"{args.modo}: {cuenta}; pared total {total:.0f} s (línea base {seg_base:.0f} s, mutaciones {seg_mut:.0f} s) "
           f"con {args.trabajadores} trabajadores")
-    return 0 if not {"sobrevive", "error_infraestructura", "no_aplicable"} & set(cuenta) else 1
+    return 0 if aceptable(resultados, manifiestos) else 1
+
+
+def aceptable(resultados: list, manifiestos: list) -> bool:
+    """Todas detectadas o equivalentes, salvo las limitaciones documentadas en el manifiesto con su clase."""
+    limites = {(n, m["nombre"]): m["limitacion"]["clasificacion"] for n, man in manifiestos
+               for m in man["mutaciones"] if "limitacion" in m}
+    return all(r["clasificacion"] in ("detectada", "equivalente")
+               or limites.get((r["manifiesto"], r["nombre"])) == r["clasificacion"] for r in resultados)
 
 
 if __name__ == "__main__":

@@ -53,17 +53,21 @@ CONSUMIDORES = {
     "buffalo_lab/diagnostico.py": (
         "limitaciones", "_etiqueta", "_simulado", "evaluar_vector_escenario", "evaluar_modelo",
         "resumen_realizaciones", "rangos4", "nota_modelo", "indicadores", "estado_e4", "evaluar_e4", "nota_e4",
-        "evaluar_e5",
+        "evaluar_e5", "agregado_simulado", "fila_delta",
     ),
     "buffalo_lab/adjudicacion.py": (
         "invariantes_adjudicacion", "_corridas_del_plan_en_vista", "_correspondencia_e4", "_invariantes_e4",
         "evaluar_e1", "uso_global", "evaluar_e2", "cobertura", "momento", "comparar_prediccion", "estado_sellado",
         "evaluar_e3", "_nota_e3", "_evaluacion", "calcular", "_calcular_adecuacion", "_contenido",
         "_id_adjudicacion", "adjudicar",
+        # PR 6: E5–E7 y atribución; solo los llaman calcular/adjudicar y el contrato sobre adjudicaciones.
+        "_registrar_e3", "_bloque_e4", "_vigente", "_comprobar_entradas_identicas", "_comprobar_perfiles_del_plan",
+        "evaluar_e7", "evaluar_condiciones", "_txt_predicado", "evaluar_e6", "_calcular_atribucion", "_invariantes_e5_e7",
     ),
 }
 # Archivos de las pruebas que intervienen en construir instantáneas (código de construcción y fixtures).
-PRUEBAS = ("tests/instantaneas.py", "tests/test_diagnostico.py", "tests/test_adjudicacion.py", "tests/test_historico.py")
+PRUEBAS = ("tests/instantaneas.py", "tests/test_diagnostico.py", "tests/test_adjudicacion.py", "tests/test_historico.py",
+           "tests/test_atribucion.py")
 DIRECTORIOS = ("buffalo_lab", "schema", "tests/fixtures")
 
 

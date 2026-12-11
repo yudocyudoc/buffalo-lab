@@ -337,7 +337,7 @@ def _envolvente(**incertidumbre):
 NEGATIVAS += [
     ("Esquema 0.3.0: versión de esquema desconocida",
      lambda d: d.__setitem__("version_esquema", "0.4.0"),
-     [("ESQUEMA", "version_esquema", "is not one of ['0.2.0', '0.3.0']")]),
+     [("ESQUEMA", "version_esquema", "is not one of ['0.2.0', '0.3.0', '0.3.1']")]),
     ("Esquema 0.3.0: compromiso sin artefacto",
      lambda d: d["elementos"].append(dict(compromiso(), contenido={
          k: v for k, v in compromiso()["contenido"].items() if k != "artefacto"})),
@@ -415,7 +415,55 @@ ROBUSTEZ = [
 ]
 
 
-POSITIVAS += POSITIVAS_030
+
+
+# --------------------------------------------------------------------------
+# Esquema 0.3.1 (SPEC-008 0.2.3): justificación matemática con alcance estructurado
+# --------------------------------------------------------------------------
+
+ALCANCE_G05 = {"predicado": {"brazo": "referencia", "agregado": "pendientes_final", "operador": ">", "valor": 0},
+               "premisas_requeridas": [{"premisa": "contexto_comun.entradas_identicas_entre_brazos", "ambito": "familia"},
+                                       {"premisa": "Aumento efectivo de capacidad", "ambito": {"hipotesis": ["hip-maquina@1"]}}],
+               "caracter": "necesaria", "conclusion": {"via": "E3", "objeto": "entregados_total"}}
+
+
+def justificacion_matematica(eid="dec-just", **cambios):
+    c = {"clase": "justificacion_matematica", "enunciado": "Bajo sus premisas, Δentregados_total = q_ref − q_int",
+         "justificacion": "Anexo de trazabilidad, sección 4", "alcance": copy.deepcopy(ALCANCE_G05)}
+    c.update(cambios)
+    return {"id": eid, "version": 1, "tipo": "decision", "registrado_en": "2026-12-07T11:05:00Z",
+            "autor": PERSONA, "motivo": "Justificación matemática de una condición informativa",
+            "atributos": copy.deepcopy(SIN_ATRIBUTOS), "admision": {"estado": "admitido", "verificaciones": [
+                {"garantia": "especificacion", "verificador": "confirmacion_persona", "resultado": "pasa"}]},
+            "contenido": c}
+
+
+def _sin(d, *claves):
+    for k in claves:
+        d.pop(k)
+    return d
+
+
+NEGATIVAS += [
+    ("Esquema 0.3.1: justificación matemática sin alcance",
+     lambda d: d["elementos"].append(dict(justificacion_matematica(), contenido=_sin(justificacion_matematica()["contenido"], "alcance"))),
+     [("ESQUEMA", "dec-just@1/contenido", "'alcance' is a required property")]),
+    ("Esquema 0.3.1: alcance en una decisión de otra clase",
+     lambda d: d["elementos"].append(justificacion_matematica(clase="otra")),
+     [("ESQUEMA", "dec-just@1/contenido", "should not be valid")]),
+    ("Esquema 0.3.1: justificación matemática con un carácter fuera del vocabulario",
+     lambda d: d["elementos"].append(justificacion_matematica(alcance=dict(ALCANCE_G05, caracter="probable"))),
+     [("ESQUEMA", "dec-just@1/contenido/alcance/caracter", "'probable' is not one of")]),
+]
+
+POSITIVAS_031 = [
+    ("Esquema 0.3.1: expediente con cabecera 0.3.1",
+     lambda d: d.__setitem__("version_esquema", "0.3.1"), []),
+    ("Esquema 0.3.1: justificación matemática con alcance estructurado",
+     lambda d: d["elementos"].append(justificacion_matematica()), []),
+]
+
+POSITIVAS += POSITIVAS_030 + POSITIVAS_031
 
 
 def coincide(diag, esperado):

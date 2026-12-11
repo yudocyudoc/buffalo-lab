@@ -577,7 +577,7 @@ class Adjudicacion032(Base):
 
     def test_expediente_nuevo_se_crea_con_esquema_030(self):
         reg = self.nuevo()
-        self.assertEqual(reg.cabecera["version_esquema"], "0.3.0")
+        self.assertEqual(reg.cabecera["version_esquema"], "0.3.1")
 
     def test_compromiso_confirmado_y_adjudicacion_registrada(self):
         reg = self.preparado()

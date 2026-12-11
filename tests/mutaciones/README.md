@@ -1,4 +1,8 @@
-# Mutaciones de T0/T1 (PR 5.1)
+# Mutaciones de T0/T1 (PR 5.1 y PR 6)
+
+Desde el PR 6 las mutaciones se ejecutan en GitHub Actions (`.github/workflows/pruebas.yml`), con
+`workflow_dispatch` o con un commit cuyo mensaje contiene `[mutaciones`. Lo que sigue describe también su uso
+local, que queda para depuración puntual.
 
 Infraestructura de pruebas: no forma parte del producto ni de la batería (pytest solo recoge `tests/test_*.py`).
 
@@ -11,7 +15,12 @@ Infraestructura de pruebas: no forma parte del producto ni de la batería (pytes
 
   Cada mutación registra el archivo, el SHA-256 del archivo en el commit de referencia, las sustituciones
   exactas, la selección de pruebas y, si es equivalente, su motivo.
-- `ejecutar.py`: ejecutor común (P1–P4). Clasifica cada mutación como `detectada`, `sobrevive`,
+- `pr6.json` (PR 6): mutaciones de E5–E7, de la atribución, de la fila Δ y de las invariantes del contrato,
+  con el SHA-256 de cada archivo en su commit de referencia.
+- `agregar.py` (PR 6): une la preparación y los fragmentos de una ejecución de Actions y comprueba que cada
+  mutación aparece una sola vez.
+- `ejecutar.py`: ejecutor común (P1–P4). En el PR 6 añade `--fragmento i/N`, `--almacen`, `--solo-linea-base` y
+  `--sin-linea-base` para repartir las mutaciones entre trabajos de Actions. Clasifica cada mutación como `detectada`, `sobrevive`,
   `equivalente`, `no_aplicable` o `error_infraestructura`. Ni las no aplicables ni los errores de
   infraestructura cuentan como detectadas.
 - `comparar.py`: compara dos pasadas por mutante (clasificación, pruebas que fallan y motivo normalizado) y

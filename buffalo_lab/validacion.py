@@ -1,4 +1,4 @@
-"""Validación estructural del expediente: esquema v0.3.0 (acepta expedientes creados con 0.2.0)
+"""Validación estructural del expediente: esquema v0.3.1 (acepta expedientes creados con 0.2.0 y 0.3.0)
 y contratos C1 a C3, C12 a C15, C19 y la referencia de una adjudicación a un compromiso (SPEC-008).
 
 Cada diagnóstico es (código, lugar, mensaje).
@@ -61,6 +61,8 @@ DESTINOS = {
     # Esquema 0.3.0 (SPEC-008).
     ("adjudicacion", "/contenido/compromiso_ref"): {"decision"},
     ("adjudicacion", "/contenido/origenes/*/fuente_ref"): {"fuente"},
+    # Esquema 0.3.1 (SPEC-008 0.2.3): premisas de una hipótesis en la justificación matemática.
+    ("decision", "/contenido/alcance/premisas_requeridas/*/ambito/hipotesis/*"): {"hipotesis"},
 }
 for _e in ("E1", "E2", "E3", "E4", "E5", "E6", "E7"):
     DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/base_refs/*")] = CUALQUIERA
