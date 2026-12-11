@@ -1,0 +1,30 @@
+{
+ "formato": "buffalo-lab/contrato-proyeccion 0.1",
+ "clase": "caso_sintetico_de_desarrollo",
+ "fuente": "SPEC-009 0.1.1 §3, §4 y §6 (transcripción del caso de Astra, datos/contrato_corte.json)",
+ "sistema": "banco-de-material@1",
+ "familia_id": "salida@1",
+ "familia": [
+  {"id": "A0", "plantilla": "menor", "f": [2, 1, 0], "procedencia": "SPEC-009 §3, plantilla «menor»"},
+  {"id": "A1", "plantilla": "menor", "f": [2, 1, 1], "procedencia": "SPEC-009 §3, plantilla «menor»"},
+  {"id": "B3", "plantilla": "mayor", "f": [2, 3, 3], "procedencia": "SPEC-009 §3, plantilla «mayor»"},
+  {"id": "B4", "plantilla": "mayor", "f": [2, 3, 4], "procedencia": "SPEC-009 §3, plantilla «mayor»"}
+ ],
+ "fisica": {"ley": "d = min(s, f(u) * 1 turno); z = s - d", "horizonte": "1 turno", "orden": ["disponibilidad", "salida", "censo_de_cierre"]},
+ "premisas_fisicas": [
+  {"id": "sin_entradas_ni_perdidas_intraturno", "declaracion": "asumida", "estado": "desconocida"}
+ ],
+ "pregunta": {"id": "efecto_stock@1", "referencia": 0, "intervencion": 2, "s_q": 6, "objetivo": "signo(Δ)",
+              "regimen": "equipo-y-canal-estables@1", "unidad": "pieza", "autoridad": "el investigador"},
+ "operador": {"id": "censo_stock_final", "momento": "posterior_a_salida", "unidad": "pieza", "tolerancia": 0},
+ "menu": [
+  {"id": "u0", "u": 0, "s_m": 6, "costo": 0, "disponibilidad": "conocida",
+   "premisas": [{"id": "disponibilidad_material_incluida_en_costo", "declaracion": "asumida", "estado": "desconocida"}]},
+  {"id": "u1", "u": 1, "s_m": 6, "costo": 1, "disponibilidad": "conocida",
+   "premisas": [{"id": "disponibilidad_material_incluida_en_costo", "declaracion": "asumida", "estado": "desconocida"}]},
+  {"id": "u2", "u": 2, "s_m": 6, "costo": 3, "disponibilidad": "conocida",
+   "premisas": [{"id": "disponibilidad_material_incluida_en_costo", "declaracion": "asumida", "estado": "desconocida"}]}
+ ],
+ "presupuesto": 1,
+ "unidad_de_costo": "abstracta (no dinero)"
+}
