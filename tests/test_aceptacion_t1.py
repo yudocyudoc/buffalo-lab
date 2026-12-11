@@ -59,6 +59,7 @@ def sin(d, *grupos):
 class AceptacionT1(R.Apoyo, R.Base):
     """Hereda los ayudantes de ViaE3_023 (caso) sin heredar sus pruebas."""
     caso = R.ViaE3_023.caso
+    assertE6 = R.ViaE3_023.assertE6
     _series = None
 
     def series_plan(self):
@@ -410,3 +411,104 @@ class AceptacionT1(R.Apoyo, R.Base):
                                            {R6: J6, I6: J6}, self.p1(ini="asumida"), [APLIC[EQ]])
         self.assertEqual((ps[EQ]["resultado"], ps[INI_IGUAL]["resultado"]), ("verificada", "verificada"))
         self.assertEqual((c["evaluaciones"]["E6"]["estado"], c["evaluaciones"]["E6"]["favorece"]), ("cumple", HIP_PER))
+
+    # ---------------- [0.2.4] pertinencia entre instancias: G05 (dictamen diferencial de Astra sobre c27e8c2) ----------------
+
+    @staticmethod
+    def filas_g05(tarde6):
+        """Datos del paquete de reproducción de Astra (`dias.py`, congelado en t0-t1/astra-diferencial-c27e8c2/):
+        jornadas 6 y 11 declaradas en ambos brazos, 9 pedidos en un solo minuto (0 o 59), capacidades 2 y 3.
+        Directo (tarde6=False): pulso al minuto 0 en la jornada 6 y al 59 en la 11; inverso, al revés."""
+        filas, perfiles = [], []
+        for dia, tarde in ((6, tarde6), (11, not tarde6)):
+            arr = [0] * 60
+            arr[59 if tarde else 0] = 9
+            for rol, cap in (("referencia", 2), ("intervencion", 3)):
+                perfiles.append({"brazo": rol, "jornada": dia, "valores": arr})
+                q = 0
+                for t, a in enumerate(arr):
+                    d = min(q + a, cap)
+                    q += a - d
+                    filas.append({"brazo": rol, "jornada": dia, "minuto": t, "pedidos_aceptados": a, "entregados": d,
+                                  "pendientes_fin": q})
+        return filas, perfiles
+
+    def g05(self, tarde6, dia):
+        filas, perfiles = self.filas_g05(tarde6)
+        return self.caso(f"g05-{int(tarde6)}-j{dia}", filas=filas, perfiles=perfiles,
+                         preds={"maq": (0, 0, [0]), "per": (1, 1, [1])},
+                         condiciones=lambda refs, _, j=dia: [condicion("E3", refs["dec-just-l4"], jornada=j)])
+
+    def test_G05_cuatro_variantes_de_Astra(self):
+        """Las cuatro variantes del contraejemplo: la condición solo es pertinente sobre la jornada del Δ que mide
+        E3 (la 6, la de la máscara). E2 y E3 conservan su resultado en todas (Δ = 0 directo, 1 inverso)."""
+        import hashlib
+        esperado = {  # (tarde6, jornada): (paso R11, pertinencia, valor observado, estado E6, favorece)
+            (False, 6): (3, "coherente", 0, "abstencion", None),
+            (False, 11): (2, "incoherente", 7, "abstencion", None),
+            (True, 6): (None, "coherente", 7, "cumple", HIP_PER),
+            (True, 11): (2, "incoherente", 0, "abstencion", None),
+        }
+        sha = {False: "9788b4d8", True: "07ebe04d"}
+        for (tarde6, dia), (paso, pert, valor, estado, fav) in esperado.items():
+            with self.subTest(variante="inverso" if tarde6 else "directo", jornada=dia):
+                self.assertTrue(hashlib.sha256(csv_de(self.filas_g05(tarde6)[0])).hexdigest().startswith(sha[tarde6]))
+                c, d = self.g05(tarde6, dia)
+                ev = c["evaluaciones"]
+                self.assertEqual(ev["E2"]["estado"], "cumple", ev["E2"].get("nota"))
+                self.assertEqual((d["E3"]["jornada"], d["E3"]["valor"], ev["E3"]["estado"]), (6, int(tarde6), "cumple"))
+                ce = d["E6"]["condiciones"][0]
+                self.assertEqual((ce["valor_observado"], ce["justificacion"]["pertinencia"]), (valor, pert))
+                self.assertEqual(ce["justificacion"]["instancia"], {"jornada_condicion": dia, "jornada_conclusion": 6})
+                self.assertEqual(d["E6"].get("paso_r11"), paso)
+                self.assertE6(c, estado, favorece=fav)
+                if pert == "incoherente":
+                    self.assertIn("instancia", ce["justificacion"]["motivo"])
+
+    # ---------------- [0.2.4] pertinencia entre instancias: controles mínimos de G06 (componente) ----------------
+
+    @staticmethod
+    def af_e4(celdas, observable="entregados"):
+        """Afirmación mínima para la pertinencia de G06: máscara [(brazo, jornada, desde, hasta)]."""
+        return {"tipo": "atribucion", "observables": [{"observable_id": observable, "mascara": [
+            {"brazo": b, "jornada": j, "desde": d, "hasta": h} for b, j, d, h in celdas]}]}
+
+    def test_G06_controles_de_instancia(self):
+        """Controles de la pertinencia entre instancias en la vía E4, sobre `evaluar_justificacion` con la
+        justificación dec-just-o2 registrada (el lema es el mismo para cualquier jornada):
+        (a) aplicación pertinente: condición sobre la jornada cuyas trayectorias compara E4;
+        (b) condición verdadera sobre una jornada ajena a esas trayectorias → incoherente (R11.2: E6 se abstiene);
+        (c) afirmación legítima de E4 con varias jornadas: la condición sobre cualquiera de ellas es pertinente y no
+            se impone una jornada única;
+        (d) lectura auxiliar fuera de la máscara (pendientes_maximo con la máscara solo sobre entregados) → pertinente;
+        (e) proyección parcial o con tolerancia: pertinente, y se registra como información sin extender el lema."""
+        reg = self.copia()
+        just = self.justificaciones(reg)
+        vista = reg.vista()
+        datos = {"contexto_comun": {"reloj": {"horizonte": 60}}, "regla_aceptacion": {"tolerancias": []}}
+        completa = lambda *js: [(rol, j, 0, 59) for j in js for rol in ("referencia", "intervencion")]
+        cond = lambda j: condicion("E4", just["dec-just-o2"], jornada=j)
+        casos = {
+            "a_pertinente": (self.af_e4(completa(6)), 6, "coherente", [6]),
+            "b_jornada_ajena": (self.af_e4(completa(6)), 11, "incoherente", [6]),
+            "b_un_solo_brazo_en_la_mascara": (self.af_e4(completa(6) + [("referencia", 11, 0, 59)]), 11, "incoherente", [6]),
+            "c_varias_jornadas_6": (self.af_e4(completa(6, 11)), 6, "coherente", [6, 11]),
+            "c_varias_jornadas_11": (self.af_e4(completa(6, 11)), 11, "coherente", [6, 11]),
+            "d_lectura_auxiliar": (self.af_e4(completa(6), observable="entregados"), 6, "coherente", [6]),
+            "e_parcial": (self.af_e4([(rol, 6, 30, 59) for rol in ("referencia", "intervencion")]), 6, "coherente", [6]),
+        }
+        for nombre, (af, j, pert, js) in casos.items():
+            with self.subTest(nombre):
+                r = adjudicacion.evaluar_justificacion(vista, af, cond(j), datos)
+                self.assertEqual((r["acreditacion_documental"], r["pertinencia"]), ("valida", pert), r.get("motivo"))
+                self.assertEqual((r["instancia"]["jornada_condicion"], r["instancia"]["jornadas_conclusion"]), (j, js))
+                if pert == "incoherente":
+                    self.assertIn("instancia", r["motivo"])
+                    self.assertNotIn("proyeccion", r["instancia"])
+                else:
+                    self.assertNotIn("motivo", r)
+        self.assertEqual(adjudicacion.evaluar_justificacion(vista, casos["e_parcial"][0], cond(6), datos)["instancia"]["proyeccion"],
+                         {"entregados": {"completa": False, "tolerancia": 0}})
+        con_tol = dict(datos, regla_aceptacion={"tolerancias": [{"observable_id": "entregados", "valor": 1}]})
+        self.assertEqual(adjudicacion.evaluar_justificacion(vista, casos["a_pertinente"][0], cond(6), con_tol)["instancia"]["proyeccion"],
+                         {"entregados": {"completa": True, "tolerancia": 1}})

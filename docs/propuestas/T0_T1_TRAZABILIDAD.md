@@ -468,3 +468,50 @@ Aceptación: `test_F1_a_F5…`, `test_F6_F7…` y `test_F8…` en `tests/test_ac
 Resultado esperado de los escenarios: F1–F5 dan abstención por «premisa a verificar sin resultado» y nunca por premisa refutada, con E3 conservado. En F6, con las dos mitades de P1 asumidas, E6 conserva la preferencia condicionada y solo el estado inicial declarado figura como verificado. F7 verifica los perfiles del plan sin leer el brazo. F8 no lee la jornada no declarada.
 
 Expectativa histórica afectada: los resultados de F1, F3, F5, F6 y F7 en `e2d5092` (documentados en el contraste) cambian a los indicados. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos siguen pasando sin modificaciones (batería en Actions sobre el SHA candidato).
+
+**Pertinencia entre instancias (11 de diciembre de 2026, dictamen diferencial de Astra sobre `c27e8c2`).** El dictamen mostró que la G05 aceptaba como pertinente el cierre de la referencia de otra jornada. Con jornadas 6 y 11 declaradas, máscara en la jornada 6 y 9 pedidos en un solo minuto (capacidades 2 y 3), la condición sobre la jornada 11 se declaraba coherente. En la variante directa (pulso al minuto 0 en la jornada 6), E6 daba `cumple` a favor de MAQ con Δ = 0, apoyado en el saldo final 7 de la jornada 11. El paquete de reproducción se conserva congelado, sin modificar, en `t0-t1/astra-diferencial-c27e8c2/`.
+
+El investigador aceptó el hallazgo y fijó la distinción entre disponibilidad de la evidencia, autorización para usarla y pertinencia para la instancia concreta de la conclusión.
+
+*Decisión normativa (R11a, R11.2).* La pertinencia incluye la correspondencia entre la instancia de la condición y la de la conclusión autorizada por el lema:
+
+- En la vía E3 (G05), la jornada del predicado es la jornada del Δ que mide E3 (`jornada_e3`, la de la máscara).
+- En la vía E4 (G06), la jornada del predicado es una de las jornadas cuyas trayectorias compara E4 (`jornadas_trayectorias`: las que tienen ambos brazos en la máscara de algún observable).
+
+Una aplicación a otra instancia es una justificación no pertinente, con el motivo «instancia: …». Por R11.2, E6 se abstiene, y E3 y E2 conservan su resultado. La justificación registrada es la misma para cualquier jornada: no hay una por jornada, ni un motor de unificación, ni un lenguaje nuevo. La correspondencia se registra en `justificacion.instancia` (`jornada_condicion` y `jornada_conclusion` o `jornadas_conclusion`).
+
+*Alternativa descartada.* El rechazo en T0 (`SPEC008-COMPROMISO`) no se adopta. No hay razón contractual para preferirlo: la pertinencia ya es un nivel de la adjudicación con su precedencia, y T0 no conoce el resultado de E3 que hay que conservar.
+
+*Interpretación por confirmar (G06).* Además de la jornada, se registra en `instancia.proyeccion`, por observable, si la máscara cubre las trayectorias de esa jornada completas en ambos brazos (`completa`) y con qué tolerancia. Es información y no cambia la pertinencia. El lema de G06 se enuncia para trayectorias completas y exactas, y no se extiende a proyecciones parciales ni a tolerancias. Pero exigir horizonte completo y tolerancia 0 para declarar pertinente la condición rompería casos ratificados (K28c, Q2 fila Δ, puerto 5 con tolerancia), cuya separación acredita E4 con su propia regla. La separación efectivamente acreditada sigue siendo la de E4, no la de la condición. Si el investigador prefiere que una proyección parcial o con tolerancia haga no pertinente la condición de G06, el cambio es local (`_proyeccion_trayectorias` y la comprobación de instancia), pero altera esas expectativas.
+
+*Lecturas auxiliares.* Siguen permitidas fuera de la máscara. La correspondencia se exige sobre el índice de jornada, no sobre la presencia de las celdas en la máscara.
+
+*Aceptación (`tests/test_aceptacion_t1.py`).*
+
+- `test_G05_cuatro_variantes_de_Astra` usa los datos de `dias.py`, con los sha256 de los CSV comprobados contra el paquete. Resultados:
+  - Directo, condición en la jornada 6: `abstencion` en el paso 3 (condición no satisfecha, saldo 0).
+  - Directo, jornada 11: `abstencion` en el paso 2 (no pertinente).
+  - Inverso, jornada 6: `cumple` a favor de PER, preferencia condicionada.
+  - Inverso, jornada 11: `abstencion` en el paso 2.
+  - En las cuatro, E2 da `cumple` y E3 da `cumple` con jornada 6 y Δ 0 (directo) o 1 (inverso).
+- `test_G06_controles_de_instancia` (componente, sobre `evaluar_justificacion` con `dec-just-o2` registrada) cubre:
+  - jornada pertinente;
+  - jornada ajena (incluida una jornada con un solo brazo en la máscara) → incoherente;
+  - E4 con dos jornadas, con la condición pertinente sobre cualquiera de ellas;
+  - lectura auxiliar de `pendientes_maximo` con la máscara solo sobre `entregados`;
+  - proyección parcial y con tolerancia, registradas.
+
+*Mutaciones.* Se añaden cuatro al regenerador:
+
+- jornada E3 ignorada;
+- jornada E4 ignorada;
+- E4 admite jornadas con un solo brazo;
+- E4 impone una jornada única.
+
+*Expectativa histórica afectada.* En `c27e8c2`, la variante directa con la condición en la jornada 11 daba E6 `cumple` a favor de MAQ, y la inversa con la jornada 11 daba `abstencion` por condición no satisfecha. Ahora las dos se abstienen por falta de pertinencia (paso 2). Las otras dos variantes no cambian. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos no se modifican.
+
+*Límites que permanecen.*
+
+- Los controles de G06 son de componente. La adjudicación completa por E4 con una condición ajena no se ejerce con PySD, aunque comparte el mismo camino de R11.2 que la G05.
+- La pertinencia de G06 bajo proyección parcial o tolerancia solo se registra.
+- Sigue sin detectarse una justificación registrada con una traducción incompleta del lema, porque T1 no tiene demostrador.

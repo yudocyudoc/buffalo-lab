@@ -1296,8 +1296,37 @@ def estado_sellado(vista, almacen, afirmacion: dict, pref: str, cifra: dict, rev
     return SELLADA, f"predicción anterior a la solicitud {sel['solicitud_ref']}, cuyo hash devuelve {sel['acuse_ref']}"
 
 
+def jornada_e3(afirmacion: dict) -> int:
+    """Jornada del Δ escalar que mide E3 (la de la máscara de la afirmación)."""
+    return next(iter({m["jornada"] for o in afirmacion["observables"] for m in o["mascara"]}))
+
+
+def jornadas_trayectorias(afirmacion: dict) -> list:
+    """[R11a; 0.2.4, pertinencia entre instancias] Jornadas cuyas trayectorias compara E4 en la afirmación: las que
+    tienen los dos brazos en la máscara de algún observable comprometido. Son las trayectorias cuya distinción
+    puede justificar una condición de G06; no se impone una jornada única."""
+    mascara = {(m["brazo"], m["jornada"]) for o in afirmacion["observables"] for m in o["mascara"]}
+    return sorted(j for j in {j for _, j in mascara} if all((rol, j) in mascara for rol in ROLES))
+
+
+def _proyeccion_trayectorias(afirmacion: dict, datos: dict, jornada: int) -> dict:
+    """[0.2.4] Cómo compromete la afirmación las trayectorias de una jornada: si algún observable las cubre en
+    ambos brazos y todo el horizonte, y sus tolerancias. Es información: el lema de G06 se enuncia para
+    trayectorias completas y exactas y no se extiende a proyecciones parciales ni a tolerancias; la separación que
+    se acredite la decide E4, no la condición."""
+    horizonte = datos["contexto_comun"]["reloj"]["horizonte"]
+    tol = {t["observable_id"]: t["valor"] for t in datos.get("regla_aceptacion", {}).get("tolerancias", [])}
+    salida = {}
+    for o in afirmacion["observables"]:
+        celdas = _claves_mascara(o["mascara"])
+        salida[o["observable_id"]] = {
+            "completa": all((rol, jornada, t) in celdas for rol in ROLES for t in range(horizonte)),
+            "tolerancia": tol.get(o["observable_id"], 0)}
+    return salida
+
+
 def evaluar_e3(vista, almacen, afirmacion: dict, ags: dict, revision_fuente: int) -> dict:
-    jornada = next(iter({m["jornada"] for o in afirmacion["observables"] for m in o["mascara"]}))
+    jornada = jornada_e3(afirmacion)
     metrica = afirmacion["metrica"]
     ref, inter = (ags.get(("referencia", jornada)) or {}).get(metrica), (ags.get(("intervencion", jornada)) or {}).get(metrica)
     valor = None if ref is None or inter is None else inter - ref
@@ -1953,12 +1982,20 @@ def contrastar_premisas(vista, almacen, datos: dict, filas: dict, afirmacion: di
     return salida
 
 
-def evaluar_justificacion(vista, afirmacion: dict, c: dict) -> dict:
+def evaluar_justificacion(vista, afirmacion: dict, c: dict, datos: dict | None = None) -> dict:
     """[R11a, S5; D1, A1] Tres niveles separados. Acreditación documental: la referencia existe, está vigente y es
     una decisión de clase justificacion_matematica (no vale otra clase, en particular la que registra un
     compromiso). Pertinencia (documental): el predicado de la condición es idéntico al que la justificación
     autoriza, las premisas declaradas incluyen todas las requeridas con su ámbito, y la conclusión coincide con
-    la vía y la métrica (u «trayectorias») de la afirmación. Comprobación matemática: siempre no_realizada."""
+    la vía y la métrica (u «trayectorias») de la afirmación. [0.2.4, pertinencia entre instancias] Además, la
+    instancia de la condición corresponde a la instancia de la conclusión: en la vía E3 (G05), la jornada del
+    predicado es la jornada del Δ que mide E3; en la vía E4 (G06), la jornada del predicado es una de las jornadas
+    cuyas trayectorias compara E4 (`jornadas_trayectorias`), y se registra cómo las compromete la afirmación
+    (completa o parcial, tolerancias), sin extender el lema más allá de su enunciado: la separación la acredita E4.
+    El lema sigue siendo
+    reutilizable (una sola justificación registrada para cualquier jornada): lo que se comprueba es que se aplica
+    con el mismo índice. Las celdas del predicado pueden quedar fuera de la máscara (lectura auxiliar, R11a).
+    Comprobación matemática: siempre no_realizada."""
     ref = c["justificacion"]["ref"]
     el = vista.por_clave.get(ref)
     salida = {"ref": ref, "comprobacion_matematica": "no_realizada"}
@@ -1988,6 +2025,21 @@ def evaluar_justificacion(vista, afirmacion: dict, c: dict) -> dict:
     if alcance["conclusion"] != {"via": c["via"], "objeto": objeto}:
         motivos.append(f"la conclusión autorizada ({alcance['conclusion']['via']}, {alcance['conclusion']['objeto']}) no es la "
                        f"de la condición y la afirmación ({c['via']}, {objeto})")
+    if c["via"] == "E3":
+        j = jornada_e3(afirmacion)
+        salida["instancia"] = {"jornada_condicion": p["jornada"], "jornada_conclusion": j}
+        if p["jornada"] != j:
+            motivos.append(f"instancia: la condición se aplica a la jornada {p['jornada']} y el Δ{objeto} que mide E3 es el de la "
+                           f"jornada {j}; el lema solo autoriza la condición sobre la misma jornada del Δ")
+    else:
+        js = jornadas_trayectorias(afirmacion)
+        salida["instancia"] = {"jornada_condicion": p["jornada"], "jornadas_conclusion": js}
+        if datos is not None and p["jornada"] in js:
+            salida["instancia"]["proyeccion"] = _proyeccion_trayectorias(afirmacion, datos, p["jornada"])
+        if p["jornada"] not in js:
+            motivos.append(f"instancia: la condición se aplica a la jornada {p['jornada']}, cuyas trayectorias no compara E4 en "
+                           f"esta afirmación (jornadas con ambos brazos en la máscara: {js or 'ninguna'}); el lema solo "
+                           "justifica la distinción de las trayectorias de la misma jornada")
     salida["pertinencia"] = "incoherente" if motivos else "coherente"
     if motivos:
         salida["motivo"] = "; ".join(motivos)
@@ -2032,7 +2084,7 @@ def evaluar_condiciones(vista, almacen, datos: dict, afirmacion: dict, ags: dict
             if "soporte" in r:  # [0.2.4 D4] la declaración y la evidencia que la contrasta, por separado
                 premisas[-1]["soporte"] = copy.deepcopy(r["soporte"])
         salida.append({"via": c["via"], "predicado": copy.deepcopy(p), "valor_observado": valor, "comprobacion": resultado,
-                       "lecturas_auxiliares": lecturas, "justificacion": evaluar_justificacion(vista, afirmacion, c),
+                       "lecturas_auxiliares": lecturas, "justificacion": evaluar_justificacion(vista, afirmacion, c, datos),
                        "premisas": premisas})
     return salida
 
