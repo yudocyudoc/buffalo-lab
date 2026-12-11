@@ -1,7 +1,7 @@
 {
  "formato": "buffalo-lab/mutaciones 1",
  "pr": "PR 6",
- "commit_referencia": "fe52bbc6a74ddf7526c2e0a76f2f1332c807d85a",
+ "commit_referencia": "080178cd46ac99a0372af3258fdf372ffc70c48b",
  "verificado_originalmente_en": null,
  "ocurrencias": "unica",
  "origen": "generado por el PR 6 (E5–E7, atribución, fila Δ, invariantes); regenerado para SPEC-008 0.2.3 (13 retiradas por cambio del código mutado y sustituidas; S1–S6, P1–P6, A1–A5)",
@@ -860,8 +860,8 @@
    "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
    "sustituciones": [
     {
-     "original": "NECESITA = {\"entregados_total\": (\"entregados\",),",
-     "sustitucion": "NECESITA = {\"entregados_total\": (\"entregados\", \"pendientes\"),"
+     "original": "        if all(x is not None for x in entregados):\n            ag[\"entregados_total\"]",
+     "sustitucion": "        if all(x is not None for x in entregados) and all(x is not None for x in pendientes):\n            ag[\"entregados_total\"]"
     }
    ],
    "prueba": {
@@ -871,7 +871,23 @@
    }
   },
   {
-   "nombre": "S1: el final exige todos los minutos",
+   "nombre": "S1: el final exige todos los cierres",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sustituciones": [
+    {
+     "original": "        if pendientes[-1] is not None:",
+     "sustitucion": "        if all(x is not None for x in pendientes):"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_regresiones_023.py",
+    "k": "K29a"
+   }
+  },
+  {
+   "nombre": "S1: lectura auxiliar del final con todos los minutos",
    "archivo": "buffalo_lab/adjudicacion.py",
    "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
    "sustituciones": [
@@ -883,7 +899,7 @@
    "prueba": {
     "tipo": "pytest",
     "archivo": "tests/test_regresiones_023.py",
-    "k": "K29a"
+    "k": "K29b"
    }
   },
   {

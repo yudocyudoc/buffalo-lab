@@ -204,6 +204,13 @@ class ViaE3(Apoyo, Base):
         r = self.registrar_compromiso(reg, self.compromiso(fref, contenido, afirmaciones=[a]), eid="dec-compromiso-a20", ok=False)
         self.assertTrue(any(x["codigo"] == "SPEC008-COMPROMISO" and "R11b" in x["mensaje"] and HIP_MAQ in x["mensaje"]
                             for x in r["diagnosticos"]), r["diagnosticos"])
+        # La propiedad de r3 (una sola predicción no separa) se conserva con una familia de una sola rival, que
+        # cumple R11b: E6 abstención.
+        solo_per = self.compromiso(fref, contenido, afirmaciones=[a], rivales=[{"hipotesis_ref": HIP_PER, "modelo_refs": [PER]}])
+        cref = self.registrar_compromiso(reg, solo_per, eid="dec-compromiso-a20-una", derivado=[HIP_PER, fref])
+        c, d, _ = self.adjudicar(reg, cref, "at")
+        self.assertEqual(c["evaluaciones"]["E6"]["estado"], "abstencion")
+        self.assertIn("una sola predicción", c["evaluaciones"]["E6"]["nota"])
         c, d = self.caso(contenido, {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "a20c")
         ev = c["evaluaciones"]
         self.assertEqual((ev["E3"]["estado"], ev["E6"]["estado"], ev["E6"]["favorece"]), ("cumple", "cumple", HIP_PER))
