@@ -623,6 +623,31 @@ class RevisionGPT(unittest.TestCase):
         cp = dict(copy.deepcopy(self.c), familia=list(reversed(self.c["familia"])))
         self.assertEqual(P.disenar(self.c, P.proyectar(cp), self.c["menu"], 1)["recomendacion"], "u1")
 
+    # Remanente H2/H3 (segunda revisión de GPT): la región está ligada a la física y a sus premisas.
+    def test_H2_H3_region_con_otro_contexto_fisico(self):
+        c2 = copy.deepcopy(self.c)
+        c2["premisas_fisicas"][0]["estado"] = "refutada"
+        con_lectura = P.proyectar(self.c, [lectura("o", 1, 6, 3)], [solicitud("sol-o", 1, 6)])
+        for nombre, region in (("con lectura u1 z3", con_lectura), ("sin lectura", P.proyectar(self.c))):
+            with self.subTest(region=nombre):
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.disenar(c2, region, c2["menu"], 1)
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.elegir("minimax", c2, region, c2["menu"], 1)
+        cf = copy.deepcopy(self.c)
+        cf["fisica"]["ley"] = "otra"
+        with self.assertRaises(P.ErrorDeContrato):
+            P.disenar(cf, P.proyectar(self.c), cf["menu"], 1)
+        # Controles positivos: recalcular desde la evidencia con el contrato vigente, contrato intacto y premisas
+        # físicas en otro orden.
+        self.assertEqual(P.disenar(c2, P.proyectar(c2), c2["menu"], 1)["adquisicion"], "no_evaluable")
+        self.assertEqual(P.disenar(self.c, con_lectura, self.c["menu"], 1)["adquisicion"], "pregunta_resuelta")
+        cm = copy.deepcopy(self.c)
+        cm["premisas_fisicas"].append({"id": "frontera_estable", "declaracion": "asumida", "estado": "desconocida"})
+        cp = copy.deepcopy(cm)
+        cp["premisas_fisicas"].reverse()
+        self.assertEqual(P.disenar(cm, P.proyectar(cp), cm["menu"], 1)["recomendacion"], "u1")
+
     # H4: acciones sin stock conocido o fuera del dominio físico.
     def test_H4_disponibilidad_y_dominio_de_las_acciones(self):
         reg = P.proyectar(self.c)

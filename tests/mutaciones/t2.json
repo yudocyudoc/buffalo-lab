@@ -9,7 +9,7 @@
   {
    "nombre": "f elegida por lectura (una ley por lectura, no por realización)",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "                  for r in usadas if cierre(l[\"f\"], r[\"u\"], r[\"s_m\"]) != r[\"z\"]]",
@@ -26,7 +26,7 @@
   {
    "nombre": "ausencia convertida en cero",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if lectura[\"z\"] is None:\n        return r(\"ausente\", \"cierre no registrado: no se imputa cero\")",
@@ -43,7 +43,7 @@
   {
    "nombre": "familia completada con una quinta tabla f(2)=2",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    familia, pregunta = contrato[\"familia\"], contrato[\"pregunta\"]",
@@ -60,7 +60,7 @@
   {
    "nombre": "cero introducido por envolvente",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    E = sorted(set(por_ley.values()))",
@@ -77,7 +77,7 @@
   {
    "nombre": "lectura sin solicitud tratada como autorizada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    sol = solicitudes.get(lectura.get(\"solicitud\"))",
@@ -94,7 +94,7 @@
   {
    "nombre": "s_q en lugar de s_m al filtrar",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "                  for r in usadas if cierre(l[\"f\"], r[\"u\"], r[\"s_m\"]) != r[\"z\"]]",
@@ -111,7 +111,7 @@
   {
    "nombre": "premisas de transporte de la lectura ignoradas",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if bloqueantes:\n        return r(\"no_transportable\", \"premisa de transporte bloqueante\"",
@@ -128,7 +128,7 @@
   {
    "nombre": "régimen de la lectura no comprobado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if lectura[\"regimen\"] != contrato[\"pregunta\"][\"regimen\"] or sol.get(\"regimen\", lectura[\"regimen\"]) != lectura[\"regimen\"]:",
@@ -145,7 +145,7 @@
   {
    "nombre": "desempate por la medición más cara",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    clave = min((acciones[i][\"W\"], acciones[i][\"costo\"]) for i in elegibles)",
@@ -162,7 +162,7 @@
   {
    "nombre": "presupuesto ignorado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "        if costo is not None and costo > presupuesto:",
@@ -179,7 +179,7 @@
   {
    "nombre": "vacío declarado tras búsqueda incompleta",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    completo = not no_evaluadas",
@@ -196,7 +196,7 @@
   {
    "nombre": "alternativas compatibles eliminadas (solo la última superviviente)",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "            supervivientes.append(l)",
@@ -213,7 +213,7 @@
   {
    "nombre": "réplica de la misma lectura contada dos veces",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    return [(i, por_id[i]) for i in orden]",
@@ -230,7 +230,7 @@
   {
    "nombre": "premisa asumida inmunizada frente a la refutación",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "        if p[\"estado\"] == \"refutada\":",
@@ -247,7 +247,7 @@
   {
    "nombre": "acción sin beneficio estricto recomendada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "informativa=W is not None and W < nS,",
@@ -264,7 +264,7 @@
   {
    "nombre": "huella no comprobada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if lectura.get(\"huella\") != huella({k: v for k, v in lectura.items() if k != \"huella\"}):",
@@ -281,7 +281,7 @@
   {
    "nombre": "cota física retirada con la familia vacía",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "                disponible=not bloqueantes, premisas_bloqueantes=bloqueantes)",
@@ -298,7 +298,7 @@
   {
    "nombre": "H1: solicitud que contradice el contrato admitida",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if choques:\n",
@@ -315,7 +315,7 @@
   {
    "nombre": "H1: premisas de la solicitud ignoradas",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    bloqueantes, asumidas = _premisas(list(sol.get(\"premisas\", [])) + list(lectura.get(\"premisas\") or []),",
@@ -332,7 +332,7 @@
   {
    "nombre": "H1: recibo de otra solicitud aceptado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if lectura.get(\"solicitud\") != sol[\"id\"] or lectura.get(\"id\") in previas_ids:",
@@ -349,7 +349,7 @@
   {
    "nombre": "H2: premisa física bloqueante ignorada en el diseño",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if not region[\"alcance\"][\"conclusion_autorizada\"]:",
@@ -366,7 +366,7 @@
   {
    "nombre": "H2: vacío certificado con premisa física bloqueante",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "certificado_vacio=not F and not fis_bloq,",
@@ -383,7 +383,7 @@
   {
    "nombre": "H3: región de otro contrato admitida",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "    if distintos:\n        raise",
@@ -398,9 +398,26 @@
    "control_spec009": "GPT-T2-H3"
   },
   {
+   "nombre": "H2/H3: región con otro contexto físico admitida",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
+   "sustituciones": [
+    {
+     "original": "                                   (\"operador\", region.get(\"operador\"), contrato[\"operador\"]),\n                                   (\"contexto físico\", region.get(\"contexto_fisico_huella\"),\n                                    huella_contexto_fisico(contrato))) if a != b]",
+     "sustitucion": "                                   (\"operador\", region.get(\"operador\"), contrato[\"operador\"])) if a != b]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "contexto_fisico"
+   },
+   "control_spec009": "GPT-T2-H2/H3 remanente"
+  },
+  {
    "nombre": "H4: acción sin stock conocido factible",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "        if a.get(\"disponibilidad\") != \"conocida\" or s_m is None:",
@@ -417,7 +434,7 @@
   {
    "nombre": "H4: dominio de la acción no comprobado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sha256_original": "108c1cf3c017836d7d4910cb188380ca08bb38b351536981d14b69e8d4205ad6",
    "sustituciones": [
     {
      "original": "        if u not in NIVELES or (s_m is not None and (not _entero(s_m) or s_m < 0)):",

@@ -72,6 +72,12 @@ def sellar(lectura: dict) -> dict:
     return dict(cuerpo, huella=huella(cuerpo))
 
 
+def huella_contexto_fisico(contrato: dict) -> str:
+    """Identidad de la física declarada y de sus premisas (declaración y estado), sin depender del orden."""
+    premisas = sorted((p for p in contrato.get("premisas_fisicas", [])), key=lambda p: canonico(p))
+    return huella({"fisica": contrato.get("fisica"), "premisas_fisicas": premisas})
+
+
 def huella_familia(familia: list) -> str:
     """Identidad del conjunto de candidatos: no depende del orden de presentación (MEM-10)."""
     return huella(sorted(({"id": l["id"], "f": list(l["f"])} for l in familia), key=lambda l: l["id"]))
@@ -269,6 +275,7 @@ def proyectar(contrato: dict, lecturas=(), solicitudes=None, limite_leyes=None) 
         version=VERSION,
         pregunta=copy.deepcopy(pregunta),
         familia_huella=huella_familia(familia),
+        contexto_fisico_huella=huella_contexto_fisico(contrato),
         familia_ids=sorted(l["id"] for l in familia),
         operador=copy.deepcopy(contrato["operador"]),
         F_antes=sorted(l["id"] for l in familia),
@@ -326,7 +333,9 @@ def disenar(contrato: dict, region: dict, menu: list, presupuesto) -> dict:
     # La región debe ser de esta pregunta, esta familia y este operador (GPT-T2-H3): no se mezclan.
     distintos = [k for k, a, b in (("pregunta", region.get("pregunta"), pregunta),
                                    ("familia", region.get("familia_huella"), huella_familia(contrato["familia"])),
-                                   ("operador", region.get("operador"), contrato["operador"])) if a != b]
+                                   ("operador", region.get("operador"), contrato["operador"]),
+                                   ("contexto físico", region.get("contexto_fisico_huella"),
+                                    huella_contexto_fisico(contrato))) if a != b]
     if distintos:
         raise ErrorDeContrato(f"la región no corresponde al contrato ({', '.join(distintos)}): recalcularla "
                               "desde la evidencia con proyectar()")
