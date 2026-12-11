@@ -5,7 +5,7 @@
 | Fecha | 11 de diciembre de 2026 |
 | SPEC revisada | `docs/specs/SPEC-009-proyeccion-y-adquisicion.md` en `2220e55f4c8a3b47b50463612033b83cae1d19e0` |
 | Rama de la SPEC | `propuesta-t2` = `propuesta-t0-t1@49035d9` + `2220e55` (un solo commit, solo la SPEC). `main` intacta en `c95babe` |
-| Estado | Plan para ratificación. **Sin código.** Nada se implementa hasta que el investigador autorice y decida Q1–Q8 |
+| Estado | **Ratificado** por el investigador el 11 de diciembre de 2026 (Q1–Q8, con las precisiones de §5). T2-1 autorizado; T2-2 después. Sin fusiones sin su autorización |
 
 ## 1. Comprobaciones hechas
 
@@ -49,7 +49,7 @@ Dos PRs pequeños contra `propuesta-t2` desde ramas `claude/…`. Ninguno es sol
 
 Orden de los commits (las expectativas quedan fijadas antes del producto, §8 y §9):
 
-1. **Expectativas y oráculo.** `tests/t2/expectativas_d1.json` (los 24 casos de §9 transcritos, con huella) y `tests/t2/oraculo_d1.py`: tabla manual y oráculo exhaustivo de minimax, sin importar `buffalo_lab`. Si llega el ZIP, contraste adicional con `corte.py` ejecutado como proceso aparte y verificado por SHA-256.
+1. **Expectativas y contraste externo.** `tests/t2/expectativas_d1.json` (los casos de §9 transcritos de la SPEC, con su huella), congelado en un commit anterior al producto. Los archivos originales `corte.py` y `contrato_corte.json` del paquete de Astra, sin modificar y con sus SHA-256 de SPEC-009 §11, en `oraculo/t2_astra_fase3/`, ejecutados como proceso aparte solo para los casos que cubren. El oráculo exhaustivo independiente lo construye gpt-web (Q3).
 2. **`buffalo_lab/proyeccion.py`**, función pura y sin estado:
    - Contrato: pregunta (s_q), familia con procedencia de cada tabla, física, operador, menú y presupuesto.
    - Cinco capas de admisión (§4.2), cada una con su diagnóstico: integridad, autorización, coherencia física, compatibilidad y transporte.
@@ -80,3 +80,17 @@ Si en el PR T2-1 la tabla manual iguala garantías y costos y el PR T2-2 solo a�
 | Q6 | T2-02 y la regla de una incorporación por episodio | T2-02 y T2-09 son contrastes del evaluador sobre un conjunto D dado. El límite de una adquisición por episodio aplica solo a la política. Las 100 basales llevan raíces distintas; repetir la misma identidad es T2-21 |
 | Q7 | ¿Uno o dos PRs? | Dos (T2-1 y T2-2), en este orden, sin fusionar ninguno sin tu autorización |
 | Q8 | CI y regresión de T1 | Añadir `propuesta-t2` a los disparos y un trabajo `aceptacion-T2` dentro del PR T2-1. En Actions corren la batería existente y la verificación de r3 y r4. Las mutaciones de T1 (`pr6.json`) no se repiten, porque T2 no toca código de T1 |
+
+## 5. Decisiones ratificadas (11 de diciembre de 2026)
+
+El investigador ratificó Q1–Q8 con estas precisiones, incorporadas a SPEC-009 0.1.1:
+
+- **Q1.** SPEC-009 0.1.1 aprobada para implementar T2/D1. Autoridad: «el investigador». SPEC-008 solo cambia su estado documental. Fusiones con su autorización.
+- **Q2.** Esquema 0.3.1 → 0.4.0 y delta de SPEC-001 con `contrato_proyeccion`, `solicitud_lectura`, `lectura` y `proyeccion`. Nada de artefactos opacos ni registro paralelo.
+- **Q3.** El oráculo independiente lo construye gpt-web, con expectativas congeladas antes; independencia de código, no de autor. `corte.py` (verificado 33/33 huellas y `ensayo()` en el entorno de Claude) es contraste externo de los casos que cubre; fija en `signos()` el objetivo central y s_q=6, y no se modifica.
+- **Q4.** Tramos, `solo_delta`, agregación múltiple, R06a, relación múltiple modelo–hipótesis y derivación automática de condiciones: capacidades diferidas del programa científico, fuera de T2/D1, sin corte asignado y sin llamarlas defectos de T1. Proponentes LLM fuera de D1.
+- **Q5.** Premisas de transporte como entradas con procedencia; declaración (`asumida`, `a_verificar`) separada del estado observacional (`verificada`, `refutada`, `desconocida`); D1 no los infiere. El costo del menú base incluye la disponibilidad material como supuesto explícito.
+- **Q6.** T2-02 y T2-09 son contrastes sobre conjuntos de evidencia; una adquisición por episodio es una regla de la política. Raíces independientes e idempotencia, propiedades distintas.
+- **Q7.** Dos PRs, T2-1 y luego T2-2; T2-1 primero a revisión diferencial de GPT.
+- **Q8.** Workflow ampliado; sin repetir las mutaciones de T1 por rutina; en T2-2, regresiones de los componentes compartidos que toque el esquema; r3 y r4 congelados.
+- **H9** aceptado.
