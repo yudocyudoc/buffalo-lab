@@ -23,7 +23,7 @@ def resumen(r):
 
 
 def caso(apoyo, nombre, jornadas=(6, 11), retiro=None, asumida=False, desigual=False, qint=0):
-    from tests.test_adjudicacion import csv_de, premisa
+    from tests.test_adjudicacion import csv_de
     from tests.test_atribucion import condicion, premisas_lema
 
     filas, datos, perfiles, inicios = [], {}, [], {}

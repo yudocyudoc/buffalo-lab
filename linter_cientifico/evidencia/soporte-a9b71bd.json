@@ -1,0 +1,2206 @@
+{
+  "producto": "a9b71bdbdd2ac48749dd1d3b0b79ddf8837a2f31",
+  "adjudicaciones": [
+    {
+      "caso": "local",
+      "fuente_sha256": "908d1e56aa6b82df5ca4f97c6fab554755c8478cbb5eb06a8a77ff3fd0d9e620",
+      "jornadas": [
+        6
+      ],
+      "retiro": null,
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "cumple",
+      "igualdad": {
+        "estado": "verificada",
+        "esperadas": 60,
+        "comprobadas": 60,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "verificada",
+        "esperadas": 2,
+        "comprobadas": 2,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "difieren": []
+    },
+    {
+      "caso": "completo",
+      "fuente_sha256": "63331c5de80c4be2a33f673b1d5a41003731f59cfe27aaea572035110ff1a75c",
+      "jornadas": [
+        6,
+        11
+      ],
+      "retiro": null,
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "cumple",
+      "igualdad": {
+        "estado": "verificada",
+        "esperadas": 120,
+        "comprobadas": 120,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "verificada",
+        "esperadas": 4,
+        "comprobadas": 4,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "difieren": []
+    },
+    {
+      "caso": "hueco",
+      "fuente_sha256": "b416f185b2057d788044894d1a9cda3105fd9617099d7bfc0e64b106b3f22a46",
+      "jornadas": [
+        6,
+        11
+      ],
+      "retiro": "celda",
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "parcial",
+      "igualdad": {
+        "estado": "desconocida",
+        "esperadas": 120,
+        "comprobadas": 119,
+        "primer_faltante": {
+          "instancia": [
+            11,
+            17
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              17,
+              "a"
+            ]
+          ]
+        },
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "verificada",
+        "esperadas": 4,
+        "comprobadas": 4,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_evaluable",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "desconocida"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_evaluable",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "desconocida"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "difieren": []
+    },
+    {
+      "caso": "brazo",
+      "fuente_sha256": "345ff76a0a1e8a97a74d2e6c45219e68902921d175377625f918546fc1cc9bdf",
+      "jornadas": [
+        6,
+        11
+      ],
+      "retiro": "brazo",
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "parcial",
+      "igualdad": {
+        "estado": "desconocida",
+        "esperadas": 120,
+        "comprobadas": 60,
+        "primer_faltante": {
+          "instancia": [
+            11,
+            0
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              0,
+              "a"
+            ]
+          ]
+        },
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "desconocida",
+        "esperadas": 4,
+        "comprobadas": 3,
+        "primer_faltante": {
+          "instancia": [
+            "intervencion",
+            11
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              0,
+              "a"
+            ],
+            [
+              "intervencion",
+              11,
+              0,
+              "d"
+            ],
+            [
+              "intervencion",
+              11,
+              0,
+              "q"
+            ]
+          ]
+        },
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_evaluable",
+        "E7_inicio": "no_evaluable",
+        "premisa": [
+          "a_verificar",
+          "desconocida"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "difieren": [
+        "E7_igualdad",
+        "E7_inicio",
+        "premisa",
+        "E6",
+        "favorece"
+      ]
+    },
+    {
+      "caso": "asumida",
+      "fuente_sha256": "345ff76a0a1e8a97a74d2e6c45219e68902921d175377625f918546fc1cc9bdf",
+      "jornadas": [
+        6,
+        11
+      ],
+      "retiro": "brazo",
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "parcial",
+      "igualdad": {
+        "estado": "desconocida",
+        "esperadas": 120,
+        "comprobadas": 60,
+        "primer_faltante": {
+          "instancia": [
+            11,
+            0
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              0,
+              "a"
+            ]
+          ]
+        },
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "desconocida",
+        "esperadas": 4,
+        "comprobadas": 3,
+        "primer_faltante": {
+          "instancia": [
+            "intervencion",
+            11
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              0,
+              "a"
+            ],
+            [
+              "intervencion",
+              11,
+              0,
+              "d"
+            ],
+            [
+              "intervencion",
+              11,
+              0,
+              "q"
+            ]
+          ]
+        },
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_evaluable",
+        "E7_inicio": "no_evaluable",
+        "premisa": [
+          "asumida",
+          "desconocida"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "asumida",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "difieren": [
+        "E7_igualdad",
+        "E7_inicio",
+        "premisa"
+      ]
+    },
+    {
+      "caso": "refutada",
+      "fuente_sha256": "cb04e3cf680e5994a73786cb0d95138a39312dfbe87ebb00a53630337f217b0f",
+      "jornadas": [
+        6,
+        11
+      ],
+      "retiro": "celda",
+      "inicial_intervenido": 0,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "parcial",
+      "igualdad": {
+        "estado": "refutada",
+        "esperadas": 120,
+        "comprobadas": 119,
+        "primer_faltante": {
+          "instancia": [
+            11,
+            17
+          ],
+          "operandos": [
+            [
+              "intervencion",
+              11,
+              17,
+              "a"
+            ]
+          ]
+        },
+        "primer_contraejemplo": {
+          "instancia": [
+            11,
+            59
+          ],
+          "operandos": [
+            [
+              "referencia",
+              11,
+              59,
+              "a"
+            ],
+            [
+              "intervencion",
+              11,
+              59,
+              "a"
+            ]
+          ],
+          "valores": [
+            0,
+            1
+          ]
+        }
+      },
+      "balance_inicial": {
+        "estado": "verificada",
+        "esperadas": 4,
+        "comprobadas": 4,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "asumida",
+          "refutada"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "no_cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "asumida",
+          "refutada"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "difieren": []
+    },
+    {
+      "caso": "inicios-distintos",
+      "fuente_sha256": "4425c2818dd41f25c79d8108a0f7e1ea011e35afc1dd050672c51dc75bd06d49",
+      "jornadas": [
+        6
+      ],
+      "retiro": null,
+      "inicial_intervenido": 3,
+      "totales": {
+        "referencia": 6,
+        "intervencion": 9
+      },
+      "E2": "cumple",
+      "igualdad": {
+        "estado": "verificada",
+        "esperadas": 60,
+        "comprobadas": 60,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "balance_inicial": {
+        "estado": "verificada",
+        "esperadas": 2,
+        "comprobadas": 2,
+        "primer_faltante": null,
+        "primer_contraejemplo": null
+      },
+      "esperado": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "abstencion",
+        "favorece": null
+      },
+      "efectivo": {
+        "E3": "cumple",
+        "delta": 3,
+        "E7_igualdad": "cumple",
+        "E7_inicio": "cumple",
+        "premisa": [
+          "a_verificar",
+          "verificada"
+        ],
+        "E6": "cumple",
+        "favorece": "hip-per@2"
+      },
+      "difieren": [
+        "E6",
+        "favorece"
+      ]
+    }
+  ],
+  "componente_E7_plan": {
+    "plan": "plan-e2@1",
+    "sha256": "34919a2f56b63cfb12feb944227c93adaea53a37b9ecf07d663bbd72bb5988b8",
+    "fuentes": {
+      "fuente-e1-pos@1": "4ebbea00cea124acddd82708f306ed90d6ffe8d5087835d3e5e574d00196bf43"
+    },
+    "casos": [
+      {
+        "caso": "completo",
+        "soporte": {
+          "estado": "verificada",
+          "esperadas": 4,
+          "comprobadas": 4,
+          "primer_faltante": null,
+          "primer_contraejemplo": null
+        },
+        "esperado": "cumple",
+        "efectivo": "cumple",
+        "difiere": false
+      },
+      {
+        "caso": "falta_grupo",
+        "soporte": {
+          "estado": "desconocida",
+          "esperadas": 4,
+          "comprobadas": 3,
+          "primer_faltante": {
+            "instancia": [
+              "intervencion",
+              11
+            ],
+            "operandos": [
+              [
+                "intervencion",
+                11,
+                0,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                1,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                2,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                3,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                4,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                5,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                6,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                7,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                8,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                9,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                10,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                11,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                12,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                13,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                14,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                15,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                16,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                17,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                18,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                19,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                20,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                21,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                22,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                23,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                24,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                25,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                26,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                27,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                28,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                29,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                30,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                31,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                32,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                33,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                34,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                35,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                36,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                37,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                38,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                39,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                40,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                41,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                42,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                43,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                44,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                45,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                46,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                47,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                48,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                49,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                50,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                51,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                52,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                53,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                54,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                55,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                56,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                57,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                58,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                59,
+                "a"
+              ]
+            ]
+          },
+          "primer_contraejemplo": null
+        },
+        "esperado": "no_evaluable",
+        "efectivo": "cumple",
+        "difiere": true
+      },
+      {
+        "caso": "declaracion_discordante",
+        "soporte": {
+          "estado": "desconocida",
+          "esperadas": 4,
+          "comprobadas": 3,
+          "primer_faltante": {
+            "instancia": [
+              "intervencion",
+              11
+            ],
+            "operandos": [
+              [
+                "intervencion",
+                11,
+                0,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                1,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                2,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                3,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                4,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                5,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                6,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                7,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                8,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                9,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                10,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                11,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                12,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                13,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                14,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                15,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                16,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                17,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                18,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                19,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                20,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                21,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                22,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                23,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                24,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                25,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                26,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                27,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                28,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                29,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                30,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                31,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                32,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                33,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                34,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                35,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                36,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                37,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                38,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                39,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                40,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                41,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                42,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                43,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                44,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                45,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                46,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                47,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                48,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                49,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                50,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                51,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                52,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                53,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                54,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                55,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                56,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                57,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                58,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                59,
+                "a"
+              ]
+            ]
+          },
+          "primer_contraejemplo": null
+        },
+        "esperado": "no_evaluable",
+        "efectivo": "cumple",
+        "difiere": true
+      },
+      {
+        "caso": "contraejemplo",
+        "soporte": {
+          "estado": "refutada",
+          "esperadas": 4,
+          "comprobadas": 3,
+          "primer_faltante": {
+            "instancia": [
+              "intervencion",
+              11
+            ],
+            "operandos": [
+              [
+                "intervencion",
+                11,
+                0,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                1,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                2,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                3,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                4,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                5,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                6,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                7,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                8,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                9,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                10,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                11,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                12,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                13,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                14,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                15,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                16,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                17,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                18,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                19,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                20,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                21,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                22,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                23,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                24,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                25,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                26,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                27,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                28,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                29,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                30,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                31,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                32,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                33,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                34,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                35,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                36,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                37,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                38,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                39,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                40,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                41,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                42,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                43,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                44,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                45,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                46,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                47,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                48,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                49,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                50,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                51,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                52,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                53,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                54,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                55,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                56,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                57,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                58,
+                "a"
+              ],
+              [
+                "intervencion",
+                11,
+                59,
+                "a"
+              ]
+            ]
+          },
+          "primer_contraejemplo": {
+            "instancia": [
+              "referencia",
+              6
+            ],
+            "operandos": [
+              [
+                "referencia",
+                6,
+                0,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                1,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                2,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                3,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                4,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                5,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                6,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                7,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                8,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                9,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                10,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                11,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                12,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                13,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                14,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                15,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                16,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                17,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                18,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                19,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                20,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                21,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                22,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                23,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                24,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                25,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                26,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                27,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                28,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                29,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                30,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                31,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                32,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                33,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                34,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                35,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                36,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                37,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                38,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                39,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                40,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                41,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                42,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                43,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                44,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                45,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                46,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                47,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                48,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                49,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                50,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                51,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                52,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                53,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                54,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                55,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                56,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                57,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                58,
+                "a"
+              ],
+              [
+                "referencia",
+                6,
+                59,
+                "a"
+              ]
+            ],
+            "valores": [
+              7,
+              3,
+              3,
+              3,
+              2,
+              4,
+              3,
+              3,
+              2,
+              3,
+              6,
+              5,
+              4,
+              6,
+              5,
+              5,
+              5,
+              5,
+              5,
+              5,
+              6,
+              5,
+              5,
+              4,
+              4,
+              5,
+              6,
+              5,
+              4,
+              5,
+              5,
+              4,
+              4,
+              5,
+              6,
+              5,
+              5,
+              6,
+              4,
+              6,
+              5,
+              6,
+              5,
+              5,
+              6,
+              5,
+              5,
+              4,
+              5,
+              5,
+              4,
+              3,
+              3,
+              3,
+              4,
+              4,
+              3,
+              2,
+              4,
+              3
+            ]
+          }
+        },
+        "esperado": "no_cumple",
+        "efectivo": "no_cumple",
+        "difiere": false
+      }
+    ]
+  },
+  "fichas_registradas": {
+    "G05": {
+      "ref": "dec-just-l4@1",
+      "alcance": {
+        "predicado": {
+          "brazo": "referencia",
+          "agregado": "pendientes_final",
+          "operador": ">",
+          "valor": 0
+        },
+        "premisas_requeridas": [
+          {
+            "premisa": "contexto_comun.entradas_identicas_entre_brazos",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "Servicio codicioso",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "Capacidad constante en cada brazo durante la jornada",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "La intervención no reduce la capacidad efectiva",
+            "ambito": "familia"
+          }
+        ],
+        "caracter": "necesaria",
+        "conclusion": {
+          "via": "E3",
+          "objeto": "entregados_total"
+        }
+      },
+      "contraste": {
+        "sin_vinculo_en_diccionario": [
+          [
+            "Igual estado inicial entre ambos brazos",
+            "familia"
+          ]
+        ],
+        "predicado_concuerda": true,
+        "direccion_concuerda": true,
+        "conclusion_concuerda": true
+      }
+    },
+    "G06": {
+      "ref": "dec-just-o2@1",
+      "alcance": {
+        "predicado": {
+          "brazo": "referencia",
+          "agregado": "pendientes_maximo",
+          "operador": ">",
+          "valor": 0
+        },
+        "premisas_requeridas": [
+          {
+            "premisa": "contexto_comun.entradas_identicas_entre_brazos",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "Servicio codicioso",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "Capacidad constante en cada brazo durante la jornada",
+            "ambito": "familia"
+          },
+          {
+            "premisa": "Aumento efectivo de capacidad bajo la intervención (holgura positiva)",
+            "ambito": {
+              "hipotesis": [
+                "hip-per@2"
+              ]
+            }
+          }
+        ],
+        "caracter": "suficiente",
+        "conclusion": {
+          "via": "E4",
+          "objeto": "trayectorias"
+        }
+      },
+      "contraste": {
+        "sin_vinculo_en_diccionario": [
+          [
+            "Igual estado inicial entre ambos brazos",
+            "familia"
+          ]
+        ],
+        "predicado_concuerda": true,
+        "direccion_concuerda": true,
+        "conclusion_concuerda": true
+      }
+    }
+  }
+}

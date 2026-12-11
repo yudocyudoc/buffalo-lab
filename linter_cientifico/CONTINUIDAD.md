@@ -54,3 +54,11 @@ El incremento usa tres rivales A, B y C en copias temporales del registro. Los �
 - En la familia con modelos exclusivos, las capacidades intervenidas de A, B y C son respectivamente 4, 5 y 3. Solo A ajusta. E6 debe favorecer A con alcance de preferencia condicionada frente a estas rivales; no se declararon testigos.
 - En la familia con un modelo compartido, A y B citan exactamente la misma realización (3 → 4), C conserva la capacidad 3. Si T0 admite el compromiso, A y B siguen siendo compatibles y E6 debe abstenerse. También es admisible el rechazo de representación de modelo compartido previsto por R01b, aplicado bajo todos los nombres y órdenes.
 - Por familia se contrastarán por separado la permutación, el renombrado biyectivo de hipótesis y modelos y la composición de ambos. Se comprobarán las observaciones, los vínculos y el dominio efectivos, además de la equivarianza de la salida. Un rechazo genérico o una ejecución incompleta no cuentan como validación de R01b.
+
+## Segundo incremento completado · 11 de diciembre de 2026
+
+El [informe del incremento](INCREMENTO_2.md) distingue recuperación, expectativas previas, resultados de registro, componentes, lectura de las fichas y deducción matemática. `b70a2cc` preserva la salida recuperada de `cd3041a`. `8947a76` fija los contrastes de soporte y el transporte de las premisas de ID-01. `a41fc2a` incorpora los comparadores y el registro de identidad de la referencia. El directorio [evidencia](evidencia/) contiene los tres JSON de esta entrega.
+
+En `a9b71bd` concordaron las ocho variantes de ID-01 y los 88 controles anteriores. De siete nuevas adjudicaciones de soporte y G05, tres presentaron disconformidades; dos de los cuatro contrastes de pertenencia en E7 acreditaron una premisa observacional abierta. En las dos fichas registradas falta el vínculo explícito con el inicio común. Se ejecutaron 25 pruebas del linter. La [guía](README.md) contiene los comandos y los alcances de la reproducción.
+
+La prioridad 1 de la lista anterior está terminada. De la prioridad 3 se cubrieron la declaración y la evidencia de premisas para las tres comprobaciones del corte. Siguen abiertas las propiedades de alcance de testigos y duplicación de evidencia. El siguiente contraste del candidato corregido será prospectivo y requerirá fijar su SHA por separado. Esta rama no añade compuertas al producto.
