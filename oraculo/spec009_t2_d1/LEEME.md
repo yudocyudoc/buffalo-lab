@@ -10,5 +10,5 @@ Ninguno de estos archivos se modifica ni lo importa el producto. Las pruebas lee
 Límites, según Q3 y sus propios autores:
 
 - `corte.py` fija en `signos()` el objetivo central (u=2 frente a u=0) y s_q=6. Solo contrasta los casos que cubre: familia inicial, efectos iniciales, adquisición con presupuesto 1, cierres 3 y 5, efecto con s=1, contradicción y orden. Sus controles de retiro son de T3 y no son requisitos de D1.
-- `r1/oraculo.py` admite lecturas por banderas de fixture. No verifica identidad, autorización, unidades, solicitud ni premisas: esas son obligaciones de integración (su `expectativas.json`, `integration_obligations`). Su independencia es de código, no de autor respecto de la SPEC.
+- `r1/oraculo.py` admite lecturas por banderas de fixture. No verifica identidad, autorización, unidades, solicitud ni premisas: esas son obligaciones de integración (su `expectativas.json`, `integration_obligations`). Es independiente del implementador (Claude) en código y en autoría; no lo es respecto de la SPEC, que GPT también redactó.
 - `tests/t2/expectativas_d1.json` es una transcripción de la SPEC hecha por el implementador, no una cuarta fuente independiente.

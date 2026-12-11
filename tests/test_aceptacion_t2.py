@@ -519,5 +519,129 @@ class Controles(unittest.TestCase):
         self.assertEqual(self.c, antes)
 
 
+# --------------------------------------------------------------------------
+# Revisión diferencial de GPT sobre c5ce817 (GPT-T2-H1…H4): controles negativos y positivos
+# --------------------------------------------------------------------------
+
+class RevisionGPT(unittest.TestCase):
+    def setUp(self):
+        self.c = copy.deepcopy(CONTRATO)
+
+    def _una(self, sol, **kw):
+        reg = P.proyectar(self.c, [lectura("o", 1, 6, 3, solicitud=sol["id"], **kw)], [sol])
+        return reg, reg["diagnosticos"][0]
+
+    # H1: la solicitud y la entrega deben corresponder.
+    def test_H1_solicitud_que_contradice_el_contrato(self):
+        for campo, valor in (("operador", "censo_antes"), ("momento", "anterior_a_salida"), ("unidad", "kg")):
+            with self.subTest(campo=campo):
+                reg, d = self._una(dict(solicitud("s1", 1, 6), **{campo: valor}))
+                self.assertEqual(d["estado"], "solicitud_incoherente")
+                self.assertEqual(reg["F"], TODAS)
+        # Control positivo: declarar explícitamente lo mismo que el contrato, o heredarlo, autoriza.
+        op = CONTRATO["operador"]
+        reg, d = self._una(dict(solicitud("s1", 1, 6), operador=op["id"], momento=op["momento"], unidad=op["unidad"]))
+        self.assertEqual((d["estado"], reg["F"]), (P.USADA, ["B3", "B4"]))
+
+    def test_H1_premisas_de_la_solicitud(self):
+        refutada = {"id": "estabilidad", "declaracion": "asumida", "estado": "refutada"}
+        reg, d = self._una(dict(solicitud("s1", 1, 6), premisas=[refutada]))
+        self.assertEqual((d["estado"], reg["F"]), ("no_transportable", TODAS))
+        # La lectura no retira una condición de la autorización declarándola verificada.
+        reg, d = self._una(dict(solicitud("s1", 1, 6), premisas=[refutada]),
+                           premisas=[dict(refutada, estado="verificada")])
+        self.assertEqual(d["estado"], "no_transportable")
+        # Control positivo: asumida y desconocida en la solicitud permite una conclusión condicionada.
+        reg, d = self._una(dict(solicitud("s1", 1, 6), premisas=[dict(refutada, estado="desconocida")]))
+        self.assertEqual((d["estado"], reg["F"]), (P.USADA, ["B3", "B4"]))
+        self.assertIn("estabilidad", reg["premisas_asumidas"])
+
+    def test_H1_solicitud_del_episodio_conserva_premisas(self):
+        ep = P.episodio(self.c, self.c["menu"], 1, entregar_fija(3))
+        self.assertEqual(ep["solicitud"]["premisas"], self.c["menu"][1]["premisas"])
+        self.assertIn("disponibilidad_material_incluida_en_costo", ep["despues"]["premisas_asumidas"])
+
+    def test_H1_recibo_que_no_corresponde_a_la_solicitud(self):
+        basal = lectura("basal", 0, 6, 4)
+        previa = [solicitud("sol-basal", 0, 6)]
+        for nombre, entregar in (("lectura previa", lambda sol: basal),
+                                 ("otra solicitud", lambda sol: lectura("nueva", 1, 6, 3, solicitud="sol-basal"))):
+            with self.subTest(caso=nombre):
+                ep = P.episodio(self.c, self.c["menu"], 1, entregar, [basal], previa)
+                self.assertEqual(ep["parada"], "recibo_no_corresponde")
+                self.assertIsNone(ep["celda_realizada"])
+                self.assertEqual(ep["despues"]["F"], TODAS)
+                self.assertIn(ep["solicitud"]["id"], ep["despues"]["cobertura"]["pendiente"])
+        # Control positivo: una lectura nueva de la solicitud emitida es la celda realizada.
+        ep = P.episodio(self.c, self.c["menu"], 1, entregar_fija(3), [basal], previa)
+        self.assertEqual((ep["celda_realizada"], ep["parada"]), ("3", "pregunta_resuelta"))
+
+    # H2: una premisa física bloqueante impide acreditar la respuesta.
+    def test_H2_premisa_fisica_bloqueante(self):
+        for declaracion, estado in (("asumida", "refutada"), ("a_verificar", "refutada"), ("a_verificar", "desconocida")):
+            with self.subTest(declaracion=declaracion, estado=estado):
+                c = copy.deepcopy(CONTRATO)
+                c["premisas_fisicas"][0].update(declaracion=declaracion, estado=estado)
+                reg = P.proyectar(c, [lectura("o", 1, 6, 3)], [solicitud("sol-o", 1, 6)])
+                self.assertFalse(reg["alcance"]["conclusion_autorizada"])
+                self.assertEqual((reg["F"], reg["S"]), (["B3", "B4"], [-1]))  # cálculo contrafactual conservado
+                self.assertFalse(reg["cota_fisica"]["disponible"])
+                self.assertEqual(P.disenar(c, reg, c["menu"], 1)["adquisicion"], "no_evaluable")
+                self.assertEqual(P.disenar(c, P.proyectar(c), c["menu"], 1)["adquisicion"], "no_evaluable")
+                vacia = P.proyectar(c, [lectura("o", 1, 6, 4)], [solicitud("sol-o", 1, 6)])
+                self.assertEqual(vacia["F"], [])
+                self.assertFalse(vacia["certificado_vacio"])
+                self.assertIsNone(P.episodio(c, c["menu"], 1, entregar_fija(3))["accion"])
+        # Controles positivos: asumida y desconocida (supuesto del caso) o verificada.
+        for estado in ("desconocida", "verificada"):
+            with self.subTest(positivo=estado):
+                c = copy.deepcopy(CONTRATO)
+                c["premisas_fisicas"][0].update(declaracion="asumida", estado=estado)
+                reg = P.proyectar(c, [lectura("o", 1, 6, 3)], [solicitud("sol-o", 1, 6)])
+                self.assertTrue(reg["alcance"]["conclusion_autorizada"])
+                self.assertEqual(P.disenar(c, reg, c["menu"], 1)["adquisicion"], "pregunta_resuelta")
+                self.assertTrue(P.proyectar(c, [lectura("o", 1, 6, 4)], [solicitud("sol-o", 1, 6)])["certificado_vacio"])
+
+    # H3: la región debe ser de la misma pregunta, familia y operador.
+    def test_H3_region_de_otro_contrato(self):
+        c1 = copy.deepcopy(self.c)
+        c1["pregunta"].update(s_q=1, intervencion=1)
+        cf = copy.deepcopy(self.c)
+        cf["familia"] = cf["familia"][:3]
+        co = copy.deepcopy(self.c)
+        co["operador"]["momento"] = "otro"
+        for nombre, otro in (("pregunta", c1), ("familia", cf), ("operador", co)):
+            with self.subTest(distinto=nombre):
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.disenar(self.c, P.proyectar(otro), self.c["menu"], 1)
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.elegir("minimax", self.c, P.proyectar(otro), self.c["menu"], 1)
+        # Controles positivos: cada región con su propio contrato.
+        self.assertEqual(P.disenar(c1, P.proyectar(c1), c1["menu"], 1)["adquisicion"], "pregunta_resuelta")
+        self.assertEqual(P.disenar(self.c, P.proyectar(self.c), self.c["menu"], 1)["recomendacion"], "u1")
+        # El orden de la familia no cambia su identidad: una región de la familia permutada sigue valiendo.
+        cp = dict(copy.deepcopy(self.c), familia=list(reversed(self.c["familia"])))
+        self.assertEqual(P.disenar(self.c, P.proyectar(cp), self.c["menu"], 1)["recomendacion"], "u1")
+
+    # H4: acciones sin stock conocido o fuera del dominio físico.
+    def test_H4_disponibilidad_y_dominio_de_las_acciones(self):
+        reg = P.proyectar(self.c)
+        menu = [dict(self.c["menu"][1], s_m=None)]
+        dis = P.disenar(self.c, reg, menu, 3)
+        self.assertEqual((dis["acciones"]["u1"]["factible"], dis["acciones"]["u1"]["motivos"]),
+                         (False, ["disponibilidad_desconocida"]))
+        self.assertTrue(dis["no_evaluable"])
+        self.assertIsNone(P.elegir("mas_costosa_factible", self.c, reg, menu, 3))
+        for cambio in ({"s_m": -1}, {"u": 5}, {"s_m": "6"}, {"u": None}):
+            with self.subTest(cambio=cambio):
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.disenar(self.c, reg, [dict(self.c["menu"][1], **cambio)], 3)
+                with self.assertRaises(P.ErrorDeContrato):
+                    P.elegir("mas_costosa_factible", self.c, reg, [dict(self.c["menu"][1], **cambio)], 3)
+        # Control positivo: la misma acción con stock conocido es factible e informativa.
+        dis = P.disenar(self.c, reg, [self.c["menu"][1]], 3)
+        self.assertEqual((dis["acciones"]["u1"]["factible"], dis["recomendacion"]), (True, "u1"))
+
+
 if __name__ == "__main__":
     unittest.main()

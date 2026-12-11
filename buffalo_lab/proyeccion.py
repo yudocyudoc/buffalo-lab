@@ -27,7 +27,7 @@ INCOMPLETO = "incompleto"
 USADA = "usada"
 CAPAS = {
     "integridad_fallida": 1, "conflicto_de_identidad": 1,
-    "no_autorizada": 2, "operador_no_autorizado": 2, "unidad_no_autorizada": 2, "instancia_distinta": 2,
+    "no_autorizada": 2, "solicitud_incoherente": 2, "operador_no_autorizado": 2, "unidad_no_autorizada": 2, "instancia_distinta": 2,
     "ausente": 2,
     "fisicamente_invalida": 3,
     "no_transportable": 5,
@@ -176,7 +176,12 @@ def admitir(contrato: dict, lectura: dict, solicitudes: dict) -> dict:
     sol = solicitudes.get(lectura.get("solicitud"))
     if sol is None:
         return r("no_autorizada", "ninguna solicitud registrada autoriza la lectura")
+    # La solicitud hereda del contrato lo que no declara; lo que declara debe coincidir con él (GPT-T2-H1).
     op = contrato["operador"]
+    autorizado = {"operador": op["id"], "momento": op["momento"], "unidad": op["unidad"]}
+    choques = sorted(k for k, v in autorizado.items() if k in sol and sol[k] != v)
+    if choques:
+        return r("solicitud_incoherente", f"la solicitud contradice el contrato en {', '.join(choques)}")
     if lectura["operador"] != op["id"] or lectura["momento"] != op["momento"]:
         return r("operador_no_autorizado", f"operador {lectura['operador']}/{lectura['momento']}")
     if lectura["unidad"] != op["unidad"]:
@@ -193,7 +198,9 @@ def admitir(contrato: dict, lectura: dict, solicitudes: dict) -> dict:
     # 5. Transporte hacia la pregunta (la compatibilidad, capa 4, se calcula en proyectar()).
     if lectura["regimen"] != contrato["pregunta"]["regimen"] or sol.get("regimen", lectura["regimen"]) != lectura["regimen"]:
         return r("no_transportable", f"régimen {lectura['regimen']} no comparable")
-    bloqueantes, asumidas = _premisas(lectura.get("premisas"), f"lectura {lectura['id']}")
+    # Una lectura no retira las condiciones de su autorización: valen las premisas de ambas.
+    bloqueantes, asumidas = _premisas(list(sol.get("premisas", [])) + list(lectura.get("premisas") or []),
+                                      f"lectura {lectura['id']}")
     if bloqueantes:
         return r("no_transportable", "premisa de transporte bloqueante", premisas_bloqueantes=bloqueantes)
     return r(USADA, premisas_asumidas=asumidas, valor_usado=lectura["z"])
@@ -251,6 +258,9 @@ def proyectar(contrato: dict, lecturas=(), solicitudes=None, limite_leyes=None) 
             supervivientes.append(l)
 
     completo = not no_evaluadas
+    # Premisas físicas (GPT-T2-H2): el cálculo bajo la física declarada se conserva como contrafactual, pero
+    # una premisa refutada, o a verificar y desconocida, impide acreditar la conclusión y certificar el vacío.
+    fis_bloq, fis_asumidas = _premisas(contrato.get("premisas_fisicas"), "premisas físicas")
     usadas_ids = {r["id"] for r in usadas}
     con_lectura_usada = {d["solicitud"] for d in diagnosticos if d["lectura"] in usadas_ids}
     asumidas = sorted({p for d in diagnosticos for p in d.get("premisas_asumidas", [])})
@@ -273,13 +283,17 @@ def proyectar(contrato: dict, lecturas=(), solicitudes=None, limite_leyes=None) 
         ),
         premisas_asumidas=asumidas,
         mecanismo_identificado=False,
-        cota_fisica=_cota_fisica(contrato),
+        cota_fisica=_cota_fisica(fis_bloq),
+        alcance=dict(conclusion_autorizada=not fis_bloq, premisas_fisicas_bloqueantes=fis_bloq,
+                     premisas_fisicas_asumidas=fis_asumidas,
+                     nota="sin premisas físicas bloqueantes" if not fis_bloq else
+                     "cálculo condicionado a una física cuya premisa necesaria está bloqueada: no acredita la respuesta"),
         estado_ejecucion=dict(completa=completo, leyes_evaluadas=len(evaluadas), no_evaluadas=no_evaluadas),
     )
     salida_["evidencia_incompleta"] = bool(salida_["cobertura"]["pendiente"])
     if completo:
         ef = _efectos(supervivientes, pregunta)
-        salida_.update(F=F, **ef, estado=_estado(F, ef["S"]), certificado_vacio=not F,
+        salida_.update(F=F, **ef, estado=_estado(F, ef["S"]), certificado_vacio=not F and not fis_bloq,
                        magnitud_identificada=len(ef["E"]) == 1, conjunto_exacto_completo=True)
     else:
         # Sin certificado de vacío, sin signo acreditado y sin conjunto exacto (MEM-02, MEM-03).
@@ -292,11 +306,10 @@ def proyectar(contrato: dict, lecturas=(), solicitudes=None, limite_leyes=None) 
     return salida_
 
 
-def _cota_fisica(contrato):
-    refutadas = [p["id"] for p in contrato.get("premisas_fisicas", []) if p.get("estado") == "refutada"]
+def _cota_fisica(bloqueantes):
     return dict(enunciado="0 <= z <= s y d + z = s para toda capacidad no negativa",
                 condicion="física declarada de §3; no depende de que sobreviva una ley",
-                disponible=not refutadas, premisas_refutadas=refutadas)
+                disponible=not bloqueantes, premisas_bloqueantes=bloqueantes)
 
 
 # --------------------------------------------------------------------------
@@ -310,8 +323,19 @@ def disenar(contrato: dict, region: dict, menu: list, presupuesto) -> dict:
     pregunta = contrato["pregunta"]
     base = dict(presupuesto=presupuesto, criterio_desempate="orden_de_menu", recomendacion=None, cooptimas=[],
                 W=None, costo=None, acciones={}, orden_menu=[a.get("id") for a in menu])
+    # La región debe ser de esta pregunta, esta familia y este operador (GPT-T2-H3): no se mezclan.
+    distintos = [k for k, a, b in (("pregunta", region.get("pregunta"), pregunta),
+                                   ("familia", region.get("familia_huella"), huella_familia(contrato["familia"])),
+                                   ("operador", region.get("operador"), contrato["operador"])) if a != b]
+    if distintos:
+        raise ErrorDeContrato(f"la región no corresponde al contrato ({', '.join(distintos)}): recalcularla "
+                              "desde la evidencia con proyectar()")
     if region["estado"] == INCOMPLETO:
         return dict(base, adquisicion="no_evaluable", motivo="región incompleta: no hay conjunto exacto")
+    if not region["alcance"]["conclusion_autorizada"]:
+        return dict(base, adquisicion="no_evaluable",
+                    motivo="premisa física bloqueante: no se declara resuelta la pregunta ni se recomienda adquirir",
+                    premisas_fisicas_bloqueantes=region["alcance"]["premisas_fisicas_bloqueantes"])
     familia = {l["id"]: l for l in contrato["familia"]}
     F = [familia[i] for i in region["F"]]
     nS = len(region["S"])
@@ -327,7 +351,11 @@ def disenar(contrato: dict, region: dict, menu: list, presupuesto) -> dict:
             motivos.append("costo_desconocido")
         elif not _entero(costo) or costo < 0:
             raise ErrorDeContrato(f"acción {a['id']}: costo inválido")
-        if a.get("disponibilidad") != "conocida":
+        u, s_m = a.get("u"), a.get("s_m")
+        if u not in NIVELES or (s_m is not None and (not _entero(s_m) or s_m < 0)):
+            raise ErrorDeContrato(f"acción {a['id']}: nivel o stock fuera del dominio físico")
+        if a.get("disponibilidad") != "conocida" or s_m is None:
+            # Sin stock conocido no hay ensayo definido, aunque la disponibilidad figure como conocida (GPT-T2-H4).
             motivos.append("disponibilidad_desconocida")
         bloqueantes, asumidas = _premisas(a.get("premisas"), f"acción {a['id']}")
         if a.get("regimen", pregunta["regimen"]) != pregunta["regimen"] or any(
@@ -339,7 +367,6 @@ def disenar(contrato: dict, region: dict, menu: list, presupuesto) -> dict:
             motivos.append("operador_no_autorizado")
         if costo is not None and costo > presupuesto:
             motivos.append("excede_presupuesto")
-        u, s_m = a.get("u"), a.get("s_m")
         particion, W = {}, None
         # Sin transporte, la partición no dice nada de la pregunta: no se calcula (W desconocido).
         transportable = not {"no_transportable", "transporte_sin_verificar"} & set(motivos)
@@ -378,6 +405,7 @@ def solicitud_para(contrato: dict, region: dict, diseno: dict, menu: list, n: in
     return dict(id=f"sol-{a['id']}-{n}", accion=a["id"], u=a["u"], s_m=a["s_m"], costo=a["costo"],
                 regimen=a.get("regimen", contrato["pregunta"]["regimen"]), operador=contrato["operador"]["id"],
                 momento=contrato["operador"]["momento"], unidad=contrato["operador"]["unidad"],
+                premisas=copy.deepcopy(a.get("premisas", [])),
                 region_previa=previa, region_previa_huella=huella(previa),
                 predicciones=diseno["acciones"][a["id"]]["particion"], regla="SPEC-009 §5 y §6; tolerancia 0")
 
@@ -392,9 +420,19 @@ def episodio(contrato: dict, menu: list, presupuesto: int, entregar, lecturas_pr
                    despues=antes)
     if dis["adquisicion"] != "recomendada":
         return dict(informe, parada=dis["adquisicion"], accion=None)
-    sol = solicitud_para(contrato, antes, dis, menu)
+    sol = solicitud_para(contrato, antes, dis, menu, n=len(solicitudes_previas) + 1)
     informe.update(solicitud=sol, accion=sol["accion"], costo_comprometido=sol["costo"])
     lectura = entregar(copy.deepcopy(sol))
+    # El recibo debe ser una lectura nueva de la solicitud recién emitida (GPT-T2-H1): una lectura previa o de
+    # otra solicitud no es la celda realizada de esta acción y no se incorpora como tal.
+    previas_ids = {x.get("id") for x in lecturas_previas}
+    if lectura.get("solicitud") != sol["id"] or lectura.get("id") in previas_ids:
+        despues = proyectar(contrato, lecturas_previas, list(solicitudes_previas) + [sol])
+        return dict(informe, lectura=copy.deepcopy(lectura), diagnostico_lectura=None, despues=despues,
+                    costo_consumido=sol["costo"], presupuesto_restante=presupuesto - sol["costo"],
+                    particion_esperada=sol["predicciones"], celda_realizada=None, dentro_de_particion=None,
+                    parada="recibo_no_corresponde",
+                    motivo="la lectura entregada no es una lectura nueva de la solicitud emitida")
     despues = proyectar(contrato, list(lecturas_previas) + [lectura], list(solicitudes_previas) + [sol])
     diag = next((d for d in despues["diagnosticos"] if d["lectura"] == lectura.get("id")), None)
     usada = diag is not None and diag["estado"] == USADA

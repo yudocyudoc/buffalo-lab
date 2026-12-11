@@ -4,12 +4,12 @@
  "commit_referencia": null,
  "verificado_originalmente_en": null,
  "ocurrencias": "unica",
- "origen": "generado por el PR T2-1 con /mnt/project-files/t2/generar_mutaciones_t2.py: controles dirigidos de SPEC-009 §9",
+ "origen": "generado por el PR T2-1 con /mnt/project-files/t2/generar_mutaciones_t2.py: controles dirigidos de SPEC-009 §9 y de la revisión diferencial de GPT (H1–H4)",
  "mutaciones": [
   {
    "nombre": "f elegida por lectura (una ley por lectura, no por realización)",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "                  for r in usadas if cierre(l[\"f\"], r[\"u\"], r[\"s_m\"]) != r[\"z\"]]",
@@ -26,7 +26,7 @@
   {
    "nombre": "ausencia convertida en cero",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    if lectura[\"z\"] is None:\n        return r(\"ausente\", \"cierre no registrado: no se imputa cero\")",
@@ -43,7 +43,7 @@
   {
    "nombre": "familia completada con una quinta tabla f(2)=2",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    familia, pregunta = contrato[\"familia\"], contrato[\"pregunta\"]",
@@ -60,7 +60,7 @@
   {
    "nombre": "cero introducido por envolvente",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    E = sorted(set(por_ley.values()))",
@@ -77,7 +77,7 @@
   {
    "nombre": "lectura sin solicitud tratada como autorizada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    sol = solicitudes.get(lectura.get(\"solicitud\"))",
@@ -94,7 +94,7 @@
   {
    "nombre": "s_q en lugar de s_m al filtrar",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "                  for r in usadas if cierre(l[\"f\"], r[\"u\"], r[\"s_m\"]) != r[\"z\"]]",
@@ -111,7 +111,7 @@
   {
    "nombre": "premisas de transporte de la lectura ignoradas",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    if bloqueantes:\n        return r(\"no_transportable\", \"premisa de transporte bloqueante\"",
@@ -128,7 +128,7 @@
   {
    "nombre": "régimen de la lectura no comprobado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    if lectura[\"regimen\"] != contrato[\"pregunta\"][\"regimen\"] or sol.get(\"regimen\", lectura[\"regimen\"]) != lectura[\"regimen\"]:",
@@ -145,7 +145,7 @@
   {
    "nombre": "desempate por la medición más cara",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    clave = min((acciones[i][\"W\"], acciones[i][\"costo\"]) for i in elegibles)",
@@ -162,7 +162,7 @@
   {
    "nombre": "presupuesto ignorado",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "        if costo is not None and costo > presupuesto:",
@@ -179,7 +179,7 @@
   {
    "nombre": "vacío declarado tras búsqueda incompleta",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    completo = not no_evaluadas",
@@ -196,7 +196,7 @@
   {
    "nombre": "alternativas compatibles eliminadas (solo la última superviviente)",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "            supervivientes.append(l)",
@@ -213,7 +213,7 @@
   {
    "nombre": "réplica de la misma lectura contada dos veces",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    return [(i, por_id[i]) for i in orden]",
@@ -230,7 +230,7 @@
   {
    "nombre": "premisa asumida inmunizada frente a la refutación",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "        if p[\"estado\"] == \"refutada\":",
@@ -247,7 +247,7 @@
   {
    "nombre": "acción sin beneficio estricto recomendada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "informativa=W is not None and W < nS,",
@@ -264,7 +264,7 @@
   {
    "nombre": "huella no comprobada",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
      "original": "    if lectura.get(\"huella\") != huella({k: v for k, v in lectura.items() if k != \"huella\"}):",
@@ -281,11 +281,11 @@
   {
    "nombre": "cota física retirada con la familia vacía",
    "archivo": "buffalo_lab/proyeccion.py",
-   "sha256_original": "8d045349f494f21fd4ff11bfb7d55308ff782fd0bd53bc30903c79d9ba802373",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
    "sustituciones": [
     {
-     "original": "                disponible=not refutadas, premisas_refutadas=refutadas)",
-     "sustitucion": "                disponible=not refutadas and False, premisas_refutadas=refutadas)"
+     "original": "                disponible=not bloqueantes, premisas_bloqueantes=bloqueantes)",
+     "sustitucion": "                disponible=not bloqueantes and False, premisas_bloqueantes=bloqueantes)"
     }
    ],
    "prueba": {
@@ -294,6 +294,142 @@
     "k": "test_casos or T2_23"
    },
    "control_spec009": "R04: la cota física no depende de que sobreviva una ley"
+  },
+  {
+   "nombre": "H1: solicitud que contradice el contrato admitida",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "    if choques:\n",
+     "sustitucion": "    if False:\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H1"
+  },
+  {
+   "nombre": "H1: premisas de la solicitud ignoradas",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "    bloqueantes, asumidas = _premisas(list(sol.get(\"premisas\", [])) + list(lectura.get(\"premisas\") or []),",
+     "sustitucion": "    bloqueantes, asumidas = _premisas(list(lectura.get(\"premisas\") or []),"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H1"
+  },
+  {
+   "nombre": "H1: recibo de otra solicitud aceptado",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "    if lectura.get(\"solicitud\") != sol[\"id\"] or lectura.get(\"id\") in previas_ids:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H1"
+  },
+  {
+   "nombre": "H2: premisa física bloqueante ignorada en el diseño",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "    if not region[\"alcance\"][\"conclusion_autorizada\"]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H2"
+  },
+  {
+   "nombre": "H2: vacío certificado con premisa física bloqueante",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "certificado_vacio=not F and not fis_bloq,",
+     "sustitucion": "certificado_vacio=not F,"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H2"
+  },
+  {
+   "nombre": "H3: región de otro contrato admitida",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "    if distintos:\n        raise",
+     "sustitucion": "    if False:\n        raise"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H3"
+  },
+  {
+   "nombre": "H4: acción sin stock conocido factible",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "        if a.get(\"disponibilidad\") != \"conocida\" or s_m is None:",
+     "sustitucion": "        if a.get(\"disponibilidad\") != \"conocida\":"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H4"
+  },
+  {
+   "nombre": "H4: dominio de la acción no comprobado",
+   "archivo": "buffalo_lab/proyeccion.py",
+   "sha256_original": "33613403c0e44b66f6a35f15367477e171c5476c3cd310cac51f0fce17498fb0",
+   "sustituciones": [
+    {
+     "original": "        if u not in NIVELES or (s_m is not None and (not _entero(s_m) or s_m < 0)):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t2.py",
+    "k": "RevisionGPT"
+   },
+   "control_spec009": "GPT-T2-H4"
   }
  ]
 }
