@@ -449,3 +449,22 @@ Las autorizó el investigador tras el dictamen científico de Astra sobre `a9b71
 - `sin_instancias`.
 
 **Mutaciones.** `tests/mutaciones/pr6.json` se regeneró con `t0-t1/generar_mutaciones_pr6_024.py`: 92 mutaciones. Se retiraron 4 cuyo código se reescribió y se sustituyeron por equivalentes; se añadieron 12 de D1, D2 y D4.
+
+**Ratificación y precisión del 11 de diciembre de 2026 (candidato `e2d5092`).** El investigador dio dictamen favorable a D1–D5 y ratificó las cuatro interpretaciones con estas precisiones:
+
+1. Toda comparación entre brazos exige el par completo, y exigir el par no autoriza leer un brazo no declarado.
+2. La reconstrucción del estado inicial por conservación se aprueba, bajo la frontera física vigente y con procedencia explícita.
+3. La misma declaración para las dos mitades de P1 vale solo para los fixtures actuales. Cada premisa conserva su declaración independiente.
+4. La discordancia declarativa se registra aparte, y se conservan las precedencias de E2 y E6.
+
+Además, acepta el límite de T1 sin demostrador.
+
+El contraste dirigido (`t0-t1/brazo-no-declarado-e2d5092/`) mostró que, en `e2d5092`, la comprobación de entradas idénticas leía el brazo no declarado de una jornada que tenía otro brazo declarado. Con él verificaba (F1, E6 `cumple` sobre datos no comprometidos) o refutaba (F3, F6, F7). La igualdad inicial también refutaba con el minuto 0 de ese brazo (F5, F6).
+
+**Corrección mínima autorizada.** Las dos comprobaciones distinguen ahora el universo de obligaciones del conjunto de observaciones autorizadas (`observaciones_autorizadas` en el soporte). Un brazo no declarado deja pendiente la obligación de su jornada (`brazos_no_declarados`, motivo «par pendiente por brazo no declarado»), y sus filas no se leen. E2 y R04a no cambian.
+
+Aceptación: `test_F1_a_F5…`, `test_F6_F7…` y `test_F8…` en `tests/test_aceptacion_t1.py`. Se añaden dos mutaciones de esta frontera.
+
+Resultado esperado de los escenarios: F1–F5 dan abstención por «premisa a verificar sin resultado» y nunca por premisa refutada, con E3 conservado. En F6, con las dos mitades de P1 asumidas, E6 conserva la preferencia condicionada y solo el estado inicial declarado figura como verificado. F7 verifica los perfiles del plan sin leer el brazo. F8 no lee la jornada no declarada.
+
+Expectativa histórica afectada: los resultados de F1, F3, F5, F6 y F7 en `e2d5092` (documentados en el contraste) cambian a los indicados. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos siguen pasando sin modificaciones (batería en Actions sobre el SHA candidato).

@@ -1683,19 +1683,28 @@ def _pendientes_por_jornada(claves) -> list:
 
 
 def _comprobar_entradas_identicas(filas: dict, ctx: dict) -> dict:
-    """[R12, P4; AST-PR6 H3d; 0.2.4 D1] Universo: cada jornada con algún grupo declarado en el contexto, con el par
-    (referencia, intervención) en cada minuto del horizonte; si el contexto define un solo brazo de una jornada, el
-    par sigue exigiéndose para invocar la igualdad. Un par recibido y distinto es un contraejemplo (`no_cumple`)
-    aunque falten datos en otro punto; un par incompleto, incluido un brazo entero ausente, queda pendiente
-    (`no_evaluable`). Las jornadas no declaradas no se leen."""
+    """[R12, P4; AST-PR6 H3d; 0.2.4 D1] Universo de obligaciones: cada jornada con algún grupo declarado en el
+    contexto, con el par (referencia, intervención) en cada minuto del horizonte. Observaciones autorizadas: solo las
+    de los grupos declarados. Si un brazo de una jornada no está declarado, sus pares quedan pendientes y sus filas no
+    se leen: no verifican ni refutan (exigir el par no autoriza leer un brazo no declarado). Un par autorizado,
+    recibido y distinto es un contraejemplo (`no_cumple`) aunque falten datos en otro punto; un par incompleto,
+    incluido un brazo declarado entero ausente, queda pendiente (`no_evaluable`). Las jornadas no declaradas no se
+    leen."""
     horizonte = ctx["reloj"]["horizonte"]
+    declarados = set(_perfiles(ctx))
     jornadas = _jornadas_declaradas(ctx)
     operandos = {"observable": ctx["columnas"]["entradas"], "brazos": list(ROLES), "minutos": [0, horizonte - 1]}
     universo = {"jornadas": jornadas, "pares": len(jornadas) * horizonte, "origen": "contexto_comun.entradas.perfiles"}
+    autorizadas = {"grupos": [f"{b}:{j}" for b, j in sorted(declarados)], "origen": "contexto_comun.entradas.perfiles"}
     if not jornadas:
         return _sin_instancias("entradas idénticas entre brazos", universo, operandos)
-    contraejemplos, faltantes, recibidas = [], [], 0
+    contraejemplos, faltantes, no_declarados, recibidas = [], [], [], 0
     for j in jornadas:
+        sin_declarar = [rol for rol in ROLES if (rol, j) not in declarados]
+        if sin_declarar:
+            no_declarados.append({"jornada": j, "brazos": sin_declarar})
+            faltantes += [(j, t) for t in range(horizonte)]
+            continue
         for t in range(horizonte):
             a = (filas.get(("referencia", j, t)) or {}).get("entradas")
             b = (filas.get(("intervencion", j, t)) or {}).get("entradas")
@@ -1707,7 +1716,8 @@ def _comprobar_entradas_identicas(filas: dict, ctx: dict) -> dict:
                 contraejemplos.append({"jornada": j, "minuto": t, "referencia": a, "intervencion": b})
     resultado = _resolver(contraejemplos, faltantes)
     soporte = _soporte(universo, operandos, recibidas, recibidas, _pendientes_por_jornada(faltantes), contraejemplos,
-                       resultado, total_pendientes=len(faltantes))
+                       resultado, total_pendientes=len(faltantes), observaciones_autorizadas=autorizadas,
+                       brazos_no_declarados=no_declarados)
     if contraejemplos:
         x = contraejemplos[0]
         motivo = (f"jornada {x['jornada']}, minuto {x['minuto']}: entradas {x['referencia']} (referencia) y "
@@ -1717,6 +1727,10 @@ def _comprobar_entradas_identicas(filas: dict, ctx: dict) -> dict:
         j, t = faltantes[0]
         motivo = (f"sin contraejemplo; jornada {j}, minuto {t}: entradas no recibidas en algún brazo ({len(faltantes)} de "
                   f"{universo['pares']} pares del universo declarado pendientes)")
+        if no_declarados:
+            motivo = ("sin contraejemplo; par pendiente por brazo no declarado (sus filas no se leen) en " + ", ".join(
+                f"jornada {x['jornada']} ({', '.join(x['brazos'])})" for x in no_declarados)
+                + f" ({len(faltantes)} de {universo['pares']} pares del universo declarado pendientes)")
     else:
         motivo = f"entradas idénticas minuto a minuto en las jornadas declaradas {jornadas}"
     return {"resultado": resultado, "motivo": motivo, "soporte": soporte}
@@ -1766,8 +1780,8 @@ def _comprobar_estado_inicial_igual(filas: dict, ctx: dict) -> dict:
     un contraejemplo declarativo; (2) la observación: por conservación, el estado inicial que implica el minuto 0 de
     cada brazo es pendientes − entradas + entregados; dos estados implicados distintos son un contraejemplo
     observacional. La igualdad declarada no basta: solo hay verificación cuando ambos brazos de cada jornada tienen el
-    minuto 0 completo y sus estados implicados coinciden. Un brazo no declarado o un minuto 0 incompleto quedan
-    pendientes."""
+    minuto 0 completo y sus estados implicados coinciden. Un brazo no declarado queda pendiente y su minuto 0 no
+    se lee (no verifica ni refuta); un minuto 0 incompleto también queda pendiente."""
     iniciales = _iniciales(ctx)
     jornadas = _jornadas_declaradas(ctx)
     operandos = {"minuto": 0, "observables": [ctx["columnas"][f] for f in FISICOS], "brazos": list(ROLES),
@@ -1781,6 +1795,8 @@ def _comprobar_estado_inicial_igual(filas: dict, ctx: dict) -> dict:
         declarado = {rol: iniciales.get((rol, j)) for rol in ROLES}
         implicado = {}
         for rol in ROLES:
+            if declarado[rol] is None:  # [0.2.4 D1] brazo no declarado: su minuto 0 no se lee
+                continue
             r = filas.get((rol, j, 0)) or {}
             a, d, z = r.get("entradas"), r.get("entregados"), r.get("pendientes")
             if None not in (a, d, z):
@@ -1803,7 +1819,8 @@ def _comprobar_estado_inicial_igual(filas: dict, ctx: dict) -> dict:
                                                       "declarada no está verificada observacionalmente"})
     resultado = _resolver(contraejemplos, faltantes)
     soporte = _soporte(universo, operandos, recibidas, comprobadas, faltantes, contraejemplos, resultado,
-                       por_jornada=por_jornada)
+                       por_jornada=por_jornada, observaciones_autorizadas={
+                           "grupos": [f"{b}:{j}" for b, j in sorted(iniciales)], "origen": "contexto_comun.entradas.perfiles"})
     if contraejemplos:
         x = contraejemplos[0]
         motivo = (f"jornada {x['jornada']}: estado inicial {'declarado' if x['procedencia'] == 'declaracion' else 'implicado por el minuto 0'} "

@@ -316,3 +316,97 @@ class AceptacionT1(R.Apoyo, R.Base):
         self.assertIn("faltan premisas requeridas", c["evaluaciones"]["E6"]["nota"])
         self.assertEqual((c["evaluaciones"]["E3"]["estado"], c["evaluaciones"]["E6"]["estado"], d["E6"]["paso_r11"]),
                          ("cumple", "abstencion", 2))
+
+    # ---------------- brazo no declarado presente en el CSV (F1–F8; precisión del 11-XII-2026) ----------------
+
+    def brazo_no_declarado(self, sufijo, grupos, declarados, premisas, aplic):
+        """grupos {(rol, j): (entradas, capacidad, q0)} en el CSV; declarados {(rol, j): perfil} en el contexto."""
+        filas = []
+        for (rol, j), (ent, cap, q0) in sorted(grupos.items()):
+            for t, (d, q) in enumerate(trayectoria(ent, cap, q0)):
+                filas.append({"brazo": rol, "jornada": j, "minuto": t, "pedidos_aceptados": ent[t], "entregados": d,
+                              "pendientes_fin": q})
+        perfiles = [{"brazo": b, "jornada": j, "valores": list(v)} for (b, j), v in sorted(declarados.items())]
+        tot = {r: sum(f["entregados"] for f in filas if (f["brazo"], f["jornada"]) == (r, 6)) for r in ("referencia", "intervencion")}
+        delta = tot["intervencion"] - tot["referencia"]
+        c, d = self.caso(sufijo, filas=filas, preds={"maq": (0, 0, [0]), "per": (delta, delta, [delta])}, identicas=False,
+                         perfiles=perfiles, aplicabilidad=aplic,
+                         condiciones=lambda j, _: [condicion("E3", j["dec-just-l4"], premisas=premisas)])
+        return c, d, {p["premisa"]: p for p in d["E6"]["condiciones"][0]["premisas"]}
+
+    @staticmethod
+    def p1(eq="a_verificar", ini="a_verificar", extra=()):
+        from tests.test_atribucion import P2, P3, P4
+        return [premisa(EQ, eq), premisa(INI_IGUAL, ini), premisa(P2), premisa(P3), premisa(P4)] + list(extra)
+
+    def no_leido(self, p, jornada=7):
+        """La premisa queda pendiente por el brazo no declarado, sin contraejemplos ni lecturas de ese brazo."""
+        s = p["soporte"]
+        self.assertEqual(p["resultado"], "desconocida", p["motivo"])
+        self.assertEqual(s["contraejemplos"]["total"], 0)
+        self.assertNotIn("intervencion:7", s["observaciones_autorizadas"]["grupos"])
+        return s
+
+    def test_F1_a_F5_brazo_no_declarado_no_verifica_ni_refuta(self):
+        """Jornada 7 con solo la referencia declarada y la intervención presente en el CSV: entradas idénticas e
+        igualdad inicial quedan pendientes con ese motivo; sus filas no verifican (F1, F2) ni refutan (F3, F5)."""
+        base = {R6: (J6, 2, 0), I6: (J6, 3, 0)}
+        decl = {R6: J6, I6: J6, R7: J7}
+        distinta = [x + (1 if t == 30 else 0) for t, x in enumerate(J7)]
+        ap = [APLIC[EQ]]
+        casos = (("f1", base | {R7: (J7, 2, 0), I7: (J7, 3, 0)}, self.p1(ini="asumida"), EQ),
+                 ("f2", base | {R7: (J7, 2, 0), I7: (J7, 3, 0)}, self.p1(), EQ),
+                 ("f3", base | {R7: (J7, 2, 0), I7: (distinta, 3, 0)}, self.p1(ini="asumida"), EQ),
+                 ("f4", base | {R7: (J7, 2, 0)}, self.p1(ini="asumida"), EQ),
+                 ("f5", base | {R7: (J7, 2, 0), I7: (J7, 3, 2)}, self.p1(eq="asumida"), INI_IGUAL))
+        for nombre, grupos, prem, bajo_prueba in casos:
+            with self.subTest(caso=nombre):
+                c, d, ps = self.brazo_no_declarado(nombre, grupos, decl, prem, ap)
+                ev = c["evaluaciones"]
+                self.assertEqual((ev["E3"]["estado"], ev["E6"]["estado"], d["E6"]["paso_r11"]), ("cumple", "abstencion", 4))
+                self.assertIn("premisa a verificar sin resultado", d["E6"]["motivo"])
+                self.assertNotIn("refutada", d["E6"]["motivo"])
+                s = self.no_leido(ps[bajo_prueba])
+                if bajo_prueba == EQ:
+                    self.assertIn("brazo no declarado", ps[EQ]["motivo"])
+                    self.assertEqual(s["brazos_no_declarados"], [{"jornada": 7, "brazos": ["intervencion"]}])
+                    self.assertEqual((s["recibidas"], s["pendientes"]["total"]), (60, 60))
+                else:
+                    self.assertIn("no declarado", ps[INI_IGUAL]["motivo"])
+                    self.assertEqual(s["por_jornada"][1]["implicado"], {"referencia": 0, "intervencion": None})
+                if nombre != "f4":
+                    self.assertEqual(d["E2"]["grupos_sin_contexto"], [["intervencion", 7]])
+
+    def test_F6_F7_estado_inicial_y_plan_no_leen_el_brazo(self):
+        """F6/F7: con las dos mitades de P1 asumidas, el estado inicial declarado y los perfiles del plan se verifican
+        sobre los grupos declarados; el brazo no declarado no refuta ninguna premisa y E6 conserva la preferencia
+        condicionada a las asunciones (ninguna premisa de P1 queda como verificada)."""
+        s1, s2 = self.series_plan()
+        for nombre, grupos, decl, extra, ap in (
+                ("f6", {R6: (J6, 2, 0), I6: (J6, 3, 0), R7: (J7, 2, 0), I7: (FUERA, 3, 2)}, {R6: J6, I6: J6, R7: J7},
+                 [premisa(INIT, "a_verificar")], [APLIC[EQ], APLIC[INIT]]),
+                ("f7", {R6: (s1, 2, 0), I6: (s1, 3, 0), R7: (s2, 2, 0), I7: (FUERA, 3, 0)}, {R6: s1, I6: s1, R7: s2},
+                 [premisa(PLAN_P, "a_verificar")], [APLIC[EQ], APLIC[PLAN_P]])):
+            with self.subTest(caso=nombre):
+                c, d, ps = self.brazo_no_declarado(nombre, grupos, decl, self.p1("asumida", "asumida", extra), ap)
+                bajo_prueba = extra[0]["premisa"]
+                self.assertEqual(ps[bajo_prueba]["resultado"], "verificada", ps[bajo_prueba]["motivo"])
+                for x in (EQ, INI_IGUAL):
+                    self.no_leido(ps[x])
+                ev = c["evaluaciones"]
+                if nombre == "f6":
+                    self.assertEqual(ev["E6"]["estado"], "cumple", ev["E6"]["nota"])
+                    ca = ev["E6"]["condicionada_a"]
+                    self.assertEqual({x["premisa"] for x in ca["premisas_verificadas"]}, {INIT})
+                    self.assertTrue({EQ, INI_IGUAL} <= {x["premisa"] for x in ca["premisas_asumidas"]})
+                else:
+                    self.assertEqual(ev["E3"]["estado"], "cumple")
+                    self.assertNotIn("refutada", d["E6"]["motivo"])
+
+    def test_F8_jornada_no_declarada_no_se_lee(self):
+        """F8: la jornada 7 entera sin declarar, con entradas distintas, no altera las premisas (como EQ-11)."""
+        distinta = [x + (1 if t == 30 else 0) for t, x in enumerate(J7)]
+        c, d, ps = self.brazo_no_declarado("f8", {R6: (J6, 2, 0), I6: (J6, 3, 0), R7: (J7, 2, 0), I7: (distinta, 3, 0)},
+                                           {R6: J6, I6: J6}, self.p1(ini="asumida"), [APLIC[EQ]])
+        self.assertEqual((ps[EQ]["resultado"], ps[INI_IGUAL]["resultado"]), ("verificada", "verificada"))
+        self.assertEqual((c["evaluaciones"]["E6"]["estado"], c["evaluaciones"]["E6"]["favorece"]), ("cumple", HIP_PER))
