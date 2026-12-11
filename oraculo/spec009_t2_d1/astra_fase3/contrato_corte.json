@@ -1,0 +1,136 @@
+{
+  "esquema": "fase3.ejemplo/1",
+  "clase": "construccion_hipotetica",
+  "sistema": "banco-de-material@1",
+  "familia": "salida@1",
+  "pregunta": "efecto_stock@1",
+  "regimen": "equipo-y-canal-estables@1",
+  "alcance": {
+    "inicio": 0,
+    "pasos": 1,
+    "duracion_paso": "1 turno",
+    "unidad_stock": "pieza",
+    "unidad_salida": "pieza por turno",
+    "orden": [
+      "disponibilidad",
+      "salida",
+      "lectura_de_cierre"
+    ]
+  },
+  "tabla": {
+    "niveles": [
+      0,
+      1,
+      2
+    ],
+    "ligadura": "una tabla fija por realizacion, compartida entre brazos y turnos",
+    "alternativas": [
+      {
+        "id": "menor",
+        "valores": [
+          [
+            2,
+            1,
+            0
+          ],
+          [
+            2,
+            1,
+            1
+          ]
+        ]
+      },
+      {
+        "id": "mayor",
+        "valores": [
+          [
+            2,
+            3,
+            3
+          ],
+          [
+            2,
+            3,
+            4
+          ]
+        ]
+      }
+    ]
+  },
+  "leyes": [
+    "y=min(disponible,f(nivel)*duracion_paso)",
+    "stock_fin=disponible-y"
+  ],
+  "medicion": {
+    "operador": "stock_fin",
+    "momento": "fin de turno",
+    "tolerancia": 0
+  },
+  "comparacion": {
+    "disponible": 6,
+    "referencia": 0,
+    "intervencion": 2,
+    "objetivo": "signo(stock_fin_intervencion-stock_fin_referencia)",
+    "presupuesto": 1,
+    "menu": [
+      {
+        "nivel": 0,
+        "costo": 0
+      },
+      {
+        "nivel": 1,
+        "costo": 1
+      },
+      {
+        "nivel": 2,
+        "costo": 3
+      }
+    ]
+  },
+  "eventos": [
+    {
+      "id": "o0@1",
+      "tipo": "lectura_de_desarrollo",
+      "nivel": 0,
+      "disponible": 6,
+      "cierre": 4,
+      "raiz": "a",
+      "regimen": "equipo-y-canal-estables@1"
+    },
+    {
+      "id": "o1@1",
+      "tipo": "lectura_de_desarrollo",
+      "nivel": 1,
+      "disponible": 6,
+      "cierre": 3,
+      "raiz": "b",
+      "regimen": "equipo-y-canal-estables@1"
+    },
+    {
+      "id": "p1@1",
+      "tipo": "evaluacion",
+      "usos": [
+        {
+          "ref": "o1@1",
+          "selector": "fila_unica.stock_fin",
+          "rol": "contraste"
+        },
+        {
+          "ref": "salida@1",
+          "rol": "premisa_matematica"
+        }
+      ],
+      "estado": "signo_negativo_en_familia",
+      "soporte_exacto": [
+        -2,
+        -1
+      ]
+    },
+    {
+      "id": "r1@1",
+      "tipo": "retiro_por_error_sintetico",
+      "ref": "o1@1",
+      "raiz": "b"
+    }
+  ]
+}

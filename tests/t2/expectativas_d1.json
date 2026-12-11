@@ -1,0 +1,1580 @@
+{
+ "formato": "buffalo-lab/expectativas-t2 1",
+ "fuente": "SPEC-009 0.1.1 §3, §6.1, §8 y §9 (transcripción manual; ningún valor procede del producto)",
+ "autoria": "transcripción del implementador (Claude). No es una fuente independiente: las referencias independientes son el oráculo r1 de gpt-web y corte.py de Astra en oraculo/spec009_t2_d1/. Cubre sobre todo la admisión por capas y las premisas (Q5), que el oráculo r1 deja como obligaciones de integración.",
+ "congelado_antes_del_producto": true,
+ "convenciones": {
+  "familia": {
+   "A0": [
+    2,
+    1,
+    0
+   ],
+   "A1": [
+    2,
+    1,
+    1
+   ],
+   "B3": [
+    2,
+    3,
+    3
+   ],
+   "B4": [
+    2,
+    3,
+    4
+   ]
+  },
+  "pregunta_por_defecto": {
+   "referencia": 0,
+   "intervencion": 2,
+   "s_q": 6,
+   "regimen": "equipo-y-canal-estables@1"
+  },
+  "menu_por_defecto": [
+   {
+    "id": "u0",
+    "u": 0,
+    "s_m": 6,
+    "costo": 0
+   },
+   {
+    "id": "u1",
+    "u": 1,
+    "s_m": 6,
+    "costo": 1
+   },
+   {
+    "id": "u2",
+    "u": 2,
+    "s_m": 6,
+    "costo": 3
+   }
+  ],
+  "presupuesto_por_defecto": 1,
+  "lectura_por_defecto": {
+   "operador": "censo_stock_final",
+   "momento": "posterior_a_salida",
+   "unidad": "pieza",
+   "regimen": "equipo-y-canal-estables@1",
+   "clase": "sintetica_de_desarrollo",
+   "premisas": []
+  },
+  "autorizacion": "Cada lectura cuenta con una solicitud 'sol-<id>' con su mismo u, s_m y régimen, salvo autorizada=false (sin solicitud) o un campo 'solicitud' explícito.",
+  "residuo": "observado - previsto",
+  "signos": "-1, 0, +1"
+ },
+ "casos": [
+  {
+   "id": "T2-01",
+   "pr": "T2-1",
+   "descripcion": "Sin lectura",
+   "entradas": {
+    "lecturas": []
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "E": [
+     -2,
+     -1,
+     1,
+     2
+    ],
+    "S": [
+     -1,
+     1
+    ],
+    "estado": "signo_abierto",
+    "magnitud_identificada": false,
+    "testigos_E": {
+     "-2": [
+      "B4"
+     ],
+     "-1": [
+      "B3"
+     ],
+     "1": [
+      "A1"
+     ],
+     "2": [
+      "A0"
+     ]
+    },
+    "testigos_S": {
+     "-1": [
+      "B3",
+      "B4"
+     ],
+     "1": [
+      "A0",
+      "A1"
+     ]
+    },
+    "cero_alcanzado": false
+   }
+  },
+  {
+   "id": "T2-02",
+   "pr": "T2-1",
+   "descripcion": "Basal u0, s6, z4 repetida 100 veces con raíces independientes",
+   "entradas": {
+    "lecturas_repetidas": {
+     "n": 100,
+     "plantilla": {
+      "u": 0,
+      "s_m": 6,
+      "z": 4
+     },
+     "raices": "r001..r100"
+    }
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "E": [
+     -2,
+     -1,
+     1,
+     2
+    ],
+    "S": [
+     -1,
+     1
+    ],
+    "estado": "signo_abierto",
+    "lecturas_usadas": 100
+   },
+   "nota": "Q6: contraste del componente sobre un conjunto D; no es una política con 100 adquisiciones."
+  },
+  {
+   "id": "T2-03",
+   "pr": "T2-1",
+   "descripcion": "Menú base, presupuesto 1",
+   "entradas": {
+    "presupuesto": 1
+   },
+   "esperado": {
+    "acciones": {
+     "u0": {
+      "factible": true,
+      "W": 2,
+      "costo": 0,
+      "informativa": false,
+      "particion": {
+       "4": [
+        "A0",
+        "A1",
+        "B3",
+        "B4"
+       ]
+      }
+     },
+     "u1": {
+      "factible": true,
+      "W": 1,
+      "costo": 1,
+      "informativa": true,
+      "particion": {
+       "3": [
+        "B3",
+        "B4"
+       ],
+       "5": [
+        "A0",
+        "A1"
+       ]
+      }
+     },
+     "u2": {
+      "factible": false,
+      "W": 1,
+      "costo": 3,
+      "informativa": true,
+      "motivos": [
+       "excede_presupuesto"
+      ],
+      "particion": {
+       "2": [
+        "B4"
+       ],
+       "3": [
+        "B3"
+       ],
+       "5": [
+        "A1"
+       ],
+       "6": [
+        "A0"
+       ]
+      }
+     }
+    },
+    "adquisicion": "recomendada",
+    "recomendacion": "u1",
+    "W": 1,
+    "costo": 1,
+    "cooptimas": [
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "T2-04",
+   "pr": "T2-1",
+   "descripcion": "Menú base, presupuesto 3",
+   "entradas": {
+    "presupuesto": 3
+   },
+   "esperado": {
+    "acciones": {
+     "u0": {
+      "factible": true,
+      "W": 2,
+      "costo": 0,
+      "informativa": false,
+      "particion": {
+       "4": [
+        "A0",
+        "A1",
+        "B3",
+        "B4"
+       ]
+      }
+     },
+     "u1": {
+      "factible": true,
+      "W": 1,
+      "costo": 1,
+      "informativa": true,
+      "particion": {
+       "3": [
+        "B3",
+        "B4"
+       ],
+       "5": [
+        "A0",
+        "A1"
+       ]
+      }
+     },
+     "u2": {
+      "factible": true,
+      "W": 1,
+      "costo": 3,
+      "informativa": true,
+      "particion": {
+       "2": [
+        "B4"
+       ],
+       "3": [
+        "B3"
+       ],
+       "5": [
+        "A1"
+       ],
+       "6": [
+        "A0"
+       ]
+      }
+     }
+    },
+    "adquisicion": "recomendada",
+    "recomendacion": "u1",
+    "W": 1,
+    "costo": 1,
+    "cooptimas": [
+     "u1"
+    ]
+   }
+  },
+  {
+   "id": "T2-05",
+   "pr": "T2-1",
+   "descripcion": "Menú base, presupuesto 0",
+   "entradas": {
+    "presupuesto": 0
+   },
+   "esperado": {
+    "acciones": {
+     "u0": {
+      "factible": true,
+      "W": 2,
+      "costo": 0,
+      "informativa": false,
+      "particion": {
+       "4": [
+        "A0",
+        "A1",
+        "B3",
+        "B4"
+       ]
+      }
+     },
+     "u1": {
+      "factible": false,
+      "W": 1,
+      "costo": 1,
+      "informativa": true,
+      "particion": {
+       "3": [
+        "B3",
+        "B4"
+       ],
+       "5": [
+        "A0",
+        "A1"
+       ]
+      },
+      "motivos": [
+       "excede_presupuesto"
+      ]
+     },
+     "u2": {
+      "factible": false,
+      "W": 1,
+      "costo": 3,
+      "informativa": true,
+      "motivos": [
+       "excede_presupuesto"
+      ],
+      "particion": {
+       "2": [
+        "B4"
+       ],
+       "3": [
+        "B3"
+       ],
+       "5": [
+        "A1"
+       ],
+       "6": [
+        "A0"
+       ]
+      }
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null,
+    "E": [
+     -2,
+     -1,
+     1,
+     2
+    ],
+    "S": [
+     -1,
+     1
+    ]
+   },
+   "nota": "u0 es factible pero no informativa: no se recomienda ni se repite (no hay bucle basal)."
+  },
+  {
+   "id": "T2-06",
+   "pr": "T2-1",
+   "descripcion": "Episodio: presupuesto 1, se adquiere u1 y llega z3",
+   "entradas": {
+    "presupuesto": 1,
+    "episodio": {
+     "entrega": {
+      "u": 1,
+      "s_m": 6,
+      "z": 3
+     }
+    }
+   },
+   "esperado": {
+    "accion": "u1",
+    "costo_consumido": 1,
+    "F_antes": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "F": [
+     "B3",
+     "B4"
+    ],
+    "E": [
+     -2,
+     -1
+    ],
+    "S": [
+     -1
+    ],
+    "estado": "signo_identificado",
+    "magnitud_identificada": false,
+    "celda_realizada": "3",
+    "dentro_de_particion": true,
+    "excluidas": {
+     "A0": {
+      "previsto": 5,
+      "observado": 3
+     },
+     "A1": {
+      "previsto": 5,
+      "observado": 3
+     }
+    },
+    "parada": "pregunta_resuelta"
+   }
+  },
+  {
+   "id": "T2-07",
+   "pr": "T2-1",
+   "descripcion": "Episodio: presupuesto 1, se adquiere u1 y llega z5",
+   "entradas": {
+    "presupuesto": 1,
+    "episodio": {
+     "entrega": {
+      "u": 1,
+      "s_m": 6,
+      "z": 5
+     }
+    }
+   },
+   "esperado": {
+    "accion": "u1",
+    "costo_consumido": 1,
+    "F": [
+     "A0",
+     "A1"
+    ],
+    "E": [
+     1,
+     2
+    ],
+    "S": [
+     1
+    ],
+    "estado": "signo_identificado",
+    "magnitud_identificada": false,
+    "celda_realizada": "5",
+    "dentro_de_particion": true,
+    "excluidas": {
+     "B3": {
+      "previsto": 3,
+      "observado": 5
+     },
+     "B4": {
+      "previsto": 3,
+      "observado": 5
+     }
+    },
+    "parada": "pregunta_resuelta"
+   }
+  },
+  {
+   "id": "T2-08",
+   "pr": "T2-1",
+   "descripcion": "Episodio: presupuesto 1, se adquiere u1 y llega z4",
+   "entradas": {
+    "presupuesto": 1,
+    "episodio": {
+     "entrega": {
+      "u": 1,
+      "s_m": 6,
+      "z": 4
+     }
+    }
+   },
+   "esperado": {
+    "accion": "u1",
+    "costo_consumido": 1,
+    "F": [],
+    "E": [],
+    "S": [],
+    "estado": "familia_incompatible",
+    "certificado_vacio": true,
+    "fisicamente_admisible": true,
+    "dentro_de_particion": false,
+    "excluidas": {
+     "A0": {
+      "previsto": 5,
+      "observado": 4
+     },
+     "A1": {
+      "previsto": 5,
+      "observado": 4
+     },
+     "B3": {
+      "previsto": 3,
+      "observado": 4
+     },
+     "B4": {
+      "previsto": 3,
+      "observado": 4
+     }
+    },
+    "parada": "revision_humana",
+    "cota_fisica": true,
+    "causa_automatica": null
+   }
+  },
+  {
+   "id": "T2-09",
+   "pr": "T2-1",
+   "descripcion": "Contraste: u1 s6 z3 (raíz b) y u1 s6 z5 (raíz d), autorizadas, mismo régimen",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-b",
+      "raiz": "b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3
+     },
+     {
+      "id": "o-d",
+      "raiz": "d",
+      "u": 1,
+      "s_m": 6,
+      "z": 5
+     }
+    ]
+   },
+   "esperado": {
+    "F": [],
+    "estado": "familia_incompatible",
+    "certificado_vacio": true,
+    "excluida_por": {
+     "A0": [
+      "o-b"
+     ],
+     "A1": [
+      "o-b"
+     ],
+     "B3": [
+      "o-d"
+     ],
+     "B4": [
+      "o-d"
+     ]
+    }
+   },
+   "nota": "Ninguna lectura sola refuta a toda la familia. Q6: contraste sobre un conjunto, no dos adquisiciones."
+  },
+  {
+   "id": "T2-10a",
+   "pr": "T2-1",
+   "descripcion": "Lectura u1, s1, z0 con pregunta s_q=6",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-s1",
+      "raiz": "o-s1",
+      "u": 1,
+      "s_m": 1,
+      "z": 0
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "E": [
+     -2,
+     -1,
+     1,
+     2
+    ],
+    "S": [
+     -1,
+     1
+    ],
+    "estado": "signo_abierto"
+   }
+  },
+  {
+   "id": "T2-10b",
+   "pr": "T2-1",
+   "descripcion": "Menú con s_m=1 en todas las acciones, presupuesto 3",
+   "entradas": {
+    "presupuesto": 3,
+    "menu": [
+     {
+      "id": "u0",
+      "u": 0,
+      "s_m": 1,
+      "costo": 0
+     },
+     {
+      "id": "u1",
+      "u": 1,
+      "s_m": 1,
+      "costo": 1
+     },
+     {
+      "id": "u2",
+      "u": 2,
+      "s_m": 1,
+      "costo": 3
+     }
+    ]
+   },
+   "esperado": {
+    "acciones": {
+     "u0": {
+      "factible": true,
+      "W": 2,
+      "informativa": false,
+      "particion": {
+       "0": [
+        "A0",
+        "A1",
+        "B3",
+        "B4"
+       ]
+      }
+     },
+     "u1": {
+      "factible": true,
+      "W": 2,
+      "informativa": false,
+      "particion": {
+       "0": [
+        "A0",
+        "A1",
+        "B3",
+        "B4"
+       ]
+      }
+     },
+     "u2": {
+      "factible": true,
+      "W": 2,
+      "informativa": false,
+      "particion": {
+       "0": [
+        "A1",
+        "B3",
+        "B4"
+       ],
+       "1": [
+        "A0"
+       ]
+      }
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null
+   }
+  },
+  {
+   "id": "T2-11",
+   "pr": "T2-1",
+   "descripcion": "Pregunta u1 frente a u0 con s_q=1",
+   "entradas": {
+    "pregunta": {
+     "referencia": 0,
+     "intervencion": 1,
+     "s_q": 1
+    }
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "E": [
+     0
+    ],
+    "S": [
+     0
+    ],
+    "estado": "efecto_nulo",
+    "magnitud_identificada": true,
+    "parada": "pregunta_resuelta",
+    "mecanismo_identificado": false
+   }
+  },
+  {
+   "id": "T2-12",
+   "pr": "T2-1",
+   "descripcion": "Pregunta u2 frente a u0 con s_q=1",
+   "entradas": {
+    "pregunta": {
+     "referencia": 0,
+     "intervencion": 2,
+     "s_q": 1
+    }
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "E": [
+     0,
+     1
+    ],
+    "S": [
+     0,
+     1
+    ],
+    "estado": "signo_abierto",
+    "testigos_E": {
+     "0": [
+      "A1",
+      "B3",
+      "B4"
+     ],
+     "1": [
+      "A0"
+     ]
+    }
+   }
+  },
+  {
+   "id": "T2-13a",
+   "pr": "T2-1",
+   "descripcion": "Cierre ausente en una lectura solicitada",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-basal",
+      "raiz": "o-basal",
+      "u": 0,
+      "s_m": 6,
+      "z": 4
+     },
+     {
+      "id": "o-sin-cierre",
+      "raiz": "o-sin-cierre",
+      "u": 1,
+      "s_m": 6,
+      "z": null
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "S": [
+     -1,
+     1
+    ],
+    "diagnosticos": {
+     "o-sin-cierre": "ausente"
+    },
+    "cobertura_pendiente": [
+     "sol-o-sin-cierre"
+    ]
+   },
+   "nota": "Ausencia no es cero ni certificado."
+  },
+  {
+   "id": "T2-13b",
+   "pr": "T2-1",
+   "descripcion": "Una solicitud comprometida sin lectura y otra lectura autorizada que excluye",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-b",
+      "raiz": "o-b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3
+     }
+    ],
+    "solicitudes_extra": [
+     {
+      "id": "sol-u2",
+      "u": 2,
+      "s_m": 6
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "B3",
+     "B4"
+    ],
+    "E": [
+     -2,
+     -1
+    ],
+    "S": [
+     -1
+    ],
+    "cobertura_pendiente": [
+     "sol-u2"
+    ],
+    "evidencia_incompleta": true,
+    "excluidas": {
+     "A0": {
+      "previsto": 5,
+      "observado": 3
+     },
+     "A1": {
+      "previsto": 5,
+      "observado": 3
+     }
+    }
+   }
+  },
+  {
+   "id": "T2-14",
+   "pr": "T2-1",
+   "descripcion": "Lecturas físicamente inválidas (z7 y z-1 con s_m=6)",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-7",
+      "raiz": "o-7",
+      "u": 1,
+      "s_m": 6,
+      "z": 7
+     },
+     {
+      "id": "o-neg",
+      "raiz": "o-neg",
+      "u": 1,
+      "s_m": 6,
+      "z": -1
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "S": [
+     -1,
+     1
+    ],
+    "diagnosticos": {
+     "o-7": "fisicamente_invalida",
+     "o-neg": "fisicamente_invalida"
+    },
+    "valor_original_conservado": {
+     "o-7": 7,
+     "o-neg": -1
+    }
+   }
+  },
+  {
+   "id": "T2-15a",
+   "pr": "T2-1",
+   "descripcion": "Lectura discriminante sin solicitud que la autorice",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-x",
+      "raiz": "o-x",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "autorizada": false
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-x": "no_autorizada"
+    }
+   }
+  },
+  {
+   "id": "T2-15b",
+   "pr": "T2-1",
+   "descripcion": "Operador anterior a la salida",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-x",
+      "raiz": "o-x",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "momento": "antes_de_salida"
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-x": "operador_no_autorizado"
+    }
+   }
+  },
+  {
+   "id": "T2-15c",
+   "pr": "T2-1",
+   "descripcion": "Unidad incorrecta",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-x",
+      "raiz": "o-x",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "unidad": "kg"
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-x": "unidad_no_autorizada"
+    }
+   }
+  },
+  {
+   "id": "T2-15d",
+   "pr": "T2-1",
+   "descripcion": "Lectura de otra instancia que la solicitada (s_m distinto)",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-x",
+      "raiz": "o-x",
+      "u": 1,
+      "s_m": 5,
+      "z": 2,
+      "solicitud": {
+       "u": 1,
+       "s_m": 6
+      }
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-x": "instancia_distinta"
+    }
+   }
+  },
+  {
+   "id": "T2-15e",
+   "pr": "T2-1",
+   "descripcion": "Una lectura no autorizada no borra la evidencia legítima restante",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-x",
+      "raiz": "o-x",
+      "u": 1,
+      "s_m": 6,
+      "z": 5,
+      "autorizada": false
+     },
+     {
+      "id": "o-b",
+      "raiz": "o-b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "B3",
+     "B4"
+    ],
+    "S": [
+     -1
+    ],
+    "diagnosticos": {
+     "o-x": "no_autorizada",
+     "o-b": "usada"
+    }
+   }
+  },
+  {
+   "id": "T2-16a",
+   "pr": "T2-1",
+   "descripcion": "Lectura de otro régimen",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-r",
+      "raiz": "o-r",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "regimen": "otro@1"
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-r": "no_transportable"
+    }
+   }
+  },
+  {
+   "id": "T2-16b",
+   "pr": "T2-1",
+   "descripcion": "Premisa de transporte refutada en la lectura (asumida, refutada)",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-b",
+      "raiz": "o-b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "premisas": [
+       {
+        "id": "sin_arrastre",
+        "declaracion": "asumida",
+        "estado": "refutada"
+       }
+      ]
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-b": "no_transportable"
+    }
+   }
+  },
+  {
+   "id": "T2-16c",
+   "pr": "T2-1",
+   "descripcion": "Premisa a verificar con estado desconocido",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-b",
+      "raiz": "o-b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "premisas": [
+       {
+        "id": "estabilidad",
+        "declaracion": "a_verificar",
+        "estado": "desconocida"
+       }
+      ]
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "A0",
+     "A1",
+     "B3",
+     "B4"
+    ],
+    "diagnosticos": {
+     "o-b": "no_transportable"
+    }
+   }
+  },
+  {
+   "id": "T2-16d",
+   "pr": "T2-1",
+   "descripcion": "Premisa asumida con estado desconocido: conclusión condicionada",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-b",
+      "raiz": "o-b",
+      "u": 1,
+      "s_m": 6,
+      "z": 3,
+      "premisas": [
+       {
+        "id": "estabilidad",
+        "declaracion": "asumida",
+        "estado": "desconocida"
+       }
+      ]
+     }
+    ]
+   },
+   "esperado": {
+    "F": [
+     "B3",
+     "B4"
+    ],
+    "S": [
+     -1
+    ],
+    "diagnosticos": {
+     "o-b": "usada"
+    },
+    "premisas_asumidas": [
+     "estabilidad"
+    ]
+   }
+  },
+  {
+   "id": "T2-16e",
+   "pr": "T2-1",
+   "descripcion": "Acción u1 con premisa de reposición refutada, presupuesto 1",
+   "entradas": {
+    "presupuesto": 1,
+    "menu_premisas": {
+     "u1": [
+      {
+       "id": "reposicion",
+       "declaracion": "asumida",
+       "estado": "refutada"
+      }
+     ]
+    }
+   },
+   "esperado": {
+    "acciones": {
+     "u1": {
+      "factible": false,
+      "motivos": [
+       "no_transportable"
+      ]
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null
+   }
+  },
+  {
+   "id": "T2-16f",
+   "pr": "T2-1",
+   "descripcion": "Acción u1 con disponibilidad desconocida, presupuesto 1",
+   "entradas": {
+    "presupuesto": 1,
+    "menu_disponibilidad": {
+     "u1": "desconocida"
+    }
+   },
+   "esperado": {
+    "acciones": {
+     "u1": {
+      "factible": false,
+      "motivos": [
+       "disponibilidad_desconocida"
+      ]
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null,
+    "no_evaluable": true
+   }
+  },
+  {
+   "id": "T2-17a",
+   "pr": "T2-1",
+   "descripcion": "Costo de u1 ausente, presupuesto 1",
+   "entradas": {
+    "presupuesto": 1,
+    "menu_costos": {
+     "u1": null
+    }
+   },
+   "esperado": {
+    "acciones": {
+     "u1": {
+      "factible": false,
+      "motivos": [
+       "costo_desconocido"
+      ]
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null,
+    "no_evaluable": true,
+    "costo_consumido": 0
+   }
+  },
+  {
+   "id": "T2-17b",
+   "pr": "T2-1",
+   "descripcion": "Costo de u1 mayor que el presupuesto",
+   "entradas": {
+    "presupuesto": 1,
+    "menu_costos": {
+     "u1": 2
+    }
+   },
+   "esperado": {
+    "acciones": {
+     "u1": {
+      "factible": false,
+      "motivos": [
+       "excede_presupuesto"
+      ]
+     }
+    },
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null,
+    "no_evaluable": false,
+    "costo_consumido": 0
+   }
+  },
+  {
+   "id": "T2-17c",
+   "pr": "T2-1",
+   "descripcion": "Menú sin acción informativa (solo u0)",
+   "entradas": {
+    "presupuesto": 3,
+    "menu": [
+     {
+      "id": "u0",
+      "u": 0,
+      "s_m": 6,
+      "costo": 0
+     }
+    ]
+   },
+   "esperado": {
+    "adquisicion": "sin_accion_informativa",
+    "recomendacion": null,
+    "no_evaluable": false,
+    "costo_consumido": 0
+   }
+  },
+  {
+   "id": "T2-18",
+   "pr": "T2-1",
+   "descripcion": "Permutación de leyes y lecturas y renombrado biyectivo",
+   "entradas": {
+    "renombrado": {
+     "A0": "Z9",
+     "A1": "Q2",
+     "B3": "K5",
+     "B4": "M1"
+    },
+    "orden_leyes": [
+     "B4",
+     "A1",
+     "B3",
+     "A0"
+    ],
+    "aplicar_a": [
+     "T2-01",
+     "T2-03",
+     "T2-04",
+     "T2-06",
+     "T2-08",
+     "T2-09",
+     "T2-12",
+     "T2-13b"
+    ]
+   },
+   "esperado": {
+    "invariante": "mismos E, S, estado, W, recomendacion y cooptimas; F, testigos, exclusiones y particiones transportados por el renombrado"
+   }
+  },
+  {
+   "id": "T2-19a",
+   "pr": "T2-1",
+   "descripcion": "Cierres de A0 y B4 en brazos distintos no se combinan",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-1",
+      "raiz": "o-1",
+      "u": 1,
+      "s_m": 6,
+      "z": 3
+     },
+     {
+      "id": "o-2",
+      "raiz": "o-2",
+      "u": 2,
+      "s_m": 6,
+      "z": 6
+     }
+    ]
+   },
+   "esperado": {
+    "F": [],
+    "estado": "familia_incompatible",
+    "excluida_por": {
+     "A0": [
+      "o-1"
+     ],
+     "A1": [
+      "o-1",
+      "o-2"
+     ],
+     "B3": [
+      "o-2"
+     ],
+     "B4": [
+      "o-2"
+     ]
+    }
+   },
+   "nota": "Elegir una ley por lectura aceptaría B3/B4 para o-1 y A0 para o-2."
+  },
+  {
+   "id": "T2-19b",
+   "pr": "T2-1",
+   "descripcion": "Una ley por realización, no por lectura",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-1",
+      "raiz": "o-1",
+      "u": 1,
+      "s_m": 6,
+      "z": 5
+     },
+     {
+      "id": "o-2",
+      "raiz": "o-2",
+      "u": 2,
+      "s_m": 6,
+      "z": 2
+     }
+    ]
+   },
+   "esperado": {
+    "F": [],
+    "estado": "familia_incompatible"
+   }
+  },
+  {
+   "id": "T2-20",
+   "pr": "T2-1",
+   "descripcion": "Enumeración interrumpida tras dos leyes, con una lectura u1 z4",
+   "entradas": {
+    "lecturas": [
+     {
+      "id": "o-4",
+      "raiz": "o-4",
+      "u": 1,
+      "s_m": 6,
+      "z": 4
+     }
+    ],
+    "limite_leyes": 2
+   },
+   "esperado": {
+    "estado": "incompleto",
+    "certificado_vacio": false,
+    "excluidas": [
+     "A0",
+     "A1"
+    ],
+    "no_evaluadas": [
+     "B3",
+     "B4"
+    ],
+    "conjunto_exacto_completo": false,
+    "signo_identificado": false
+   }
+  },
+  {
+   "id": "T2-21",
+   "pr": "T2-2",
+   "descripcion": "Identidad repetida con la misma y con distinta carga; recibo o sello alterado",
+   "entradas": {},
+   "esperado": {
+    "misma_carga": "mismo recibo, sin nuevo evento científico ni doble costo",
+    "distinta_carga": "conflicto, sin nueva evidencia",
+    "sello_alterado": "diagnóstico de integridad, lectura no usada"
+   }
+  },
+  {
+   "id": "T2-22",
+   "pr": "T2-2",
+   "descripcion": "Reabrir el registro",
+   "entradas": {},
+   "esperado": {
+    "recuperables": [
+     "pregunta",
+     "dominio",
+     "solicitud previa",
+     "lectura",
+     "region",
+     "resultado"
+    ],
+    "vistas_T1": "intactas"
+   }
+  },
+  {
+   "id": "T2-23",
+   "pr": "T2-1",
+   "descripcion": "Cota física exhaustiva: s=0..6, u=0..2, cuatro leyes",
+   "entradas": {
+    "s": [
+     0,
+     6
+    ],
+    "u": [
+     0,
+     2
+    ]
+   },
+   "esperado": {
+    "combinaciones": 84,
+    "todas": "0<=z<=s y d+z=s",
+    "alcance": "prueba finita sobre 84 casos; el argumento general es min(s, f) con f>=0"
+   }
+  },
+  {
+   "id": "T2-24",
+   "pr": "T2-1",
+   "descripcion": "Empate de W y costo entre acciones factibles",
+   "entradas": {
+    "presupuesto": 1,
+    "menu": [
+     {
+      "id": "u0",
+      "u": 0,
+      "s_m": 6,
+      "costo": 0
+     },
+     {
+      "id": "u1",
+      "u": 1,
+      "s_m": 6,
+      "costo": 1
+     },
+     {
+      "id": "u1-bis",
+      "u": 1,
+      "s_m": 6,
+      "costo": 1
+     }
+    ],
+    "variantes": [
+     "orden_leyes_invertido",
+     "renombrado_T2-18",
+     "orden_menu_invertido"
+    ]
+   },
+   "esperado": {
+    "cooptimas": [
+     "u1",
+     "u1-bis"
+    ],
+    "W": 1,
+    "costo": 1,
+    "recomendacion_por_orden_de_menu": "primera coóptima del menú",
+    "invariante": "partición, W y S iguales en todas las variantes; solo el orden de menú cambia la elegida"
+   }
+  }
+ ],
+ "comparadores": {
+  "politicas": [
+   "no_adquirir",
+   "basal",
+   "mas_costosa_factible",
+   "minimax"
+  ],
+  "escenarios": [
+   {
+    "presupuesto": 0,
+    "s_m": 6,
+    "accion": {
+     "no_adquirir": null,
+     "basal": "u0",
+     "mas_costosa_factible": "u0",
+     "minimax": null
+    }
+   },
+   {
+    "presupuesto": 1,
+    "s_m": 6,
+    "accion": {
+     "no_adquirir": null,
+     "basal": "u0",
+     "mas_costosa_factible": "u1",
+     "minimax": "u1"
+    }
+   },
+   {
+    "presupuesto": 3,
+    "s_m": 6,
+    "accion": {
+     "no_adquirir": null,
+     "basal": "u0",
+     "mas_costosa_factible": "u2",
+     "minimax": "u1"
+    },
+    "referencia_fuera_de_presupuesto": null
+   },
+   {
+    "presupuesto": 1,
+    "s_m": 1,
+    "accion": {
+     "no_adquirir": null,
+     "basal": "u0",
+     "mas_costosa_factible": "u1",
+     "minimax": null
+    },
+    "referencia_fuera_de_presupuesto": "u2"
+   },
+   {
+    "presupuesto": 3,
+    "s_m": 1,
+    "accion": {
+     "no_adquirir": null,
+     "basal": "u0",
+     "mas_costosa_factible": "u2",
+     "minimax": null
+    }
+   }
+  ],
+  "nota": "Solo la acción elegida y su costo están fijados por SPEC-009 §8. El resultado de cada rama de la partición lo fija el oráculo de gpt-web (Q3)."
+ }
+}

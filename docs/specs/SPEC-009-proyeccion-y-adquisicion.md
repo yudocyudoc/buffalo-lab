@@ -2,16 +2,28 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Especificación inicial de implementación, pendiente de revisión del resultado |
-| Versión | 0.1.0 · 11 de diciembre de 2026 |
-| Responsable científico | José (investigador) |
+| Estado | Aprobada 0.1.1 para implementar T2/D1 (el investigador, 11 de diciembre de 2026, ratificación de Q1–Q8 del [plan](../propuestas/PLAN_T2_D1.md)). La aprobación no ratifica resultados futuros |
+| Versión | 0.1.1 · 11 de diciembre de 2026 |
+| Responsable científico | El investigador (autoridad única para aprobar, ratificar y fusionar) |
 | Implementador | Claude Code |
-| Revisión | GPT; Astra solo ante incertidumbre científica material |
+| Revisión | GPT (revisión diferencial; oráculo independiente de gpt-web); Astra solo ante incertidumbre científica material |
 | Base congelada | `propuesta-t0-t1@49035d94fc2bf4bbc739b3f418ead94087eb98be` |
 | Dependencias | SPEC-008 0.2.4 (cerrada), registro SPEC-001 y contratos vigentes de identidad, integridad y alcance |
 | Rama de trabajo | `propuesta-t2` (derivada de la base congelada, no de main) |
 | Origen | Propuesta Astra fase 3, 8 dic 2026: C/T2, D/D1, contrato_corte.json y corte.py; memoria científica v1.1 y continuidad T2 del 11 dic |
 | Alcance autorizado | Implementar y evaluar T2/D1 offline. No T3/D2, no fusión en main, no gasto en proveedores ni infraestructura nueva. |
+
+**Cambios 0.1.0 → 0.1.1 (11 de diciembre de 2026, decisiones Q1–Q8 del investigador sobre el [plan de T2/D1](../propuestas/PLAN_T2_D1.md)).** Son precisiones de contrato; no cambian la tabla de §3, las reglas R01–R06 ni las expectativas de §9.
+
+1. *Aprobación (Q1).* Esta versión autoriza implementar T2/D1. La autoridad es «el investigador», sin otra designación nominal. Las fusiones requieren su autorización. SPEC-008 solo cambia su estado documental (0.2.4 cerrada), no su contenido.
+2. *Persistencia (Q2).* Delta aditivo del esquema del expediente 0.3.1 → 0.4.0 y de SPEC-001 con cuatro tipos: `contrato_proyeccion` (compromiso: pregunta, familia, física, operador, menú y regla), `solicitud_lectura`, `lectura` y `proyeccion` (solo registro). La semántica científica no se encapsula en artefactos opacos ni en un registro paralelo. Se implementa en el segundo PR (T2-2).
+3. *Oráculo (Q3).* El oráculo exhaustivo independiente de §8 lo construye gpt-web, separado del producto, con las expectativas de §9 congeladas antes. Es independiente del implementador (Claude) en código y en autoría; no lo es respecto de la SPEC, que GPT también redactó (precisión de la revisión diferencial de T2-1). `verificar/corte.py` del paquete original de Astra (huellas de §11) es un contraste externo **solo de los casos que cubre**: su `signos()` fija el objetivo central (u=2 frente a u=0) y s_q=6, así que no es oráculo general de las extensiones de esta SPEC. No se modifica para obtener concordancia.
+4. *Capacidades diferidas (Q4).* Los predicados por tramo de minutos, `solo_delta`, la agregación de varias predicciones por rival, las cotas con observaciones incompletas (SPEC-008 R06a), la relación múltiple modelo–hipótesis en la vía E4 y la derivación automática de condiciones son **capacidades diferidas del programa científico**, fuera de T2/D1. No son defectos pendientes de T1 y no tienen todavía corte asignado. Los proponentes LLM quedan fuera de D1.
+5. *Premisas de transporte (Q5).* Son entradas con procedencia. Se registran por separado la declaración (`asumida`, `a_verificar`) y el estado observacional (`verificada`, `refutada`, `desconocida`). D1 no infiere esos estados; una declaración no equivale a verificación. Una premisa `a_verificar` con estado `desconocida` impide la inferencia que la exige; una `asumida` y `desconocida` permite una conclusión condicionada; una `refutada` la bloquea aunque se hubiera asumido. El costo del menú base incluye la disponibilidad material s_m como supuesto explícito del caso.
+6. *Conjuntos de evidencia (Q6).* T2-02 y T2-09 son contrastes del componente matemático sobre conjuntos de evidencia dados. La limitación de una adquisición por episodio corresponde a la política (§6, R06), no al número de observaciones que puede evaluar el componente. Raíces independientes e idempotencia son propiedades distintas: lecturas con raíces distintas son observaciones distintas aunque coincidan; la misma identidad con el mismo cuerpo es el mismo recibo.
+7. *Entregas (Q7).* Dos PRs contra `propuesta-t2`, en este orden: T2-1 (evaluador exacto, admisión, adquisición, comparadores y controles; T2-01 a T2-20, T2-23 y T2-24) y T2-2 (registro, idempotencia y reapertura, T2-21 y T2-22, e informe). T2-1 se presenta primero para revisión diferencial de GPT.
+8. *Ejecución (Q8).* El workflow existente se amplía a `propuesta-t2` y a la aceptación de T2. Las mutaciones de T1 no se repiten por rutina; en T2-2 se ejecutan las regresiones de los componentes compartidos que toque el delta del esquema. r3 y r4 siguen congelados.
+9. *Espacios de nombres (H9).* Los requisitos de esta SPEC se citan como `SPEC-009-R01`…`R06`, los casos como `T2-01`…`T2-24` y el corte como `T2/D1`, para no confundirlos con los requisitos de SPEC-008, las evaluaciones E1–E7 ni las decisiones D1–D6 de T1.
 
 ## 1. Pregunta y propósito
 
@@ -188,7 +200,7 @@ Implementar **un incremento pequeño T2/D1**. Primero inspeccionar SPEC-001/008,
 
 Entregar código local, fixture/contrato de desarrollo, pruebas, evaluación de comparadores, informe reproducible por SHA con comandos/entorno y resultados por caso, costo y alcance, diferencias respecto de esta SPEC y decisión de cierre/abandono. Mantener fuentes/artefactos y huellas; si falta un material, documentar ausencia y no atribuirle reproducción. Si se necesita una modificación material de semántica, proponer delta explícito, no cambiar expectativas silenciosamente. No exigir Astra ni ampliación del linter como compuerta.
 
-**Fuera de alcance:** T3 (retiro, restauración, ATMS, selección adaptativa); tramos temporales de T1, solo_delta y agregación múltiple (pendientes separados, no incluidos por el nombre T2); ruido, dominio continuo, calibración, búsqueda de topologías, proponentes LLM, encoders, integración de simuladores, UI, servicios, transferencia real, optimización o recomendaciones de negocio. No importar código histórico, modificar main ni expediente de cafetería. Presupuesto de proveedores, llamadas pagadas y nuevas simulaciones físicas: cero. Regresiones locales/CI existentes según contrato; contabilizar y no repetir lotes de investigación.
+**Fuera de alcance:** las capacidades diferidas de 0.1.1 (punto 4); T3 (retiro, restauración, ATMS, selección adaptativa); tramos temporales de T1, solo_delta y agregación múltiple (pendientes separados, no incluidos por el nombre T2); ruido, dominio continuo, calibración, búsqueda de topologías, proponentes LLM, encoders, integración de simuladores, UI, servicios, transferencia real, optimización o recomendaciones de negocio. No importar código histórico, modificar main ni expediente de cafetería. Presupuesto de proveedores, llamadas pagadas y nuevas simulaciones físicas: cero. Regresiones locales/CI existentes según contrato; contabilizar y no repetir lotes de investigación.
 
 ## 11. Procedencia del corte y decisiones explícitas de esta redacción
 

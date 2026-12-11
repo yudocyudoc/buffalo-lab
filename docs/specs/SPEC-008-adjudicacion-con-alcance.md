@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Borrador para revisión |
+| Estado | Cerrada en 0.2.4 (cierre de T0/T1 ratificado por el investigador el 11 de diciembre de 2026; [acta](../propuestas/CIERRE_T0_T1.md)) |
 | Versión | 0.2.4 |
 | Depende de | SPEC-001 0.3.1 → 0.3.2, SPEC-003 0.3 → 0.3.1, SPEC-005 0.2 → 0.3, SPEC-006 0.3 → 0.4, SPEC-007 0.1.1 → 0.2, esquema del expediente 0.2.0 → 0.3.0 → 0.3.1, esquema del compromiso 0.1.1 → 0.2.0. Todos los cambios del expediente son aditivos; los deltas están en [`docs/propuestas/deltas/`](../propuestas/deltas/) |
 | Corte vertical | Corrige los pasos 4, 6 y 7 del corte A; prepara el corte B (modelos parciales y dinámica, T2/T3) |

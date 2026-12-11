@@ -6,7 +6,7 @@ name: pruebas
 
 on:
   push:
-    branches: [propuesta-t0-t1, "claude/**"]
+    branches: [propuesta-t0-t1, propuesta-t2, "claude/**"]
   workflow_dispatch:
     inputs:
       mutaciones:
@@ -64,6 +64,17 @@ jobs:
       - if: always()
         name: Anotación del oráculo r4 (legible por la API)
         run: python tests/ci/anotar.py "Oráculo r4 $SHA" out/oraculo_r4.log
+      - if: always()
+        name: Referencias de T2/D1 (oráculo r1 de gpt-web y corte.py de Astra, en copias, sin modificarlos)
+        run: |
+          cp -r oraculo/spec009_t2_d1 /tmp/t2
+          cd /tmp/t2/r1 && sha256sum -c MANIFIESTO.sha256 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_t2.log"
+          python -B verificar.py 2>&1 | tee -a "$GITHUB_WORKSPACE/out/oraculo_t2.log"
+          cd /tmp/t2/astra_fase3 && sha256sum -c MANIFIESTO.sha256 2>&1 | tee -a "$GITHUB_WORKSPACE/out/oraculo_t2.log"
+          python -B -c "import json, corte; print(json.dumps(corte.ensayo()))" 2>&1 | tee -a "$GITHUB_WORKSPACE/out/oraculo_t2.log"
+      - if: always()
+        name: Anotación de las referencias de T2/D1
+        run: python tests/ci/anotar.py "Referencias T2 $SHA" out/oraculo_t2.log
       - name: Identificadores de la batería
         run: python -m pytest -p no:cacheprovider --collect-only -q tests | grep "::" | sort > out/identificadores.txt
       - if: always()
@@ -96,12 +107,13 @@ jobs:
           - {nombre: reg023-Delta2, objetivo: "tests/test_regresiones_023.py::BaseDelta2E4"}
           - {nombre: adjudicacion, objetivo: "tests/test_adjudicacion.py"}
           - {nombre: aceptacion-T1, objetivo: "tests/test_aceptacion_t1.py"}
+          - {nombre: aceptacion-T2, objetivo: "tests/test_aceptacion_t2.py"}
           - {nombre: analisis-mundo, objetivo: "tests/test_analisis.py tests/test_mundo.py"}
           - nombre: resto
             objetivo: >-
               tests --ignore=tests/test_diagnostico.py
               --ignore=tests/test_adjudicacion.py --ignore=tests/test_analisis.py --ignore=tests/test_mundo.py --ignore=tests/test_atribucion.py
-              --ignore=tests/test_regresiones_023.py --ignore=tests/test_aceptacion_t1.py
+              --ignore=tests/test_regresiones_023.py --ignore=tests/test_aceptacion_t1.py --ignore=tests/test_aceptacion_t2.py
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, ref: "${{ env.SHA }}"}
@@ -178,6 +190,8 @@ jobs:
           rutas=$(for f in ${{ steps.m.outputs.manifiestos }}; do printf 'tests/mutaciones/%s ' "$f"; done)
           python tests/mutaciones/ejecutar.py $rutas --modo reutilizacion --solo-linea-base \
             --almacen /tmp/almacen --trabajo /tmp/mut --salida out/preparacion.json
+          # Un manifiesto sin PySD (p. ej. t2.json) no publica instantáneas: el almacén puede quedar sin crear.
+          mkdir -p /tmp/almacen
           tar -C /tmp -cf almacen.tar almacen
       - if: always()
         run: python tests/ci/procedencia.py out/procedencia.json fin
