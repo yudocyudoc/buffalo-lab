@@ -37,7 +37,7 @@ VALIDADOR_COMPROMISO = Draft202012Validator(ESQUEMA_COMPROMISO)
 
 # Versión del código que ejecuta la regla. No es la regla de aceptación (la fija el compromiso) y no se
 # le atribuye antigüedad: la nota la registra, pero momento_regla se calcula del compromiso (Q4).
-VERSION_CODIGO = "buffalo_lab.adjudicacion 0.4 (SPEC-008 0.2.3, PR 6 de T0/T1)"
+VERSION_CODIGO = "buffalo_lab.adjudicacion 0.5 (SPEC-008 0.2.4, PR 6 de T0/T1)"
 FORMATO_DETALLE = "buffalo-lab/adjudicacion-detalle"
 
 CUMPLE, NO_CUMPLE, PARCIAL, ABSTENCION, NO_EVALUADO, FUERA_DE_ALCANCE, FUERA_DE_CAPACIDAD = (
@@ -51,6 +51,9 @@ OPERADORES = {">": lambda a, b: a > b, ">=": lambda a, b: a >= b, "=": lambda a,
 # contrastables); cualquier otra queda «desconocido» en E7 y solo puede ser una premisa asumida.
 COMPROBACION_ENTRADAS = "contexto_comun.entradas_identicas_entre_brazos"
 COMPROBACION_ESTADO_INICIAL = "contexto_comun.estado_inicial_declarado"
+# [S4, 0.2.4 D2] Igualdad del estado inicial entre brazos (P1 de los lemas de G05/G06), distinta de la coherencia
+# observacional de cada estado inicial declarado (COMPROBACION_ESTADO_INICIAL) y de la igualdad de entradas.
+COMPROBACION_INICIAL_IGUAL = "contexto_comun.estado_inicial_igual_entre_brazos"
 PREFIJO_PERFILES_PLAN = "perfiles_del_plan:"
 CLASE_JUSTIFICACION = "justificacion_matematica"
 MOTIVO_R01B = ("restricción de representación de T1: la vía E4 asocia cada modelo a una sola hipótesis (R01b); no es "
@@ -82,7 +85,7 @@ def minutos_agregado(agregado: str, horizonte: int) -> list:
 
 def en_vocabulario(premisa: str) -> bool:
     """[R11a] Vocabulario cerrado de premisas contrastables de T1."""
-    return premisa in (COMPROBACION_ENTRADAS, COMPROBACION_ESTADO_INICIAL) or (
+    return premisa in (COMPROBACION_ENTRADAS, COMPROBACION_ESTADO_INICIAL, COMPROBACION_INICIAL_IGUAL) or (
         premisa.startswith(PREFIJO_PERFILES_PLAN) and len(premisa) > len(PREFIJO_PERFILES_PLAN))
 
 
@@ -1639,101 +1642,250 @@ def _vigente(vista, ref: str) -> bool:
     return bool(versiones) and clave_de(versiones[-1]) == ref
 
 
-def _comprobar_entradas_identicas(filas: dict, horizonte: int) -> dict:
-    """[R12, P4; AST-PR6 H3d] Recorre todos los datos: un par de entradas recibidas y distintas es un contraejemplo
-    (`no_cumple`) aunque falten datos en otro punto; solo sin contraejemplo y con datos faltantes es `no_evaluable`."""
-    jornadas = sorted({j for rol, j, _ in filas if rol == "referencia"} & {j for rol, j, _ in filas if rol == "intervencion"})
+# [R12, S4; SPEC-008 0.2.4, D1 y D4] Comprobaciones del vocabulario contrastable. El universo de cada una lo fijan
+# los grupos (brazo, jornada) declarados en el contexto antes del contraste (`contexto_comun.entradas.perfiles`), no
+# los datos recibidos, la intersección de brazos presentes ni la máscara de E3/E4: una fuente parcial declara un
+# universo menor en el contexto. Dentro del universo, un contraejemplo refuta aunque falten datos; sin él, cualquier
+# obligación pendiente deja la comprobación no_evaluable; un universo vacío no tiene instancias y nunca es evidencia
+# positiva; las observaciones fuera del universo no alteran el resultado. Cada comprobación devuelve su soporte
+# (universo, operandos, recibidas, comprobadas, pendientes, contraejemplos y resultado), reconstruible sin inflar la
+# cobertura de E4.
+MAX_CONTRAEJEMPLOS_SOPORTE = 10
+
+
+def _jornadas_declaradas(ctx: dict) -> list:
+    return sorted({j for _, j in _perfiles(ctx)})
+
+
+def _soporte(universo: dict, operandos: dict, recibidas: int, comprobadas: int, pendientes: list, contraejemplos: list,
+             resultado: str, total_pendientes: int | None = None, **extra) -> dict:
+    total = len(pendientes) if total_pendientes is None else total_pendientes
+    return dict({"universo": universo, "operandos": operandos, "recibidas": recibidas, "comprobadas": comprobadas,
+                 "pendientes": {"total": total, "detalle": pendientes},
+                 "contraejemplos": {"total": len(contraejemplos), "primeros": contraejemplos[:MAX_CONTRAEJEMPLOS_SOPORTE]},
+                 "resultado": resultado}, **extra)
+
+
+def _resolver(contraejemplos: list, pendientes: list) -> str:
+    return "no_cumple" if contraejemplos else "no_evaluable" if pendientes else "cumple"
+
+
+def _sin_instancias(nombre: str, universo: dict, operandos: dict) -> dict:
+    return {"resultado": "sin_instancias",
+            "motivo": f"{nombre}: el contexto no declara ningún grupo; la comprobación carece de instancias y no aporta "
+                      "evidencia positiva (D1)",
+            "soporte": _soporte(universo, operandos, 0, 0, [], [], "sin_instancias")}
+
+
+def _pendientes_por_jornada(claves) -> list:
+    """Pares (jornada, minuto) pendientes en rangos compactos por jornada."""
+    return [{"jornada": r["jornada"], "minutos": r["minutos"]} for r in rangos(("par", j, t) for j, t in claves)]
+
+
+def _comprobar_entradas_identicas(filas: dict, ctx: dict) -> dict:
+    """[R12, P4; AST-PR6 H3d; 0.2.4 D1] Universo: cada jornada con algún grupo declarado en el contexto, con el par
+    (referencia, intervención) en cada minuto del horizonte; si el contexto define un solo brazo de una jornada, el
+    par sigue exigiéndose para invocar la igualdad. Un par recibido y distinto es un contraejemplo (`no_cumple`)
+    aunque falten datos en otro punto; un par incompleto, incluido un brazo entero ausente, queda pendiente
+    (`no_evaluable`). Las jornadas no declaradas no se leen."""
+    horizonte = ctx["reloj"]["horizonte"]
+    jornadas = _jornadas_declaradas(ctx)
+    operandos = {"observable": ctx["columnas"]["entradas"], "brazos": list(ROLES), "minutos": [0, horizonte - 1]}
+    universo = {"jornadas": jornadas, "pares": len(jornadas) * horizonte, "origen": "contexto_comun.entradas.perfiles"}
     if not jornadas:
-        return {"resultado": "no_evaluable", "motivo": "ninguna jornada con filas de ambos brazos"}
-    contraejemplos, faltantes = [], []
+        return _sin_instancias("entradas idénticas entre brazos", universo, operandos)
+    contraejemplos, faltantes, recibidas = [], [], 0
     for j in jornadas:
         for t in range(horizonte):
             a = (filas.get(("referencia", j, t)) or {}).get("entradas")
             b = (filas.get(("intervencion", j, t)) or {}).get("entradas")
             if a is None or b is None:
                 faltantes.append((j, t))
-            elif a != b:
-                contraejemplos.append((j, t, a, b))
+                continue
+            recibidas += 1
+            if a != b:
+                contraejemplos.append({"jornada": j, "minuto": t, "referencia": a, "intervencion": b})
+    resultado = _resolver(contraejemplos, faltantes)
+    soporte = _soporte(universo, operandos, recibidas, recibidas, _pendientes_por_jornada(faltantes), contraejemplos,
+                       resultado, total_pendientes=len(faltantes))
     if contraejemplos:
-        j, t, a, b = contraejemplos[0]
-        return {"resultado": "no_cumple", "contraejemplos": len(contraejemplos),
-                "motivo": f"jornada {j}, minuto {t}: entradas {a} (referencia) y {b} (intervención)"
-                          + (f"; {len(faltantes)} pares con alguna entrada no recibida" if faltantes else "")}
-    if faltantes:
+        x = contraejemplos[0]
+        motivo = (f"jornada {x['jornada']}, minuto {x['minuto']}: entradas {x['referencia']} (referencia) y "
+                  f"{x['intervencion']} (intervención)" + (f"; {len(faltantes)} pares con alguna entrada no recibida"
+                                                           if faltantes else ""))
+    elif faltantes:
         j, t = faltantes[0]
-        return {"resultado": "no_evaluable", "motivo": f"sin contraejemplo; jornada {j}, minuto {t}: entradas no recibidas "
-                                                       f"en algún brazo ({len(faltantes)} pares)"}
-    return {"resultado": "cumple", "motivo": f"entradas idénticas minuto a minuto en las jornadas {jornadas}"}
+        motivo = (f"sin contraejemplo; jornada {j}, minuto {t}: entradas no recibidas en algún brazo ({len(faltantes)} de "
+                  f"{universo['pares']} pares del universo declarado pendientes)")
+    else:
+        motivo = f"entradas idénticas minuto a minuto en las jornadas declaradas {jornadas}"
+    return {"resultado": resultado, "motivo": motivo, "soporte": soporte}
 
 
 def _comprobar_estado_inicial(filas: dict, ctx: dict) -> dict:
-    """[R11a] Premisa `contexto_comun.estado_inicial_declarado`: en cada grupo con perfil declarado y filas en la
-    fuente, el cierre del minuto 0 es el estado inicial declarado más las entradas menos los entregados (la regla
-    de estado inicial de E2). Un contraejemplo refuta aunque falten datos en otro grupo."""
+    """[R11a; 0.2.4 D1, D2.3] Premisa `contexto_comun.estado_inicial_declarado`: coherencia observacional de cada
+    estado inicial declarado. Universo: cada grupo declarado en el contexto. En cada uno, el cierre del minuto 0 es el
+    estado inicial declarado más las entradas menos los entregados (la regla de estado inicial de E2). Un grupo
+    declarado sin el minuto 0 completo queda pendiente; un contraejemplo refuta aunque falten datos en otro grupo. No
+    compara brazos entre sí (eso es `contexto_comun.estado_inicial_igual_entre_brazos`)."""
     iniciales = _iniciales(ctx)
-    grupos = sorted(g for g in iniciales if any((g[0], g[1], t) in filas for t in range(ctx["reloj"]["horizonte"])))
+    grupos = sorted(iniciales)
+    operandos = {"minuto": 0, "observables": [ctx["columnas"][f] for f in FISICOS],
+                 "estado_inicial": "contexto_comun.estado_inicial"}
+    universo = {"grupos": [f"{b}:{j}" for b, j in grupos], "origen": "contexto_comun.entradas.perfiles"}
     if not grupos:
-        return {"resultado": "no_evaluable", "motivo": "ningún grupo con perfil declarado tiene filas en la fuente"}
-    contraejemplos, faltantes = [], []
+        return _sin_instancias("estado inicial declarado", universo, operandos)
+    contraejemplos, faltantes, recibidas = [], [], 0
     for g in grupos:
         r = filas.get((g[0], g[1], 0)) or {}
         a, d, z = r.get("entradas"), r.get("entregados"), r.get("pendientes")
         if None in (a, d, z):
-            faltantes.append(g)
-        elif z != iniciales[g] + a - d or d > iniciales[g] + a:
-            contraejemplos.append(g)
+            faltantes.append({"grupo": f"{g[0]}:{g[1]}", "minuto": 0})
+            continue
+        recibidas += 1
+        if z != iniciales[g] + a - d or d > iniciales[g] + a:
+            contraejemplos.append({"grupo": f"{g[0]}:{g[1]}", "declarado": iniciales[g], "entradas": a, "entregados": d,
+                                   "pendientes": z})
+    resultado = _resolver(contraejemplos, faltantes)
+    soporte = _soporte(universo, operandos, recibidas, recibidas, faltantes, contraejemplos, resultado)
     if contraejemplos:
-        return {"resultado": "no_cumple", "motivo": "cierre del minuto 0 incompatible con el estado inicial declarado en "
-                                                    + ", ".join(f"{b} jornada {j}" for b, j in contraejemplos)}
-    if faltantes:
-        return {"resultado": "no_evaluable", "motivo": "sin contraejemplo; minuto 0 incompleto en "
-                                                       + ", ".join(f"{b} jornada {j}" for b, j in faltantes)}
-    return {"resultado": "cumple", "motivo": f"estado inicial declarado coherente con el minuto 0 en {len(grupos)} grupo(s)"}
+        motivo = "cierre del minuto 0 incompatible con el estado inicial declarado en " + ", ".join(
+            x["grupo"].replace(":", " jornada ") for x in contraejemplos)
+    elif faltantes:
+        motivo = "sin contraejemplo; minuto 0 incompleto o ausente en " + ", ".join(
+            x["grupo"].replace(":", " jornada ") for x in faltantes)
+    else:
+        motivo = f"estado inicial declarado coherente con el minuto 0 en los {len(grupos)} grupo(s) declarados"
+    return {"resultado": resultado, "motivo": motivo, "soporte": soporte}
 
 
-def _comprobar_perfiles_del_plan(vista, almacen, plan_ref: str, filas: dict, horizonte: int) -> dict:
-    """[R12, C4, P4] Cada perfil de entradas observado en la fuente está entre los perfiles del plan que produjo
-    las predicciones (series leídas de las fuentes que el plan cita). Un grupo completo fuera del plan es un
-    contraejemplo aunque otro grupo esté incompleto (AST-PR6 H3d)."""
+def _comprobar_estado_inicial_igual(filas: dict, ctx: dict) -> dict:
+    """[S4; 0.2.4 D2] Premisa `contexto_comun.estado_inicial_igual_entre_brazos` (P1 de G05/G06: mismo estado inicial
+    en ambos brazos). Universo: cada jornada con algún grupo declarado. Por jornada, dos fuentes de información con
+    su procedencia: (1) la declaración del contexto (estado inicial de cada brazo); estados declarados distintos son
+    un contraejemplo declarativo; (2) la observación: por conservación, el estado inicial que implica el minuto 0 de
+    cada brazo es pendientes − entradas + entregados; dos estados implicados distintos son un contraejemplo
+    observacional. La igualdad declarada no basta: solo hay verificación cuando ambos brazos de cada jornada tienen el
+    minuto 0 completo y sus estados implicados coinciden. Un brazo no declarado o un minuto 0 incompleto quedan
+    pendientes."""
+    iniciales = _iniciales(ctx)
+    jornadas = _jornadas_declaradas(ctx)
+    operandos = {"minuto": 0, "observables": [ctx["columnas"][f] for f in FISICOS], "brazos": list(ROLES),
+                 "estado_inicial": "contexto_comun.estado_inicial",
+                 "estado_implicado": "pendientes − entradas + entregados del minuto 0 (conservación)"}
+    universo = {"jornadas": jornadas, "origen": "contexto_comun.entradas.perfiles"}
+    if not jornadas:
+        return _sin_instancias("estado inicial igual entre brazos", universo, operandos)
+    contraejemplos, faltantes, por_jornada, recibidas, comprobadas = [], [], [], 0, 0
+    for j in jornadas:
+        declarado = {rol: iniciales.get((rol, j)) for rol in ROLES}
+        implicado = {}
+        for rol in ROLES:
+            r = filas.get((rol, j, 0)) or {}
+            a, d, z = r.get("entradas"), r.get("entregados"), r.get("pendientes")
+            if None not in (a, d, z):
+                recibidas += 1
+                implicado[rol] = z - a + d
+        por_jornada.append({"jornada": j, "declarado": declarado, "implicado": {rol: implicado.get(rol) for rol in ROLES}})
+        if None in declarado.values():
+            faltantes.append({"jornada": j, "motivo": "estado inicial de algún brazo no declarado (brazo fuera del contexto)"})
+        elif declarado["referencia"] != declarado["intervencion"]:
+            contraejemplos.append({"jornada": j, "procedencia": "declaracion", "referencia": declarado["referencia"],
+                                   "intervencion": declarado["intervencion"]})
+            continue
+        if len(implicado) == 2:
+            comprobadas += 1
+            if implicado["referencia"] != implicado["intervencion"]:
+                contraejemplos.append({"jornada": j, "procedencia": "observacion", "referencia": implicado["referencia"],
+                                       "intervencion": implicado["intervencion"]})
+        elif None not in declarado.values():
+            faltantes.append({"jornada": j, "motivo": "minuto 0 incompleto o ausente en algún brazo: la igualdad "
+                                                      "declarada no está verificada observacionalmente"})
+    resultado = _resolver(contraejemplos, faltantes)
+    soporte = _soporte(universo, operandos, recibidas, comprobadas, faltantes, contraejemplos, resultado,
+                       por_jornada=por_jornada)
+    if contraejemplos:
+        x = contraejemplos[0]
+        motivo = (f"jornada {x['jornada']}: estado inicial {'declarado' if x['procedencia'] == 'declaracion' else 'implicado por el minuto 0'} "
+                  f"{x['referencia']} (referencia) y {x['intervencion']} (intervención)")
+    elif faltantes:
+        motivo = "sin contraejemplo; " + "; ".join(f"jornada {x['jornada']}: {x['motivo']}" for x in faltantes)
+    else:
+        motivo = f"estado inicial declarado e implicado por el minuto 0 iguales entre brazos en las jornadas {jornadas}"
+    return {"resultado": resultado, "motivo": motivo, "soporte": soporte}
+
+
+def _comprobar_perfiles_del_plan(vista, almacen, plan_ref: str, filas: dict, ctx: dict) -> dict:
+    """[R12, C4, P4; 0.2.4 D1] Cada perfil de entradas observado en los grupos declarados está entre los perfiles del
+    plan que produjo las predicciones (series leídas de las fuentes que el plan cita). Un grupo declarado completo
+    fuera del plan es un contraejemplo aunque otro esté incompleto (AST-PR6 H3d); un grupo declarado incompleto o
+    ausente queda pendiente. Un perfil declarado en el contexto que no está en el plan es una discordancia
+    declarativa: se registra aparte y no sustituye a la observación."""
     from .analisis import datos_de_plan, serie_de_fuente
+    horizonte = ctx["reloj"]["horizonte"]
+    perfiles = _perfiles(ctx)
+    grupos = sorted(perfiles)
+    operandos = {"observable": ctx["columnas"]["entradas"], "plan": plan_ref, "minutos": [0, horizonte - 1]}
+    universo = {"grupos": [f"{b}:{j}" for b, j in grupos], "origen": "contexto_comun.entradas.perfiles"}
     plan = datos_de_plan(vista, almacen, vista.por_clave.get(plan_ref))
     if plan is None:
-        return {"resultado": "no_evaluable", "motivo": f"{plan_ref} no es un plan registrado"}
+        return {"resultado": "no_evaluable", "motivo": f"{plan_ref} no es un plan registrado",
+                "soporte": _soporte(universo, operandos, 0, 0, [{"plan": plan_ref, "motivo": "plan no registrado"}], [],
+                                    "no_evaluable")}
     series = set()
     for perfil in plan["perfiles"]:
         fuente = vista.por_clave.get(perfil.get("fuente_ref", ""))
         serie = serie_de_fuente(almacen, fuente, perfil["observable_id"], perfil["jornada"], perfil.get("brazo")) \
             if fuente else None
         if serie is None:
-            return {"resultado": "no_evaluable", "motivo": f"{plan_ref}: perfil ilegible ({perfil.get('fuente_ref')}, "
-                                                           f"jornada {perfil.get('jornada')})"}
+            motivo = f"{plan_ref}: perfil ilegible ({perfil.get('fuente_ref')}, jornada {perfil.get('jornada')})"
+            return {"resultado": "no_evaluable", "motivo": motivo,
+                    "soporte": _soporte(universo, operandos, 0, 0, [{"plan": plan_ref, "motivo": motivo}], [], "no_evaluable")}
         series.add(tuple(serie))
-    fuera, incompletos = [], []
-    for rol, j in sorted({(rol, j) for rol, j, _ in filas}):
+    if not grupos:
+        return _sin_instancias("perfiles del plan", universo, operandos)
+    fuera, incompletos, recibidas = [], [], 0
+    for rol, j in grupos:
         observada = [(filas.get((rol, j, t)) or {}).get("entradas") for t in range(horizonte)]
         if any(x is None for x in observada):
-            incompletos.append(f"{rol}:{j}")
-        elif tuple(observada) not in series:
-            fuera.append(f"{rol}:{j}")
+            n = sum(1 for x in observada if x is None)
+            incompletos.append({"grupo": f"{rol}:{j}", "minutos_pendientes": n})
+            continue
+        recibidas += 1
+        if tuple(observada) not in series:
+            fuera.append({"grupo": f"{rol}:{j}"})
+    discordantes = [f"{rol}:{j}" for rol, j in grupos if tuple(perfiles[(rol, j)]) not in series]
+    resultado = _resolver(fuera, incompletos)
+    soporte = _soporte(universo, operandos, recibidas, recibidas, incompletos, fuera, resultado,
+                       discordancias_declarativas=discordantes)
+    g_fuera, g_inc = [x["grupo"] for x in fuera], [x["grupo"] for x in incompletos]
     if fuera:
-        return {"resultado": "no_cumple", "perfil_fuera_del_plan": True, "grupos_fuera_del_plan": fuera,
-                "motivo": f"perfiles de entradas observados que no están entre los de {plan_ref}: {', '.join(fuera)}"
-                          + (f"; grupos incompletos: {', '.join(incompletos)}" if incompletos else "")}
-    if incompletos:
-        return {"resultado": "no_evaluable", "motivo": f"sin contraejemplo; entradas incompletas en {', '.join(incompletos)}"}
-    return {"resultado": "cumple", "perfil_fuera_del_plan": False,
-            "motivo": f"todos los perfiles observados están entre los de {plan_ref}"}
+        salida = {"resultado": "no_cumple", "perfil_fuera_del_plan": True, "grupos_fuera_del_plan": g_fuera,
+                  "motivo": f"perfiles de entradas observados que no están entre los de {plan_ref}: {', '.join(g_fuera)}"
+                            + (f"; grupos incompletos: {', '.join(g_inc)}" if g_inc else "")}
+    elif incompletos:
+        salida = {"resultado": "no_evaluable",
+                  "motivo": f"sin contraejemplo; entradas incompletas o ausentes en los grupos declarados {', '.join(g_inc)}"}
+    else:
+        salida = {"resultado": "cumple", "perfil_fuera_del_plan": False,
+                  "motivo": f"todos los perfiles observados de los grupos declarados están entre los de {plan_ref}"}
+    if discordantes:
+        salida["motivo"] += (f"; discordancia declarativa (perfil declarado fuera del plan, no es evidencia observacional): "
+                             f"{', '.join(discordantes)}")
+    salida["soporte"] = soporte
+    return salida
 
 
 def _comprobar(vista, almacen, ctx: dict, filas: dict, comprobacion: str):
     """Comprobación del vocabulario cerrado de T1, o None si está fuera de él."""
-    horizonte = ctx["reloj"]["horizonte"]
     if comprobacion == COMPROBACION_ENTRADAS:
-        return _comprobar_entradas_identicas(filas, horizonte)
+        return _comprobar_entradas_identicas(filas, ctx)
     if comprobacion == COMPROBACION_ESTADO_INICIAL:
         return _comprobar_estado_inicial(filas, ctx)
+    if comprobacion == COMPROBACION_INICIAL_IGUAL:
+        return _comprobar_estado_inicial_igual(filas, ctx)
     if en_vocabulario(comprobacion):
-        return _comprobar_perfiles_del_plan(vista, almacen, comprobacion[len(PREFIJO_PERFILES_PLAN):], filas, horizonte)
+        return _comprobar_perfiles_del_plan(vista, almacen, comprobacion[len(PREFIJO_PERFILES_PLAN):], filas, ctx)
     return None
 
 
@@ -1768,15 +1920,19 @@ RESULTADO_PREMISA = {"cumple": "verificada", "no_cumple": "refutada"}
 def contrastar_premisas(vista, almacen, datos: dict, filas: dict, afirmacion: dict) -> dict:
     """[R11a, S4] Resultado de cada premisa distinta del vocabulario contrastable que declaran las condiciones,
     con la evidencia autorizada disponible, cualquiera que sea su declaración y aunque no figure en
-    `aplicabilidad`: `verificada`, `refutada` (existe un contraejemplo) o `desconocida`."""
+    `aplicabilidad`: `verificada`, `refutada` (existe un contraejemplo) o `desconocida` (incluida una comprobación
+    sin instancias, que nunca es evidencia positiva). [0.2.4 D4] Con el soporte reconstruible de cada una: fuente,
+    universo esperado, operandos, observaciones recibidas y comprobadas, pendientes y contraejemplos."""
     salida = {}
+    fuente_ref = afirmacion["observables"][0]["fuente_ref"]
     for c in afirmacion.get("condiciones_informativas", []):
         for p in c["justificacion"]["premisas"]:
             if p["premisa"] in salida or not en_vocabulario(p["premisa"]):
                 continue
             r = _comprobar(vista, almacen, datos["contexto_comun"], filas, p["premisa"])
             salida[p["premisa"]] = {"resultado": RESULTADO_PREMISA.get(r["resultado"], "desconocida"),
-                                    "comprobacion": r["resultado"], "motivo": r["motivo"]}
+                                    "comprobacion": r["resultado"], "motivo": r["motivo"],
+                                    "soporte": dict(r.get("soporte") or {}, fuente_ref=fuente_ref)}
     return salida
 
 
@@ -1856,6 +2012,8 @@ def evaluar_condiciones(vista, almacen, datos: dict, afirmacion: dict, ags: dict
                                               "motivo": "fuera del vocabulario contrastable de T1: solo puede asumirse"})
             premisas.append({"premisa": x["premisa"], "declaracion": x["declaracion"], "ambito": copy.deepcopy(x["ambito"]),
                              "resultado": r["resultado"], "motivo": r["motivo"]})
+            if "soporte" in r:  # [0.2.4 D4] la declaración y la evidencia que la contrasta, por separado
+                premisas[-1]["soporte"] = copy.deepcopy(r["soporte"])
         salida.append({"via": c["via"], "predicado": copy.deepcopy(p), "valor_observado": valor, "comprobacion": resultado,
                        "lecturas_auxiliares": lecturas, "justificacion": evaluar_justificacion(vista, afirmacion, c),
                        "premisas": premisas})
@@ -2048,6 +2206,15 @@ def _calcular_atribucion(registro, vista, almacen, compromiso_ref, afirmacion_id
     condiciones = evaluar_condiciones(vista, almacen, datos, afirmacion, ags, filas)
     detalle["lecturas_auxiliares"] = [dict(c["lecturas_auxiliares"], via=c["via"]) for c in condiciones
                                       if c["lecturas_auxiliares"]["fuera_de_mascara"]]
+    # [0.2.4 D4] Lecturas de las premisas contrastadas: universo, operandos, recibidas, comprobadas, pendientes y
+    # contraejemplos de cada comprobación. Son lecturas auxiliares de las premisas: no entran en la cobertura de E4.
+    lecturas_premisas = {}
+    for c in condiciones:
+        for p in c["premisas"]:
+            if "soporte" in p and p["premisa"] not in lecturas_premisas:
+                lecturas_premisas[p["premisa"]] = dict(p["soporte"], premisa=p["premisa"], resultado_premisa=p["resultado"])
+    if lecturas_premisas:
+        detalle["lecturas_premisas"] = [lecturas_premisas[k] for k in sorted(lecturas_premisas)]
     e6 = evaluar_e6(afirmacion, e1, detalle["E2"], e3, e4, evals["E4"]["estado"] if "E4" in vs else None,
                     detalle.get("E5") if "E4" in vs else None, condiciones)
     diag6 = "E4" in vs

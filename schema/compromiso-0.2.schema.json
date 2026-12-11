@@ -854,7 +854,7 @@
       ]
     },
     "premisa_declarada": {
-      "description": "SPEC-008 R11a: premisa de la justificación de una condición, declarada por el compromiso. Las del vocabulario contrastable de T1 (contexto_comun.entradas_identicas_entre_brazos, contexto_comun.estado_inicial_declarado, perfiles_del_plan:<plan_ref>) se contrastan siempre; fuera del vocabulario solo cabe «asumida».",
+      "description": "SPEC-008 R11a: premisa de la justificación de una condición, declarada por el compromiso. Las del vocabulario contrastable de T1 (contexto_comun.entradas_identicas_entre_brazos, contexto_comun.estado_inicial_declarado, contexto_comun.estado_inicial_igual_entre_brazos, perfiles_del_plan:<plan_ref>) se contrastan siempre; fuera del vocabulario solo cabe «asumida».",
       "type": "object",
       "additionalProperties": false,
       "required": [

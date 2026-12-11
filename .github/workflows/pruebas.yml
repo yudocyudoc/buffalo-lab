@@ -95,12 +95,13 @@ jobs:
           - {nombre: reg023-Tolerancia, objetivo: "tests/test_regresiones_023.py::Puerto5Tolerancia"}
           - {nombre: reg023-Delta2, objetivo: "tests/test_regresiones_023.py::BaseDelta2E4"}
           - {nombre: adjudicacion, objetivo: "tests/test_adjudicacion.py"}
+          - {nombre: aceptacion-T1, objetivo: "tests/test_aceptacion_t1.py"}
           - {nombre: analisis-mundo, objetivo: "tests/test_analisis.py tests/test_mundo.py"}
           - nombre: resto
             objetivo: >-
               tests --ignore=tests/test_diagnostico.py
               --ignore=tests/test_adjudicacion.py --ignore=tests/test_analisis.py --ignore=tests/test_mundo.py --ignore=tests/test_atribucion.py
-              --ignore=tests/test_regresiones_023.py
+              --ignore=tests/test_regresiones_023.py --ignore=tests/test_aceptacion_t1.py
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, ref: "${{ env.SHA }}"}

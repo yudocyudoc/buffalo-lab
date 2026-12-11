@@ -1,0 +1,318 @@
+"""Aceptación dirigida de las correcciones finales de T1 (SPEC-008 0.2.4, D1–D5; dictamen científico de Astra).
+
+Convierte en pruebas del producto los 19 escenarios del experimento de jornadas omitidas sobre a9b71bd
+(`t0-t1/jornadas-omitidas-a9b71bd/`, mismos identificadores) y los controles de estados iniciales
+(`inicios_distintos.py`), con las expectativas ratificadas por el investigador, más los controles nuevos que pide
+D5. Cada escenario es una adjudicación completa por la vía E3 (sin PySD): fuente registrada, compromiso admitido
+y adjudicación registrada. El producto no importa nada de aquí ni de los oráculos.
+
+Universo (D1): grupos declarados en `contexto_comun.entradas.perfiles`; la máscara de la afirmación es la
+jornada 6 y la jornada 7 solo está en el contexto.
+
+Uso: python -m unittest tests.test_aceptacion_t1 -v
+"""
+import copy
+
+from buffalo_lab import adjudicacion
+from buffalo_lab.adjudicacion import Almacen
+from buffalo_lab.analisis import datos_de_plan, serie_de_fuente
+from tests.test_adjudicacion import EQ, INI_IGUAL, INIT, csv_de, filas_sinteticas, perfiles_de, premisa, trayectoria
+from tests.test_atribucion import HIP_MAQ, HIP_PER, condicion, premisas_lema
+import tests.test_regresiones_023 as R  # sin importar la clase: pytest la recolectaría dos veces
+
+PLAN_P = "perfiles_del_plan:plan-e2@1"
+R6, I6, R7, I7, R8, I8 = (("referencia", 6), ("intervencion", 6), ("referencia", 7), ("intervencion", 7),
+                          ("referencia", 8), ("intervencion", 8))
+CAPS = {R6: 2, I6: 3, R7: 2, I7: 3, R8: 2, I8: 3}
+J6 = [0] * 58 + [7, 0]
+J7 = [(t * 7) % 4 for t in range(60)]
+FUERA = [1] * 60
+APLIC = {
+    EQ: {"predicado": "Entradas idénticas en ambos brazos", "forma": "comprobacion_sobre_datos", "comprobacion": EQ},
+    INIT: {"predicado": "Estado inicial declarado", "forma": "comprobacion_sobre_datos", "comprobacion": INIT},
+    PLAN_P: {"predicado": "Perfiles de entradas dentro de los del plan", "forma": "comprobacion_sobre_datos",
+             "comprobacion": PLAN_P},
+}
+
+
+def construir(perfiles, extra=None, borrar=()):
+    perf = {g: list(v) for g, v in perfiles.items()}
+    for g, (t, d) in (extra or {}).items():
+        if g in perf:
+            perf[g][t] += d
+    filas = filas_sinteticas(perf, CAPS)
+    for rol, j, t, col in borrar:
+        for f in filas:
+            if (f["brazo"], f["jornada"], f["minuto"]) == (rol, j, t):
+                f[col] = ""
+    return filas, perf
+
+
+def todo(j6=J6, j7=J7):
+    return {R6: j6, I6: j6, R7: j7, I7: j7}
+
+
+def sin(d, *grupos):
+    return {g: v for g, v in d.items() if g not in grupos}
+
+
+class AceptacionT1(R.Apoyo, R.Base):
+    """Hereda los ayudantes de ViaE3_023 (caso) sin heredar sus pruebas."""
+    caso = R.ViaE3_023.caso
+    _series = None
+
+    def series_plan(self):
+        if AceptacionT1._series is None:
+            reg = self.copia()
+            v, al = reg.vista(), Almacen(reg.directorio)
+            plan = datos_de_plan(v, al, v.por_clave.get("plan-e2@1"))
+            AceptacionT1._series = [[int(x) for x in serie_de_fuente(al, v.por_clave.get(p["fuente_ref"]), p["observable_id"],
+                                                                      p["jornada"], p.get("brazo"))]
+                                    for p in plan["perfiles"][:2]]
+        return AceptacionT1._series
+
+    def escenario(self, sufijo, presentes, declarados, premisa_ref, declaracion, extra=None, borrar=(), identicas=True):
+        """Adjudicación completa de un escenario de premisas; devuelve (contenido, detalle, premisa registrada)."""
+        filas, _ = construir(presentes, extra, borrar)
+        _, decl = construir(declarados, extra)
+        perfiles = [{"brazo": b, "jornada": j, "valores": v} for (b, j), v in sorted(decl.items())]
+        fl, _ = adjudicacion.leer_filas(csv_de(filas), {"columnas": {"brazo": "brazo", "jornada": "jornada", "minuto": "minuto",
+                                                                     "entradas": "pedidos_aceptados", "entregados": "entregados",
+                                                                     "pendientes": "pendientes_fin"},
+                                                        "brazos": {"referencia": "referencia", "intervencion": "intervencion"},
+                                                        "reloj": {"horizonte": 60}})
+        ags = adjudicacion.agregados(fl, 60)
+        delta = ags[I6]["entregados_total"] - ags[R6]["entregados_total"]
+        premisas = premisas_lema("E3", declaracion) if premisa_ref == EQ else \
+            [premisa(premisa_ref, declaracion)] + premisas_lema("E3", "asumida")
+        aplic = [APLIC[EQ]] + ([APLIC[premisa_ref]] if premisa_ref != EQ else [])
+        c, d = self.caso(sufijo, filas=filas, preds={"maq": (0, 0, [0]), "per": (delta, delta, [delta])}, identicas=identicas,
+                         perfiles=perfiles, aplicabilidad=aplic,
+                         condiciones=lambda j, _: [condicion("E3", j["dec-just-l4"], premisas=premisas)])
+        p = next(x for x in d["E6"]["condiciones"][0]["premisas"] if x["premisa"] == premisa_ref)
+        return c, d, p
+
+    def comprobar(self, c, d, p, premisa_res, e6, paso=None, favorece=HIP_PER):
+        ev = c["evaluaciones"]
+        self.assertEqual(ev["E3"]["estado"], "cumple", "E3 se conserva")
+        self.assertEqual(p["resultado"], premisa_res, p["motivo"])
+        self.assertEqual(ev["E6"]["estado"], e6, ev["E6"]["nota"])
+        if e6 == "cumple":
+            self.assertEqual(ev["E6"]["favorece"], favorece)
+        if paso:
+            self.assertEqual(d["E6"]["paso_r11"], paso)
+        # [D4] soporte reconstruible y separado de la declaración
+        s = p["soporte"]
+        self.assertEqual(set(s) >= {"universo", "operandos", "recibidas", "comprobadas", "pendientes", "contraejemplos",
+                                    "resultado", "fuente_ref"}, True, s)
+        self.assertIn(p["premisa"], {x["premisa"] for x in d["lecturas_premisas"]})
+        self.assertNotIn("soporte", str(ev["E6"].get("condicionada_a", {})))
+        return s
+
+    # ---------------- entradas idénticas (EQ) ----------------
+
+    def test_EQ01_completas(self):
+        c, d, p = self.escenario("eq01", todo(), todo(), EQ, "a_verificar")
+        s = self.comprobar(c, d, p, "verificada", "cumple")
+        self.assertEqual((s["universo"]["jornadas"], s["recibidas"], s["pendientes"]["total"]), ([6, 7], 120, 0))
+
+    def test_EQ02_EQ03_brazo_entero_ausente(self):
+        for nombre, falta in (("eq02", I7), ("eq03", R7)):
+            with self.subTest(caso=nombre):
+                c, d, p = self.escenario(nombre, sin(todo(), falta), todo(), EQ, "a_verificar")
+                s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+                self.assertEqual(c["evaluaciones"]["E2"]["estado"], "parcial")
+                self.assertEqual((s["pendientes"]["total"], s["pendientes"]["detalle"]), (60, [{"jornada": 7, "minutos": [[0, 59]]}]))
+
+    def test_EQ04_jornada_declarada_sin_datos(self):
+        c, d, p = self.escenario("eq04", sin(todo(), R7, I7), todo(), EQ, "a_verificar")
+        s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+        self.assertEqual((s["recibidas"], s["pendientes"]["total"]), (60, 60))
+
+    def test_EQ05_universo_parcial_declarado(self):
+        solo6 = {R6: J6, I6: J6}
+        c, d, p = self.escenario("eq05", solo6, solo6, EQ, "a_verificar")
+        s = self.comprobar(c, d, p, "verificada", "cumple")
+        self.assertEqual(s["universo"]["jornadas"], [6])
+
+    def test_EQ06_EQ08_contraejemplo_con_grupos_ausentes(self):
+        for nombre, faltan in (("eq06", (I7,)), ("eq08", (R7, I7))):
+            with self.subTest(caso=nombre):
+                c, d, p = self.escenario(nombre, sin(todo(), *faltan), todo(), EQ, "a_verificar", extra={I6: (59, 1)},
+                                         identicas=False)
+                s = self.comprobar(c, d, p, "refutada", "abstencion", paso=4)
+                self.assertEqual(s["contraejemplos"]["primeros"][0], {"jornada": 6, "minuto": 59, "referencia": 0, "intervencion": 1})
+
+    def test_EQ07_contraejemplo_en_otra_jornada_declarada(self):
+        c, d, p = self.escenario("eq07", todo(), todo(), EQ, "a_verificar", extra={I7: (30, 1)}, identicas=False)
+        self.comprobar(c, d, p, "refutada", "abstencion", paso=4)
+
+    def test_EQ09_una_celda_ausente(self):
+        c, d, p = self.escenario("eq09", todo(), todo(), EQ, "a_verificar", borrar=[("intervencion", 7, 10, "pedidos_aceptados")])
+        s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+        self.assertEqual(s["pendientes"]["detalle"], [{"jornada": 7, "minutos": [[10, 10]]}])
+
+    def test_EQ10_asumida_sin_registrarse_verificada(self):
+        c, d, p = self.escenario("eq10", sin(todo(), I7), todo(), EQ, "asumida")
+        self.comprobar(c, d, p, "desconocida", "cumple")
+        ca = c["evaluaciones"]["E6"]["condicionada_a"]
+        self.assertNotIn(EQ, {x["premisa"] for x in ca["premisas_verificadas"]})
+        self.assertIn({"premisa": EQ, "declaracion": "asumida", "resultado": "desconocida"}, ca["premisas_asumidas"])
+
+    def test_EQ11_observaciones_fuera_del_universo_no_cuentan(self):
+        """Nuevo (D1): una jornada 8 recibida pero no declarada, con entradas distintas, no altera la premisa."""
+        presentes = todo() | {R8: J7, I8: [x + 1 for x in J7]}
+        c, d, p = self.escenario("eq11", presentes, todo(), EQ, "a_verificar", identicas=False)
+        s = self.comprobar(c, d, p, "verificada", "cumple")
+        self.assertEqual(s["universo"]["jornadas"], [6, 7])
+
+    def test_sin_instancias_no_es_evidencia_positiva(self):
+        """D1: universo vacío → sin_instancias; como premisa, desconocida (nunca verificada por verdad vacua)."""
+        ctx = {"columnas": {"entradas": "a", "entregados": "d", "pendientes": "z"}, "reloj": {"horizonte": 60},
+               "entradas": {"perfiles": []}, "estado_inicial": {"pendientes": 0}}
+        for comp in (EQ, INIT, INI_IGUAL):
+            with self.subTest(comprobacion=comp):
+                r = adjudicacion._comprobar(None, None, ctx, {("referencia", 6, 0): {"entradas": 1}}, comp)
+                self.assertEqual(r["resultado"], "sin_instancias")
+                self.assertEqual(adjudicacion.RESULTADO_PREMISA.get(r["resultado"], "desconocida"), "desconocida")
+
+    # ---------------- estado inicial declarado (INI) ----------------
+
+    def test_INI01_completas(self):
+        c, d, p = self.escenario("ini01", todo(), todo(), INIT, "a_verificar")
+        self.comprobar(c, d, p, "verificada", "cumple")
+
+    def test_INI02_INI03_grupos_ausentes(self):
+        for nombre, faltan in (("ini02", (I7,)), ("ini03", (R7, I7))):
+            with self.subTest(caso=nombre):
+                c, d, p = self.escenario(nombre, sin(todo(), *faltan), todo(), INIT, "a_verificar")
+                s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+                self.assertEqual(s["pendientes"]["total"], len(faltan))
+
+    def test_INI04_minuto0_incompleto(self):
+        c, d, p = self.escenario("ini04", todo(), todo(), INIT, "a_verificar", borrar=[("intervencion", 7, 0, "pendientes_fin")])
+        self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+
+    # ---------------- perfiles del plan (PLA) ----------------
+
+    def test_PLA01_completas(self):
+        s1, s2 = self.series_plan()
+        c, d, p = self.escenario("pla01", todo(s1, s2), todo(s1, s2), PLAN_P, "a_verificar")
+        self.comprobar(c, d, p, "verificada", "cumple")
+
+    def test_PLA02_grupo_ausente(self):
+        s1, s2 = self.series_plan()
+        c, d, p = self.escenario("pla02", sin(todo(s1, s2), I7), todo(s1, s2), PLAN_P, "a_verificar")
+        s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+        self.assertEqual(s["discordancias_declarativas"], [])
+
+    def test_PLA03_discordancia_declarativa_y_ausencia(self):
+        s1, s2 = self.series_plan()
+        c, d, p = self.escenario("pla03", sin(todo(s1, s2), I7), todo(s1, s2) | {I7: FUERA}, PLAN_P, "a_verificar",
+                                 identicas=False)
+        s = self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+        self.assertEqual((s["discordancias_declarativas"], s["contraejemplos"]["total"]), (["intervencion:7"], 0))
+        self.assertIn("discordancia declarativa", p["motivo"])
+
+    def test_PLA04_perfil_observado_fuera(self):
+        s1, s2 = self.series_plan()
+        c, d, p = self.escenario("pla04", todo(s1, s2) | {I7: FUERA}, todo(s1, s2) | {I7: FUERA}, PLAN_P, "a_verificar",
+                                 identicas=False)
+        self.comprobar(c, d, p, "refutada", "abstencion", paso=4)
+
+    def test_PLA05_una_celda_ausente(self):
+        s1, s2 = self.series_plan()
+        c, d, p = self.escenario("pla05", todo(s1, s2), todo(s1, s2), PLAN_P, "a_verificar",
+                                 borrar=[("intervencion", 7, 10, "pedidos_aceptados")])
+        self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+
+    # ---------------- estados iniciales (P1 de G05/G06; D2) ----------------
+
+    def inicio(self, sufijo, q0, caps, declarado=None, borrar=(), con_init=False, sin_inicial=False):
+        """Pulso de la Base Δ2 en la jornada 6 con estados iniciales `q0` y capacidades `caps`; `declarado` es el
+        estado inicial declarado en el contexto (por defecto, q0)."""
+        declarado = declarado or q0
+        filas = []
+        for rol in ("intervencion", "referencia"):
+            for t, (d, q) in enumerate(trayectoria(J6, caps[rol], q0[rol])):
+                filas.append({"brazo": rol, "jornada": 6, "minuto": t, "pedidos_aceptados": J6[t], "entregados": d,
+                              "pendientes_fin": q})
+        for rol, t, col in borrar:
+            next(f for f in filas if (f["brazo"], f["minuto"]) == (rol, t))[col] = ""
+        tot = {r: sum(f["entregados"] for f in filas if f["brazo"] == r) for r in q0}
+
+        def ajustar(datos):
+            ei = {"pendientes": 0, "por_grupo": [{"brazo": r, "jornada": 6, "pendientes": declarado[r]}
+                                                 for r in sorted(declarado) if declarado[r]]}
+            if not ei["por_grupo"]:
+                del ei["por_grupo"]
+            datos["contexto_comun"]["estado_inicial"] = ei
+        prem = ([premisa(INIT, "a_verificar")] if con_init else []) + premisas_lema("E3")
+        if sin_inicial:
+            prem = [x for x in prem if x["premisa"] != INI_IGUAL]
+        full = [dict(f, pedidos_aceptados=J6[f["minuto"]]) for f in filas]
+        c, d = self.caso(sufijo, filas=filas, perfiles=perfiles_de(csv_de(full)), ajustar=ajustar,
+                         condiciones=lambda j, _: [condicion("E3", j["dec-just-l4"], premisas=prem)])
+        p = next((x for x in d["E6"]["condiciones"][0]["premisas"] if x["premisa"] == INI_IGUAL), None)
+        return c, d, p, tot
+
+    def test_IN01_IN02_inicios_distintos(self):
+        """Contraejemplo A2 de Astra: Q0 = (0, 2), c = c′ = 2: la igualdad inicial queda refutada por la declaración
+        (aunque el estado inicial declarado de cada brazo sea coherente) y E6 se abstiene; E3 se conserva."""
+        for nombre, con_init in (("in01", False), ("in02", True)):
+            with self.subTest(caso=nombre):
+                c, d, p, tot = self.inicio(nombre, {"referencia": 0, "intervencion": 2}, {"referencia": 2, "intervencion": 2},
+                                           con_init=con_init)
+                self.assertEqual(tot, {"referencia": 4, "intervencion": 6})
+                s = self.comprobar(c, d, p, "refutada", "abstencion", paso=4)
+                self.assertEqual(s["contraejemplos"]["primeros"][0],
+                                 {"jornada": 6, "procedencia": "declaracion", "referencia": 0, "intervencion": 2})
+                self.assertEqual(c["evaluaciones"]["E2"]["estado"], "cumple")
+                if con_init:
+                    ini = next(x for x in d["E6"]["condiciones"][0]["premisas"] if x["premisa"] == INIT)
+                    self.assertEqual(ini["resultado"], "verificada")
+
+    def test_IN03_iguales_no_nulos_misma_capacidad(self):
+        c, d, p, _ = self.inicio("in03", {"referencia": 2, "intervencion": 2}, {"referencia": 2, "intervencion": 2})
+        self.comprobar(c, d, p, "verificada", "cumple", favorece=HIP_MAQ)
+
+    def test_IN04_iguales_nulos(self):
+        c, d, p, _ = self.inicio("in04", {"referencia": 0, "intervencion": 0}, {"referencia": 2, "intervencion": 3})
+        self.comprobar(c, d, p, "verificada", "cumple")
+
+    def test_IN05_iguales_no_nulos_capacidades_distintas(self):
+        """Nuevo control positivo (D5): Q0 = (2, 2), capacidades (2, 3), condición informativa satisfecha."""
+        c, d, p, tot = self.inicio("in05", {"referencia": 2, "intervencion": 2}, {"referencia": 2, "intervencion": 3})
+        self.assertEqual(tot, {"referencia": 6, "intervencion": 8})
+        self.assertEqual(d["E6"]["condiciones"][0]["comprobacion"], "se_cumple")
+        s = self.comprobar(c, d, p, "verificada", "cumple")
+        self.assertEqual(s["por_jornada"],
+                         [{"jornada": 6, "declarado": {"referencia": 2, "intervencion": 2},
+                           "implicado": {"referencia": 2, "intervencion": 2}}])
+
+    def test_IN06_igualdad_declarada_sin_evidencia_completa(self):
+        """D5: igualdad declarada y minuto 0 incompleto en un brazo: no se acredita verificación observacional."""
+        c, d, p, _ = self.inicio("in06", {"referencia": 0, "intervencion": 0}, {"referencia": 2, "intervencion": 3},
+                                 borrar=[("intervencion", 0, "pendientes_fin")])
+        self.comprobar(c, d, p, "desconocida", "abstencion", paso=4)
+
+    def test_IN07_contraejemplo_observacional_y_precedencia_R04a(self):
+        """Declarado (0, 0) pero el minuto 0 de la intervención implica 2: contraejemplo observacional; E2 no_cumple
+        (estado inicial) precede y E6 se abstiene por R04a."""
+        c, d, p, _ = self.inicio("in07", {"referencia": 0, "intervencion": 2}, {"referencia": 2, "intervencion": 2},
+                                 declarado={"referencia": 0, "intervencion": 0})
+        ev = c["evaluaciones"]
+        self.assertEqual((ev["E2"]["estado"], ev["E6"]["estado"]), ("no_cumple", "abstencion"))
+        self.assertIn("E2 no_cumple", d["E6"]["motivo"])
+        self.assertEqual(p["resultado"], "refutada")
+        self.assertEqual(p["soporte"]["contraejemplos"]["primeros"][0]["procedencia"], "observacion")
+
+    def test_IN08_omitir_la_igualdad_inicial_no_elude_el_lema(self):
+        """D5: el compromiso cita L4 sin declarar la igualdad inicial: pertinencia incoherente, E6 abstención (paso 2)."""
+        c, d, p, _ = self.inicio("in08", {"referencia": 0, "intervencion": 2}, {"referencia": 2, "intervencion": 2},
+                                 sin_inicial=True)
+        self.assertIsNone(p)
+        self.assertEqual(d["E6"]["condiciones"][0]["justificacion"]["pertinencia"], "incoherente")
+        self.assertIn("faltan premisas requeridas", c["evaluaciones"]["E6"]["nota"])
+        self.assertEqual((c["evaluaciones"]["E3"]["estado"], c["evaluaciones"]["E6"]["estado"], d["E6"]["paso_r11"]),
+                         ("cumple", "abstencion", 2))

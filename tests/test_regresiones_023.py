@@ -26,7 +26,7 @@ import unittest
 from buffalo_lab import adjudicacion, diagnostico
 from buffalo_lab.ejecutor import Almacen
 from buffalo_lab.registro import MOTOR_ADJUDICACION
-from tests.test_adjudicacion import (EQ, INIT, PRED, Base, alcance_justificacion, csv_de, filas_sinteticas, perfiles_de,
+from tests.test_adjudicacion import (EQ, INI_IGUAL, INIT, PRED, Base, alcance_justificacion, csv_de, filas_sinteticas, perfiles_de,
                                      premisa, sha)
 from tests.test_atribucion import (HIP_MAQ, HIP_PER, P2, P3, P4, Apoyo, atribucion, condicion, premisas_lema)
 from tests.test_diagnostico import EMP, MAQ, PER, BaseDiag, decl_testigo, mascara, maq, por_modelo, per
@@ -302,7 +302,8 @@ class ViaE3_023(Apoyo, Base):
         c, d = self.caso("s4-asu", condiciones=lambda j, _: [condicion("E3", j["dec-just-l4"], premisas=premisas_lema("E3", "asumida"))])
         self.assertE6(c, "cumple", HIP_PER)
         ca = c["evaluaciones"]["E6"]["condicionada_a"]
-        self.assertEqual(ca["premisas_verificadas"], [{"premisa": EQ, "declaracion": "asumida", "resultado": "verificada"}])
+        self.assertEqual(ca["premisas_verificadas"], [{"premisa": p, "declaracion": "asumida", "resultado": "verificada"}
+                                                       for p in (EQ, INI_IGUAL)])
 
     # ---------------- prerrequisitos por agregado (S1) ----------------
 

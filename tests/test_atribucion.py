@@ -29,13 +29,16 @@ import copy
 import unittest
 
 from buffalo_lab import adjudicacion
-from tests.test_adjudicacion import (CSV_HIST, EQ, HUELLA_CSV, PERSONA, PRED, Base, alcance_justificacion, csv_de,
+from tests.test_adjudicacion import (CSV_HIST, EQ, HUELLA_CSV, INI_IGUAL, PERSONA, PRED, Base, alcance_justificacion, csv_de,
                                      filas_csv, filas_sinteticas, perfiles_de, premisa, sha)
 from tests.test_diagnostico import (EMP, MAQ, PER, SHA_C1, SHA_K06, SHA_K12, BaseDiag, afirmacion, decl_testigo,
                                     maq, por_modelo, per)
 
 HIP_MAQ, HIP_PER = "hip-maq@2", "hip-per@2"
 P1 = EQ  # [S4] premisa del vocabulario contrastable: se contrasta siempre con la evidencia autorizada
+# [0.2.4 D2] P1 del anexo (§4) es «mismas llegadas y mismo estado inicial»: se traduce en dos premisas contrastables,
+# igualdad de entradas (P1) e igualdad del estado inicial entre brazos (P1_INICIAL), con la misma declaración.
+P1_INICIAL = INI_IGUAL
 P2, P3, P4 = ("Servicio codicioso", "Capacidad constante en cada brazo durante la jornada",
               "La intervención no reduce la capacidad efectiva")
 P5 = "Aumento efectivo de capacidad bajo la intervención (holgura positiva)"
@@ -48,9 +51,10 @@ ENUNCIADOS = {
 
 
 def premisas_lema(via, p1="a_verificar"):
-    """[S4] Premisas de los lemas L4 (vía E3) y O2 (vía E4): P1 es la comprobación del vocabulario, declarada
-    `a_verificar`; las demás son asumidas; P5 (aumento efectivo de capacidad) es premisa de PER (K26f)."""
-    comunes = [premisa(P1, p1), premisa(P2), premisa(P3)]
+    """[S4; 0.2.4 D2] Premisas de los lemas L4 (vía E3) y O2 (vía E4): P1 (mismas llegadas y mismo estado inicial) son
+    dos comprobaciones del vocabulario, igualdad de entradas e igualdad del estado inicial entre brazos, declaradas
+    `a_verificar`; P2–P4 son supuestos de modelo asumidos; P5 (aumento efectivo de capacidad) es premisa de PER (K26f)."""
+    comunes = [premisa(P1, p1), premisa(P1_INICIAL, p1), premisa(P2), premisa(P3)]
     return comunes + ([premisa(P4)] if via == "E3" else [premisa(P5, ambito={"hipotesis": [HIP_PER]})])
 
 
@@ -181,7 +185,8 @@ class ViaE3(Apoyo, Base):
                          ("cumple", HIP_PER, "preferencia_condicionada"))
         ca = ev["E6"]["condicionada_a"]
         self.assertEqual((ca["naturaleza"], ca["en_valores_alcanzados"], ca["vias"]), ("solo_predictiva", False, ["E3"]))
-        self.assertEqual(ca["premisas_verificadas"], [{"premisa": P1, "declaracion": "a_verificar", "resultado": "verificada"}])
+        self.assertEqual(ca["premisas_verificadas"], [{"premisa": p, "declaracion": "a_verificar", "resultado": "verificada"}
+                                                       for p in (P1, P1_INICIAL)])
         self.assertEqual([x["premisa"] for x in ca["premisas_asumidas"]], sorted([P2, P3, P4]))
         self.assertEqual({(x["justificacion"]["comprobacion_matematica"], x["justificacion"]["caracter"])
                           for x in ca["condiciones"]}, {("no_realizada", "necesaria")})

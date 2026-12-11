@@ -67,7 +67,7 @@ Premisas comunes (P1–P4): (P1) mismas llegadas aₜ y mismo estado inicial Q�
 
 **Lema de monotonía.** Bajo P1–P4, Q′ₜ ≤ Qₜ para todo t. Por inducción: Q′₀ = Q₀; si Q′ₜ ≤ Qₜ, entonces Q′ₜ₊₁ = max(Q′ₜ + aₜ − c′, 0) ≤ max(Qₜ + aₜ − c, 0) = Qₜ₊₁.
 
-**Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se verifica en los datos (E7/E2); P2–P4 son supuestos de la familia declarada, marcados `asumida`.
+**Condición de G05 (vía E3 sobre Δentregados_total): `pendientes_final` de referencia > 0.** Por conservación, en cada brazo la suma de entregas es Q₀ + Σaₜ − Q_final; con P1, Δ = Q_final − Q′_final. Si Q_final = 0, por el lema Q′_final = 0 y Δ = 0 con cualquier mecanismo: el total no informa (L4). La condición es necesaria para que Δ pueda separar rivales. Que también sea suficiente cuando c′ > c es el resultado de O2/AST-H06; aquí solo se usa la parte necesaria, que basta para abstenerse en G05. Premisas en G05: P1 se contrasta en los datos como dos premisas del vocabulario (igualdad de entradas e igualdad del estado inicial entre brazos; 0.2.4, D2); P2–P4 son supuestos de la familia declarada, marcados `asumida`. Sin la igualdad inicial la identidad no vale: en general ΔD = (Q′₀ − Q₀) + Σ(a′ − a) + Q_final − Q′_final (contraejemplo de Astra: Q₀ = (0, 2), c = c′ = 2, Δ = 2 procede solo del inicio).
 
 **Condición de G06 (vía E4 sobre trayectorias): `pendientes_maximo` de referencia > 0, con c′ > c (P5: aumento efectivo de capacidad, holgura positiva).** Definición usada: `pendientes_maximo` es el máximo de los cierres Qₜ₊₁, t = 0…59; no incluye el estado inicial Q₀. P1 exige Q₀ = Q′₀, nulo o no.
 
@@ -78,6 +78,21 @@ Recíprocamente, si ningún minuto de la referencia se satura, la referencia ent
 Bajo P1–P5 la condición es suficiente (y también necesaria) para que las trayectorias difieran, con estados iniciales iguales nulos o no nulos. El resultado esperado de G06 no cambia (en C1, Q₀ = 0). Fuera de esas premisas no se afirma nada. En G06, P5 es parte de la hipótesis PER examinada (holgura h ≥ 1), no un hecho verificado; se marca `asumida`.
 
 Ninguna de las dos condiciones se generaliza a ruido, abandono, capacidad variable ni a otras políticas de servicio (O2).
+
+**Traducción de P1–P5 al contrato registrado (0.2.4, D2).** La demostración, el enunciado registrado, las premisas requeridas, su ámbito, su declaración y resultado y la conclusión autorizada deben concordar. La justificación registrada de G05 (L4) y la de G06 (O2) declaran como premisas requeridas exactamente las filas que se indican.
+
+| Premisa del anexo | Premisa registrada | Naturaleza | Ámbito | Declaración en los compromisos | G05 | G06 |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1a · mismas llegadas aₜ | `contexto_comun.entradas_identicas_entre_brazos` | observacional (pares del universo declarado) | familia | `a_verificar` | sí | sí |
+| P1b · mismo estado inicial Q₀ | `contexto_comun.estado_inicial_igual_entre_brazos` | declarativa + observacional (minuto 0 por conservación) | familia | `a_verificar` | sí | sí |
+| P2 · servicio codicioso | «Servicio codicioso» | supuesto de modelo | familia | `asumida` | sí | sí |
+| P3 · capacidad constante en cada brazo | «Capacidad constante en cada brazo durante la jornada» | supuesto de modelo | familia | `asumida` | sí | sí |
+| P4 · c′ ≥ c | «La intervención no reduce la capacidad efectiva» | supuesto de modelo | familia | `asumida` | sí | implicada por P5 |
+| P5 · c′ > c (holgura positiva) | «Aumento efectivo de capacidad bajo la intervención (holgura positiva)» | parte de la hipótesis PER | hipótesis PER | `asumida` | no | sí |
+
+La coherencia observacional de cada estado inicial declarado (`contexto_comun.estado_inicial_declarado`) no es una premisa del lema. Se comprueba cada grupo con su propio Q₀, así que puede cumplirse con Q₀ distintos entre brazos. Por eso no sustituye a P1b. Las trayectorias completas (jornada entera) y los observables del agregado los exigen R06a y R11a (T1 fija la jornada completa). Las conclusiones autorizadas no cambian: G05, vía E3 con la métrica `entregados_total` y carácter necesaria; G06, vía E4 con trayectorias y carácter suficiente, aunque la demostración también da la necesidad bajo P1–P5. T1 no verifica las demostraciones (`comprobacion_matematica: no_realizada`), y una premisa refutada impide la inferencia aunque se haya declarado asumida.
+
+**Límite conocido.** T1 contrasta las premisas que la justificación registrada declara como requeridas. Si una justificación se registrara con una traducción incompleta del lema (por ejemplo, sin P1b), T1 no podría detectarlo, porque no tiene demostrador. Lo que T1 sí garantiza es que un compromiso que cita la justificación sin declarar alguna de sus premisas requeridas no supera la pertinencia (IN08).
 
 ## 5. Decisiones ratificadas por el investigador
 

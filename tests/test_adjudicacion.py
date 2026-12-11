@@ -59,6 +59,7 @@ CLAVES_RECIBO = {"referencia": "referencia", "intervencion": "intervencion_resul
 # [SPEC-008 0.2.3, S4] Vocabulario contrastable de premisas de T1.
 EQ = "contexto_comun.entradas_identicas_entre_brazos"
 INIT = "contexto_comun.estado_inicial_declarado"
+INI_IGUAL = "contexto_comun.estado_inicial_igual_entre_brazos"  # [0.2.4 D2]
 
 
 def premisa(texto, declaracion="asumida", ambito="familia"):
