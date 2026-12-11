@@ -1,0 +1,17 @@
+# Oráculo independiente GPT-Web — SPEC-009 T2/D1 r1
+
+**Corte:** 11 de diciembre de 2026. Base: SPEC-009 0.1.0, commit `2220e55f4c8a3b47b50463612033b83cae1d19e0`. Autor: GPT-Web; sin código del producto ni colaboración del implementador. Se congela antes de la implementación. Las decisiones Q1, Q2, Q4–Q8 están pendientes de ratificación; Q3 corregida por el investigador: Claude no es autor del oráculo. No supone aprobación de implementación ni fusión.
+
+## Uso
+
+Python 3.10+; solo biblioteca estándar. Ejecutar `python verificar.py` desde este directorio. Si las expectativas ya existen, exige coincidencia exacta de bytes; no sobrescribe. Verificar `MANIFIESTO.sha256` antes de adaptar. Mantener originales intactos. El producto se compara mediante un adaptador explícito, sin importar estas funciones desde su código funcional. Los nombres de campos de este instrumento son de referencia, no API obligatoria del producto.
+
+- `oraculo.py`: tabla literal de cierres 0..6, proyección por diferencias, conjuntos y testigos, filtrado y particiones finitas, selección minimax y comparadores de una acción. No extrapola a stocks mayores. Signo cero separado. Los comparadores de adquisición comparten la condición de parada por signo resuelto o familia vacía; no hay adquisición real.
+- `verificar.py`: expectativas centrales manuales y controles sistemáticos con cálculo alternativo por capacidades. No importa el producto. Las 35 entradas de `expectativas.json` cubren componentes de 22 identificadores de aceptación, no 35 adjudicaciones completas. La prueba exhaustiva de 1008 proyecciones y 6615 configuraciones de adquisición incluye referencias e intervenciones iguales, stocks 0..6 y subconjuntos de la familia. No es una tasa de fiabilidad.
+- `contraste_astra.json`: 33 huellas del ZIP original comprobadas y seis salidas de D1 comparadas con `corte.py` en proceso separado; el oráculo original no se modifica. Sus controles de retiro pertenecen a T3 y no se convierten en requisitos de D1.
+
+## Frontera y adaptador
+
+La admisión usa fixtures normalizados y banderas suministradas externamente. No verifica identidad real, autenticidad, unidades, correspondencia temporal, solicitud o premisas científicas. La bandera ausente tiene valor positivo solo por convención de fixture, nunca como regla del producto. Debe contrastarse por separado la procedencia y el comportamiento de las cinco capas. T2-21 y T2-22 requieren el registro real y no son pruebas aprobadas por este instrumento; T2-13, 15, 16, 18, 23 y costo real de 06/07 tienen obligaciones de integración explícitas en JSON. El control de renombrado declara la salida transportada; no ejecuta un producto renombrado. La enumeración interrumpida es una entrada de diagnóstico, no mide el comportamiento del scheduler. Los campos de salida y motivos no imponen etiquetas internas. Los costos son enteros para los fixtures, no una nueva restricción normativa general. No se infiere estabilidad ni reposición de una bandera; el contrato ratificado deberá establecer admisión y transporte.
+
+La tabla manual, el oráculo GPT-Web y Astra constituyen referencias independientes del implementador; las expectativas derivadas del mismo oráculo no son una cuarta fuente independiente. Si una precisión ratificada modifica expectativas, emitir r2 o delta explícito con motivo y preservar r1, sin corregir silenciosamente tras resultados del producto.

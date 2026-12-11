@@ -1,0 +1,7100 @@
+{
+  "cases": [
+    {
+      "case": "T2-01",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": []
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-02",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "b0",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b1",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b2",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b3",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b4",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b5",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b6",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b7",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b8",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b9",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b10",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b11",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b12",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b13",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b14",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b15",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b16",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b17",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b18",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b19",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b20",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b21",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b22",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b23",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b24",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b25",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b26",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b27",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b28",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b29",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b30",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b31",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b32",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b33",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b34",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b35",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b36",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b37",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b38",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b39",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b40",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b41",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b42",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b43",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b44",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b45",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b46",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b47",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b48",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b49",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b50",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b51",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b52",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b53",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b54",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b55",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b56",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b57",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b58",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b59",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b60",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b61",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b62",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b63",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b64",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b65",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b66",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b67",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b68",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b69",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b70",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b71",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b72",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b73",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b74",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b75",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b76",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b77",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b78",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b79",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b80",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b81",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b82",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b83",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b84",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b85",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b86",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b87",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b88",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b89",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b90",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b91",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b92",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b93",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b94",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b95",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b96",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b97",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b98",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "b99",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "b0",
+            "root": "root0",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b1",
+            "root": "root1",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b2",
+            "root": "root2",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b3",
+            "root": "root3",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b4",
+            "root": "root4",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b5",
+            "root": "root5",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b6",
+            "root": "root6",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b7",
+            "root": "root7",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b8",
+            "root": "root8",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b9",
+            "root": "root9",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b10",
+            "root": "root10",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b11",
+            "root": "root11",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b12",
+            "root": "root12",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b13",
+            "root": "root13",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b14",
+            "root": "root14",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b15",
+            "root": "root15",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b16",
+            "root": "root16",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b17",
+            "root": "root17",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b18",
+            "root": "root18",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b19",
+            "root": "root19",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b20",
+            "root": "root20",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b21",
+            "root": "root21",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b22",
+            "root": "root22",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b23",
+            "root": "root23",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b24",
+            "root": "root24",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b25",
+            "root": "root25",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b26",
+            "root": "root26",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b27",
+            "root": "root27",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b28",
+            "root": "root28",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b29",
+            "root": "root29",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b30",
+            "root": "root30",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b31",
+            "root": "root31",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b32",
+            "root": "root32",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b33",
+            "root": "root33",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b34",
+            "root": "root34",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b35",
+            "root": "root35",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b36",
+            "root": "root36",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b37",
+            "root": "root37",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b38",
+            "root": "root38",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b39",
+            "root": "root39",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b40",
+            "root": "root40",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b41",
+            "root": "root41",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b42",
+            "root": "root42",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b43",
+            "root": "root43",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b44",
+            "root": "root44",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b45",
+            "root": "root45",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b46",
+            "root": "root46",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b47",
+            "root": "root47",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b48",
+            "root": "root48",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b49",
+            "root": "root49",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b50",
+            "root": "root50",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b51",
+            "root": "root51",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b52",
+            "root": "root52",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b53",
+            "root": "root53",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b54",
+            "root": "root54",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b55",
+            "root": "root55",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b56",
+            "root": "root56",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b57",
+            "root": "root57",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b58",
+            "root": "root58",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b59",
+            "root": "root59",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b60",
+            "root": "root60",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b61",
+            "root": "root61",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b62",
+            "root": "root62",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b63",
+            "root": "root63",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b64",
+            "root": "root64",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b65",
+            "root": "root65",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b66",
+            "root": "root66",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b67",
+            "root": "root67",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b68",
+            "root": "root68",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b69",
+            "root": "root69",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b70",
+            "root": "root70",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b71",
+            "root": "root71",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b72",
+            "root": "root72",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b73",
+            "root": "root73",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b74",
+            "root": "root74",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b75",
+            "root": "root75",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b76",
+            "root": "root76",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b77",
+            "root": "root77",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b78",
+            "root": "root78",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b79",
+            "root": "root79",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b80",
+            "root": "root80",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b81",
+            "root": "root81",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b82",
+            "root": "root82",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b83",
+            "root": "root83",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b84",
+            "root": "root84",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b85",
+            "root": "root85",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b86",
+            "root": "root86",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b87",
+            "root": "root87",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b88",
+            "root": "root88",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b89",
+            "root": "root89",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b90",
+            "root": "root90",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b91",
+            "root": "root91",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b92",
+            "root": "root92",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b93",
+            "root": "root93",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b94",
+            "root": "root94",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b95",
+            "root": "root95",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b96",
+            "root": "root96",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b97",
+            "root": "root97",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b98",
+            "root": "root98",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          },
+          {
+            "id": "b99",
+            "root": "root99",
+            "s": 6,
+            "u": 0,
+            "z": 4
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-03",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "4": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "most_expensive_feasible": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": "u1",
+        "cooptimal": [
+          "u1"
+        ],
+        "status": "acquire"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-04",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "4": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "most_expensive_feasible": {
+          "W": 1,
+          "cells": {
+            "2": {
+              "E": [
+                -2
+              ],
+              "F": [
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "3": {
+              "E": [
+                -1
+              ],
+              "F": [
+                "B3"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1
+              ],
+              "F": [
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "6": {
+              "E": [
+                2
+              ],
+              "F": [
+                "A0"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2
+              },
+              "effect_witnesses": {
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 3,
+          "id": "u2"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "chosen": "u1",
+        "cooptimal": [
+          "u1"
+        ],
+        "status": "acquire"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-05",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "4": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": null,
+        "most_expensive_feasible": {
+          "W": 2,
+          "cells": {
+            "4": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 2
+          }
+        ],
+        "budget": 0,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 0,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-06",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "s",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "s",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "s",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "s",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-06-stop",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 1,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 1,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "question_resolved"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-07",
+      "expected": {
+        "E": [
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1"
+        ],
+        "S": [
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1
+        },
+        "diagnostics": [
+          {
+            "id": "s",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {
+          "B3": [
+            {
+              "id": "s",
+              "observed": 5,
+              "predicted": 3,
+              "residual": -2
+            }
+          ],
+          "B4": [
+            {
+              "id": "s",
+              "observed": 5,
+              "predicted": 3,
+              "residual": -2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "s",
+            "s": 6,
+            "u": 1,
+            "z": 5
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-07-stop",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 1,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 1,
+            "cells": {
+              "4": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "question_resolved"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-08",
+      "expected": {
+        "E": [],
+        "F": [],
+        "S": [],
+        "delta_by_law": {},
+        "diagnostics": [
+          {
+            "id": "s",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {},
+        "exclusions": {
+          "A0": [
+            {
+              "id": "s",
+              "observed": 4,
+              "predicted": 5,
+              "residual": 1
+            }
+          ],
+          "A1": [
+            {
+              "id": "s",
+              "observed": 4,
+              "predicted": 5,
+              "residual": 1
+            }
+          ],
+          "B3": [
+            {
+              "id": "s",
+              "observed": 4,
+              "predicted": 3,
+              "residual": -1
+            }
+          ],
+          "B4": [
+            {
+              "id": "s",
+              "observed": 4,
+              "predicted": 3,
+              "residual": -1
+            }
+          ]
+        },
+        "sign_witnesses": {},
+        "status": "family_incompatible"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "s",
+            "s": 6,
+            "u": 1,
+            "z": 4
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-08-stop",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 0,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": null,
+            "cells": {},
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "family_incompatible"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-09",
+      "expected": {
+        "E": [],
+        "F": [],
+        "S": [],
+        "delta_by_law": {},
+        "diagnostics": [
+          {
+            "id": "s1",
+            "reason": null,
+            "used": true
+          },
+          {
+            "id": "s2",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {},
+        "exclusions": {
+          "A0": [
+            {
+              "id": "s1",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "s1",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "B3": [
+            {
+              "id": "s2",
+              "observed": 5,
+              "predicted": 3,
+              "residual": -2
+            }
+          ],
+          "B4": [
+            {
+              "id": "s2",
+              "observed": 5,
+              "predicted": 3,
+              "residual": -2
+            }
+          ]
+        },
+        "sign_witnesses": {},
+        "status": "family_incompatible"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "s1",
+            "root": "a",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          },
+          {
+            "id": "s2",
+            "root": "b",
+            "s": 6,
+            "u": 1,
+            "z": 5
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-10",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "s",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "s",
+            "s": 1,
+            "u": 1,
+            "z": 0
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-10-menu",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "0": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": null,
+        "most_expensive_feasible": {
+          "W": 2,
+          "cells": {
+            "0": {
+              "E": [
+                -2,
+                -1,
+                1
+              ],
+              "F": [
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            },
+            "1": {
+              "E": [
+                2
+              ],
+              "F": [
+                "A0"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2
+              },
+              "effect_witnesses": {
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 3,
+          "id": "u2"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "0": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 1,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 2,
+            "cells": {
+              "0": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 1,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": 2,
+            "cells": {
+              "0": {
+                "E": [
+                  -2,
+                  -1,
+                  1
+                ],
+                "F": [
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              },
+              "1": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [],
+            "s": 1,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 1,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 1,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 1,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-11",
+      "expected": {
+        "E": [
+          0
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          0
+        ],
+        "delta_by_law": {
+          "A0": 0,
+          "A1": 0,
+          "B3": 0,
+          "B4": 0
+        },
+        "diagnostics": [],
+        "effect_witnesses": {
+          "0": [
+            "A0",
+            "A1",
+            "B3",
+            "B4"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "0": [
+            "A0",
+            "A1",
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          1,
+          0,
+          1
+        ],
+        "rows": []
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-11-stop",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 1,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 1,
+            "cells": {
+              "4": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "A0": 0,
+                  "A1": 0,
+                  "B3": 0,
+                  "B4": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "A0",
+                    "A1",
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "A0",
+                    "A1",
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "B3": 0,
+                  "B4": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "A0": 0,
+                  "A1": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "B4": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "B3": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "A1": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  0
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  0
+                ],
+                "delta_by_law": {
+                  "A0": 0
+                },
+                "effect_witnesses": {
+                  "0": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "0": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "question_resolved"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          1,
+          0,
+          1
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-12",
+      "expected": {
+        "E": [
+          0,
+          1
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          0,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 1,
+          "A1": 0,
+          "B3": 0,
+          "B4": 0
+        },
+        "diagnostics": [],
+        "effect_witnesses": {
+          "0": [
+            "A1",
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "0": [
+            "A1",
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          1,
+          0,
+          2
+        ],
+        "rows": []
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-13",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "missing",
+            "reason": "missing",
+            "used": false
+          },
+          {
+            "id": "valid",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "missing",
+            "s": 6,
+            "u": 1,
+            "z": null
+          },
+          {
+            "id": "valid",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-13-only-missing",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "missing",
+            "reason": "missing",
+            "used": false
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "missing",
+            "s": 6,
+            "u": 1,
+            "z": null
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-14--1",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "physical_invalid",
+            "used": false
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "bad",
+            "s": 6,
+            "u": 1,
+            "z": -1
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-14-7",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "physical_invalid",
+            "used": false
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "bad",
+            "s": 6,
+            "u": 1,
+            "z": 7
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-15-integrity",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "integrity",
+            "used": false
+          },
+          {
+            "id": "valid",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "bad",
+            "integrity": false,
+            "s": 6,
+            "u": 1,
+            "z": 5
+          },
+          {
+            "id": "valid",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-15-authorized",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "authorization_or_pertinence",
+            "used": false
+          },
+          {
+            "id": "valid",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "authorized": false,
+            "id": "bad",
+            "s": 6,
+            "u": 1,
+            "z": 5
+          },
+          {
+            "id": "valid",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-15-pertinent",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "authorization_or_pertinence",
+            "used": false
+          },
+          {
+            "id": "valid",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "bad",
+            "pertinent": false,
+            "s": 6,
+            "u": 1,
+            "z": 5
+          },
+          {
+            "id": "valid",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-15-transport",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F": [
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1
+        ],
+        "delta_by_law": {
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [
+          {
+            "id": "bad",
+            "reason": "transport",
+            "used": false
+          },
+          {
+            "id": "valid",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ]
+        },
+        "exclusions": {
+          "A0": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ],
+          "A1": [
+            {
+              "id": "valid",
+              "observed": 3,
+              "predicted": 5,
+              "residual": 2
+            }
+          ]
+        },
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ]
+        },
+        "status": "sign_robust"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "bad",
+            "s": 6,
+            "transport": false,
+            "u": 1,
+            "z": 5
+          },
+          {
+            "id": "valid",
+            "s": 6,
+            "u": 1,
+            "z": 3
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-16",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": null,
+            "cells": {},
+            "cost": 0,
+            "id": "u0",
+            "reasons": [
+              "transport"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 1,
+            "id": "u1",
+            "reasons": [
+              "transport"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "transport",
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": false,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": false,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-16-availability",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": null,
+            "cells": {},
+            "cost": 0,
+            "id": "u0",
+            "reasons": [
+              "availability_unknown"
+            ],
+            "s": null,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 1,
+            "id": "u1",
+            "reasons": [
+              "availability_unknown"
+            ],
+            "s": null,
+            "strict_benefit": false,
+            "u": 1
+          },
+          {
+            "W": null,
+            "cells": {},
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "availability_unknown",
+              "budget"
+            ],
+            "s": null,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": null,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": null,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": null,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-17-cost",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": null,
+            "id": "u0",
+            "reasons": [
+              "cost_unknown"
+            ],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": null,
+            "id": "u1",
+            "reasons": [
+              "cost_unknown"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": null,
+            "id": "u2",
+            "reasons": [
+              "cost_unknown"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": null,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": null,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": null,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-17-menu",
+      "comparators": {
+        "always_basal": null,
+        "minimax": null,
+        "most_expensive_feasible": null,
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [],
+        "budget": 1,
+        "chosen": null,
+        "cooptimal": [],
+        "status": "no_informative_feasible_action"
+      },
+      "input": {
+        "actions": [],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "T2-18",
+      "expected": {
+        "E": [
+          -2,
+          -1
+        ],
+        "F_after_z3": [
+          "w",
+          "x"
+        ],
+        "S": [
+          -1
+        ],
+        "chosen": "u1"
+      },
+      "input": {
+        "permutations": 24,
+        "rename": {
+          "A0": "z",
+          "A1": "y",
+          "B3": "x",
+          "B4": "w"
+        },
+        "row_permutations": 6
+      },
+      "kind": "metamorphic"
+    },
+    {
+      "case": "T2-19",
+      "expected": {
+        "E": [
+          -2,
+          -1,
+          1,
+          2
+        ],
+        "F": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "S": [
+          -1,
+          1
+        ],
+        "delta_by_law": {
+          "A0": 2,
+          "A1": 1,
+          "B3": -1,
+          "B4": -2
+        },
+        "diagnostics": [],
+        "effect_witnesses": {
+          "-1": [
+            "B3"
+          ],
+          "-2": [
+            "B4"
+          ],
+          "1": [
+            "A1"
+          ],
+          "2": [
+            "A0"
+          ]
+        },
+        "exclusions": {},
+        "sign_witnesses": {
+          "-1": [
+            "B3",
+            "B4"
+          ],
+          "1": [
+            "A0",
+            "A1"
+          ]
+        },
+        "status": "sign_open"
+      },
+      "input": {
+        "pending": [],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": []
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-20",
+      "expected": {
+        "E": null,
+        "F": null,
+        "S": null,
+        "diagnostics": [
+          {
+            "id": "r",
+            "reason": null,
+            "used": true
+          }
+        ],
+        "evaluated_survivors": {
+          "E": [],
+          "F": [],
+          "S": [],
+          "delta_by_law": {},
+          "effect_witnesses": {},
+          "sign_witnesses": {},
+          "status": "family_incompatible"
+        },
+        "exclusions": {
+          "A1": [
+            {
+              "id": "r",
+              "observed": 4,
+              "predicted": 5,
+              "residual": 1
+            }
+          ],
+          "B3": [
+            {
+              "id": "r",
+              "observed": 4,
+              "predicted": 3,
+              "residual": -1
+            }
+          ],
+          "B4": [
+            {
+              "id": "r",
+              "observed": 4,
+              "predicted": 3,
+              "residual": -1
+            }
+          ]
+        },
+        "pending": [
+          "A0"
+        ],
+        "status": "enumeration_incomplete"
+      },
+      "input": {
+        "pending": [
+          "A0"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ],
+        "rows": [
+          {
+            "id": "r",
+            "s": 6,
+            "u": 1,
+            "z": 4
+          }
+        ]
+      },
+      "kind": "projection"
+    },
+    {
+      "case": "T2-23",
+      "expected": {
+        "entries": 84,
+        "table": {
+          "A0": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1
+            ],
+            [
+              0,
+              1,
+              2
+            ],
+            [
+              1,
+              2,
+              3
+            ],
+            [
+              2,
+              3,
+              4
+            ],
+            [
+              3,
+              4,
+              5
+            ],
+            [
+              4,
+              5,
+              6
+            ]
+          ],
+          "A1": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              1
+            ],
+            [
+              1,
+              2,
+              2
+            ],
+            [
+              2,
+              3,
+              3
+            ],
+            [
+              3,
+              4,
+              4
+            ],
+            [
+              4,
+              5,
+              5
+            ]
+          ],
+          "B3": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              1
+            ],
+            [
+              3,
+              2,
+              2
+            ],
+            [
+              4,
+              3,
+              3
+            ]
+          ],
+          "B4": [
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0
+            ],
+            [
+              2,
+              1,
+              0
+            ],
+            [
+              3,
+              2,
+              1
+            ],
+            [
+              4,
+              3,
+              2
+            ]
+          ]
+        }
+      },
+      "kind": "physical_table"
+    },
+    {
+      "case": "T2-24",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "4": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "most_expensive_feasible": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "4": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 1,
+            "cells": {
+              "2": {
+                "E": [
+                  -2
+                ],
+                "F": [
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "3": {
+                "E": [
+                  -1
+                ],
+                "F": [
+                  "B3"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1
+                ],
+                "F": [
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "6": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [
+              "budget"
+            ],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 2
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "same_cost_other_s1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          }
+        ],
+        "budget": 1,
+        "chosen": "u1",
+        "cooptimal": [
+          "u1",
+          "same_cost_other_s1"
+        ],
+        "status": "acquire"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 6,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 6,
+            "transport": true,
+            "u": 2
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "same_cost_other_s1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          }
+        ],
+        "budget": 1,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    },
+    {
+      "case": "EX-mixed-stocks",
+      "comparators": {
+        "always_basal": {
+          "W": 2,
+          "cells": {
+            "0": {
+              "E": [
+                -2,
+                -1,
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            }
+          },
+          "cost": 0,
+          "id": "u0"
+        },
+        "minimax": {
+          "W": 1,
+          "cells": {
+            "3": {
+              "E": [
+                -2,
+                -1
+              ],
+              "F": [
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1
+              ],
+              "delta_by_law": {
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ]
+              },
+              "status": "sign_robust"
+            },
+            "5": {
+              "E": [
+                1,
+                2
+              ],
+              "F": [
+                "A0",
+                "A1"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2,
+                "A1": 1
+              },
+              "effect_witnesses": {
+                "1": [
+                  "A1"
+                ],
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0",
+                  "A1"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 1,
+          "id": "u1"
+        },
+        "most_expensive_feasible": {
+          "W": 2,
+          "cells": {
+            "0": {
+              "E": [
+                -2,
+                -1,
+                1
+              ],
+              "F": [
+                "A1",
+                "B3",
+                "B4"
+              ],
+              "S": [
+                -1,
+                1
+              ],
+              "delta_by_law": {
+                "A1": 1,
+                "B3": -1,
+                "B4": -2
+              },
+              "effect_witnesses": {
+                "-1": [
+                  "B3"
+                ],
+                "-2": [
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ]
+              },
+              "sign_witnesses": {
+                "-1": [
+                  "B3",
+                  "B4"
+                ],
+                "1": [
+                  "A1"
+                ]
+              },
+              "status": "sign_open"
+            },
+            "1": {
+              "E": [
+                2
+              ],
+              "F": [
+                "A0"
+              ],
+              "S": [
+                1
+              ],
+              "delta_by_law": {
+                "A0": 2
+              },
+              "effect_witnesses": {
+                "2": [
+                  "A0"
+                ]
+              },
+              "sign_witnesses": {
+                "1": [
+                  "A0"
+                ]
+              },
+              "status": "sign_robust"
+            }
+          },
+          "cost": 3,
+          "id": "u2"
+        },
+        "no_acquire": {
+          "W": 2,
+          "cost": 0
+        }
+      },
+      "expected": {
+        "actions": [
+          {
+            "W": 2,
+            "cells": {
+              "0": {
+                "E": [
+                  -2,
+                  -1,
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              }
+            },
+            "cost": 0,
+            "id": "u0",
+            "reasons": [],
+            "s": 1,
+            "strict_benefit": false,
+            "u": 0
+          },
+          {
+            "W": 1,
+            "cells": {
+              "3": {
+                "E": [
+                  -2,
+                  -1
+                ],
+                "F": [
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1
+                ],
+                "delta_by_law": {
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ]
+                },
+                "status": "sign_robust"
+              },
+              "5": {
+                "E": [
+                  1,
+                  2
+                ],
+                "F": [
+                  "A0",
+                  "A1"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2,
+                  "A1": 1
+                },
+                "effect_witnesses": {
+                  "1": [
+                    "A1"
+                  ],
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0",
+                    "A1"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 1,
+            "id": "u1",
+            "reasons": [],
+            "s": 6,
+            "strict_benefit": true,
+            "u": 1
+          },
+          {
+            "W": 2,
+            "cells": {
+              "0": {
+                "E": [
+                  -2,
+                  -1,
+                  1
+                ],
+                "F": [
+                  "A1",
+                  "B3",
+                  "B4"
+                ],
+                "S": [
+                  -1,
+                  1
+                ],
+                "delta_by_law": {
+                  "A1": 1,
+                  "B3": -1,
+                  "B4": -2
+                },
+                "effect_witnesses": {
+                  "-1": [
+                    "B3"
+                  ],
+                  "-2": [
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "sign_witnesses": {
+                  "-1": [
+                    "B3",
+                    "B4"
+                  ],
+                  "1": [
+                    "A1"
+                  ]
+                },
+                "status": "sign_open"
+              },
+              "1": {
+                "E": [
+                  2
+                ],
+                "F": [
+                  "A0"
+                ],
+                "S": [
+                  1
+                ],
+                "delta_by_law": {
+                  "A0": 2
+                },
+                "effect_witnesses": {
+                  "2": [
+                    "A0"
+                  ]
+                },
+                "sign_witnesses": {
+                  "1": [
+                    "A0"
+                  ]
+                },
+                "status": "sign_robust"
+              }
+            },
+            "cost": 3,
+            "id": "u2",
+            "reasons": [],
+            "s": 1,
+            "strict_benefit": false,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "chosen": "u1",
+        "cooptimal": [
+          "u1"
+        ],
+        "status": "acquire"
+      },
+      "input": {
+        "actions": [
+          {
+            "cost": 0,
+            "feasible": true,
+            "id": "u0",
+            "s": 1,
+            "transport": true,
+            "u": 0
+          },
+          {
+            "cost": 1,
+            "feasible": true,
+            "id": "u1",
+            "s": 6,
+            "transport": true,
+            "u": 1
+          },
+          {
+            "cost": 3,
+            "feasible": true,
+            "id": "u2",
+            "s": 1,
+            "transport": true,
+            "u": 2
+          }
+        ],
+        "budget": 3,
+        "ids": [
+          "A0",
+          "A1",
+          "B3",
+          "B4"
+        ],
+        "q": [
+          6,
+          0,
+          2
+        ]
+      },
+      "kind": "acquisition"
+    }
+  ],
+  "integration_obligations": [
+    "T2-21 idempotency, collision, actual seal integrity",
+    "T2-22 reopen and reconstruct",
+    "T2-15 real authorization/operator/unit/request checks",
+    "T2-16 provenance and premiss states",
+    "T2-13 coverage of declared observations",
+    "T2-18 actual renamed product inputs",
+    "T2-06/07 actual cost and persistence",
+    "T2-23 actual product deliveries and closure"
+  ],
+  "self_checks": {
+    "fixture_records": 35,
+    "literal_table_entries": 84,
+    "subset_question_measurement_partitions": 6615,
+    "subset_question_projections": 1008
+  },
+  "spec": "SPEC-009 0.1.0 @2220e55",
+  "status": "pre-product reference; Q1/Q2/Q4/Q5/Q6/Q8 pending ratification"
+}
