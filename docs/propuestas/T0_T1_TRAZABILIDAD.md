@@ -482,7 +482,13 @@ Una aplicación a otra instancia es una justificación no pertinente, con el mot
 
 *Alternativa descartada.* El rechazo en T0 (`SPEC008-COMPROMISO`) no se adopta. No hay razón contractual para preferirlo: la pertinencia ya es un nivel de la adjudicación con su precedencia, y T0 no conoce el resultado de E3 que hay que conservar.
 
-*Interpretación por confirmar (G06).* Además de la jornada, se registra en `instancia.proyeccion`, por observable, si la máscara cubre las trayectorias de esa jornada completas en ambos brazos (`completa`) y con qué tolerancia. Es información y no cambia la pertinencia. El lema de G06 se enuncia para trayectorias completas y exactas, y no se extiende a proyecciones parciales ni a tolerancias. Pero exigir horizonte completo y tolerancia 0 para declarar pertinente la condición rompería casos ratificados (K28c, Q2 fila Δ, puerto 5 con tolerancia), cuya separación acredita E4 con su propia regla. La separación efectivamente acreditada sigue siendo la de E4, no la de la condición. Si el investigador prefiere que una proyección parcial o con tolerancia haga no pertinente la condición de G06, el cambio es local (`_proyeccion_trayectorias` y la comprobación de instancia), pero altera esas expectativas.
+*Proyección y tolerancia en G06 (ratificado por el investigador el 11 de diciembre de 2026, 19:37 UTC).* Además de la jornada, se registra en `instancia.proyeccion`, por observable, si la máscara cubre las trayectorias de esa jornada completas en ambos brazos (`completa`) y con qué tolerancia. La completitud de la proyección y la tolerancia se registran, pero por sí mismas no son requisitos adicionales de pertinencia documental. Se distinguen expresamente tres cosas:
+
+1. La divergencia de trayectorias completas exactas que demuestra el lema de G06.
+2. La correspondencia entre la instancia de la condición y la instancia de la conclusión.
+3. La separación efectivamente acreditada por E4, bajo las máscaras, observaciones y tolerancias comprometidas.
+
+G06 no garantiza que una proyección parcial o con tolerancia conserve la divergencia. Tampoco implica que esas proyecciones sean necesariamente incapaces de discriminar rivales. Se conservan K28c, Q2 (fila Δ) y los controles del puerto 5.
 
 *Lecturas auxiliares.* Siguen permitidas fuera de la máscara. La correspondencia se exige sobre el índice de jornada, no sobre la presencia de las celdas en la máscara.
 
@@ -510,8 +516,18 @@ Una aplicación a otra instancia es una justificación no pertinente, con el mot
 
 *Expectativa histórica afectada.* En `c27e8c2`, la variante directa con la condición en la jornada 11 daba E6 `cumple` a favor de MAQ, y la inversa con la jornada 11 daba `abstencion` por condición no satisfecha. Ahora las dos se abstienen por falta de pertinencia (paso 2). Las otras dos variantes no cambian. Los oráculos r3 y r4 no cambian, y las pruebas que transcriben sus casos no se modifican.
 
-*Límites que permanecen.*
+*Candidato funcional.* `ce4e68420ce59b498eacecfae475f4ea260cfcf6`, validado en Actions (run 48855529243, 30 trabajos en verde):
 
-- Los controles de G06 son de componente. La adjudicación completa por E4 con una condición ajena no se ejerce con PySD, aunque comparte el mismo camino de R11.2 que la G05.
-- La pertinencia de G06 bajo proyección parcial o tolerancia solo se registra.
-- Sigue sin detectarse una justificación registrada con una traducción incompleta del lema, porque T1 no tiene demostrador.
+- batería: 339 de 339 pruebas, sin skips ni fallos;
+- validador, r3 y r4: OK;
+- `replay_r3`: 76 de 76 casos, sin diferencias;
+- mutaciones: 98 de 98 detectadas.
+
+El informe consolidado está en `t0-t1/candidato-ce4e684/INFORME.md`. Los commits posteriores a `ce4e684` son exclusivamente documentales.
+
+*Límites que permanecen (reconocidos expresamente en el informe consolidado).*
+
+1. La nueva correspondencia de instancia de G06 se ha contrastado solo a nivel de componente (`evaluar_justificacion`), no mediante una adjudicación completa nueva con PySD. Las adjudicaciones completas de G06 que ya existían siguen pasando con condiciones pertinentes, pero ninguna ejerce una condición ajena.
+2. En G06, la completitud de la proyección y la tolerancia solo se registran. La separación bajo proyecciones parciales o con tolerancia la decide E4, y el lema no se extiende a esos casos.
+3. Sin demostrador, T1 no detecta una justificación registrada con una traducción incompleta del lema. Es un límite aceptado.
+4. La correspondencia de instancia se exige sobre el índice de jornada, el único índice de instancia que representa T1. Los tramos de minutos quedan para T2.
