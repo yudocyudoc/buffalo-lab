@@ -416,3 +416,36 @@ Autorizada por el investigador sobre 2db7766. Implementa S1–S6, P1–P6 y A1�
 **Adaptaciones de las regresiones nuevas** (`tests/test_regresiones_023.py`). `perfiles_del_plan:p` de r4 se representa con el plan registrado `plan-e2@1`, cuyos perfiles no contienen los observados. S3_no_resuelta deja pendiente un segundo vector de MAQ (capacidad 3) porque MAQ@6 no representa el vector (2, 3). K28_directa_igual no se reproduce: ningún modelo testigo registrado tiene capacidades (2, 3). `test_faltas_ausencia` (prueba del PR 4): sin los pendientes de la referencia, E3 pasa de `no_evaluado` a `cumple` por S1.
 
 **Mutaciones.** `tests/mutaciones/pr6.json` regenerado: 13 mutaciones dejaron de aplicar porque el código que mutaban cambió y se sustituyen por equivalentes sobre el código nuevo; se añaden las de S1–S6, P1–P6 y A1–A5. En la primera ejecución sobrevivieron 3 de 79: dos mutaban constantes de S1 que `agregados()` no usa (se sustituyen por mutaciones sobre `agregados()` y sobre la lectura auxiliar) y la de «una sola predicción», que solo es alcanzable con una familia de una rival (se añade ese control a A20) (generador en los archivos del proyecto, `t0-t1/generar_mutaciones_pr6_023.py`).
+
+### 11.3 Correcciones finales de T1: SPEC-008 0.2.4 (11 de diciembre de 2026)
+
+Las autorizó el investigador tras el dictamen científico de Astra sobre `a9b71bd` y el contraste independiente (experimento de jornadas omitidas y `inicios_distintos.py`, en los archivos del proyecto, `t0-t1/jornadas-omitidas-a9b71bd/`). Decisiones D1–D6. No hay r5: los oráculos r3 y r4 se conservan congelados y sus pruebas y contrastes siguen ejecutándose sin cambios.
+
+**Producto** (`adjudicacion.py` 0.5):
+
+- D1: las tres comprobaciones existentes recorren el universo declarado. Se añade el resultado `sin_instancias`, que como premisa es desconocida.
+- D2: comprobación `contexto_comun.estado_inicial_igual_entre_brazos`.
+- D4: soporte por premisa en `condiciones[].premisas[].soporte` y `lecturas_premisas` del detalle. El contenido registrado no cambia de forma. `condicionada_a` conserva `{premisa, declaracion, resultado}`.
+
+**Interpretaciones a confirmar:**
+
+1. En las comparaciones entre brazos, el universo es cada jornada con algún grupo declarado, con el par de brazos. Si el contexto declara un solo brazo de una jornada, el par sigue exigiéndose, de modo que la premisa queda pendiente.
+2. El estado inicial observacional de un brazo es pendientes − entradas + entregados del minuto 0, por la conservación de E2. Es una identidad de la frontera, no una ley de modelo.
+3. En los compromisos de las pruebas, la igualdad inicial lleva la misma declaración que la igualdad de entradas (las dos mitades de P1).
+4. La discordancia declarativa de `perfiles_del_plan` se registra en el soporte y en el motivo, pero no cambia el resultado observacional.
+
+**Expectativas históricas afectadas** (registradas sin alterar los resultados originales de r3/r4 ni del experimento):
+
+- Experimento sobre `a9b71bd`: los 8 escenarios que diferían (EQ-02/03/04, EQ-10, INI-02/03, PLA-02/03) dan ahora lo esperado. EQ-04 e INI-03 se resuelven con D1.
+- El contraejemplo de inicios distintos daba E6 `cumple` a favor de PER en `a9b71bd`. Ahora da abstención (paso 4, igualdad inicial refutada por la declaración) y E3 se conserva.
+- G10b y la variante S4 de entradas idénticas asumidas: `premisas_verificadas` incluye ahora también la igualdad inicial. E6 no cambia.
+- En r3/r4, todo caso que exija la vía E3 o E4 de G05/G06 requiere ahora, en el producto, la premisa de igualdad inicial en la justificación registrada. Los oráculos no la conocen, y sus salidas quedan como referencia histórica. En los fixtures transcritos (Q₀ = 0 en ambos brazos, minuto 0 completo) queda verificada, por lo que ningún estado transcrito cambia.
+
+**Aceptación dirigida.** `tests/test_aceptacion_t1.py` contiene 25 pruebas (con subcasos):
+
+- EQ-01–EQ-11 (EQ-11 es nuevo: una jornada no declarada con entradas distintas no altera la premisa).
+- INI-01–INI-04 y PLA-01–PLA-05.
+- IN01–IN08: inicios distintos, iguales nulos, iguales no nulos con la misma capacidad, iguales no nulos con capacidades distintas (control nuevo), igualdad declarada sin minuto 0 completo, contraejemplo observacional con precedencia de R04a y omisión de la igualdad inicial en el compromiso.
+- `sin_instancias`.
+
+**Mutaciones.** `tests/mutaciones/pr6.json` se regeneró con `t0-t1/generar_mutaciones_pr6_024.py`: 92 mutaciones. Se retiraron 4 cuyo código se reescribió y se sustituyeron por equivalentes; se añadieron 12 de D1, D2 y D4.

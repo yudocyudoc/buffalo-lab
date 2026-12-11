@@ -1,10 +1,10 @@
 {
  "formato": "buffalo-lab/mutaciones 1",
  "pr": "PR 6",
- "commit_referencia": "080178cd46ac99a0372af3258fdf372ffc70c48b",
+ "commit_referencia": "e24e088dc5a4e1a2269e8669992c300165067edb",
  "verificado_originalmente_en": null,
  "ocurrencias": "unica",
- "origen": "generado por el PR 6 (E5–E7, atribución, fila Δ, invariantes); regenerado para SPEC-008 0.2.3 (13 retiradas por cambio del código mutado y sustituidas; S1–S6, P1–P6, A1–A5)",
+ "origen": "generado por el PR 6 (E5–E7, atribución, fila Δ, invariantes); regenerado para SPEC-008 0.2.3 (13 retiradas por cambio del código mutado y sustituidas; S1–S6, P1–P6, A1–A5); regenerado para SPEC-008 0.2.4 (4 retiradas por reescritura del código mutado: E7: entradas distintas no detectadas; E7: perfiles fuera del plan no detectados; P4: perfiles del plan paran en el primer grupo incompleto; S4: estado inicial incompleto verificado; D1, D2 y D4 añadidas)",
  "mutaciones": [
   {
    "nombre": "Δ: residuo de la fila Δ ignorado",
@@ -105,7 +105,7 @@
   {
    "nombre": "vía E4 ignorada",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "([\"E4\"] if afirmacion[\"dominio\"][\"vectores\"] else [])",
@@ -121,7 +121,7 @@
   {
    "nombre": "vía E3 ignorada",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "([\"E3\"] if afirmacion.get(\"prediccion_refs\") else [])",
@@ -137,7 +137,7 @@
   {
    "nombre": "validación: atribución sin vía admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if not vs:\n        mal(\"\", \"una atribución necesita",
@@ -153,7 +153,7 @@
   {
    "nombre": "validación: condición de una vía no usada admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if c[\"via\"] not in vs:",
@@ -169,7 +169,7 @@
   {
    "nombre": "validación: testigos sin vía E4 admitidos",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    elif any(t[\"afirmacion_ref\"] == a[\"id\"] for t in datos[\"familia\"].get(\"testigos\", [])):",
@@ -185,7 +185,7 @@
   {
    "nombre": "validación: vía E3 sin métrica admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if faltan:\n            mal(\"\", f\"la vía E3",
@@ -201,7 +201,7 @@
   {
    "nombre": "validación: predicado de un grupo sin perfil admitido",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if (p[\"brazo\"], p[\"jornada\"]) not in perfiles:\n            mal(f\"{lc}/predicado\"",
@@ -217,7 +217,7 @@
   {
    "nombre": "E5 no registrado (fuera de capacidad)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    evals[\"E5\"] = _evaluacion(e5[\"estado\"], uso, e5[\"nota\"]",
@@ -233,7 +233,7 @@
   {
    "nombre": "E5 sin testigos indistinguibles",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "                              testigos_indistinguibles=e5.get(\"testigos_indistinguibles\"),",
@@ -249,7 +249,7 @@
   {
    "nombre": "E6: dato no autenticado sin abstención",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if no_aut:",
@@ -265,7 +265,7 @@
   {
    "nombre": "E6: E2 no_cumple sin abstención",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if e2[\"estado\"] == NO_CUMPLE:\n        regla",
@@ -281,7 +281,7 @@
   {
    "nombre": "E6: dominio vacío sin no_cumple",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if e4 is not None and e4[\"indicadores\"][\"dominio_compatible_vacio\"]:",
@@ -297,7 +297,7 @@
   {
    "nombre": "condición: operador ignorado",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "\"se_cumple\" if OPERADORES[p[\"operador\"]](valor, p[\"valor\"]) else \"no_se_cumple\"",
@@ -313,7 +313,7 @@
   {
    "nombre": "E6: una sola predicción separa",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if len(preds) < 2:",
@@ -329,7 +329,7 @@
   {
    "nombre": "E6: varias predicciones dentro separan",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if len(dentro) != 1:",
@@ -345,7 +345,7 @@
   {
    "nombre": "E6: E3 sin agregado tratada como separación",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if e3[\"valor\"] is None:\n            return r(NO_EVALUADO",
@@ -361,7 +361,7 @@
   {
    "nombre": "E6: rivales compatibles múltiples separan",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if len(compatibles) > 1:",
@@ -377,7 +377,7 @@
   {
    "nombre": "E6: ninguna rival compatible da parcial",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if rivales and all(m[\"exclusion_exhaustiva\"] for m in rivales):",
@@ -393,7 +393,7 @@
   {
    "nombre": "E6: exclusión en puntos explorados como exhaustiva",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if no_excluidas:",
@@ -409,7 +409,7 @@
   {
    "nombre": "E6: identificada sin E5 cumple",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    identificada = ganador4 is not None and e5 is not None and e5[\"estado\"] == CUMPLE",
@@ -425,7 +425,7 @@
   {
    "nombre": "E6: en_valores_alcanzados omitido",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            salida[\"en_valores_alcanzados\"] = p[\"en_valores_alcanzados\"]",
@@ -441,7 +441,7 @@
   {
    "nombre": "E6: naturaleza siempre estructural",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "naturaleza=\"estructural_condicionada\" if ganador4 else \"solo_predictiva\"",
@@ -457,7 +457,7 @@
   {
    "nombre": "E7: no_cumple no se agrega",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    elif any(r[\"resultado\"] == \"no_cumple\" for r in predicados):\n        estado = NO_CUMPLE\n",
@@ -473,7 +473,7 @@
   {
    "nombre": "E7: desconocido da cumple",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    elif any(r[\"resultado\"] != \"cumple\" for r in predicados):\n        estado = PARCIAL\n",
@@ -489,7 +489,7 @@
   {
    "nombre": "E7: sin aplicabilidad evaluada",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if not predicados:\n        estado = FUERA_DE_ALCANCE\n    elif",
@@ -505,7 +505,7 @@
   {
    "nombre": "invariante: favorece ajena admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if \"favorece\" in ev6 and ev6[\"favorece\"] not in hipotesis:",
@@ -521,7 +521,7 @@
   {
    "nombre": "invariante: identificada sin E5 cumple admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if ev6.get(\"alcance\") == \"identificada_frente_a_testigos\" and not (",
@@ -537,7 +537,7 @@
   {
    "nombre": "invariante: E5 distinto del detalle admitido",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if ev5[\"estado\"] != esperado[\"estado\"] or any(ev5.get(k) != esperado.get(k) for k in CAMPOS_E5):",
@@ -553,7 +553,7 @@
   {
    "nombre": "invariante: condiciones citadas alteradas admitidas",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if citadas != declaradas or ca.get(\"vias\") != vs or",
@@ -569,7 +569,7 @@
   {
    "nombre": "invariante: favorecida no única por E4 admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if compatibles != {ev6.get(\"favorece\")} or not excluidas:",
@@ -585,7 +585,7 @@
   {
    "nombre": "invariante: E6 sin favorecida con alcance admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if estado6 not in (CUMPLE, PARCIAL) and any(k in ev6 for k in (\"favorece\", \"alcance\", \"condicionada_a\")):",
@@ -601,7 +601,7 @@
   {
    "nombre": "invariante: momentos de E6 no comprobados",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if m6 and m6.get(\"diagnostico\") != (\"E4\" in vs):",
@@ -617,7 +617,7 @@
   {
    "nombre": "invariante: E7 fuera de alcance con aplicabilidad admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if datos.get(\"aplicabilidad\") and evals[\"E7\"][\"estado\"] == FUERA_DE_ALCANCE:",
@@ -633,7 +633,7 @@
   {
    "nombre": "invariante: E6 exigida fuera de alcance admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    for e in exigidas(afirmacion):\n        if evals[e][\"estado\"] == FUERA_DE_ALCANCE:",
@@ -665,7 +665,7 @@
   {
    "nombre": "E6: falta de condición admitida (R11.1)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "(1, lambda cs: [] if cs else [\"sin condición\"],",
@@ -681,7 +681,7 @@
   {
    "nombre": "E6: justificación inválida o impertinente admitida (R11.2)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        (2, lambda cs: [c[\"justificacion\"].get(\"motivo\", \"\") for c in cs\n",
@@ -697,7 +697,7 @@
   {
    "nombre": "E6: condición incumplida admitida (R11.3)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "for c in cs if c[\"comprobacion\"] != \"se_cumple\"],",
@@ -713,7 +713,7 @@
   {
    "nombre": "E6: premisa refutada admitida (R11.4)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "                        if p[\"resultado\"] == \"refutada\"],",
@@ -729,7 +729,7 @@
   {
    "nombre": "justificación: cualquier clase de decisión (S5)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if el is None or el[\"tipo\"] != \"decision\" or el[\"contenido\"].get(\"clase\") != CLASE_JUSTIFICACION:",
@@ -745,7 +745,7 @@
   {
    "nombre": "justificación: versión no vigente admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if not _vigente(vista, ref):\n        return dict(salida, acreditacion_documental=\"invalida\"",
@@ -761,7 +761,7 @@
   {
    "nombre": "premisas: asumida inmunizada frente a la evidencia (S4)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if p[\"premisa\"] in salida or not en_vocabulario(p[\"premisa\"]):",
@@ -777,7 +777,7 @@
   {
    "nombre": "premisas: contraejemplo no refuta (desconocida)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "RESULTADO_PREMISA = {\"cumple\": \"verificada\", \"no_cumple\": \"refutada\"}",
@@ -793,7 +793,7 @@
   {
    "nombre": "E6: parámetros libres con vía E4 sin abstención (S2)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if afirmacion[\"parametros\"] == \"libres_por_jornada\" and \"E4\" in vs:",
@@ -809,7 +809,7 @@
   {
    "nombre": "E6: vías en conflicto no se detectan",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if ganador3 and ganador3 != ganador4:",
@@ -823,41 +823,9 @@
    }
   },
   {
-   "nombre": "E7: entradas distintas no detectadas",
-   "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
-   "sustituciones": [
-    {
-     "original": "            elif a != b:\n                contraejemplos.append((j, t, a, b))",
-     "sustitucion": "            elif False:\n                contraejemplos.append((j, t, a, b))"
-    }
-   ],
-   "prueba": {
-    "tipo": "pytest",
-    "archivo": "tests/test_atribucion.py",
-    "k": "premisa_verificada_refutada"
-   }
-  },
-  {
-   "nombre": "E7: perfiles fuera del plan no detectados",
-   "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
-   "sustituciones": [
-    {
-     "original": "        elif tuple(observada) not in series:",
-     "sustitucion": "        elif False:"
-    }
-   ],
-   "prueba": {
-    "tipo": "pytest",
-    "archivo": "tests/test_atribucion.py",
-    "k": "G10b"
-   }
-  },
-  {
    "nombre": "S1: el total exige también los pendientes",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if all(x is not None for x in entregados):\n            ag[\"entregados_total\"]",
@@ -873,7 +841,7 @@
   {
    "nombre": "S1: el final exige todos los cierres",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if pendientes[-1] is not None:",
@@ -889,7 +857,7 @@
   {
    "nombre": "S1: lectura auxiliar del final con todos los minutos",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    return [horizonte - 1] if agregado == \"pendientes_final\" else list(range(horizonte))",
@@ -905,7 +873,7 @@
   {
    "nombre": "S3: parcial antes que el conflicto",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if ganador3 and ganador3 != ganador4:",
@@ -921,7 +889,7 @@
   {
    "nombre": "S3: exclusión no resuelta tratada como puntos explorados",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    return \"puntos_explorados\" if m[\"estado\"] == NO_CUMPLE else \"no_resuelta\"",
@@ -937,7 +905,7 @@
   {
    "nombre": "E6: sin rival compatible con E3 da no_evaluado",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if all(m[\"estado\"] == NO_EVALUADO for m in rivales) and \"E3\" not in vs:",
@@ -953,7 +921,7 @@
   {
    "nombre": "S2: libres solo E3 sin nota de constancia",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if afirmacion[\"parametros\"] == \"libres_por_jornada\":\n        salida[\"nota_parametros\"]",
@@ -969,7 +937,7 @@
   {
    "nombre": "S4: premisa a verificar desconocida admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "for p in c[\"premisas\"] if p[\"declaracion\"] == \"a_verificar\" and p[\"resultado\"] == \"desconocida\"],",
@@ -985,7 +953,7 @@
   {
    "nombre": "P4: entradas idénticas paran en el primer faltante",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if a is None or b is None:\n                faltantes.append((j, t))",
@@ -999,41 +967,9 @@
    }
   },
   {
-   "nombre": "P4: perfiles del plan paran en el primer grupo incompleto",
-   "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
-   "sustituciones": [
-    {
-     "original": "        if any(x is None for x in observada):\n            incompletos.append(f\"{rol}:{j}\")",
-     "sustitucion": "        if any(x is None for x in observada):\n            return {\"resultado\": \"no_evaluable\", \"motivo\": \"incompleto\"}"
-    }
-   ],
-   "prueba": {
-    "tipo": "pytest",
-    "archivo": "tests/test_regresiones_023.py",
-    "k": "K27b"
-   }
-  },
-  {
-   "nombre": "S4: estado inicial incompleto verificado",
-   "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
-   "sustituciones": [
-    {
-     "original": "    if faltantes:\n        return {\"resultado\": \"no_evaluable\", \"motivo\": \"sin contraejemplo; minuto 0 incompleto en \"",
-     "sustitucion": "    if False:\n        return {\"resultado\": \"no_evaluable\", \"motivo\": \"sin contraejemplo; minuto 0 incompleto en \""
-    }
-   ],
-   "prueba": {
-    "tipo": "pytest",
-    "archivo": "tests/test_regresiones_023.py",
-    "k": "S4_estado_inicial"
-   }
-  },
-  {
    "nombre": "S4: fuera del vocabulario a verificar admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if pr[\"declaracion\"] == \"a_verificar\" and not en_vocabulario(pr[\"premisa\"]):",
@@ -1049,7 +985,7 @@
   {
    "nombre": "S5: predicado no autorizado pertinente",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if {k: p[k] for k in (\"brazo\", \"agregado\", \"operador\", \"valor\")} != autorizado:",
@@ -1065,7 +1001,7 @@
   {
    "nombre": "S5: premisas requeridas no exigidas",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if faltan:\n        motivos.append(f\"faltan premisas",
@@ -1081,7 +1017,7 @@
   {
    "nombre": "S5: ámbito de las premisas ignorado",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "if (x[\"premisa\"], canon_ambito(x[\"ambito\"])) not in declaradas]",
@@ -1097,7 +1033,7 @@
   {
    "nombre": "S5: conclusión no comprobada",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "    if alcance[\"conclusion\"] != {\"via\": c[\"via\"], \"objeto\": objeto}:",
@@ -1161,7 +1097,7 @@
   {
    "nombre": "P1: modelo compartido entre rivales admitido (R01b)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if con_via_e4 and m.rsplit(\"@\", 1)[0] in modelos_rivales:",
@@ -1177,7 +1113,7 @@
   {
    "nombre": "P2: rival sin predicción admitida (R11b)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "            if len(refs) != 1:",
@@ -1193,7 +1129,7 @@
   {
    "nombre": "P3: unidad distinta admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if fuente is not None and unidades.get(columna) != p[\"unidad\"]:",
@@ -1209,7 +1145,7 @@
   {
    "nombre": "K28a: Δ que excede lo comprometido admitida (R08)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "                if not exigidas_j <= celdas:",
@@ -1241,7 +1177,7 @@
   {
    "nombre": "P6: jornada sin escenario con otro estado admitida (K33)",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "                    if pj != {\"estado\": \"sin_escenario\"}:",
@@ -1257,7 +1193,7 @@
   {
    "nombre": "invariante: comprobación matemática realizada admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if any(x.get(\"justificacion\", {}).get(\"comprobacion_matematica\") != \"no_realizada\" for x in ca.get(\"condiciones\", [])):",
@@ -1273,7 +1209,7 @@
   {
    "nombre": "invariante: favorecida con premisa refutada admitida",
    "archivo": "buffalo_lab/adjudicacion.py",
-   "sha256_original": "5d71366c16a9f8c7721aed95f2700b8f1a65a7c35182287e5e9ebd5c90f3c8b2",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
    "sustituciones": [
     {
      "original": "        if any(p.get(\"resultado\") == \"refutada\" or (p.get(\"declaracion\") == \"a_verificar\" and p.get(\"resultado\") == \"desconocida\")\n               for p in premisas):",
@@ -1284,6 +1220,262 @@
     "tipo": "pytest",
     "archivo": "tests/test_atribucion.py",
     "k": "invariantes_E5_E6"
+   }
+  },
+  {
+   "nombre": "D1: universo de entradas = intersección de brazos recibidos",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    jornadas = _jornadas_declaradas(ctx)\n    operandos = {\"observable\": ctx[\"columnas\"][\"entradas\"], \"brazos\": list(ROLES), \"minutos\": [0, horizonte - 1]}",
+     "sustitucion": "    jornadas = sorted({j for rol, j, _ in filas if rol == \"referencia\"} & {j for rol, j, _ in filas if rol == \"intervencion\"})\n    operandos = {\"observable\": ctx[\"columnas\"][\"entradas\"], \"brazos\": list(ROLES), \"minutos\": [0, horizonte - 1]}"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "EQ02"
+   }
+  },
+  {
+   "nombre": "D1: observaciones fuera del universo cuentan",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    jornadas = _jornadas_declaradas(ctx)\n    operandos = {\"observable\": ctx[\"columnas\"][\"entradas\"], \"brazos\": list(ROLES), \"minutos\": [0, horizonte - 1]}",
+     "sustitucion": "    jornadas = sorted(set(_jornadas_declaradas(ctx)) | {j for _, j, _ in filas})\n    operandos = {\"observable\": ctx[\"columnas\"][\"entradas\"], \"brazos\": list(ROLES), \"minutos\": [0, horizonte - 1]}"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "EQ11"
+   }
+  },
+  {
+   "nombre": "D1: estado inicial solo en grupos con filas",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    grupos = sorted(iniciales)\n",
+     "sustitucion": "    grupos = sorted(g for g in iniciales if any((g[0], g[1], t) in filas for t in range(ctx[\"reloj\"][\"horizonte\"])))\n"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "INI02"
+   }
+  },
+  {
+   "nombre": "D1: perfiles del plan sobre los grupos recibidos",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    for rol, j in grupos:\n        observada",
+     "sustitucion": "    for rol, j in sorted({(r, jj) for r, jj, _ in filas}):\n        observada"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "PLA02"
+   }
+  },
+  {
+   "nombre": "D1: universo vacío como verdad vacua",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    return {\"resultado\": \"sin_instancias\",",
+     "sustitucion": "    return {\"resultado\": \"cumple\","
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "sin_instancias"
+   }
+  },
+  {
+   "nombre": "D2: estados iniciales declarados distintos no refutan",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "        elif declarado[\"referencia\"] != declarado[\"intervencion\"]:",
+     "sustitucion": "        elif False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "IN01"
+   }
+  },
+  {
+   "nombre": "D2: la igualdad declarada basta sin observación",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "        elif None not in declarado.values():\n            faltantes.append",
+     "sustitucion": "        elif False:\n            faltantes.append"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "IN06"
+   }
+  },
+  {
+   "nombre": "D2: contraejemplo observacional ignorado",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "            if implicado[\"referencia\"] != implicado[\"intervencion\"]:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "IN07"
+   }
+  },
+  {
+   "nombre": "D2: igualdad inicial fuera del vocabulario",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    return premisa in (COMPROBACION_ENTRADAS, COMPROBACION_ESTADO_INICIAL, COMPROBACION_INICIAL_IGUAL) or (",
+     "sustitucion": "    return premisa in (COMPROBACION_ENTRADAS, COMPROBACION_ESTADO_INICIAL) or ("
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "IN05"
+   }
+  },
+  {
+   "nombre": "E7: entradas distintas no detectadas (0.2.4)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "            if a != b:\n                contraejemplos.append({\"jornada\": j",
+     "sustitucion": "            if False:\n                contraejemplos.append({\"jornada\": j"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_atribucion.py",
+    "k": "premisa_verificada_refutada"
+   }
+  },
+  {
+   "nombre": "E7: perfiles fuera del plan no detectados (0.2.4)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "        if tuple(observada) not in series:\n            fuera.append",
+     "sustitucion": "        if False:\n            fuera.append"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_atribucion.py",
+    "k": "G10b"
+   }
+  },
+  {
+   "nombre": "P4: perfiles del plan paran en el primer grupo incompleto (0.2.4)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "            incompletos.append({\"grupo\": f\"{rol}:{j}\", \"minutos_pendientes\": n})\n            continue",
+     "sustitucion": "            return {\"resultado\": \"no_evaluable\", \"motivo\": \"incompleto\"}"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_regresiones_023.py",
+    "k": "K27b"
+   }
+  },
+  {
+   "nombre": "S4: estado inicial incompleto verificado (0.2.4)",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "            faltantes.append({\"grupo\": f\"{g[0]}:{g[1]}\", \"minuto\": 0})\n            continue",
+     "sustitucion": "            continue"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "INI04"
+   }
+  },
+  {
+   "nombre": "D4: soporte no registrado en la premisa",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "            if \"soporte\" in r:  # [0.2.4 D4]",
+     "sustitucion": "            if False:  # [0.2.4 D4]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "EQ01"
+   }
+  },
+  {
+   "nombre": "D4: lecturas de las premisas fuera del detalle",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "    if lecturas_premisas:\n        detalle[\"lecturas_premisas\"]",
+     "sustitucion": "    if False:\n        detalle[\"lecturas_premisas\"]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "EQ01"
+   }
+  },
+  {
+   "nombre": "D4: pendientes de entradas no contados",
+   "archivo": "buffalo_lab/adjudicacion.py",
+   "sha256_original": "048ee4114e6cf50c3f80d18c138e4a7fa07effde54b0027096413ad903e8fe50",
+   "sustituciones": [
+    {
+     "original": "                       resultado, total_pendientes=len(faltantes))",
+     "sustitucion": "                       resultado, total_pendientes=0)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_aceptacion_t1.py",
+    "k": "EQ02"
    }
   }
  ]
