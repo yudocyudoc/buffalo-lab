@@ -149,8 +149,7 @@ def ejecutar_caso(apoyo, compartido, orden, indice, csv):
                 e6=[e6["estado"], inversa[ganador] if ganador else None, e6.get("naturaleza"), e6.get("alcance")])
 
 
-def ejecutar(raiz):
-    revision = git(raiz, "rev-parse", "HEAD")
+def cargar_producto(raiz):
     # Los ayudantes de HX abren su propio proceso Git. El permiso solo alcanza este checkout y este proceso.
     indice = int(os.environ.get("GIT_CONFIG_COUNT", 0))
     os.environ.update({"GIT_CONFIG_COUNT": str(indice + 1), f"GIT_CONFIG_KEY_{indice}": "safe.directory",
@@ -165,13 +164,17 @@ def ejecutar(raiz):
         # La caché optativa de los fixtures requiere fcntl. Todas las copias de este ensayo son en frío.
         sys.modules["tests.instantaneas"] = types.ModuleType("tests.instantaneas")
     from buffalo_lab import adjudicacion
+    if Path(adjudicacion.__file__).resolve() != raiz / "buffalo_lab" / "adjudicacion.py":
+        raise ValueError("El producto cargado no corresponde al checkout")
+
+
+def ejecutar(raiz):
+    revision = git(raiz, "rev-parse", "HEAD")
+    cargar_producto(raiz)
     import pysd
     from tests.test_adjudicacion import csv_de
     from tests.test_atribucion import Apoyo
     from tests.test_diagnostico import BaseDiag
-
-    if Path(adjudicacion.__file__).resolve() != raiz / "buffalo_lab" / "adjudicacion.py":
-        raise ValueError("El producto cargado no corresponde al checkout")
 
     class RegistroTemporal(Apoyo, BaseDiag):
         pass

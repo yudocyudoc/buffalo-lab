@@ -4,6 +4,18 @@ Herramientas de auditoría para comprobar si una regla de adjudicación distingu
 
 [Catálogo de propiedades](REGLAS.md) · [Continuidad y resultados por versión](CONTINUIDAD.md)
 
+### Segundo incremento
+
+El [informe del segundo incremento](INCREMENTO_2.md) contiene las expectativas fijadas, la comparación de revisiones y el alcance de los hallazgos. Los siguientes comandos parten de la raíz de la rama, con el intérprete que tenga las dependencias del producto y PySD. El checkout de referencia es `a9b71bdbdd2ac48749dd1d3b0b79ddf8837a2f31` y su almacén Git debe contener la revisión histórica `0ae4aa6593d517dc510c41b7ba0438c7562e4238` que se extrae en directorios temporales.
+
+```console
+python -B -m unittest discover -s linter_cientifico -p "test_*.py" -v
+python -B linter_cientifico/identidad_registro.py --producto ../buffalo-referencia-a9b71bd
+python -B linter_cientifico/soporte_registro.py --producto ../buffalo-referencia-a9b71bd
+```
+
+Ambos comandos escriben JSON en la salida estándar y el avance en la salida de error. El código 0 indica concordancia de los casos, 1 indica un contraejemplo y 2 una comprobación sin completar. `identidad_registro.py` materializa dos familias y comprueba admisión y adjudicación. `soporte_registro.py` compara las respuestas del registro y de E7 con las obligaciones fijadas por el auditor, y contrasta el alcance estructurado de dos justificaciones del protocolo. Los informes guardados en [evidencia](evidencia/) permiten consultar los resultados sin reconstruir los entornos.
+
 ## Uso
 
 Desde la raíz de la rama del linter, con Python 3.10 o posterior y Git. Las pruebas del linter y las comprobaciones documental y de archivo usan la biblioteca estándar. El contraste con el producto usa además las dependencias instaladas para la revisión que se audita.
