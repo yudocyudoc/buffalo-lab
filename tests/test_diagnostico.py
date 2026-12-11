@@ -1012,7 +1012,8 @@ class C2(BaseDiag):
                   "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [fam["cref"], fam["fuente"]]},
                                 "incertidumbre": {"forma": "no_aplica"}, "soporte": {"estado": "NO_APLICA"}},
                   "contenido": cont}
-            r = reg.proponer(dict(MOTOR_ADJUDICACION), reg.cabecera["id"], reg.revision, f"k33-{reg.revision}", [el])
+            clave = f"k33-{reg.revision}-{sha(json.dumps(cont, sort_keys=True).encode())[:12]}"
+            r = reg.proponer(dict(MOTOR_ADJUDICACION), reg.cabecera["id"], reg.revision, clave, [el])
             self.assertEqual(r["resultado"] == "registrado", ok, r["diagnosticos"])
             return r
         d = copy.deepcopy(detalle)
@@ -1348,7 +1349,8 @@ class Compromiso(BaseDiag):
         a = dict(afirmacion("af", fref, [maq(3, 1), per(3, 1)]), tipo="atribucion", condiciones_informativas=[{
             "via": "E4", "predicado": {"brazo": "referencia", "jornada": 6, "agregado": "pendientes_maximo", "operador": ">",
                                        "valor": 0, "unidad": "pedidos"},
-            "justificacion": {"ref": "fuente-e0-contrato@1", "premisas": ["capacidad constante"], "alcance": "E4"}}])
+            "justificacion": {"ref": "fuente-e0-contrato@1",  # formato 0.2.0 del compromiso (S4)
+                              "premisas": [{"premisa": "capacidad constante", "declaracion": "asumida", "ambito": "familia"}]}}])
         cref = self.registrar_compromiso(reg, self.compromiso(fref, contenido, afirmaciones=[a]),
                                          derivado=["hip-maq@2", "hip-per@2", fref])
         el, d, _ = self.adj(reg, {"cref": cref}, "af")

@@ -1,7 +1,7 @@
 {
  "formato": "buffalo-lab/mutaciones 1",
  "pr": "PR 6",
- "commit_referencia": "2db7766e25d7a0bad90136f7c2584b604fb600a4",
+ "commit_referencia": "fe52bbc6a74ddf7526c2e0a76f2f1332c807d85a",
  "verificado_originalmente_en": null,
  "ocurrencias": "unica",
  "origen": "generado por el PR 6 (E5–E7, atribución, fila Δ, invariantes); regenerado para SPEC-008 0.2.3 (13 retiradas por cambio del código mutado y sustituidas; S1–S6, P1–P6, A1–A5)",

@@ -45,15 +45,18 @@ jobs:
         run: python tests/ci/procedencia.py out/procedencia.json inicio
       - name: Validador
         run: python scripts/validate.py 2>&1 | tee out/validador.log
-      - name: Oráculo r3 (manifiesto y verificación, sobre una copia)
+      - name: Oráculo r3 (manifiesto y verificación, sobre una copia sin el delta r4)
         run: |
-          cp -r oraculo/spec008_t0_t1 /tmp/oraculo
+          # verificar.py de r3 exige que el directorio contenga exactamente su manifiesto: r4/ va aparte.
+          cp -r oraculo/spec008_t0_t1 /tmp/oraculo && rm -rf /tmp/oraculo/r4
           cd /tmp/oraculo && sha256sum -c MANIFIESTO.sha256 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_manifiesto.log"
           python -B verificar.py 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_verificar.log"
           python -B pruebas.py 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_pruebas.log"
-      - name: Oráculo r4 (manifiesto, verificación y contraste con r3, sobre la misma copia)
+      - if: always()
+        name: Oráculo r4 (manifiesto, verificación y contraste con r3, sobre otra copia)
         run: |
-          cd /tmp/oraculo/r4 && sha256sum -c MANIFIESTO.sha256 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_r4.log"
+          cp -r oraculo/spec008_t0_t1 /tmp/oraculo-r4
+          cd /tmp/oraculo-r4/r4 && sha256sum -c MANIFIESTO.sha256 2>&1 | tee "$GITHUB_WORKSPACE/out/oraculo_r4.log"
           python -B verificar.py 2>&1 | tee -a "$GITHUB_WORKSPACE/out/oraculo_r4.log"
           python -B replay_r3.py --salida "$GITHUB_WORKSPACE/out/contraste_r3_r4.json" 2>&1 | tee -a "$GITHUB_WORKSPACE/out/oraculo_r4.log"
           python -c "import json,sys; d=json.load(open(sys.argv[1])); print({k: v for k, v in d.items() if not isinstance(v, dict)})" \
