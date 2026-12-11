@@ -1,4 +1,4 @@
-"""PR 6 de T0/T1 · atribución con E6 y E7, E5 registrado y fila Δ en E4 (SPEC-008 0.2.2).
+"""PR 6 de T0/T1 · atribución con E6 y E7, E5 registrado y fila Δ en E4 (SPEC-008 0.2.3).
 
 Como en el PR 5, las pruebas trabajan sobre copias del expediente cerrado (`0ae4aa6`) con la copia base de
 `tests/test_diagnostico.py` (testigos EMPATE y supuestos de diagnóstico de prueba). Cada familia (fuente,
@@ -12,7 +12,16 @@ respecto de las entradas del oráculo, indicadas en cada prueba:
   G02, K05, K06 y K11 `en_valores_alcanzados` se omite donde el oráculo da `true`;
 - K05 (simetría R16) se prueba invirtiendo el orden de rivales, predicciones y vectores, no renombrando los
   mecanismos del fixture;
-- K21c conserva la adaptación del PR 5 (testigo con un subconjunto de observables, sin `solo_delta`).
+- K21c (0.2.3): la afirmación incorpora la métrica `entregados_total` y el testigo declara solo la Δ directa
+  (`delta_entregados_total`), la representación de T1 del testigo `solo_delta` de r3; se conserva la propiedad
+  examinada (testigo no excluido: E5 parcial y E6 preferencia condicionada);
+- A20 (0.2.3): la configuración original (una sola predicción) se rechaza en T0 por R11b y se añade el control
+  admitido con las predicciones completas;
+- las justificaciones son decisiones de clase `justificacion_matematica` con alcance estructurado (S5) y las
+  premisas llevan declaración y ámbito (S4); la premisa de entradas idénticas es la comprobación del vocabulario
+  `contexto_comun.entradas_identicas_entre_brazos`, declarada `a_verificar`.
+
+Las regresiones K22–K33 y las variantes del oráculo r4 están en `tests/test_regresiones_023.py`.
 
 Uso: python -m unittest tests.test_atribucion -v
 """
@@ -20,13 +29,13 @@ import copy
 import unittest
 
 from buffalo_lab import adjudicacion
-from tests.test_adjudicacion import (CSV_HIST, HUELLA_CSV, PERSONA, PRED, Base, csv_de, filas_csv, filas_sinteticas,
-                                     perfiles_de, sha)
+from tests.test_adjudicacion import (CSV_HIST, EQ, HUELLA_CSV, PERSONA, PRED, Base, alcance_justificacion, csv_de,
+                                     filas_csv, filas_sinteticas, perfiles_de, premisa, sha)
 from tests.test_diagnostico import (EMP, MAQ, PER, SHA_C1, SHA_K06, SHA_K12, BaseDiag, afirmacion, decl_testigo,
                                     maq, por_modelo, per)
 
 HIP_MAQ, HIP_PER = "hip-maq@2", "hip-per@2"
-P1 = "Entradas idénticas en ambos brazos"  # coincide con el predicado de aplicabilidad del compromiso: verificada
+P1 = EQ  # [S4] premisa del vocabulario contrastable: se contrasta siempre con la evidencia autorizada
 P2, P3, P4 = ("Servicio codicioso", "Capacidad constante en cada brazo durante la jornada",
               "La intervención no reduce la capacidad efectiva")
 P5 = "Aumento efectivo de capacidad bajo la intervención (holgura positiva)"
@@ -38,13 +47,25 @@ ENUNCIADOS = {
 }
 
 
+def premisas_lema(via, p1="a_verificar"):
+    """[S4] Premisas de los lemas L4 (vía E3) y O2 (vía E4): P1 es la comprobación del vocabulario, declarada
+    `a_verificar`; las demás son asumidas; P5 (aumento efectivo de capacidad) es premisa de PER (K26f)."""
+    comunes = [premisa(P1, p1), premisa(P2), premisa(P3)]
+    return comunes + ([premisa(P4)] if via == "E3" else [premisa(P5, ambito={"hipotesis": [HIP_PER]})])
+
+
+ALCANCES = {
+    "dec-just-l4": alcance_justificacion("E3", "pendientes_final", premisas=premisas_lema("E3")),
+    "dec-just-o2": alcance_justificacion("E4", "pendientes_maximo", premisas=premisas_lema("E4")),
+}
+
+
 def condicion(via, ref, brazo="referencia", jornada=6, agregado=None, operador=">", valor=0, premisas=None):
     agregado = agregado or ("pendientes_final" if via == "E3" else "pendientes_maximo")
-    premisas = premisas or ([P1, P2, P3, P4] if via == "E3" else [P1, P2, P3, P5])
+    premisas = premisas if premisas is not None else premisas_lema(via)
     return {"via": via, "predicado": {"brazo": brazo, "jornada": jornada, "agregado": agregado, "operador": operador,
                                       "valor": valor, "unidad": "pedidos"},
-            "justificacion": {"ref": ref, "premisas": list(premisas),
-                              "alcance": "vía E3 sobre Δentregados_total" if via == "E3" else "vía E4 sobre trayectorias"}}
+            "justificacion": {"ref": ref, "premisas": [dict(p) for p in premisas]}}
 
 
 def atribucion(aid, fref, vectores, condiciones, preds=None, metrica=None, experimento="exp-01@3", **kw):
@@ -62,16 +83,12 @@ class Apoyo:
     """Justificaciones y predicciones fabricadas comunes a las clases con y sin PySD."""
 
     def justificaciones(self, reg):
-        """Dos decisiones vigentes con el enunciado matemático de cada condición (Q3: elemento del expediente)."""
+        """[S5] Dos decisiones vigentes de clase justificacion_matematica con el enunciado de cada lema y su alcance
+        estructurado (predicado autorizado, premisas requeridas con ámbito, carácter y conclusión)."""
         refs = {}
         for eid, enunciado in ENUNCIADOS.items():
             if reg.vista().por_clave.get(f"{eid}@1") is None:
-                self.proponer(reg, PERSONA, [{
-                    "id": eid, "tipo": "decision", "motivo": "Justificación matemática de una condición informativa (PR 6)",
-                    "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
-                                  "soporte": {"estado": "NO_APLICA"}},
-                    "contenido": {"clase": "otra", "enunciado": enunciado,
-                                  "justificacion": "docs/propuestas/T0_T1_TRAZABILIDAD.md §4"}}])
+                self.registrar_justificacion(reg, eid, ALCANCES[eid], enunciado)
             refs[eid] = f"{eid}@1"
         return refs
 
@@ -164,7 +181,10 @@ class ViaE3(Apoyo, Base):
                          ("cumple", HIP_PER, "preferencia_condicionada"))
         ca = ev["E6"]["condicionada_a"]
         self.assertEqual((ca["naturaleza"], ca["en_valores_alcanzados"], ca["vias"]), ("solo_predictiva", False, ["E3"]))
-        self.assertEqual(ca["premisas_verificadas"], [P1])
+        self.assertEqual(ca["premisas_verificadas"], [{"premisa": P1, "declaracion": "a_verificar", "resultado": "verificada"}])
+        self.assertEqual([x["premisa"] for x in ca["premisas_asumidas"]], sorted([P2, P3, P4]))
+        self.assertEqual({(x["justificacion"]["comprobacion_matematica"], x["justificacion"]["caracter"])
+                          for x in ca["condiciones"]}, {("no_realizada", "necesaria")})
         self.assertEqual(ev["E7"]["estado"], "no_cumple")
         perfiles = d["E7"]["predicados"][1]
         self.assertEqual((perfiles["resultado"], perfiles["perfil_fuera_del_plan"]), ("no_cumple", True))
@@ -172,9 +192,21 @@ class ViaE3(Apoyo, Base):
         self.assertEqual(d["momentos"]["atribucion"], "retrospectivo")  # compromiso posterior a la fuente (K11)
 
     def test_A20_prediccion_unica(self):
-        c, d = self.caso(bytes_c4(), {"per": (50, 89, [50, 89])}, "a20")
-        self.assertEqual(c["evaluaciones"]["E6"]["estado"], "abstencion")
-        self.assertIn("una sola predicción", c["evaluaciones"]["E6"]["nota"])
+        """Frontera A20 (0.2.3): la configuración original de r3 (una sola predicción, de PER) se rechaza en T0 por
+        R11b, porque MAQ queda sin predicción; el control con las predicciones completas se admite y separa."""
+        reg = self.copia()
+        just = self.justificaciones(reg)
+        contenido = bytes_c4()
+        fref = self.fuente_fixture(reg, "fuente-a20", contenido)
+        preds, exp = self.predicciones(reg, "a20", {"per": (50, 89, [50, 89])})
+        a = atribucion("at", fref, [], [condicion("E3", just["dec-just-l4"])], preds=preds, metrica="entregados_total",
+                       experimento=exp)
+        r = self.registrar_compromiso(reg, self.compromiso(fref, contenido, afirmaciones=[a]), eid="dec-compromiso-a20", ok=False)
+        self.assertTrue(any(x["codigo"] == "SPEC008-COMPROMISO" and "R11b" in x["mensaje"] and HIP_MAQ in x["mensaje"]
+                            for x in r["diagnosticos"]), r["diagnosticos"])
+        c, d = self.caso(contenido, {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "a20c")
+        ev = c["evaluaciones"]
+        self.assertEqual((ev["E3"]["estado"], ev["E6"]["estado"], ev["E6"]["favorece"]), ("cumple", "cumple", HIP_PER))
 
     def test_sin_separacion_predictiva(self):
         c, d = self.caso(bytes_c4(), {"maq": (0, 100, [0, 100]), "per": (50, 89, [50, 89])}, "a05")
@@ -194,14 +226,18 @@ class ViaE3(Apoyo, Base):
         self.assertEqual((ev["E6"]["estado"], d["E6"]["paso_r11"]), ("abstencion", 4))
         self.assertIn(P1, ev["E6"]["nota"])
 
-    def test_premisa_asumida_no_se_refuta(self):
-        """Control: la misma refutación de E7 no afecta a una condición cuyas premisas son todas asumidas."""
+    def test_premisa_asumida_tambien_se_refuta(self):
+        """[S4, K26d/e] Asumir no inmuniza: la misma premisa del vocabulario declarada asumida, sin predicado de
+        aplicabilidad que la compruebe, se contrasta igualmente y queda refutada; E6 abstención."""
         filas = filas_sinteticas({("intervencion", 6): [5] * 60, ("referencia", 6): [4] * 60},
                                  {("intervencion", 6): 4, ("referencia", 6): 3})
         c, d = self.caso(csv_de(filas), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "asu", identicas=False,
-                         condiciones=lambda j: [condicion("E3", j["dec-just-l4"], premisas=[P2, P3, P4])])
-        self.assertEqual(c["evaluaciones"]["E7"]["estado"], "no_cumple")
-        self.assertNotEqual(c["evaluaciones"]["E6"].get("estado"), "abstencion", c["evaluaciones"]["E6"]["nota"])
+                         aplicabilidad=[], condiciones=lambda j: [condicion("E3", j["dec-just-l4"],
+                                                                            premisas=premisas_lema("E3", "asumida"))])
+        self.assertEqual(c["evaluaciones"]["E7"]["estado"], "fuera_de_alcance")
+        self.assertEqual((c["evaluaciones"]["E6"]["estado"], d["E6"]["paso_r11"]), ("abstencion", 4))
+        p1 = next(x for x in d["E6"]["condiciones"][0]["premisas"] if x["premisa"] == P1)
+        self.assertEqual((p1["declaracion"], p1["resultado"]), ("asumida", "refutada"))
 
     def test_K14_justificacion_invalida_en_E3(self):
         c, d = self.caso(bytes_c4(), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "k14",
@@ -232,18 +268,29 @@ class ViaE3(Apoyo, Base):
         self.assertEqual((c["evaluaciones"]["E6"]["estado"], d["E6"]["paso_r11"]), ("abstencion", 2))
 
     def test_parametros_libres_por_jornada(self):
+        """[S2, K30a] Solo vía E3 con parámetros libres por jornada: E6 cumple solo_predictiva, sin afirmar constancia
+        paramétrica (antes de 0.2.3, abstención)."""
         c, d = self.caso(bytes_c4(), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "lib", parametros="libres_por_jornada")
-        self.assertEqual(c["evaluaciones"]["E6"]["estado"], "abstencion")
-        self.assertIn("libres por jornada", c["evaluaciones"]["E6"]["nota"])
+        ev = c["evaluaciones"]["E6"]
+        self.assertEqual((ev["estado"], ev["favorece"], ev["alcance"], ev["condicionada_a"]["naturaleza"]),
+                         ("cumple", HIP_PER, "preferencia_condicionada", "solo_predictiva"))
+        self.assertIn("constancia", ev["nota"])
 
     def test_E3_sin_agregado_no_evaluado(self):
         """Sin agregado del brazo intervenido (jornada incompleta) y con la condición de referencia cumplida, la
         vía E3 no compara ninguna predicción: E6 no_evaluado, nunca cumple (R04a, dependencias)."""
         filas = [f for f in filas_csv(bytes_c4()) if f["brazo"] != "intervencion" or int(f["minuto"]) < 50]
+        # P1 asumida: sin contraejemplo y con entradas incompletas queda desconocida, que no bloquea a una asumida.
         c, d = self.caso(csv_de(filas), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "sin-ag",
-                         perfiles=perfiles_de(bytes_c4()))
+                         perfiles=perfiles_de(bytes_c4()),
+                         condiciones=lambda j: [condicion("E3", j["dec-just-l4"], premisas=premisas_lema("E3", "asumida"))])
         ev = c["evaluaciones"]
         self.assertEqual((ev["E2"]["estado"], ev["E3"]["estado"], ev["E6"]["estado"]), ("parcial", "no_evaluado", "no_evaluado"))
+        # [S4] Con P1 a_verificar, la premisa sin resultado precede a la dependencia de E3 (orden de r4): abstención.
+        c, d = self.caso(csv_de(filas), {"maq": (0, 0, [0]), "per": (50, 89, [50, 89])}, "sin-ag-v",
+                         perfiles=perfiles_de(bytes_c4()))
+        self.assertEqual(c["evaluaciones"]["E6"]["estado"], "abstencion")
+        self.assertIn("a verificar", c["evaluaciones"]["E6"]["nota"])
 
     def test_agregado_simulado_y_fila_delta(self):
         """Unitaria (sin registro): agregados simulados de un brazo con la correspondencia de tiempos de las filas
@@ -442,6 +489,13 @@ class AtribucionE4(Apoyo, BaseDiag):
             "E7_fuera_con_aplicabilidad": (lambda e: e.update(E7={"estado": "fuera_de_alcance", "uso_autorizado": "empirico_autenticado"}),
                                            "E7 fuera de alcance"),
             "momentos_sin_diagnostico": (lambda e: e["E6"]["momentos"].update(diagnostico=False), "momentos de E6"),
+            # [S5] T1 nunca realiza la comprobación matemática; [S4] no favorece con una premisa refutada.
+            "comprobacion_matematica_realizada": (
+                lambda e: e["E6"]["condicionada_a"]["condiciones"][0]["justificacion"].update(comprobacion_matematica="realizada"),
+                "no realiza la comprobación matemática"),
+            "premisa_refutada_con_favorecida": (
+                lambda e: e["E6"]["condicionada_a"]["premisas_verificadas"][0].update(resultado="refutada"),
+                "premisa refutada o a verificar"),
         }
         for nombre, (f, texto) in casos.items():
             with self.subTest(invariante=nombre):
@@ -523,13 +577,13 @@ class AtribucionC1(Apoyo, BaseDiag):
         fref = self.fuente_fixture(reg, "fuente-pr6-c1", contenido)
         rival = [maq(3, 1), maq(3, 2), per(3, 1), per(3, 2)]
         cond = [condicion("E4", just["dec-just-o2"])]
-        k21c = atribucion("at-k21c", fref, rival, cond, mascaras={"entregados": [
-            {"brazo": "referencia", "jornada": 6, "desde": 0, "hasta": 59}]})
+        # [K21c, 0.2.3] La afirmación incorpora la métrica y el testigo declara solo la Δ directa (solo_delta de r3).
+        k21c = atribucion("at-k21c", fref, rival, cond, metrica="entregados_total")
         afs = [atribucion("at-g06", fref, rival, cond), atribucion("at-g06b", fref, rival, cond),
                atribucion("at-k21a", fref, rival, cond), atribucion("at-k21b", fref, rival, cond), k21c,
                atribucion("at-k17", fref, rival, cond, por_modelo={MAQ: "muestra"})]
         testigos = [decl_testigo("at-g06b", fref), decl_testigo("at-k21a", fref),
-                    decl_testigo("at-k21b", fref, alcance="muestra"), decl_testigo("at-k21c", fref, observables=("entregados",))]
+                    decl_testigo("at-k21b", fref, alcance="muestra"), decl_testigo("at-k21c", fref, observables=("delta_entregados_total",))]
         fam = self.familia_e4(reg, fref, contenido, afs, testigos, correr=False, eid="dec-compromiso-pr6")
         for aid, (pref, plan) in fam["planes"].items():
             self.correr(reg, pref, plan, omitir={self.escenario(plan, EMP, 0)} if aid == "at-k21a" else ())
@@ -576,6 +630,13 @@ class AtribucionC1(Apoyo, BaseDiag):
                 self.assertEqual((ev["E5"]["estado"], ev["E5"]["testigos_no_excluidos"]), ("parcial", [EMP]))
                 self.assertEqual((ev["E6"]["estado"], ev["E6"]["favorece"], ev["E6"]["alcance"]),
                                  ("cumple", HIP_PER, "preferencia_condicionada"))
+                if aid == "at-k21c":
+                    # Δ directa sin filas primitivas: la fila Δ se evalúa (EMPATE simula Δ = 0 = observado) y el
+                    # vector queda indeterminado por proyección estricta, nunca compatible ni excluido (S6).
+                    t = por_modelo(d)[EMP]
+                    self.assertEqual(t["modo_delta"], {"6": "directa"})
+                    self.assertEqual([v["estado"] for v in t["vectores"]], ["indeterminado"])
+                    self.assertTrue(all(fd["evaluada"] for fd in t["vectores"][0]["delta"]))
 
 
 # --------------------------------------------------------------------------

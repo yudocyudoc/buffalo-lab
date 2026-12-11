@@ -997,6 +997,33 @@ class C2(BaseDiag):
         self.assertIsNone(analisis.serie_de_fuente(almacen, fuente, "pedidos_aceptados", 1))
         self.assertEqual(len(analisis.serie_de_fuente(almacen, fuente, "pedidos_aceptados", 1, "referencia")), 60)
 
+    def test_K33_jornada_sin_escenario(self):
+        """[K33, P6] Una jornada de la máscara sin escenario en el plan solo admite `sin_escenario`: una propuesta
+        directa que la declara compatible (sin corrida) se rechaza con SPEC008-ALCANCE; la propuesta calculada,
+        con `sin_escenario`, se admite."""
+        reg, fam = self.familia()
+        contenido, detalle = adjudicacion.calcular(reg, fam["cref"], "af-g07")
+
+        def proponer(det, ok):
+            cont = copy.deepcopy(contenido)
+            s = Almacen(reg.directorio).guardar(json.dumps(det, sort_keys=True).encode())
+            cont["artefacto"] = {"localizador": f"artefactos/{s}", "sha256": s, "formato": "json"}
+            el = {"id": f"adj-k33-{reg.revision}", "tipo": "adjudicacion", "motivo": "propuesta directa (K33)",
+                  "atributos": {"procedencia": {"tipo": "derivado", "derivado_de": [fam["cref"], fam["fuente"]]},
+                                "incertidumbre": {"forma": "no_aplica"}, "soporte": {"estado": "NO_APLICA"}},
+                  "contenido": cont}
+            r = reg.proponer(dict(MOTOR_ADJUDICACION), reg.cabecera["id"], reg.revision, f"k33-{reg.revision}", [el])
+            self.assertEqual(r["resultado"] == "registrado", ok, r["diagnosticos"])
+            return r
+        d = copy.deepcopy(detalle)
+        maq_m = next(m for m in d["E4"]["modelos"] if m["modelo_ref"] == MAQ)
+        self.assertEqual(maq_m["vectores"][0]["por_jornada"]["2"], {"estado": "sin_escenario"})
+        maq_m["vectores"][0]["por_jornada"]["2"] = {"estado": "compatible"}
+        r = proponer(d, ok=False)
+        self.assertTrue(any(x["codigo"] == "SPEC008-ALCANCE" and "solo se admite sin_escenario" in x["mensaje"]
+                            for x in r["diagnosticos"]), r["diagnosticos"])
+        proponer(detalle, ok=True)
+
     def test_K02_libres_por_jornada(self):
         reg, fam = self.familia()
         el, d, _ = self.adj(reg, fam, "af-k02")
@@ -1161,11 +1188,16 @@ class Cobertura(BaseDiag):
                                             EMP: ("no_evaluado", [], False)},
                        {k: False for k in adjudicacion.INDICADORES}, "no_evaluado")
         self.assertIn("no recibido", por_modelo(d)[MAQ]["nota"])
+        # [S1, R06a] Consecuencia esperada de 0.2.3: sin el stock, entregados_total sigue siendo evaluable (180 en
+        # ambos brazos, como en el contraste de r4 con r3); los agregados de pendientes quedan sin valor.
+        agregados = {g: {"entregados_total": 180} for g in ("referencia:6", "intervencion:6")}
+        self.assertEqual(d["agregados"], agregados)
         reg, fam = self.instantanea("k03", k03)
         el, d, _ = self.adj(reg, fam, "af-a07")
         self.comprobar(el["contenido"], d, {MAQ: ("no_evaluado", [], False), PER: ("no_cumple", [], True),
                                             EMP: ("no_evaluado", [], False)},
                        {k: False for k in adjudicacion.INDICADORES}, "parcial")
+        self.assertEqual(d["agregados"], agregados)
 
     def test_A01_A13_A23_filas_insuficientes(self):
         """Adaptación: el modelo abstracto A del oráculo es MAQ (capacidad 2, 3 o 4 con el supuesto de

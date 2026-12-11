@@ -56,6 +56,24 @@ SOLICITUD = "fuente-solicitud-1@1"
 COLUMNAS = {"brazo": "brazo", "jornada": "jornada", "minuto": "minuto", "entradas": "pedidos_aceptados",
             "entregados": "entregados", "pendientes": "pendientes_fin"}
 CLAVES_RECIBO = {"referencia": "referencia", "intervencion": "intervencion_resultados"}
+# [SPEC-008 0.2.3, S4] Vocabulario contrastable de premisas de T1.
+EQ = "contexto_comun.entradas_identicas_entre_brazos"
+INIT = "contexto_comun.estado_inicial_declarado"
+
+
+def premisa(texto, declaracion="asumida", ambito="familia"):
+    """[S4] Premisa declarada de una condición informativa: declaración y ámbito explícitos."""
+    return {"premisa": texto, "declaracion": declaracion, "ambito": ambito}
+
+
+def alcance_justificacion(via, agregado, operador=">", valor=0, brazo="referencia", premisas=(), objeto=None,
+                          caracter=None):
+    """[S5] Alcance propio de una decisión de clase justificacion_matematica: predicado autorizado, premisas
+    requeridas con su ámbito, carácter y conclusión (vía y métrica, o trayectorias para E4)."""
+    return {"predicado": {"brazo": brazo, "agregado": agregado, "operador": operador, "valor": valor},
+            "premisas_requeridas": [{"premisa": p["premisa"], "ambito": p["ambito"]} for p in premisas],
+            "caracter": caracter or ("necesaria" if via == "E3" else "suficiente"),
+            "conclusion": {"via": via, "objeto": objeto or ("entregados_total" if via == "E3" else "trayectorias")}}
 
 
 def sha(b):
@@ -228,6 +246,20 @@ class Base(unittest.TestCase):
                              "artefacto": {"localizador": f"artefactos/{s}", "sha256": s, "formato": "json"}}}
         r = self.proponer(reg, PERSONA, [dec], ok=ok)
         return r if not ok else f"{eid}@{reg.historial(eid)[-1]['version']}"
+
+    def registrar_justificacion(self, reg, eid, alcance, enunciado="Justificación matemática de prueba", clase=None):
+        """[S5] Decisión vigente de clase justificacion_matematica con su alcance estructurado (o de otra clase,
+        sin alcance, para los controles de acreditación)."""
+        contenido = {"clase": clase or "justificacion_matematica", "enunciado": enunciado,
+                     "justificacion": "docs/propuestas/T0_T1_TRAZABILIDAD.md §4"}
+        if clase is None:
+            contenido["alcance"] = alcance
+        self.proponer(reg, PERSONA, [{
+            "id": eid, "tipo": "decision", "motivo": "Justificación matemática de una condición informativa",
+            "atributos": {"procedencia": {"tipo": "declarado"}, "incertidumbre": {"forma": "no_aplica"},
+                          "soporte": {"estado": "NO_APLICA"}},
+            "contenido": contenido}])
+        return f"{eid}@{reg.historial(eid)[-1]['version']}"
 
     def adjudicar(self, reg, cref, afirmacion="af-delta"):
         antes = reg.revision
@@ -595,6 +627,9 @@ class Compromiso(Base):
         preferencia condicionada; E4 y E5 quedan fuera de alcance (sin vectores, sin vía E4). La adecuación sin
         plan sigue con E4 no_evaluado (el detalle lo prueba tests/test_diagnostico.py)."""
         reg, _, datos = self.base()
+        # [S5] La justificación es una decisión de clase justificacion_matematica cuyo alcance autoriza el predicado.
+        jref = self.registrar_justificacion(reg, "dec-just-q5", alcance_justificacion(
+            "E3", "pendientes_final", premisas=[premisa("conservación")]))
         obs = datos["afirmaciones"][0]["observables"]
         datos["afirmaciones"] += [
             {"id": "af-adecuacion", "tipo": "adecuacion", "observables": obs, "parametros": "compartidos",
@@ -606,8 +641,7 @@ class Compromiso(Base):
              "condiciones_informativas": [{"via": "E3", "predicado": {"brazo": "referencia", "jornada": 6,
                                                                        "agregado": "pendientes_final", "operador": ">",
                                                                        "valor": 0, "unidad": "pedidos"},
-                                           "justificacion": {"ref": "plan-e2@1", "premisas": ["conservación"],
-                                                             "alcance": "jornada 6"}}]}]
+                                           "justificacion": {"ref": jref, "premisas": [premisa("conservación")]}}]}]
         cref = self.registrar_compromiso(reg, datos)
         c, d, _ = self.adjudicar(reg, cref, "af-atribucion")
         ev = c["evaluaciones"]
@@ -742,8 +776,11 @@ class Propiedades(Base):
         ev = c["evaluaciones"]
         self.assertEqual(r["operaciones"], [])
         self.assertEqual(ev["E2"]["estado"], "parcial")
-        self.assertEqual(ev["E3"]["estado"], "no_evaluado")
-        self.assertIn("Sin agregado", ev["E3"]["nota"])
+        # [S1, R06a] Cada agregado exige solo sus celdas: entregados_total no necesita los pendientes ausentes y E3
+        # compara la predicción (antes de 0.2.3 quedaba no_evaluado). Los agregados de pendientes de la referencia
+        # quedan sin valor.
+        self.assertEqual(ev["E3"]["estado"], "cumple", ev["E3"]["nota"])
+        self.assertEqual(set(d["agregados"]["referencia:6"]), {"entregados_total"})
         pend = [o for o in ev["E3"]["cobertura_filas"]["observables"] if o["observable_id"] == "pendientes_fin"][0]
         self.assertFalse(pend["cobertura_completa"])
 
@@ -1081,7 +1118,7 @@ class Correcciones(Base):
                                       "condiciones_informativas": [{"via": "E4", "predicado": {
                                           "brazo": "referencia", "jornada": 6, "agregado": "pendientes_maximo", "operador": ">",
                                           "valor": 0, "unidad": "pedidos"}, "justificacion": {
-                                          "ref": "plan-e2@1", "premisas": ["capacidad constante"], "alcance": "E4"}}]})
+                                          "ref": "plan-e2@1", "premisas": [premisa("capacidad constante")]}}]})
         cref = self.registrar_compromiso(reg, datos)
 
         def propuesta(afirmacion="af-delta", **cambios):

@@ -18,7 +18,7 @@ from .validacion import clave_de, referencias_declaradas, validar, valores_en
 
 # Versión con que se crean los expedientes nuevos. Un expediente creado con 0.2.0 se abre sin
 # reescribir su cabecera: abrir no es migrar (SPEC-008 R18).
-VERSION_ESQUEMA = "0.3.0"
+VERSION_ESQUEMA = "0.3.1"
 FORMATO_EXPORTACION = "buffalo-lab/exportacion"
 VERSION_FORMATO = "0.1"
 HASH_INICIAL = hashlib.sha256(b"").hexdigest()

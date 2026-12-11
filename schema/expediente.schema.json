@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yudocyudoc/buffalo-lab/schema/expediente.schema.json",
   "title": "Expediente de investigación Buffalo-MX",
-  "description": "Versión 0.3.0 (cambios aditivos respecto de 0.2.0, SPEC-008: decisión de clase compromiso, tipo adjudicacion e incertidumbre.valores_alcanzados; acepta expedientes creados con 0.2.0 sin reescribir su cabecera). Versión 0.2.0 (aditiva respecto de 0.1.0): cifra sin valor central cuando su incertidumbre es un intervalo; artefacto opcional en decision. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
+  "description": "Versión 0.3.1 (aditiva respecto de 0.3.0, SPEC-008 0.2.3: decisión de clase justificacion_matematica con alcance estructurado). Versión 0.3.0 (cambios aditivos respecto de 0.2.0, SPEC-008: decisión de clase compromiso, tipo adjudicacion e incertidumbre.valores_alcanzados; acepta expedientes creados con 0.2.0 sin reescribir su cabecera). Versión 0.2.0 (aditiva respecto de 0.1.0): cifra sin valor central cuando su incertidumbre es un intervalo; artefacto opcional en decision. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
   "type": "object",
   "required": [
     "version_esquema",
@@ -15,10 +15,11 @@
   "additionalProperties": false,
   "properties": {
     "version_esquema": {
-      "description": "Versión del esquema con que se creó el expediente. Un expediente creado con 0.2.0 es válido con 0.3.0 y su cabecera no se reescribe al abrirlo (SPEC-008 R18).",
+      "description": "Versión del esquema con que se creó el expediente. Un expediente creado con 0.2.0 o 0.3.0 es válido con 0.3.1 y su cabecera no se reescribe al abrirlo (SPEC-008 R18).",
       "enum": [
         "0.2.0",
-        "0.3.0"
+        "0.3.0",
+        "0.3.1"
       ]
     },
     "id": {
@@ -2201,7 +2202,8 @@
             "cambio_motor",
             "descarte",
             "otra",
-            "compromiso"
+            "compromiso",
+            "justificacion_matematica"
           ]
         },
         "enunciado": {
@@ -2229,6 +2231,122 @@
         "artefacto": {
           "$ref": "#/$defs/artefacto",
           "description": "Opcional (0.2.0). Artefacto estructurado de la decisión; por ejemplo, el plan de exploración de SPEC-006, que el ejecutor lee por este campo y no del texto. Obligatorio (0.3.0) en una decisión de clase compromiso: es el JSON del compromiso científico de SPEC-008 R01."
+        },
+        "alcance": {
+          "description": "Obligatorio (0.3.1) en una decisión de clase justificacion_matematica, y solo en ella: alcance propio de la justificación de una condición informativa (SPEC-008 R11a). La pertinencia se comprueba contra él: identidad del predicado, inclusión de las premisas requeridas y coincidencia de la conclusión. El motor no verifica el enunciado (comprobación matemática no realizada).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "predicado",
+            "premisas_requeridas",
+            "caracter",
+            "conclusion"
+          ],
+          "properties": {
+            "predicado": {
+              "description": "Predicado exacto que autoriza la justificación (jornada completa en T1).",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "brazo",
+                "agregado",
+                "operador",
+                "valor"
+              ],
+              "properties": {
+                "brazo": {
+                  "enum": [
+                    "referencia",
+                    "intervencion"
+                  ]
+                },
+                "agregado": {
+                  "enum": [
+                    "entregados_total",
+                    "pendientes_final",
+                    "pendientes_maximo"
+                  ]
+                },
+                "operador": {
+                  "enum": [
+                    ">",
+                    ">=",
+                    "=",
+                    "!="
+                  ]
+                },
+                "valor": {
+                  "type": "number"
+                }
+              }
+            },
+            "premisas_requeridas": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "premisa",
+                  "ambito"
+                ],
+                "properties": {
+                  "premisa": {
+                    "$ref": "#/$defs/texto"
+                  },
+                  "ambito": {
+                    "oneOf": [
+                      {
+                        "const": "familia"
+                      },
+                      {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "required": [
+                          "hipotesis"
+                        ],
+                        "properties": {
+                          "hipotesis": {
+                            "type": "array",
+                            "minItems": 1,
+                            "uniqueItems": true,
+                            "items": {
+                              "$ref": "#/$defs/ref"
+                            }
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            },
+            "caracter": {
+              "enum": [
+                "necesaria",
+                "suficiente"
+              ]
+            },
+            "conclusion": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "via",
+                "objeto"
+              ],
+              "properties": {
+                "via": {
+                  "enum": [
+                    "E3",
+                    "E4"
+                  ]
+                },
+                "objeto": {
+                  "description": "La métrica de la afirmación en la vía E3; «trayectorias» en la vía E4.",
+                  "$ref": "#/$defs/texto"
+                }
+              }
+            }
+          }
         }
       },
       "allOf": [
@@ -2260,6 +2378,27 @@
             "required": [
               "artefacto"
             ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "clase": {
+                "const": "justificacion_matematica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "alcance"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "alcance"
+              ]
+            }
           }
         }
       ]
@@ -2395,6 +2534,10 @@
           "type": "boolean"
         },
         "condicionada_a": {
+          "type": "object"
+        },
+        "resultados_por_via": {
+          "description": "Opcional (0.3.1), solo en E6: resultado de cada vía cuando E6 se abstiene por conflicto entre vías o por parámetros libres por jornada con la vía E4 (SPEC-008 R11, R11.5).",
           "type": "object"
         }
       },
