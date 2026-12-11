@@ -190,6 +190,8 @@ jobs:
           rutas=$(for f in ${{ steps.m.outputs.manifiestos }}; do printf 'tests/mutaciones/%s ' "$f"; done)
           python tests/mutaciones/ejecutar.py $rutas --modo reutilizacion --solo-linea-base \
             --almacen /tmp/almacen --trabajo /tmp/mut --salida out/preparacion.json
+          # Un manifiesto sin PySD (p. ej. t2.json) no publica instantáneas: el almacén puede quedar sin crear.
+          mkdir -p /tmp/almacen
           tar -C /tmp -cf almacen.tar almacen
       - if: always()
         run: python tests/ci/procedencia.py out/procedencia.json fin
