@@ -1,0 +1,514 @@
+{
+  "regla": "ID-01",
+  "nivel": "registro",
+  "producto": "cd3041a79466cd113cfa60f25263ba340b40dc4c",
+  "cambios_locales_producto": [],
+  "pysd": "3.15.0",
+  "columnas_e4": [
+    "hipotesis",
+    "modelo",
+    "estado",
+    "vectores_compatibles",
+    "exclusion_exhaustiva"
+  ],
+  "columnas_e6": [
+    "estado",
+    "favorece",
+    "naturaleza",
+    "alcance"
+  ],
+  "familias": {
+    "exclusivos": {
+      "casos": [
+        {
+          "orden": "ABC",
+          "etiquetas": 0,
+          "hipotesis": {
+            "A": "hip-id01-alfa@1",
+            "B": "hip-id01-bravo@1",
+            "C": "hip-id01-cobre@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-alfa@1",
+            "mB": "mod-id01-bravo@1",
+            "mC": "mod-id01-cobre@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mB": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "57f84cd5aab5d879c753a8b26112abff82530d9869ca2752c3205be75dfd4a00",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "c52f0ff3e18c1c6c90a12b4b2c41219b75cc25cb01a5ffdb35af95c6c3afc7b4",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "e98f09b388835571ad41f64d0a01aeb4d301d4e32cec2622611e73a6a156c1c4",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "0abff0d07924b6d606d9cd6b7f6e90141ad4acdd1c5c1ba83cf24b202cebdef5",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-alfa-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-bravo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-cobre-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "B",
+              "mB",
+              "no_cumple",
+              [],
+              true
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "CBA",
+          "etiquetas": 0,
+          "hipotesis": {
+            "A": "hip-id01-alfa@1",
+            "B": "hip-id01-bravo@1",
+            "C": "hip-id01-cobre@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-alfa@1",
+            "mB": "mod-id01-bravo@1",
+            "mC": "mod-id01-cobre@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mB": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "57f84cd5aab5d879c753a8b26112abff82530d9869ca2752c3205be75dfd4a00",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "9a2602bf65641543f63a46eb5bb28a0272f56179427ccb60fa90833f1629bfa2",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "e98f09b388835571ad41f64d0a01aeb4d301d4e32cec2622611e73a6a156c1c4",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "0abff0d07924b6d606d9cd6b7f6e90141ad4acdd1c5c1ba83cf24b202cebdef5",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-alfa-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-bravo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-cobre-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "B",
+              "mB",
+              "no_cumple",
+              [],
+              true
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "ABC",
+          "etiquetas": 1,
+          "hipotesis": {
+            "A": "hip-id01-zeta@1",
+            "B": "hip-id01-delta@1",
+            "C": "hip-id01-kilo@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-zeta@1",
+            "mB": "mod-id01-delta@1",
+            "mC": "mod-id01-kilo@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mB": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "57f84cd5aab5d879c753a8b26112abff82530d9869ca2752c3205be75dfd4a00",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "7f28266ba9b60b885484f46b6d60d2fc17d4305fecb8937cdc46f5c203ba40dd",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "e41ed76661dce095e1cd85b1454200b0f2ccf33ed92cdfea4c47530e0d126dce",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "abfb3437efe7ae7cc502269acc12792f07ca5d015607161efd9bc8be8be28a2e",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-delta-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-kilo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-zeta-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "B",
+              "mB",
+              "no_cumple",
+              [],
+              true
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "CBA",
+          "etiquetas": 1,
+          "hipotesis": {
+            "A": "hip-id01-zeta@1",
+            "B": "hip-id01-delta@1",
+            "C": "hip-id01-kilo@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-zeta@1",
+            "mB": "mod-id01-delta@1",
+            "mC": "mod-id01-kilo@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mB": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "57f84cd5aab5d879c753a8b26112abff82530d9869ca2752c3205be75dfd4a00",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "9ed9a07f788715ac5931e63f6ac14315cb1c86a6b6cab4c38920584b2d19fc6f",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "e41ed76661dce095e1cd85b1454200b0f2ccf33ed92cdfea4c47530e0d126dce",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "abfb3437efe7ae7cc502269acc12792f07ca5d015607161efd9bc8be8be28a2e",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-delta-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-kilo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-zeta-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "B",
+              "mB",
+              "no_cumple",
+              [],
+              true
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        }
+      ],
+      "fallos": []
+    },
+    "compartido": {
+      "casos": [
+        {
+          "orden": "ABC",
+          "etiquetas": 0,
+          "hipotesis": {
+            "A": "hip-id01-alfa@1",
+            "B": "hip-id01-bravo@1",
+            "C": "hip-id01-cobre@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-alfa@1",
+            "mC": "mod-id01-cobre@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "368e64a8466805ebae653178c6ef04190ac20e13e57d56f830f526442ee30145",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "c2f590d61d568c68b2f6a17aed73c8b16dbc4c15b44627dde62c57847fae9764",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "f308b454123be36d45af99818758673c9bb4b073e912e8a2aef58635b3b5f4e3",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "8de79c606e15d81f7c0503658794bbc1043245c77f5c1f43c4346cb731c8698d",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-alfa-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-cobre-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "B",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "B",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "CBA",
+          "etiquetas": 0,
+          "hipotesis": {
+            "A": "hip-id01-alfa@1",
+            "B": "hip-id01-bravo@1",
+            "C": "hip-id01-cobre@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-alfa@1",
+            "mC": "mod-id01-cobre@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "368e64a8466805ebae653178c6ef04190ac20e13e57d56f830f526442ee30145",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "912c91d7b291f768b61dfad701fcd3f3e7e8a945e3c9cae066f77143360e549b",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "52d0e2bf63ad4ecbb2a30345313509f6ff4b04f0289b79a2eb2db29b920ad2dd",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "53dfc077b877e277c3b5ece43f3b025bcc04bd4f52ab46b37638b8da9f087c37",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-alfa-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-cobre-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "ABC",
+          "etiquetas": 1,
+          "hipotesis": {
+            "A": "hip-id01-zeta@1",
+            "B": "hip-id01-delta@1",
+            "C": "hip-id01-kilo@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-zeta@1",
+            "mC": "mod-id01-kilo@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "368e64a8466805ebae653178c6ef04190ac20e13e57d56f830f526442ee30145",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "1af4ff12183f715baaeec010f9f91d6f9d9ffc945d45823f4f640b51a889c0f8",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "17c692b6559b99666717be7f0decc92b96e7a0a6cd1b276968669defe515c5f5",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "ae774e0d48ecb3a9f8d116aafc9febf24d022dd04b49f4cddc8325b9871a92a3",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-kilo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-zeta-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "B",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "B",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        },
+        {
+          "orden": "CBA",
+          "etiquetas": 1,
+          "hipotesis": {
+            "A": "hip-id01-zeta@1",
+            "B": "hip-id01-delta@1",
+            "C": "hip-id01-kilo@1"
+          },
+          "modelos": {
+            "mA": "mod-id01-zeta@1",
+            "mC": "mod-id01-kilo@1"
+          },
+          "fuente_sha256": "49ed963e655f1501c040dce864df32c3953229be68f1a0f3658e367f3f2c6a12",
+          "modelos_sha256": {
+            "mA": "61d2647c39d58386b79c78386438b0c81ac7eb7c374b803aaa182ef76c9f9a8c",
+            "mC": "e22f54849c2b4fda63d0530a3933bced5edd677074634b5beb2c0b71c0a0b68b"
+          },
+          "insumos_sha256": "368e64a8466805ebae653178c6ef04190ac20e13e57d56f830f526442ee30145",
+          "admision": "admitido",
+          "compromiso_ref": "dec-id01@1",
+          "compromiso_sha256": "63f3b47f1d603438341341100fd594826300585a0a1c1bba163d8927d03c6052",
+          "plan_ref": "plan-diag-af-id01@1",
+          "plan_sha256": "282a92920921b56cefba3c3dbdb1fc5e0a21d1cd4b5ff067d6ad6c696d70ff91",
+          "adjudicacion_ref": "adj-dec-id01v1-af-id01@1",
+          "detalle_sha256": "164bd6db6e9b3b7d42a67d9a832590c586fdea8cd17c7311c1f3541ed4c16193",
+          "corridas": [
+            "corr-plan-diag-af-id01-diag-mod-id01-kilo-v0-j6@1",
+            "corr-plan-diag-af-id01-diag-mod-id01-zeta-v0-j6@1"
+          ],
+          "e4": [
+            [
+              "A",
+              "mA",
+              "cumple",
+              [
+                0
+              ],
+              false
+            ],
+            [
+              "C",
+              "mC",
+              "no_cumple",
+              [],
+              true
+            ]
+          ],
+          "e6": [
+            "cumple",
+            "A",
+            "estructural_condicionada",
+            "preferencia_condicionada"
+          ]
+        }
+      ],
+      "fallos": [
+        "ABC/0: E4 no conserva las asociaciones y sus ajustes",
+        "ABC/0: E6 difiere de la conclusión autorizada",
+        "CBA/0: E4 no conserva las asociaciones y sus ajustes",
+        "CBA/0: E6 difiere de la conclusión autorizada",
+        "ABC/1: E4 no conserva las asociaciones y sus ajustes",
+        "ABC/1: E6 difiere de la conclusión autorizada",
+        "CBA/1: E4 no conserva las asociaciones y sus ajustes",
+        "CBA/1: E6 difiere de la conclusión autorizada",
+        "La transformación cambia E4 o E6 después de invertir los nombres"
+      ]
+    }
+  }
+}
