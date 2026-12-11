@@ -336,8 +336,8 @@ def _envolvente(**incertidumbre):
 
 NEGATIVAS += [
     ("Esquema 0.3.0: versión de esquema desconocida",
-     lambda d: d.__setitem__("version_esquema", "0.4.0"),
-     [("ESQUEMA", "version_esquema", "is not one of ['0.2.0', '0.3.0', '0.3.1']")]),
+     lambda d: d.__setitem__("version_esquema", "0.5.0"),
+     [("ESQUEMA", "version_esquema", "is not one of ['0.2.0', '0.3.0', '0.3.1', '0.4.0']")]),
     ("Esquema 0.3.0: compromiso sin artefacto",
      lambda d: d["elementos"].append(dict(compromiso(), contenido={
          k: v for k, v in compromiso()["contenido"].items() if k != "artefacto"})),
@@ -464,6 +464,69 @@ POSITIVAS_031 = [
 ]
 
 POSITIVAS += POSITIVAS_030 + POSITIVAS_031
+
+
+# --------------------------------------------------------------------------
+# Esquema 0.4.0 (SPEC-009 T2/D1, SPEC-001 0.3.3): contrato_proyeccion, solicitud_lectura, lectura y proyeccion
+# --------------------------------------------------------------------------
+
+_T2 = []
+
+
+def elementos_t2():
+    """Los elementos de un recorrido §7 registrado (contrato, dos proyecciones, solicitud y lectura)."""
+    if not _T2:
+        import tempfile
+        from buffalo_lab.registro_proyeccion import recorrido
+        from buffalo_lab.registro import Registro
+        contrato = json.loads((RAIZ / "tests" / "t2" / "caso_banco_material.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            recorrido(Path(tmp) / "exp", contrato, "A1")
+            _T2.extend(Registro.abrir(Path(tmp) / "exp").documento()["elementos"])
+    return copy.deepcopy(_T2)
+
+
+def con_t2(cambio=None):
+    def fn(d):
+        els = elementos_t2()
+        if cambio:
+            cambio({e["id"]: e for e in els})
+        d["elementos"].extend(els)
+    return fn
+
+
+def _resellar(cuerpo, **cambios):
+    from buffalo_lab.proyeccion import sellar
+    cuerpo.update(cambios)
+    cuerpo.update(sellar(cuerpo))
+
+
+NEGATIVAS += [
+    ("Esquema 0.4.0: lectura con el sello alterado",
+     con_t2(lambda e: e["lec-u1-1"]["contenido"]["cuerpo"].__setitem__("z", 3)),
+     [("SPEC009-SELLO", "lec-u1-1@1", "la huella no corresponde")]),
+    ("Esquema 0.4.0: lectura cuyo cuerpo tiene otra identidad",
+     con_t2(lambda e: _resellar(e["lec-u1-1"]["contenido"]["cuerpo"], id="otra")),
+     [("SPEC009-IDENTIDAD", "lec-u1-1@1", "'otra'")]),
+    ("Esquema 0.4.0: lectura que cita como solicitud un contrato",
+     con_t2(lambda e: e["lec-u1-1"]["contenido"].__setitem__("solicitud_ref", "contrato-d1@1")),
+     [("C3", "lec-u1-1@1/contenido/solicitud_ref", "contrato-d1@1 es contrato_proyeccion, se esperaba solicitud_lectura")]),
+    ("Esquema 0.4.0: proyección sin separar el alcance del cálculo",
+     con_t2(lambda e: e["contrato-d1.proy-2"]["contenido"]["resultado"].pop("alcance")),
+     [("ESQUEMA", "contrato-d1.proy-2@1/contenido/resultado", "'alcance' is a required property")]),
+    ("Esquema 0.4.0: acción del menú con costo desconocido imputado como texto",
+     con_t2(lambda e: e["contrato-d1"]["contenido"]["menu"][0].__setitem__("costo", "desconocido")),
+     [("ESQUEMA", "contrato-d1@1/contenido/menu/0/costo", "is not of type")]),
+]
+
+POSITIVAS += [
+    ("Esquema 0.4.0: expediente con cabecera 0.4.0",
+     lambda d: d.__setitem__("version_esquema", "0.4.0"), []),
+    ("Esquema 0.4.0: recorrido T2/D1 registrado (cuatro tipos)", con_t2(), []),
+    ("Esquema 0.4.0: lectura no autorizada, sin solicitud citada, y dato ausente",
+     con_t2(lambda e: (e["lec-u1-1"]["contenido"].pop("solicitud_ref"),
+                       _resellar(e["lec-u1-1"]["contenido"]["cuerpo"], z=None))), []),
+]
 
 
 def coincide(diag, esperado):

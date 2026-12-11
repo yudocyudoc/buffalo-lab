@@ -3,8 +3,8 @@
 | Campo | Valor |
 | --- | --- |
 | Estado | Aprobada |
-| Versión | 0.3.2 |
-| Depende de | Esquema del expediente v0.3.0 (`schema/expediente.schema.json`); SPEC-008 0.2.2 (tipo `adjudicacion` y decisiones de clase `compromiso`) |
+| Versión | 0.3.3 |
+| Depende de | Esquema del expediente v0.4.0 (`schema/expediente.schema.json`); SPEC-008 0.2.4 (tipo `adjudicacion` y decisiones de clase `compromiso`); SPEC-009 0.1.1 (tipos de T2/D1) |
 | Corte vertical A | Sostiene los siete pasos: todo lo que el corte registra entra por aquí (ver sección 9) |
 | Principios de arquitectura | 1 (el expediente es el núcleo), 2 (el LLM propone, el software garantiza), 3 (compuertas de admisibilidad), 5 (abstenerse es válido), 8 (rigor proporcional) |
 
@@ -13,6 +13,8 @@
 **Cambio 0.3.1:** solo documental; la referencia a SPEC-004 pasa a SPEC-005, que absorbió su contenido.
 
 **Cambios 0.3.2 (SPEC-008, PR 2 de T0/T1):** contratos C16 (canal de adjudicación), C17 (aditividad del lote) y C18 (compromiso con confirmación humana válida y vigente) en R08; la decisión de clase `compromiso` pasa a ser admisible por la compuerta de confirmación por persona (R09, R11) y cuenta como concluyente a efectos de `SPEC001-FUNDAMENTO` (R14); campos de dependencia de `adjudicacion` (6.2). Los expedientes nuevos se crean con `version_esquema` 0.3.0; abrir uno con cabecera 0.2.0 no lo migra ni reescribe. Un expediente sin compromisos ni adjudicaciones se comporta exactamente igual que en 0.3.1 (HX01–HX03).
+
+**Cambios 0.3.3 (SPEC-009 T2/D1, PR T2-2; delta en `docs/propuestas/deltas/SPEC-001-0.3.3.md`):** contratos C20 a C24 en R08 para los tipos `contrato_proyeccion`, `solicitud_lectura`, `lectura` y `proyeccion` del esquema 0.4.0; el contrato de proyección es admisible por la compuerta de confirmación por persona (R09, R11) y los otros tres son solo registro; campos de dependencia de los cuatro tipos (6.2); criterios A40 a A47. Los expedientes nuevos se crean con `version_esquema` 0.4.0; abrir uno con cabecera 0.2.0, 0.3.0 o 0.3.1 no lo migra ni reescribe. Un expediente sin estos tipos se comporta exactamente igual que en 0.3.2.
 
 **Cambios respecto de 0.2 (cierre de la revisión):** una confirmación humana vale para el contenido y una reevaluación sin persona no la revoca (R11); orden explícito de procesamiento, y las compuertas solo reciben propuestas estructuralmente válidas (R06); los concluyentes exigen fundamentos declarados y la falta de limitaciones formales deja de llamarse "firme" (R14); la admisión y las limitaciones se consultan también en una revisión histórica (R20); el contenido de un elemento ya no incluye `motivo`; operación `crear`.
 
@@ -24,7 +26,7 @@ Existe para que ninguna regla de integridad dependa de que quien propone la resp
 
 ## 2. Alcance
 
-**Incluye:** recepción de propuestas, validación estructural, compuertas mínimas, asignación de versión, fecha y autor, registro inmutable, bitácora de entrada, dictámenes de admisión, usos permitidos y limitaciones heredadas, recibos, concurrencia, idempotencia, consultas, exportación, y los contratos C4, C6 (orden), C7, C8, C9, C10 y C11 del esquema, más C16, C17 y C18 (SPEC-008).
+**Incluye:** recepción de propuestas, validación estructural, compuertas mínimas, asignación de versión, fecha y autor, registro inmutable, bitácora de entrada, dictámenes de admisión, usos permitidos y limitaciones heredadas, recibos, concurrencia, idempotencia, consultas, exportación, y los contratos C4, C6 (orden), C7, C8, C9, C10 y C11 del esquema, más C16, C17 y C18 (SPEC-008) y C20 a C24 (SPEC-009).
 
 **No incluye:**
 
@@ -150,6 +152,14 @@ Un error en las etapas 3, 5, 6, 8 o 9 rechaza el lote en la entrada: el expedien
 - **C17 (aditividad):** un lote que contiene una `adjudicacion` no puede contener versiones nuevas (versión mayor que 1) de elementos existentes de otros tipos. Sí puede contener elementos nuevos. Diagnóstico `SPEC008-HISTORIA`.
 - **C18 (compromiso confirmado):** una `adjudicacion` solo puede citar en `compromiso_ref` una decisión de clase `compromiso` que, en la revisión en que se registra la adjudicación, cumpla las tres condiciones: (a) es **vigente**: la serie citada es la última de su id, sin una versión posterior de contenido distinto; (b) su admisión vigente es `admitido`; (c) una persona confirmó ese contenido (la compuerta de confirmación por persona devolvió `pasa` en algún dictamen de la serie). No basta con que la admisión no sea `pendiente`: un compromiso `rechazado` también cumpliría esa condición. Es un contrato de la etapa 8 de R06, porque depende de la admisión. Diagnóstico `C18`. Que `compromiso_ref` apunte a una decisión de otra clase lo detecta el validador con `SPEC008-COMPROMISO`.
 
+Contratos de T2/D1 (0.3.3). El cálculo que exigen es el de SPEC-009 §5 y §6; el registro lo repite sobre los elementos citados y no confía en el que trae la propuesta.
+
+- **C20 (contrato de proyección):** un `contrato_proyeccion` debe ser evaluable por T2/D1 (familia, pregunta, operador con tolerancia 0, menú y presupuesto válidos; diagnóstico `SPEC009-CONTRATO`). Es admisible por la compuerta de confirmación por persona. Una solicitud o una proyección solo citan un contrato **vigente**, **admitido** y **confirmado por una persona**, con las tres condiciones de C18 (`SPEC009-CONTRATO`).
+- **C21 (canal, inmutabilidad y lote):** una `solicitud_lectura` o una `proyeccion` solo la registra `motor/proyeccion`; una `lectura`, un importador o una persona (`SPEC009-CANAL`). Una solicitud o una proyección no se versionan: se registra otra (`SPEC009-INMUTABLE`). Una solicitud, una lectura o una proyección se registra sola en su lote (`SPEC009-LOTE`).
+- **C22 (solicitud):** cita la proyección **vigente** de su contrato, la que cubre todas las solicitudes y lecturas registradas; así hay una adquisición por episodio (`SPEC009-VIGENTE`). Su acción es la que recomienda el diseño de esa proyección, y su ensayo, costo, premisas, región previa con su digest y predicciones por celda coinciden con los del diseño (`SPEC009-SOLICITUD`).
+- **C23 (lectura):** (a) el cuerpo conserva su sello (huella = sha256 de su forma canónica sin el campo huella) y su identidad es la del elemento; lo comprueba el validador también sobre un documento exportado (`SPEC009-SELLO`, `SPEC009-IDENTIDAD`). (b) Si el cuerpo nombra una solicitud registrada, la lectura la cita en `solicitud_ref`, la solicitud está registrada antes que la lectura y es del mismo contrato (`SPEC009-LINAJE`). Una lectura que no nombra ninguna solicitud registrada se conserva: la proyección la diagnostica como no autorizada. La misma identidad con otro cuerpo se registra como versión nueva, sin sobrescribir la anterior; la proyección la trata como conflicto de identidad.
+- **C24 (proyección):** cita todas las solicitudes y todas las versiones de lecturas registradas de su contrato, en orden de registro (`SPEC009-EVIDENCIA`). Su presupuesto restante, su resultado y su diseño son iguales a los que se recalculan desde esos elementos (`SPEC009-CALCULO`). El resultado separa el cálculo bajo la física declarada (F, E, S, estado) de su autorización científica (`alcance.conclusion_autorizada`).
+
 ### Admisión
 
 **R09. Estado de admisión.**
@@ -158,6 +168,8 @@ Un error en las etapas 3, 5, 6, 8 o 9 rechaza el lote en la entrada: el expedien
 | --- | --- |
 | `justificacion`, `nogood`, `corrida`, `cifra`, `evaluacion_hipotesis`, `prediccion`, `resultado`, `decision` salvo la de clase `compromiso`, `adjudicacion` | `solo_registro` |
 | `decision` de clase `compromiso` | Admisible (desde 0.3.2, para que C18 pueda exigir una confirmación humana) |
+| `contrato_proyeccion` | Admisible por la compuerta de confirmación por persona (desde 0.3.3, C20) |
+| `solicitud_lectura`, `lectura`, `proyeccion` | `solo_registro` (desde 0.3.3) |
 | Todos los demás | Según las compuertas, como sigue |
 
 Para un tipo admisible:
@@ -241,6 +253,11 @@ Una decisión de clase `compromiso` no es concluyente, pero desde 0.3.2 también
 | `SPEC008-CANAL` | Adjudicación registrada por un actor distinto de `motor/adjudicacion` (C16) |
 | `SPEC008-HISTORIA` | Lote con una adjudicación que versiona elementos existentes de otros tipos (C17) |
 | `C18` | Adjudicación que cita un compromiso no vigente, no admitido o sin confirmación de una persona |
+| `SPEC009-CONTRATO` | Contrato de proyección no evaluable, o citado sin estar vigente, admitido y confirmado por una persona (C20) |
+| `SPEC009-CANAL`, `SPEC009-INMUTABLE`, `SPEC009-LOTE` | Canal, versión nueva o lote mixto de una solicitud, lectura o proyección (C21) |
+| `SPEC009-VIGENTE`, `SPEC009-SOLICITUD` | Solicitud desde una proyección no vigente o distinta del diseño registrado (C22) |
+| `SPEC009-SELLO`, `SPEC009-IDENTIDAD`, `SPEC009-LINAJE` | Lectura con sello alterado, otra identidad en el cuerpo o linaje con su solicitud roto (C23) |
+| `SPEC009-EVIDENCIA`, `SPEC009-CALCULO` | Proyección que omite evidencia del contrato o no coincide con el recálculo (C24) |
 | `C11` | Aviso de referencia a una versión con contenido superado |
 
 ### 6.2 Campos de dependencia
@@ -258,6 +275,9 @@ Subconjunto de los campos de referencia que indican "esto se apoya en aquello". 
 | `evaluacion_hipotesis` | `base_refs` |
 | `resultado` | `cifra_refs`, `fuente_refs` |
 | `adjudicacion` | `compromiso_ref`, `evaluaciones.*.base_refs`, `origenes.*.fuente_ref` |
+| `solicitud_lectura` | `contrato_ref`, `proyeccion_ref` |
+| `lectura` | `contrato_ref`, `solicitud_ref` |
+| `proyeccion` | `contrato_ref`, `solicitud_refs`, `lectura_refs` |
 
 Una `decision` de clase `compromiso` declara en `procedencia.derivado_de` los elementos que cita su artefacto (rivales, testigos, fuentes, predicciones); así sus limitaciones llegan a la adjudicación por el cierre de dependencias.
 
@@ -321,6 +341,14 @@ Parten del expediente `examples/cafeteria-a-minimo.json`, registrado lote a lote
 | A37 | Un compromiso pendiente, uno rechazado (depende de un elemento rechazado), uno superado por una versión posterior distinta, o uno propuesto en el mismo lote | Se propone una adjudicación que lo cita | `rechazado_en_entrada`, `C18` en los cuatro casos (control negativo del compromiso rechazado) | C18 |
 | A38 | Una decisión de clase distinta de `compromiso` | Se propone una adjudicación que la cita | `rechazado_en_entrada`, `SPEC008-COMPROMISO` | Esquema 0.3.0 |
 | A39 | Una adjudicación registrada | Una persona pide `reevaluar` | `rechazado_en_entrada`, `SPEC001-REEVALUACION` | R09, R12 |
+| A40 | Un contrato de proyección propuesto por la función LLM, o admitido por otra compuerta sin persona, o superado por otra versión | `motor/proyeccion` propone una proyección que lo cita | `rechazado_en_entrada`, `SPEC009-CONTRATO`; un contrato con tolerancia distinta de 0 o una acción fuera del dominio se rechaza al proponerlo | C20 |
+| A41 | Un contrato confirmado | Una persona, la función LLM, otro motor o un importador proponen una proyección; un motor propone una lectura; se propone una versión nueva de una proyección o un lote con dos elementos | `SPEC009-CANAL`, `SPEC009-INMUTABLE`, `SPEC009-LOTE` | C21 |
+| A42 | Una proyección con una solicitud ya emitida | Se propone otra solicitud desde ella, o una con predicciones, región previa, acción o costo distintos del diseño | `SPEC009-VIGENTE` o `SPEC009-SOLICITUD` | C22 |
+| A43 | Una solicitud registrada | Se propone una lectura que la nombra sin citarla, que cita otra, que cita una solicitud aún no registrada o cuyo cuerpo tiene otra identidad | `SPEC009-LINAJE`, `C3` o `SPEC009-IDENTIDAD` | C23 |
+| A44 | Una lectura entregada | Se altera su cierre sin rehacer el sello | `rechazado_en_entrada`, `SPEC009-SELLO`; el expediente no cambia | C23, T2-21 |
+| A45 | Una lectura registrada | Se entrega otra vez con la misma identidad y el mismo cuerpo, o con otro cuerpo | Mismo recibo, sin lote ni costo nuevos; con otro cuerpo, versión nueva y conflicto de identidad en la proyección | C23, T2-21 |
+| A46 | Evidencia registrada | `motor/proyeccion` propone una proyección con F, alcance, diseño o presupuesto alterados, o sin una lectura o solicitud | `SPEC009-CALCULO` o `SPEC009-EVIDENCIA` | C24 |
+| A47 | Un episodio registrado | Se reabre el expediente sin el archivo del contrato | Pregunta, familia, solicitud con su región previa, lectura, región y resultado se reconstruyen y coinciden con el evaluador de T2-1; un recibo alterado da `SPEC009-RECIBO` y una cadena alterada impide abrir | C24, T2-22 |
 
 ## 8. Preguntas abiertas
 

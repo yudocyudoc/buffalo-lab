@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/yudocyudoc/buffalo-lab/schema/expediente.schema.json",
   "title": "Expediente de investigación Buffalo-MX",
-  "description": "Versión 0.3.1 (aditiva respecto de 0.3.0, SPEC-008 0.2.3: decisión de clase justificacion_matematica con alcance estructurado). Versión 0.3.0 (cambios aditivos respecto de 0.2.0, SPEC-008: decisión de clase compromiso, tipo adjudicacion e incertidumbre.valores_alcanzados; acepta expedientes creados con 0.2.0 sin reescribir su cabecera). Versión 0.2.0 (aditiva respecto de 0.1.0): cifra sin valor central cuando su incertidumbre es un intervalo; artefacto opcional en decision. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
+  "description": "Versión 0.4.0 (aditiva respecto de 0.3.1, SPEC-009 T2/D1 y SPEC-001 0.3.3: tipos contrato_proyeccion, solicitud_lectura, lectura y proyeccion; acepta expedientes creados con 0.2.0, 0.3.0 y 0.3.1 sin reescribir su cabecera). Versión 0.3.1 (aditiva respecto de 0.3.0, SPEC-008 0.2.3: decisión de clase justificacion_matematica con alcance estructurado). Versión 0.3.0 (cambios aditivos respecto de 0.2.0, SPEC-008: decisión de clase compromiso, tipo adjudicacion e incertidumbre.valores_alcanzados; acepta expedientes creados con 0.2.0 sin reescribir su cabecera). Versión 0.2.0 (aditiva respecto de 0.1.0): cifra sin valor central cuando su incertidumbre es un intervalo; artefacto opcional en decision. El expediente es un registro de elementos inmutables y versionados. Cada elemento separa procedencia, incertidumbre y estado de soporte, y separa su registro histórico de su admisibilidad. Las invariantes que JSON Schema no puede expresar están en docs/ESQUEMA_EXPEDIENTE.md, sección Contratos.",
   "type": "object",
   "required": [
     "version_esquema",
@@ -15,11 +15,12 @@
   "additionalProperties": false,
   "properties": {
     "version_esquema": {
-      "description": "Versión del esquema con que se creó el expediente. Un expediente creado con 0.2.0 o 0.3.0 es válido con 0.3.1 y su cabecera no se reescribe al abrirlo (SPEC-008 R18).",
+      "description": "Versión del esquema con que se creó el expediente. Un expediente creado con 0.2.0, 0.3.0 o 0.3.1 es válido con 0.4.0 y su cabecera no se reescribe al abrirlo (SPEC-008 R18).",
       "enum": [
         "0.2.0",
         "0.3.0",
-        "0.3.1"
+        "0.3.1",
+        "0.4.0"
       ]
     },
     "id": {
@@ -668,7 +669,11 @@
             "prediccion",
             "resultado",
             "decision",
-            "adjudicacion"
+            "adjudicacion",
+            "contrato_proyeccion",
+            "solicitud_lectura",
+            "lectura",
+            "proyeccion"
           ]
         },
         "registrado_en": {
@@ -1153,6 +1158,70 @@
             "properties": {
               "contenido": {
                 "$ref": "#/$defs/c_adjudicacion"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "contrato_proyeccion"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "$ref": "#/$defs/c_contrato_proyeccion"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "solicitud_lectura"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "$ref": "#/$defs/c_solicitud_lectura"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "lectura"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "$ref": "#/$defs/c_lectura"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "proyeccion"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "$ref": "#/$defs/c_proyeccion"
               }
             }
           }
@@ -2699,6 +2768,1152 @@
           }
         }
       ]
+    },
+    "t2_premisa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "declaracion",
+        "estado"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id_local"
+        },
+        "declaracion": {
+          "enum": [
+            "asumida",
+            "a_verificar"
+          ]
+        },
+        "estado": {
+          "enum": [
+            "verificada",
+            "refutada",
+            "desconocida"
+          ]
+        },
+        "procedencia": {
+          "$ref": "#/$defs/texto"
+        },
+        "descripcion": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "description": "Premisa con procedencia (SPEC-009 Q5): la declaración y el estado observacional son campos distintos; declarar no es verificar."
+    },
+    "t2_pregunta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "referencia",
+        "intervencion",
+        "s_q",
+        "regimen",
+        "unidad"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/texto"
+        },
+        "referencia": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "intervencion": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "s_q": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "objetivo": {
+          "$ref": "#/$defs/texto"
+        },
+        "regimen": {
+          "$ref": "#/$defs/texto"
+        },
+        "unidad": {
+          "$ref": "#/$defs/texto"
+        },
+        "autoridad": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "description": "Pregunta comprometida: Δ = z(intervencion; s_q) − z(referencia; s_q) bajo el régimen y la unidad declarados."
+    },
+    "t2_operador": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "momento",
+        "unidad",
+        "tolerancia"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/texto"
+        },
+        "momento": {
+          "$ref": "#/$defs/texto"
+        },
+        "unidad": {
+          "$ref": "#/$defs/texto"
+        },
+        "tolerancia": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "t2_accion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "u",
+        "s_m",
+        "costo",
+        "disponibilidad"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id_local"
+        },
+        "u": {
+          "type": "integer"
+        },
+        "s_m": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "costo": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "disponibilidad": {
+          "enum": [
+            "conocida",
+            "desconocida"
+          ]
+        },
+        "regimen": {
+          "$ref": "#/$defs/texto"
+        },
+        "operador": {
+          "$ref": "#/$defs/texto"
+        },
+        "premisas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_premisa"
+          }
+        }
+      },
+      "description": "Acción del menú: ensayo exacto (nivel u y disponibilidad material s_m), costo y premisas de transporte. Desconocido se declara null, no cero."
+    },
+    "t2_bloqueo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "razon"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id_local"
+        },
+        "razon": {
+          "enum": [
+            "refutada",
+            "a_verificar_sin_verificar"
+          ]
+        }
+      }
+    },
+    "t2_celda": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "leyes",
+        "E",
+        "S"
+      ],
+      "properties": {
+        "leyes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "E": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "S": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    "t2_particion": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/t2_celda"
+      }
+    },
+    "t2_region": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "F",
+        "E",
+        "S",
+        "familia_huella"
+      ],
+      "properties": {
+        "F": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "E": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "S": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "familia_huella": {
+          "$ref": "#/$defs/sha256"
+        }
+      }
+    },
+    "t2_diagnostico": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lectura",
+        "estado",
+        "capa",
+        "motivo"
+      ],
+      "properties": {
+        "lectura": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "raiz": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "solicitud": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valor_original": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "estado": {
+          "enum": [
+            "usada",
+            "integridad_fallida",
+            "conflicto_de_identidad",
+            "no_autorizada",
+            "solicitud_incoherente",
+            "operador_no_autorizado",
+            "unidad_no_autorizada",
+            "instancia_distinta",
+            "ausente",
+            "fisicamente_invalida",
+            "no_transportable"
+          ]
+        },
+        "capa": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "motivo": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "valor_usado": {
+          "type": "number"
+        },
+        "premisas_asumidas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_local"
+          }
+        },
+        "premisas_bloqueantes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_bloqueo"
+          }
+        }
+      }
+    },
+    "t2_exclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lectura",
+        "u",
+        "s_m",
+        "previsto",
+        "observado",
+        "residuo"
+      ],
+      "properties": {
+        "lectura": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "u": {
+          "type": "integer"
+        },
+        "s_m": {
+          "type": "integer"
+        },
+        "previsto": {
+          "type": "integer"
+        },
+        "observado": {
+          "type": "number"
+        },
+        "residuo": {
+          "type": "number"
+        }
+      }
+    },
+    "t2_resultado": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "pregunta",
+        "familia_huella",
+        "contexto_fisico_huella",
+        "familia_ids",
+        "operador",
+        "F_antes",
+        "exclusiones",
+        "diagnosticos",
+        "lecturas_usadas",
+        "cobertura",
+        "premisas_asumidas",
+        "mecanismo_identificado",
+        "cota_fisica",
+        "alcance",
+        "estado_ejecucion",
+        "evidencia_incompleta",
+        "F",
+        "E",
+        "S",
+        "estado",
+        "certificado_vacio",
+        "magnitud_identificada",
+        "conjunto_exacto_completo",
+        "garantia"
+      ],
+      "properties": {
+        "version": {
+          "$ref": "#/$defs/texto"
+        },
+        "pregunta": {
+          "$ref": "#/$defs/t2_pregunta"
+        },
+        "familia_huella": {
+          "$ref": "#/$defs/sha256"
+        },
+        "contexto_fisico_huella": {
+          "$ref": "#/$defs/sha256"
+        },
+        "familia_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "operador": {
+          "$ref": "#/$defs/t2_operador"
+        },
+        "F_antes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "exclusiones": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/t2_exclusion"
+            },
+            "minItems": 1
+          }
+        },
+        "diagnosticos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_diagnostico"
+          }
+        },
+        "lecturas_usadas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "cobertura": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "esperada",
+            "recibida",
+            "usada",
+            "pendiente"
+          ],
+          "properties": {
+            "esperada": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "recibida": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "usada": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "pendiente": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        "premisas_asumidas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_local"
+          }
+        },
+        "mecanismo_identificado": {
+          "const": false
+        },
+        "cota_fisica": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "enunciado",
+            "condicion",
+            "disponible",
+            "premisas_bloqueantes"
+          ],
+          "properties": {
+            "enunciado": {
+              "$ref": "#/$defs/texto"
+            },
+            "condicion": {
+              "$ref": "#/$defs/texto"
+            },
+            "disponible": {
+              "type": "boolean"
+            },
+            "premisas_bloqueantes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/t2_bloqueo"
+              }
+            }
+          }
+        },
+        "alcance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "conclusion_autorizada",
+            "premisas_fisicas_bloqueantes",
+            "premisas_fisicas_asumidas",
+            "nota"
+          ],
+          "properties": {
+            "conclusion_autorizada": {
+              "type": "boolean"
+            },
+            "premisas_fisicas_bloqueantes": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/t2_bloqueo"
+              }
+            },
+            "premisas_fisicas_asumidas": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/id_local"
+              }
+            },
+            "nota": {
+              "$ref": "#/$defs/texto"
+            }
+          },
+          "description": "Autorización científica del cálculo. Separada del cálculo contrafactual (F, E, S, estado): un cálculo bajo una física con premisa bloqueante no acredita la respuesta."
+        },
+        "estado_ejecucion": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "completa",
+            "leyes_evaluadas",
+            "no_evaluadas"
+          ],
+          "properties": {
+            "completa": {
+              "type": "boolean"
+            },
+            "leyes_evaluadas": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "no_evaluadas": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            }
+          }
+        },
+        "evidencia_incompleta": {
+          "type": "boolean"
+        },
+        "F": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "E": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "S": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "delta_por_ley": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer"
+          }
+        },
+        "testigos_E": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "testigos_S": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            }
+          }
+        },
+        "estado": {
+          "enum": [
+            "signo_abierto",
+            "signo_identificado",
+            "efecto_nulo",
+            "familia_incompatible",
+            "incompleto"
+          ]
+        },
+        "certificado_vacio": {
+          "type": "boolean"
+        },
+        "magnitud_identificada": {
+          "type": "boolean"
+        },
+        "conjunto_exacto_completo": {
+          "type": "boolean"
+        },
+        "garantia": {
+          "$ref": "#/$defs/texto"
+        },
+        "supervivientes_evaluadas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "efectos_de_evaluadas_no_exactos": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        }
+      },
+      "description": "Cálculo de SPEC-009 §5 sobre la evidencia citada (F, E, S exactos con testigos, exclusiones con residuo = observado − previsto, diagnósticos por capa y cobertura)."
+    },
+    "t2_evaluacion_accion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "u",
+        "s_m",
+        "costo",
+        "factible",
+        "motivos",
+        "particion",
+        "W",
+        "informativa",
+        "premisas_asumidas",
+        "premisas_bloqueantes"
+      ],
+      "properties": {
+        "u": {
+          "type": "integer"
+        },
+        "s_m": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "costo": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "factible": {
+          "type": "boolean"
+        },
+        "motivos": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "costo_desconocido",
+              "disponibilidad_desconocida",
+              "no_transportable",
+              "transporte_sin_verificar",
+              "operador_no_autorizado",
+              "excede_presupuesto"
+            ]
+          }
+        },
+        "particion": {
+          "$ref": "#/$defs/t2_particion"
+        },
+        "W": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "informativa": {
+          "type": "boolean"
+        },
+        "premisas_asumidas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_local"
+          }
+        },
+        "premisas_bloqueantes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_bloqueo"
+          }
+        }
+      }
+    },
+    "t2_diseno": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "presupuesto",
+        "criterio_desempate",
+        "orden_menu",
+        "acciones",
+        "adquisicion",
+        "recomendacion",
+        "cooptimas",
+        "W",
+        "costo"
+      ],
+      "properties": {
+        "presupuesto": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "criterio_desempate": {
+          "const": "orden_de_menu"
+        },
+        "orden_menu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_local"
+          }
+        },
+        "acciones": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/t2_evaluacion_accion"
+          }
+        },
+        "adquisicion": {
+          "enum": [
+            "recomendada",
+            "pregunta_resuelta",
+            "revision_humana",
+            "sin_accion_informativa",
+            "no_evaluable"
+          ]
+        },
+        "recomendacion": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cooptimas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id_local"
+          }
+        },
+        "W": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "costo": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "no_evaluable": {
+          "type": "boolean"
+        },
+        "motivo": {
+          "$ref": "#/$defs/texto"
+        },
+        "motivos": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/texto"
+            }
+          }
+        },
+        "premisas_fisicas_bloqueantes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_bloqueo"
+          }
+        }
+      },
+      "description": "Diseño de una adquisición (SPEC-009 §6): todas las acciones del menú con factibilidad, motivos, partición y W; selección lexicográfica (W, costo) con coóptimas y desempate por orden de menú."
+    },
+    "c_contrato_proyeccion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "familia",
+        "fisica",
+        "premisas_fisicas",
+        "pregunta",
+        "operador",
+        "menu",
+        "presupuesto"
+      ],
+      "properties": {
+        "formato": {
+          "$ref": "#/$defs/texto"
+        },
+        "clase": {
+          "$ref": "#/$defs/texto"
+        },
+        "fuente": {
+          "$ref": "#/$defs/texto"
+        },
+        "sistema": {
+          "$ref": "#/$defs/texto"
+        },
+        "familia_id": {
+          "$ref": "#/$defs/texto"
+        },
+        "familia": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "plantilla",
+              "f",
+              "procedencia"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "plantilla": {
+                "$ref": "#/$defs/texto"
+              },
+              "f": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "minItems": 1
+              },
+              "procedencia": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "fisica": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ley",
+            "horizonte"
+          ],
+          "properties": {
+            "ley": {
+              "$ref": "#/$defs/texto"
+            },
+            "horizonte": {
+              "$ref": "#/$defs/texto"
+            },
+            "orden": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          }
+        },
+        "premisas_fisicas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_premisa"
+          }
+        },
+        "pregunta": {
+          "$ref": "#/$defs/t2_pregunta"
+        },
+        "operador": {
+          "$ref": "#/$defs/t2_operador"
+        },
+        "menu": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_accion"
+          }
+        },
+        "presupuesto": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unidad_de_costo": {
+          "$ref": "#/$defs/texto"
+        },
+        "regla": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "description": "Compromiso de proyección (SPEC-009 §3, §4, §6; esquema 0.4.0): pregunta, familia declarada con plantillas y procedencia, física y sus premisas, operador, menú y presupuesto. Admisible: requiere la confirmación de una persona (SPEC-001 0.3.3, C20)."
+    },
+    "c_solicitud_lectura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contrato_ref",
+        "proyeccion_ref",
+        "accion",
+        "u",
+        "s_m",
+        "costo",
+        "regimen",
+        "operador",
+        "momento",
+        "unidad",
+        "premisas",
+        "region_previa",
+        "region_previa_huella",
+        "predicciones",
+        "regla"
+      ],
+      "properties": {
+        "contrato_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "proyeccion_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "accion": {
+          "$ref": "#/$defs/id_local"
+        },
+        "u": {
+          "type": "integer"
+        },
+        "s_m": {
+          "type": "integer"
+        },
+        "costo": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regimen": {
+          "$ref": "#/$defs/texto"
+        },
+        "operador": {
+          "$ref": "#/$defs/texto"
+        },
+        "momento": {
+          "$ref": "#/$defs/texto"
+        },
+        "unidad": {
+          "$ref": "#/$defs/texto"
+        },
+        "premisas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/t2_premisa"
+          }
+        },
+        "region_previa": {
+          "$ref": "#/$defs/t2_region"
+        },
+        "region_previa_huella": {
+          "$ref": "#/$defs/sha256"
+        },
+        "predicciones": {
+          "$ref": "#/$defs/t2_particion"
+        },
+        "regla": {
+          "$ref": "#/$defs/texto"
+        }
+      },
+      "description": "Solicitud versionada de una lectura (SPEC-009 §7.4), registrada antes de abrir la lectura: ensayo exacto, costo, región previa y su digest, predicciones por celda y regla de contraste. La registra motor/proyeccion (C21) desde la proyección vigente (C22)."
+    },
+    "c_lectura": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contrato_ref",
+        "cuerpo"
+      ],
+      "properties": {
+        "contrato_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "solicitud_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "cuerpo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "raiz",
+            "u",
+            "s_m",
+            "z",
+            "operador",
+            "momento",
+            "unidad",
+            "regimen",
+            "huella"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "raiz": {
+              "$ref": "#/$defs/texto"
+            },
+            "solicitud": {
+              "$ref": "#/$defs/texto"
+            },
+            "u": {
+              "type": "integer"
+            },
+            "s_m": {
+              "type": "integer"
+            },
+            "z": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "operador": {
+              "$ref": "#/$defs/texto"
+            },
+            "momento": {
+              "$ref": "#/$defs/texto"
+            },
+            "unidad": {
+              "$ref": "#/$defs/texto"
+            },
+            "regimen": {
+              "$ref": "#/$defs/texto"
+            },
+            "clase": {
+              "$ref": "#/$defs/texto"
+            },
+            "instante": {
+              "$ref": "#/$defs/texto"
+            },
+            "premisas": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/t2_premisa"
+              }
+            },
+            "huella": {
+              "$ref": "#/$defs/sha256"
+            }
+          },
+          "description": "Cuerpo tal como se entregó, con su sello: huella = sha256 de su forma canónica sin el campo huella. z null es dato ausente; no se imputa cero."
+        }
+      },
+      "description": "Lectura entregada (SPEC-009 §4): identidad, raíz, solicitud que la autoriza y sello. El registro comprueba el sello y el linaje (C23); su uso como evidencia lo decide la proyección por capas. La misma identidad con otro cuerpo queda registrada como versión nueva y la proyección la trata como conflicto de identidad."
+    },
+    "c_proyeccion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contrato_ref",
+        "solicitud_refs",
+        "lectura_refs",
+        "presupuesto_restante",
+        "resultado",
+        "diseno"
+      ],
+      "properties": {
+        "contrato_ref": {
+          "$ref": "#/$defs/ref"
+        },
+        "solicitud_refs": {
+          "$ref": "#/$defs/refs"
+        },
+        "lectura_refs": {
+          "$ref": "#/$defs/refs"
+        },
+        "presupuesto_restante": {
+          "type": "integer"
+        },
+        "resultado": {
+          "$ref": "#/$defs/t2_resultado"
+        },
+        "diseno": {
+          "$ref": "#/$defs/t2_diseno"
+        }
+      },
+      "description": "Proyección y diseño de adquisición sobre toda la evidencia registrada del contrato (SPEC-009 §5, §6). La registra motor/proyeccion; el registro la recalcula y exige igualdad (C24). No sobrescribe proyecciones previas."
     }
   }
 }

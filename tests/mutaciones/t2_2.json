@@ -1,0 +1,435 @@
+{
+ "formato": "buffalo-lab/mutaciones 1",
+ "pr": "T2-2",
+ "commit_referencia": null,
+ "verificado_originalmente_en": null,
+ "ocurrencias": "unica",
+ "origen": "generado por el PR T2-2 con /mnt/project-files/t2/generar_mutaciones_t2_2.py: contratos C20–C24, T2-21 y T2-22",
+ "mutaciones": [
+  {
+   "nombre": "el registro no llama a los contratos C20–C24",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "4c0e095c9dbccecbd58ac842ea382b902a26e9b65c8f34a05ddfc0870fb3f58b",
+   "sustituciones": [
+    {
+     "original": "        if any(e[\"tipo\"] in TIPOS_T2 for e in lote):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "Contratos"
+   },
+   "control_t2_2": "C20–C24"
+  },
+  {
+   "nombre": "contrato de proyección sin compuerta de confirmación por persona",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "4c0e095c9dbccecbd58ac842ea382b902a26e9b65c8f34a05ddfc0870fb3f58b",
+   "sustituciones": [
+    {
+     "original": "               \"contrato_proyeccion\"},  # SPEC-001 0.3.3 (C20)",
+     "sustitucion": "               },"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "test_T2_22_pregunta or C20"
+   },
+   "control_t2_2": "C20"
+  },
+  {
+   "nombre": "lectura admisible en lugar de solo registro",
+   "archivo": "buffalo_lab/registro.py",
+   "sha256_original": "4c0e095c9dbccecbd58ac842ea382b902a26e9b65c8f34a05ddfc0870fb3f58b",
+   "sustituciones": [
+    {
+     "original": "    \"solicitud_lectura\", \"lectura\", \"proyeccion\",\n}",
+     "sustitucion": "    \"solicitud_lectura\", \"proyeccion\",\n}"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "test_T2_22_pregunta"
+   },
+   "control_t2_2": "solo registro"
+  },
+  {
+   "nombre": "sello de la lectura sin comprobar",
+   "archivo": "buffalo_lab/validacion.py",
+   "sha256_original": "cdb5fa62c010052b53cf5364e350a1dacacf34cebb64e8f83e152f6db6fefd25",
+   "sustituciones": [
+    {
+     "original": "            if not sello_valido(c[\"cuerpo\"]):",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "sello_alterado"
+   },
+   "control_t2_2": "T2-21 sello"
+  },
+  {
+   "nombre": "identidad del cuerpo sin comprobar",
+   "archivo": "buffalo_lab/validacion.py",
+   "sha256_original": "cdb5fa62c010052b53cf5364e350a1dacacf34cebb64e8f83e152f6db6fefd25",
+   "sustituciones": [
+    {
+     "original": "            if c[\"cuerpo\"][\"id\"] != el[\"id\"]:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C23_linaje"
+   },
+   "control_t2_2": "C23a identidad"
+  },
+  {
+   "nombre": "canal de solicitudes y proyecciones abierto",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "            if actor != MOTOR_PROYECCION:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C21"
+   },
+   "control_t2_2": "C21 canal motor"
+  },
+  {
+   "nombre": "canal de lecturas abierto a motores",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        if tipo == \"lectura\" and actor.get(\"clase\") not in (\"importador\", \"persona\"):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C21"
+   },
+   "control_t2_2": "C21 canal lectura"
+  },
+  {
+   "nombre": "solicitudes y proyecciones versionables",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "            if el[\"version\"] > 1:",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C21"
+   },
+   "control_t2_2": "C21 inmutabilidad"
+  },
+  {
+   "nombre": "lotes mixtos admitidos",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if de_motor and len(lote) > 1:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C21"
+   },
+   "control_t2_2": "C21 lote"
+  },
+  {
+   "nombre": "contrato no confirmado aceptado",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    return None if confirmado else f\"{ref} está admitido sin confirmación de una persona\"",
+     "sustitucion": "    return None"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C20"
+   },
+   "control_t2_2": "C20 confirmación"
+  },
+  {
+   "nombre": "contrato superado aceptado",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if serie[-1] is not vista.versiones[el[\"id\"]][-1]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C20_contrato_superado"
+   },
+   "control_t2_2": "C20 vigencia"
+  },
+  {
+   "nombre": "solicitud desde una proyección no vigente (dos adquisiciones por episodio)",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if pc[\"solicitud_refs\"] != [clave_de(e) for e in sols] or pc[\"lectura_refs\"] != [clave_de(e) for e in lecs]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C22"
+   },
+   "control_t2_2": "C22 vigente / una adquisición por episodio"
+  },
+  {
+   "nombre": "solicitud distinta del diseño registrado",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    distintos = _distintos(esperada, {k: v for k, v in c.items() if k not in CAMPOS_REF_SOLICITUD})",
+     "sustitucion": "    distintos = []"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C22"
+   },
+   "control_t2_2": "C22 predicciones, región previa y costo"
+  },
+  {
+   "nombre": "lectura que nombra una solicitud registrada sin citarla",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        if registrada is not None:\n            return [diag(\"SPEC009-LINAJE\"",
+     "sustitucion": "        if False:\n            return [diag(\"SPEC009-LINAJE\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C23_linaje"
+   },
+   "control_t2_2": "C23 linaje"
+  },
+  {
+   "nombre": "lectura que cita otra solicitud",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if sol[\"id\"] != nombrada:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C23_linaje"
+   },
+   "control_t2_2": "C23 linaje"
+  },
+  {
+   "nombre": "proyección parcial (evidencia omitida)",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        if c[campo] != esperado[campo]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C24"
+   },
+   "control_t2_2": "C24 toda la evidencia"
+  },
+  {
+   "nombre": "proyección sin recálculo",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    distintos = _distintos(esperado, c)\n    if distintos:\n        errores.append(diag(\"SPEC009-CALCULO\"",
+     "sustitucion": "    distintos = []\n    if distintos:\n        errores.append(diag(\"SPEC009-CALCULO\""
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "C24"
+   },
+   "control_t2_2": "C24 recálculo"
+  },
+  {
+   "nombre": "presupuesto sin descontar las solicitudes (doble uso)",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    restante = contrato[\"presupuesto\"] - sum(s[\"costo\"] for s in solicitudes)",
+     "sustitucion": "    restante = contrato[\"presupuesto\"]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "T2_21 or T2_22_recorrido"
+   },
+   "control_t2_2": "T2-21 sin doble costo"
+  },
+  {
+   "nombre": "solo la última versión de cada lectura (conflicto oculto)",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    lecs = [e for e in vista.por_clave.values() if e[\"tipo\"] == \"lectura\"",
+     "sustitucion": "    lecs = [e for e in vista.por_clave.values() if e[\"tipo\"] == \"lectura\" and e is vista.versiones[e[\"id\"]][-1]"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "conflicto"
+   },
+   "control_t2_2": "T2-21 conflicto de identidad"
+  },
+  {
+   "nombre": "reentrega idéntica registrada como evento nuevo",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        if previa[\"tipo\"] == \"lectura\" and canonico(previa[\"contenido\"]) == canonico(contenido):",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "T2_21"
+   },
+   "control_t2_2": "T2-21 mismo recibo"
+  },
+  {
+   "nombre": "recibo sin comprobar su hash",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if recibo.get(\"hash_estado\") != lote[\"hash_estado\"]:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "recibo_alterado"
+   },
+   "control_t2_2": "T2-21 recibo"
+  },
+  {
+   "nombre": "reconstrucción sin verificar los recibos almacenados",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "            diagnosticos.extend(verificar_recibo(reg, lote[\"recibo\"]))",
+     "sustitucion": "            pass"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "recibo_alterado"
+   },
+   "control_t2_2": "T2-21 recibo"
+  },
+  {
+   "nombre": "lectura de otra solicitud incorporada en el episodio",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "    if lectura.get(\"solicitud\") != sol[\"solicitud\"][\"id\"] or lectura.get(\"id\") in previas:",
+     "sustitucion": "    if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "reentrega"
+   },
+   "control_t2_2": "§7 recibo de la solicitud emitida"
+  },
+  {
+   "nombre": "reconstrucción con presupuesto del contrato, no el restante",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        presupuesto=contrato[\"presupuesto\"], presupuesto_restante=vigente[\"presupuesto_restante\"],",
+     "sustitucion": "        presupuesto=contrato[\"presupuesto\"], presupuesto_restante=contrato[\"presupuesto\"],"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "T2_22_recorrido or T2_21"
+   },
+   "control_t2_2": "T2-22 presupuesto"
+  },
+  {
+   "nombre": "reconstrucción sin separar autorización del cálculo",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sustituciones": [
+    {
+     "original": "        autorizacion=dict(conclusion_autorizada=res[\"alcance\"][\"conclusion_autorizada\"],",
+     "sustitucion": "        autorizacion=dict(conclusion_autorizada=res[\"estado\"] != P.INCOMPLETO,"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "alcance_separado"
+   },
+   "control_t2_2": "cálculo contrafactual vs conclusión autorizada"
+  }
+ ]
+}
