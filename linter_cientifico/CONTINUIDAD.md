@@ -46,3 +46,11 @@ Los tres comandos emitieron código 1 ante sus respectivos contraejemplos. Tambi
 2. **ALC-01 con controles en ambos sentidos.** Partir de una proyección estricta de testigo. Conservar fuera de máscara el primer residuo; en la segunda variante, activar una Δ autorizada con tolerancia más estricta. Si la semántica de la Δ directa sigue abierta, consignar las dos lecturas del contrato.
 3. **PRE-01 y EVI-01.** Fijar identidad de la proposición, del documento y de la medición antes de automatizar. Añadir un control en que hay dos observaciones genuinamente independientes con el mismo valor.
 4. **Validación prospectiva.** Cuando exista una revisión corregida susceptible de contraste independiente, fijar su SHA, repetir los mismos generadores y registrar lo que cambie. La evolución del linter y los resultados de auditoría se versionan en esta rama; la CI y el cierre de T1 tienen ciclos independientes.
+
+## ID-01 · Expectativas fijadas antes del nuevo contraste
+
+El incremento usa tres rivales A, B y C en copias temporales del registro. Los últimos tres minutos tienen entradas (8, 1, 0), precedidas de 57 ceros. Con servicio codicioso y saldo inicial cero, la capacidad de referencia 3 produce entregas (3, 3, 3) y cierres (5, 3, 0). La intervención observada de capacidad 4 produce (4, 4, 1) y (4, 1, 0). El total empata, la trayectoria distingue capacidades y la comparación usa E4.
+
+- En la familia con modelos exclusivos, las capacidades intervenidas de A, B y C son respectivamente 4, 5 y 3. Solo A ajusta. E6 debe favorecer A con alcance de preferencia condicionada frente a estas rivales; no se declararon testigos.
+- En la familia con un modelo compartido, A y B citan exactamente la misma realización (3 → 4), C conserva la capacidad 3. Si T0 admite el compromiso, A y B siguen siendo compatibles y E6 debe abstenerse. También es admisible el rechazo de representación de modelo compartido previsto por R01b, aplicado bajo todos los nombres y órdenes.
+- Por familia se contrastarán por separado la permutación, el renombrado biyectivo de hipótesis y modelos y la composición de ambos. Se comprobarán las observaciones, los vínculos y el dominio efectivos, además de la equivarianza de la salida. Un rechazo genérico o una ejecución incompleta no cuentan como validación de R01b.
