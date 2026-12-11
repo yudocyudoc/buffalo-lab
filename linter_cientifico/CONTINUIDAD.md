@@ -18,3 +18,10 @@ Rama independiente `auditoria/linter-cientifico`, creada desde `main`. El trabaj
 ## Cómo retomar
 
 Consultar `git log --oneline -- linter_cientifico` en esta rama. El registro de avance más reciente estará al final de este documento. Mantener los cambios dentro de `linter_cientifico/`. No hay trabajo de producto, cambios de oráculo ni publicación de PR en este encargo.
+
+## Primer contraste completado
+
+- Base Git de la rama: `c95babee0fd55aadfe7726c8cb113af93011cc53`. Primer punto de continuidad: `12bd468`.
+- `contrato.py` comprueba la huella del Markdown y busca colisiones en una transcripción revisada de R11a. En el blob `412dd1dbbdcb96eb4827766d3b911dd23b520b41` encontró cuatro sustituciones entre doce predicados que conservan la clave de pertinencia de G05 y admiten un saldo cero. Es una deducción sobre la regla transcrita. No se ejecutó el producto sobre estas sustituciones.
+- `experimental.py` compara la aritmética de magnitudes directamente observables y la lógica de una igualdad universal con dos componentes del checkout histórico. Se usó el entorno Python de la auditoría, sin ejecutar PySD ni abrir un registro. En `cd3041a` con árbol limpio detectó los dos motivos históricos y diferencias en 46 de las 64 variaciones generadas. Los 22 controles concordaron. Las 18 variantes generadas que concuerdan con REF-01 tienen su discrepancia antes del dato faltante. Son dos familias de defectos, no 48 defectos independientes.
+- Próximo punto de trabajo: pruebas del propio linter, catálogo y protocolo reproducible. El adaptador experimental supone las interfaces `agregados` y `evaluar_e7`; un cambio de interfaz exige revisar el adaptador.
