@@ -25,3 +25,24 @@ Consultar `git log --oneline -- linter_cientifico` en esta rama. El registro de 
 - `contrato.py` comprueba la huella del Markdown y busca colisiones en una transcripción revisada de R11a. En el blob `412dd1dbbdcb96eb4827766d3b911dd23b520b41` encontró cuatro sustituciones entre doce predicados que conservan la clave de pertinencia de G05 y admiten un saldo cero. Es una deducción sobre la regla transcrita. No se ejecutó el producto sobre estas sustituciones.
 - `experimental.py` compara la aritmética de magnitudes directamente observables y la lógica de una igualdad universal con dos componentes del checkout histórico. Se usó el entorno Python de la auditoría, sin ejecutar PySD ni abrir un registro. En `cd3041a` con árbol limpio detectó los dos motivos históricos y diferencias en 46 de las 64 variaciones generadas. Los 22 controles concordaron. Las 18 variantes generadas que concuerdan con REF-01 tienen su discrepancia antes del dato faltante. Son dos familias de defectos, no 48 defectos independientes.
 - Próximo punto de trabajo: pruebas del propio linter, catálogo y protocolo reproducible. El adaptador experimental supone las interfaces `agregados` y `evaluar_e7`; un cambio de interfaz exige revisar el adaptador.
+
+## Entrega inicial verificada
+
+El commit `ac1d741` conserva los dos adaptadores iniciales. La siguiente entrega añade el [catálogo](REGLAS.md), la [guía de reproducción](README.md), `test_linter.py` y `permutacion.py`. El catálogo contiene cuatro reglas instrumentadas y siete propuestas. El historial de la rama es la referencia para los hashes de los commits posteriores.
+
+| Comprobación | Evidencia obtenida | Interpretación |
+|---|---|---|
+| Contrato, JUS-01 | 12 predicados, cuatro colisiones con un contraejemplo de saldo cero: `>= 0`, `= 0`, `!= 1`, `!= 2`. | Una sola familia de defectos en la proyección humana de R11a. Solo `= 0` fue el ejemplo de la revisión diferencial. |
+| Componentes, OBS-01 | 5 controles concordantes, 1 proyección del motivo histórico y 28 variantes nuevas con discrepancia. | El producto suprime grupos enteros al retirar un dato aunque siga habiendo operandos suficientes para otras magnitudes. |
+| Componentes, REF-01 | 17 controles concordantes, 1 proyección del motivo histórico con discrepancia; de 36 variantes nuevas, 18 concuerdan y 18 difieren. | La posición del dato ausente respecto del par desigual explica el resultado en estos casos. |
+| Registros, ID-01 | Verificadas las huellas del registro y su generador archivados. La decisión E6 estructural favorece PER en orden MAQ/PER y MAQ en orden PER/MAQ. | Detección retrospectiva de un caso conocido. Se compararon los dos registros admitidos sin volver a ejecutar las adjudicaciones. |
+| Controles del linter | 10 pruebas unitarias satisfactorias. Una verifica la regla trivalente por completación exhaustiva de 81 pares de series binarias parciales. Otra cambia el dominio para asegurar que ID-01 rehúsa comparar insumos distintos. | Son pruebas del instrumento. Las entradas artificiales de tres rivales no son nuevas ejecuciones de Buffalo-Lab. |
+
+Los tres comandos emitieron código 1 ante sus respectivos contraejemplos. También se verificó código 2 al suministrar una SPEC sin proyección, un checkout sin el componente requerido y un directorio sin los registros históricos. Las 88 comprobaciones de componentes no recorren el registro ni E6. No se ha evaluado una implementación corregida ni se ha leído el oráculo r4. No se ha instalado un workflow de CI.
+
+## Tareas abiertas en orden de prioridad
+
+1. **ID-01 a través de la admisión.** Preparar una pareja nueva con cambio biyectivo de identificadores y permutación de tres rivales. Comprobar que un rechazo representacional simétrico es admisible y que dos adjudicaciones admitidas conservan las asociaciones y E6. Usar datos y referencias verificables en cada ejecución.
+2. **ALC-01 con controles en ambos sentidos.** Partir de una proyección estricta de testigo. Conservar fuera de máscara el primer residuo; en la segunda variante, activar una Δ autorizada con tolerancia más estricta. Si la semántica de la Δ directa sigue abierta, consignar las dos lecturas del contrato.
+3. **PRE-01 y EVI-01.** Fijar identidad de la proposición, del documento y de la medición antes de automatizar. Añadir un control en que hay dos observaciones genuinamente independientes con el mismo valor.
+4. **Validación prospectiva.** Cuando exista una revisión corregida susceptible de contraste independiente, fijar su SHA, repetir los mismos generadores y registrar lo que cambie. La evolución del linter y los resultados de auditoría se versionan en esta rama; la CI y el cierre de T1 tienen ciclos independientes.

@@ -149,9 +149,9 @@ def main():
     args = parser.parse_args()
     try:
         informe = ejecutar(args.producto.resolve())
-    except (ImportError, OSError, ValueError, KeyError, AttributeError, TypeError,
-            IndexError, subprocess.CalledProcessError) as error:
-        parser.exit(2, f"Comprobación no completada: {error}\n")
+    except Exception as error:
+        # En esta frontera un error del checkout tampoco constituye evidencia científica.
+        parser.exit(2, f"Comprobación no completada ({type(error).__name__}): {error}\n")
     resultados = informe["resultados"]
     if args.json:
         print(json.dumps(informe, ensure_ascii=False, indent=2))
