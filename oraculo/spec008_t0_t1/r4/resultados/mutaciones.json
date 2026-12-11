@@ -1,0 +1,86 @@
+[
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S1_K29a",
+      "test_S1_K29b",
+      "test_S1_K29c",
+      "test_S1_agregado_max_final_todos_subconjuntos",
+      "test_S1_recibo_con_faltante_y_contraejemplo",
+      "test_S6_K28b",
+      "test_S6_K28c",
+      "test_S6_K28d_discrepancia_normativa",
+      "test_S6_directa"
+    ],
+    "id": "S1_grupo_completo"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S2_K30a"
+    ],
+    "id": "S2_libres_siempre"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S3_K31"
+    ],
+    "id": "S3_parcial_antes_conflicto"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S4_K26c_d_e",
+      "test_S4_K26f",
+      "test_S4_vocabulario"
+    ],
+    "id": "S4_asumir_inmuniza"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S4_K26c_d_e",
+      "test_S4_vocabulario"
+    ],
+    "id": "S4_faltante_vence_refutacion"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S5_K25c_predicado_verdadero"
+    ],
+    "id": "S5_ignorar_operador_umbral"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S5_premisas_requeridas"
+    ],
+    "id": "S5_omitir_premisas_requeridas"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S6_K28b",
+      "test_S6_cobertura_por_celda_y_pendiente"
+    ],
+    "id": "S6_usar_mascara_global_testigo"
+  },
+  {
+    "errores_prueba": [],
+    "estado": "detectada",
+    "fallos_asercion": [
+      "test_S6_K28c"
+    ],
+    "id": "S6_omitir_delta_derivada"
+  }
+]

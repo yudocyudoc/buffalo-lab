@@ -371,3 +371,13 @@ También se aprobaron H2 (la exigencia de una predicción por rival se limita a 
 - **A5. Precisiones secundarias.** R01b: E3 aparte y un rechazo que no es evidencia. R11b: designación. S2: «no certifica la constancia». S3: estado de exclusión por rival.
 
 **Oráculo.** r3 no se modifica: ejecutaba fielmente decisiones que la auditoría mostró insuficientes. Las reglas que cambian (S1–S6 de [`T0_T1_CAMBIOS_0.2.3.md`](T0_T1_CAMBIOS_0.2.3.md)) se comprobarán con un delta r4 independiente. Las demás son de admisión o del producto, y las cubren las pruebas K22–K33 (matriz de regresiones, sección 2.7).
+
+### 11.1 Delta r4 del oráculo (11 de diciembre de 2026)
+
+GPT construyó el delta independiente r4 sobre 9c2cfd5. Se copia en `oraculo/spec008_t0_t1/r4/` sin modificar r3 ni ningún archivo del paquete. El producto no lo importa.
+
+- `verificar.py`: 13 archivos del manifiesto verificados, 4 salidas regeneradas byte a byte, 24/24 pruebas y 9/9 mutaciones detectadas.
+- `replay_r3.py`: los 38 archivos de r3 coinciden con los hashes fijados; las 76 entradas históricas se reproducen y, contrastadas con 0.2.3, ninguna cambia de estado científico (tampoco E2). Diferencias no científicas: K03 y A07 recuperan `entregados_total` = 180 en ambos brazos (S1). Casos frontera: K21c (testigo `solo_delta` sin métrica en la afirmación; en 0.2.3 se rechaza en T0 y la prueba del producto debe reescribirse con métrica), A20_prediccion_unica y A22_todo_pendiente (R11b los rechaza en el producto; sus datos deben completarse allí). La mayoría de los casos usan justificaciones sintéticas de compatibilidad como adaptación.
+- Corrección documental única: **K28d**. R08 impide acreditar la compatibilidad también de las rivales cuando falta una Δ exigida; sin rival compatible, R10.2 da E5 `no_evaluado`. El testigo conserva `indeterminado` y la Δ pendiente.
+- r4 añade un control más discriminante para K25c (`K25c_G05_predicado_verdadero`): fuente histórica C1 de G05 con el predicado invertido, que sí se cumple.
+- Observación de redacción en el DICTAMEN de r4: dice que en K28d «MAQ conserva su residuo de flujo», pero la salida muestra MAQ `indeterminado` sin certificados. No afecta a ningún estado.
