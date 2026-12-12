@@ -1,0 +1,592 @@
+{
+ "sha": "d0f23fd10a5eb3dd1ec4219a13ddacdf14f865d1",
+ "python": "3.13.18",
+ "plataforma": "Linux-6.18.44-fc-v1607-x86_64-with-glibc2.39",
+ "segundos": 0.006,
+ "evaluador": "spec009-t2d1/0.1.1",
+ "filas": [
+  {
+   "presupuesto": 0,
+   "s_m": 6,
+   "politica": "no_adquirir",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 0,
+   "s_m": 6,
+   "politica": "basal",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 0,
+   "s_m": 6,
+   "politica": "mas_costosa_factible",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 0,
+   "s_m": 6,
+   "politica": "minimax",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 6,
+   "politica": "no_adquirir",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 6,
+   "politica": "basal",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 6,
+   "politica": "mas_costosa_factible",
+   "accion": "u1",
+   "costo": 1,
+   "S_por_ley": {
+    "A0": [
+     1
+    ],
+    "A1": [
+     1
+    ],
+    "B3": [
+     -1
+    ],
+    "B4": [
+     -1
+    ]
+   },
+   "peor_numero_de_signos": 1,
+   "resuelve_siempre": true,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 6,
+   "politica": "minimax",
+   "accion": "u1",
+   "costo": 1,
+   "S_por_ley": {
+    "A0": [
+     1
+    ],
+    "A1": [
+     1
+    ],
+    "B3": [
+     -1
+    ],
+    "B4": [
+     -1
+    ]
+   },
+   "peor_numero_de_signos": 1,
+   "resuelve_siempre": true,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 6,
+   "politica": "no_adquirir",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 6,
+   "politica": "basal",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 6,
+   "politica": "mas_costosa_factible",
+   "accion": "u2",
+   "costo": 3,
+   "S_por_ley": {
+    "A0": [
+     1
+    ],
+    "A1": [
+     1
+    ],
+    "B3": [
+     -1
+    ],
+    "B4": [
+     -1
+    ]
+   },
+   "peor_numero_de_signos": 1,
+   "resuelve_siempre": true,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 6,
+   "politica": "minimax",
+   "accion": "u1",
+   "costo": 1,
+   "S_por_ley": {
+    "A0": [
+     1
+    ],
+    "A1": [
+     1
+    ],
+    "B3": [
+     -1
+    ],
+    "B4": [
+     -1
+    ]
+   },
+   "peor_numero_de_signos": 1,
+   "resuelve_siempre": true,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 1,
+   "politica": "no_adquirir",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 1,
+   "politica": "basal",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 1,
+   "politica": "mas_costosa_factible",
+   "accion": "u1",
+   "costo": 1,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 1,
+   "s_m": 1,
+   "politica": "minimax",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": "u2"
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 1,
+   "politica": "no_adquirir",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 1,
+   "politica": "basal",
+   "accion": "u0",
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 1,
+   "politica": "mas_costosa_factible",
+   "accion": "u2",
+   "costo": 3,
+   "S_por_ley": {
+    "A0": [
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  },
+  {
+   "presupuesto": 3,
+   "s_m": 1,
+   "politica": "minimax",
+   "accion": null,
+   "costo": 0,
+   "S_por_ley": {
+    "A0": [
+     -1,
+     1
+    ],
+    "A1": [
+     -1,
+     1
+    ],
+    "B3": [
+     -1,
+     1
+    ],
+    "B4": [
+     -1,
+     1
+    ]
+   },
+   "peor_numero_de_signos": 2,
+   "resuelve_siempre": false,
+   "falso_descarte": false,
+   "certificacion_falsa": false,
+   "referencia_fuera_de_presupuesto": null
+  }
+ ]
+}

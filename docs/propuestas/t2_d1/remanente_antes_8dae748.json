@@ -1,0 +1,25 @@
+{
+ "nuevo_evento": true,
+ "ref": "lec-anticipada@2",
+ "mismo_recibo": false,
+ "reentrega_cambia_el_expediente": true,
+ "F": [
+  "B3",
+  "B4"
+ ],
+ "diagnosticos": [
+  [
+   "lec-anticipada",
+   "usada"
+  ],
+  [
+   "lec-anticipada",
+   "no_autorizada"
+  ]
+ ],
+ "pendiente": [],
+ "reabierto_F": [
+  "B3",
+  "B4"
+ ]
+}

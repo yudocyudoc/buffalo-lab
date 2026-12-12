@@ -1,0 +1,27 @@
+{
+ "nuevo_evento": false,
+ "ref": "lec-anticipada@1",
+ "mismo_recibo": true,
+ "reentrega_cambia_el_expediente": false,
+ "F": [
+  "A0",
+  "A1",
+  "B3",
+  "B4"
+ ],
+ "diagnosticos": [
+  [
+   "lec-anticipada",
+   "no_autorizada"
+  ]
+ ],
+ "pendiente": [
+  "contrato-d1.sol-u1-1"
+ ],
+ "reabierto_F": [
+  "A0",
+  "A1",
+  "B3",
+  "B4"
+ ]
+}

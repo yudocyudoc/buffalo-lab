@@ -1,0 +1,3 @@
+FAILED tests/test_persistencia_t2.py::RemanenteH1T221::test_H1_T2_21_entrada_directa_no_cambia_el_linaje
+FAILED tests/test_persistencia_t2.py::RemanenteH1T221::test_H1_T2_21_reentrega_identica_conserva_recibo_y_linaje
+4 failed, 1 passed, 26 deselected in 0.68s
