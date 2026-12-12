@@ -90,6 +90,10 @@ El soporte lógico de una hipótesis no es lo mismo que `atributos.soporte`: est
 | `resultado` | Experimento y descripción; cifras, fuentes, si fue inesperado |
 | `decision` | Clase (avance, regreso, abstención, intervención, cambio de motor, descarte, compromiso), enunciado y justificación; un regreso declara de qué nivel a qué nivel y qué afecta; opcionalmente, un artefacto estructurado (0.2.0); un compromiso exige su artefacto (0.3.0) |
 | `adjudicacion` | (0.3.0) Compromiso citado, id de la afirmación, las siete evaluaciones `E1`…`E7` (cada una con estado y uso autorizado; `no_evaluado` exige nota; campos estructurados opcionales de cobertura, momentos, alcance, testigos, envolvente y condición), el origen de cada fuente (empírico, simulado, sintético) y las marcas de dominio compatible vacío, búsqueda incompleta sin supervivientes, rival compatible y realización compatible. Un dominio vacío no admite realización ni rival compatibles ni la marca de búsqueda incompleta; un rival compatible implica una realización compatible |
+| `contrato_proyeccion` | (0.4.0, SPEC-009) Pregunta (niveles, s_q, régimen, unidad), familia declarada (id, plantilla, f por nivel, procedencia), física y premisas físicas, operador, menú (u, s_m, costo, disponibilidad, premisas) y presupuesto. Cada premisa separa la declaración (`asumida`, `a_verificar`) del estado (`verificada`, `refutada`, `desconocida`) |
+| `solicitud_lectura` | (0.4.0) Contrato y proyección citados, acción y ensayo exacto (u, s_m), costo, operador, momento, unidad, régimen, premisas, región previa con su digest, predicciones por celda y regla de contraste |
+| `lectura` | (0.4.0) Contrato, solicitud citada si la hay y el cuerpo entregado con su sello; `z` nulo es dato ausente |
+| `proyeccion` | (0.4.0) Contrato, solicitudes y lecturas citadas, presupuesto restante, resultado (F, E, S, testigos, exclusiones, diagnósticos por capa, cobertura y, aparte, el alcance que autoriza o no la conclusión) y diseño de la adquisición (acciones, particiones, W, selección) |
 
 ## Qué valida el esquema y qué no
 

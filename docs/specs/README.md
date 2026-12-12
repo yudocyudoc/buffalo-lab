@@ -17,7 +17,7 @@ Cada capacidad de Buffalo-MX se especifica antes de implementarse. Una especific
 
 | Número | Capacidad | Pasos del corte A | Estado |
 | --- | --- | --- | --- |
-| [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3.2 (C16–C18, PR 2 de T0/T1); implementación mínima en `buffalo_lab/registro.py` |
+| [SPEC-001](SPEC-001-registro-y-admision.md) | Registro y admisión del expediente | 1 a 7 | Aprobada 0.3.2 (C16–C18, PR 2 de T0/T1); 0.3.3 propuesta en T2-2 (C20–C24, esquema 0.4.0), pendiente de revisión; implementación mínima en `buffalo_lab/registro.py` y `buffalo_lab/registro_proyeccion.py` |
 | [SPEC-005](SPEC-005-mundo-externo.md) | Interfaz con el mundo sintético externo (absorbe SPEC-004) | 1, 3, 4, 5, 6 | Aprobada 0.2; implementación mínima en `buffalo_lab/mundo.py` |
 | [SPEC-003](SPEC-003-corridas-y-cifras.md) | Corridas locales con PySD, modelo pareado y contrato C5 | 2, 4, 5 | Aprobada 0.3.1 (serie con brazo, aditivo, PR 5 de T0/T1); implementación mínima en `buffalo_lab/ejecutor.py` |
 | [SPEC-002](SPEC-002-compuerta-de-modelos.md) | Compuerta mínima de modelos | 2 | Aprobada 0.1 (precisiones 0.1.2); implementación mínima en `buffalo_lab/compuerta_modelos.py` |

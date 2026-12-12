@@ -1,8 +1,10 @@
-"""Validación estructural del expediente: esquema v0.3.1 (acepta expedientes creados con 0.2.0 y 0.3.0)
-y contratos C1 a C3, C12 a C15, C19 y la referencia de una adjudicación a un compromiso (SPEC-008).
+"""Validación estructural del expediente: esquema v0.4.0 (acepta expedientes creados con 0.2.0, 0.3.0 y 0.3.1)
+y contratos C1 a C3, C12 a C15, C19, la referencia de una adjudicación a un compromiso (SPEC-008) y el sello
+e identidad de una lectura (SPEC-009, C23a).
 
 Cada diagnóstico es (código, lugar, mensaje).
 """
+import hashlib
 import json
 from collections import namedtuple
 from pathlib import Path
@@ -17,6 +19,17 @@ DEFS = ESQUEMA["$defs"]
 TIPOS = DEFS["elemento"]["properties"]["tipo"]["enum"]
 
 Diagnostico = namedtuple("Diagnostico", "codigo lugar mensaje")
+
+
+def canonico(obj) -> bytes:
+    """Forma canónica de un JSON: claves ordenadas, sin espacios, UTF-8. Base de la cadena y de los sellos."""
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sello_valido(cuerpo: dict) -> bool:
+    """SPEC-009: la huella de una lectura es el sha256 de su forma canónica sin el campo huella."""
+    sin = {k: v for k, v in cuerpo.items() if k != "huella"}
+    return cuerpo.get("huella") == hashlib.sha256(canonico(sin)).hexdigest()
 
 # --------------------------------------------------------------------------
 # Campos de referencia
@@ -63,6 +76,14 @@ DESTINOS = {
     ("adjudicacion", "/contenido/origenes/*/fuente_ref"): {"fuente"},
     # Esquema 0.3.1 (SPEC-008 0.2.3): premisas de una hipótesis en la justificación matemática.
     ("decision", "/contenido/alcance/premisas_requeridas/*/ambito/hipotesis/*"): {"hipotesis"},
+    # Esquema 0.4.0 (SPEC-009 T2/D1).
+    ("solicitud_lectura", "/contenido/contrato_ref"): {"contrato_proyeccion"},
+    ("solicitud_lectura", "/contenido/proyeccion_ref"): {"proyeccion"},
+    ("lectura", "/contenido/contrato_ref"): {"contrato_proyeccion"},
+    ("lectura", "/contenido/solicitud_ref"): {"solicitud_lectura"},
+    ("proyeccion", "/contenido/contrato_ref"): {"contrato_proyeccion"},
+    ("proyeccion", "/contenido/solicitud_refs/*"): {"solicitud_lectura"},
+    ("proyeccion", "/contenido/lectura_refs/*"): {"lectura"},
 }
 for _e in ("E1", "E2", "E3", "E4", "E5", "E6", "E7"):
     DESTINOS[("adjudicacion", f"/contenido/evaluaciones/{_e}/base_refs/*")] = CUALQUIERA
@@ -175,7 +196,7 @@ def observables_de(fuente):
 
 
 def contratos(doc):
-    """Devuelve (errores, avisos) de los contratos C1 a C3, C12 a C15, C19 y SPEC008-COMPROMISO.
+    """Devuelve (errores, avisos) de los contratos C1 a C3, C12 a C15, C19, SPEC008-COMPROMISO y C23a.
     Precondición: el documento es válido contra el esquema (ver validar)."""
     errores, avisos = [], []
     claves = {}
@@ -247,6 +268,13 @@ def contratos(doc):
             if dec and dec["contenido"]["clase"] != "compromiso":
                 errores.append(Diagnostico("SPEC008-COMPROMISO", clave,
                                            f"{c['compromiso_ref']} es una decisión de clase {dec['contenido']['clase']}, no un compromiso"))
+
+        # C23a (SPEC-009, esquema 0.4.0): una lectura conserva su sello y su identidad es la del elemento.
+        if el["tipo"] == "lectura":
+            if c["cuerpo"]["id"] != el["id"]:
+                errores.append(Diagnostico("SPEC009-IDENTIDAD", clave, f"el cuerpo se identifica como {c['cuerpo']['id']!r}"))
+            if not sello_valido(c["cuerpo"]):
+                errores.append(Diagnostico("SPEC009-SELLO", clave, "la huella no corresponde al cuerpo de la lectura"))
 
         # C13: una cifra simulada se refiere al modelo de su corrida.
         if el["tipo"] == "cifra" and el["atributos"]["procedencia"]["tipo"] == "simulado" and "variable" in c:

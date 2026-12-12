@@ -1,4 +1,4 @@
-"""Registro local y persistente del expediente (SPEC-001 v0.3.2).
+"""Registro local y persistente del expediente (SPEC-001 v0.3.3).
 
 Implementación mínima: un solo proceso, archivos JSON en un directorio, sin servicios.
 Cada requisito citado entre corchetes ([R06]) remite a docs/specs/SPEC-001-registro-y-admision.md.
@@ -14,11 +14,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-from .validacion import clave_de, referencias_declaradas, validar, valores_en
+from .validacion import canonico, clave_de, referencias_declaradas, validar, valores_en
 
-# Versión con que se crean los expedientes nuevos. Un expediente creado con 0.2.0 se abre sin
+# Versión con que se crean los expedientes nuevos. Un expediente creado con 0.2.0, 0.3.0 o 0.3.1 se abre sin
 # reescribir su cabecera: abrir no es migrar (SPEC-008 R18).
-VERSION_ESQUEMA = "0.3.1"
+VERSION_ESQUEMA = "0.4.0"
 FORMATO_EXPORTACION = "buffalo-lab/exportacion"
 VERSION_FORMATO = "0.1"
 HASH_INICIAL = hashlib.sha256(b"").hexdigest()
@@ -26,7 +26,12 @@ HASH_INICIAL = hashlib.sha256(b"").hexdigest()
 TIPOS_SOLO_REGISTRO = {
     "justificacion", "nogood", "corrida", "cifra", "evaluacion_hipotesis", "prediccion", "resultado", "decision",
     "adjudicacion",
+    # SPEC-001 0.3.3 (SPEC-009 T2/D1): el contrato de proyección es admisible; lo demás es solo registro.
+    "solicitud_lectura", "lectura", "proyeccion",
 }
+TIPOS_T2 = {"contrato_proyeccion", "solicitud_lectura", "lectura", "proyeccion"}
+# SPEC-009: canal único de solicitudes y proyecciones (C21).
+MOTOR_PROYECCION = {"clase": "motor", "id": "proyeccion"}
 # SPEC-008: canal único de las adjudicaciones (C16).
 MOTOR_ADJUDICACION = {"clase": "motor", "id": "adjudicacion"}
 CAMPOS_RESERVADOS = ("version", "registrado_en", "autor", "admision")
@@ -52,16 +57,20 @@ DEPENDENCIAS = [
     ("adjudicacion", "contenido/compromiso_ref"),
     ("adjudicacion", "contenido/evaluaciones/*/base_refs/*"),
     ("adjudicacion", "contenido/origenes/*/fuente_ref"),
+    # SPEC-001 0.3.3 (SPEC-009 T2/D1).
+    ("solicitud_lectura", "contenido/contrato_ref"),
+    ("solicitud_lectura", "contenido/proyeccion_ref"),
+    ("lectura", "contenido/contrato_ref"),
+    ("lectura", "contenido/solicitud_ref"),
+    ("proyeccion", "contenido/contrato_ref"),
+    ("proyeccion", "contenido/solicitud_refs/*"),
+    ("proyeccion", "contenido/lectura_refs/*"),
 ]
 
 
 # --------------------------------------------------------------------------
 # Utilidades
 # --------------------------------------------------------------------------
-
-def canonico(obj) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-
 
 def encadenar(hash_anterior: str, revision: int, actor: dict, elementos: list) -> str:
     """[R16] sha256(bytes del hash anterior || forma canónica de {revision, actor, elementos})."""
@@ -140,7 +149,8 @@ def _respaldo_revisado(el, ctx):
 COMPUERTAS_V01 = [
     Compuerta("confirmacion_persona",
               {"fenomeno", "ficha_sistema", "ficha_problema", "fuente", "sistema_observacion", "supuesto",
-               "hipotesis", "experimento", "decision"},  # decision: solo llega aquí un compromiso
+               "hipotesis", "experimento", "decision",  # decision: solo llega aquí un compromiso
+               "contrato_proyeccion"},  # SPEC-001 0.3.3 (C20)
               "especificacion", True, True, _confirmacion_persona),
     Compuerta("respaldo_revisado", {"afirmacion"}, "especificacion", True, True, _respaldo_revisado),
 ]
@@ -458,6 +468,10 @@ class Registro:
                 posteriores = [v for v in vista.versiones[destino["id"]] if v["version"] > destino["version"]]
                 if any(contenido_comparable(v) != contenido_comparable(destino) for v in posteriores):
                     avisos.append(diag("C11", f"{clave}{ruta}", f"{ref} tiene una versión posterior con otro contenido", "aviso"))
+        # C20–C24 (SPEC-001 0.3.3, SPEC-009 T2/D1). Import diferido: proyeccion importa este módulo.
+        if any(e["tipo"] in TIPOS_T2 for e in lote):
+            from .registro_proyeccion import contratos_entrada
+            errores.extend(contratos_entrada(self, vista, lote, actor))
         # C17 (SPEC-001 0.3.2): un lote con una adjudicación no versiona elementos existentes de otros tipos.
         if any(e["tipo"] == "adjudicacion" for e in lote):
             for el in lote:
