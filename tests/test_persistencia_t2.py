@@ -582,3 +582,57 @@ class RevisionGPT_T2P(Propuestas):
         ops.write_text("\n".join(lineas) + "\n", encoding="utf-8")
         rec = RP.reconstruir(Registro.abrir(self.tmp / "exp"), CREF)
         self.assertIn("SPEC009-RECIBO", {d["codigo"] for d in rec["diagnosticos"]})
+
+
+class RemanenteH1T221(Propuestas):
+    anticipada = RevisionGPT_T2P.anticipada
+
+    """Remanente de la 2.ª revisión de GPT-Web sobre 8dae748: reentrega idéntica después de emitir la solicitud."""
+
+    def test_H1_T2_21_reentrega_identica_conserva_recibo_y_linaje(self):
+        reg = self.nuevo()
+        sol = self.anticipada(reg)
+        cuerpo = reg.elemento("lec-anticipada@1")["contenido"]["cuerpo"]
+        original = reg.lotes[reg.revision_de["lec-anticipada@1"] - 1]["recibo"]
+        for momento in ("antes de reabrir", "después de reabrir"):
+            with self.subTest(momento=momento):
+                if momento == "después de reabrir":
+                    reg = Registro.abrir(self.tmp / "exp")
+                estado = (reg.revision, reg.hash_estado)
+                inc = RP.incorporar_lectura(reg, IMPORTADOR, CREF, copy.deepcopy(cuerpo))
+                self.assertFalse(inc["nuevo_evento"])
+                self.assertEqual(inc["ref"], "lec-anticipada@1")
+                self.assertEqual(inc["recibo"], original)
+                self.assertEqual((reg.revision, reg.hash_estado), estado)
+                self.assertEqual([e["version"] for e in reg.historial("lec-anticipada")], [1])
+                res = reg.elemento(RP.registrar_proyeccion(reg, CREF)["ref"])["contenido"]["resultado"]
+                self.assertEqual([(d["lectura"], d["estado"]) for d in res["diagnosticos"]], [("lec-anticipada", "no_autorizada")])
+                self.assertEqual(res["F"], ["A0", "A1", "B3", "B4"])
+                self.assertEqual(res["cobertura"]["pendiente"], [sol["id"]])
+        rec = RP.reconstruir(Registro.abrir(self.tmp / "exp"))
+        self.assertEqual(rec["calculo"]["F"], ["A0", "A1", "B3", "B4"])
+        self.assertEqual(rec["diagnosticos"], [])
+
+    def test_H1_T2_21_entrada_directa_no_cambia_el_linaje(self):
+        reg = self.nuevo()
+        sol = self.anticipada(reg)
+        relinkada = self.propuesta(reg, "lec-anticipada@1")
+        relinkada["contenido"]["solicitud_ref"] = f"{sol['id']}@1"
+        self.rechazado(self.proponer(reg, IMPORTADOR, relinkada), "SPEC009-LINAJE")
+        reg = Registro.abrir(self.tmp / "exp")
+        self.rechazado(self.proponer(reg, IMPORTADOR, relinkada), "SPEC009-LINAJE")
+        self.assertEqual([e["version"] for e in reg.historial("lec-anticipada")], [1])
+
+    def test_H1_T2_21_lectura_autorizada_reentregada_conserva_su_recibo(self):
+        """Control: una lectura con linaje legítimo, reentregada después de otras revisiones, da su recibo original."""
+        reg = self.nuevo()
+        sol = self.anticipada(reg)
+        nueva = lectura_para(sol, "A1")
+        primera = RP.incorporar_lectura(reg, IMPORTADOR, CREF, nueva)
+        self.assertTrue(primera["nuevo_evento"])
+        RP.registrar_proyeccion(reg, CREF)
+        reg = Registro.abrir(self.tmp / "exp")
+        otra = RP.incorporar_lectura(reg, IMPORTADOR, CREF, copy.deepcopy(nueva))
+        self.assertFalse(otra["nuevo_evento"])
+        self.assertEqual(otra["recibo"], primera["recibo"])
+        self.assertEqual(RP.reconstruir(reg)["calculo"]["F"], ["A0", "A1"])

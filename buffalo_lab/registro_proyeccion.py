@@ -169,9 +169,19 @@ def contratos_entrada(reg: Registro, vista, lote: list, actor: dict) -> list:
     return errores
 
 
+def previa_versiones(vista, eid) -> list:
+    return [e for e in vista.versiones.get(eid, []) if e["tipo"] == "lectura"]
+
+
 def _contrato_lectura(previa, el) -> list:
     """C23: linaje de la lectura. El sello y la identidad (C23a) los comprueba el validador."""
     clave, c = clave_de(el), el["contenido"]
+    # Remanente H1 × T2-21: la misma identidad con el mismo cuerpo sellado ya registrado no se registra otra vez con
+    # otro envoltorio; su linaje y su autorización quedan los de la primera entrega.
+    for anterior in previa_versiones(previa, el["id"]):
+        if canonico(anterior["contenido"]["cuerpo"]) == canonico(c["cuerpo"]):
+            return [diag("SPEC009-LINAJE", clave, f"el mismo cuerpo ya está registrado como {clave_de(anterior)}: "
+                                                  "su linaje no se modifica después")]
     nombrada = c["cuerpo"].get("solicitud")
     registrada = next((vs[-1] for eid, vs in previa.versiones.items()
                        if eid == nombrada and vs[-1]["tipo"] == "solicitud_lectura"), None)
@@ -321,8 +331,10 @@ def incorporar_lectura(reg: Registro, actor: dict, contrato_ref: str, lectura: d
     contenido = dict(contrato_ref=contrato_ref, cuerpo=copy.deepcopy(lectura))
     if sol is not None and sol["tipo"] == "solicitud_lectura":
         contenido["solicitud_ref"] = clave_de(sol)
-    for previa in vista.versiones.get(eid, []) if isinstance(eid, str) else []:
-        if previa["tipo"] == "lectura" and canonico(previa["contenido"]) == canonico(contenido):
+    # Se compara el cuerpo sellado, no el envoltorio: la solicitud disponible ahora no cambia el linaje de una
+    # entrega anterior (remanente H1 × T2-21).
+    for previa in previa_versiones(vista, eid) if isinstance(eid, str) else []:
+        if canonico(previa["contenido"]["cuerpo"]) == canonico(contenido["cuerpo"]):
             original = reg.lotes[vista.revision_de[clave_de(previa)] - 1]["recibo"]
             return dict(ref=clave_de(previa), nuevo_evento=False, recibo=copy.deepcopy(original))
     el = _elemento(eid, "lectura", "Lectura entregada", contenido, {"tipo": "declarado"})
