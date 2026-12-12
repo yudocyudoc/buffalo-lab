@@ -1,0 +1,48 @@
+name: PoC correspondencia T1 real
+on:
+  push:
+    branches: [investigacion/poc-correspondencia-t1]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contraste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - run: pip install jsonschema==4.26.0 pytest==9.1.1
+      - name: Procedencia y núcleo congelado
+        run: |
+          git rev-parse HEAD
+          test "$(git hash-object linter_cientifico/soporte.py)" = 732f481cc818d3281399f73e7150cc95119ad30e
+          git cat-file -e 0ae4aa6593d517dc510c41b7ba0438c7562e4238^{commit} || git fetch --no-tags origin 0ae4aa6593d517dc510c41b7ba0438c7562e4238
+          git cat-file -e c27e8c254c992b9281054145e53866b400a4a338^{commit} || git fetch --no-tags origin c27e8c254c992b9281054145e53866b400a4a338
+          mkdir -p out
+      - name: Producto corregido, adjudicación completa
+        env:
+          CORRESPONDENCIA_PRODUCTO: corregido
+        run: |
+          set -o pipefail
+          python -m pytest -v -s -p no:cacheprovider --junitxml out/corregido.xml tests/test_poc_correspondencia_real.py | tee out/corregido.log
+      - name: Producto histórico, adjudicación completa
+        if: always()
+        env:
+          CORRESPONDENCIA_PRODUCTO: historico
+        run: |
+          set -o pipefail
+          git worktree add --detach "$RUNNER_TEMP/producto-historico" c27e8c254c992b9281054145e53866b400a4a338
+          cp -r poc_correspondencia linter_cientifico "$RUNNER_TEMP/producto-historico/"
+          cp tests/test_poc_correspondencia_real.py "$RUNNER_TEMP/producto-historico/tests/"
+          cd "$RUNNER_TEMP/producto-historico"
+          test "$(git rev-parse HEAD)" = c27e8c254c992b9281054145e53866b400a4a338
+          test "$(git hash-object buffalo_lab/adjudicacion.py)" = 4139049a8056c7b35006eafcaf4ecf598c04481c
+          python -m pytest -v -s -p no:cacheprovider --junitxml "$GITHUB_WORKSPACE/out/historico.xml" tests/test_poc_correspondencia_real.py | tee "$GITHUB_WORKSPACE/out/historico.log"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: correspondencia-resultados
+          path: out/
