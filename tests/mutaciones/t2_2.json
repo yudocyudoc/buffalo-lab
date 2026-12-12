@@ -94,7 +94,7 @@
   {
    "nombre": "canal de solicitudes y proyecciones abierto",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "            if actor != MOTOR_PROYECCION:",
@@ -111,7 +111,7 @@
   {
    "nombre": "canal de lecturas abierto a motores",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "        if tipo == \"lectura\" and actor.get(\"clase\") not in (\"importador\", \"persona\"):",
@@ -128,7 +128,7 @@
   {
    "nombre": "solicitudes y proyecciones versionables",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "            if el[\"version\"] > 1:",
@@ -145,7 +145,7 @@
   {
    "nombre": "lotes mixtos admitidos",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if de_motor and len(lote) > 1:",
@@ -162,7 +162,7 @@
   {
    "nombre": "contrato no confirmado aceptado",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    return None if confirmado else f\"{ref} está admitido sin confirmación de una persona\"",
@@ -179,7 +179,7 @@
   {
    "nombre": "contrato superado aceptado",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if serie[-1] is not vista.versiones[el[\"id\"]][-1]:",
@@ -196,7 +196,7 @@
   {
    "nombre": "solicitud desde una proyección no vigente (dos adquisiciones por episodio)",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if pc[\"solicitud_refs\"] != [clave_de(e) for e in sols] or pc[\"lectura_refs\"] != [clave_de(e) for e in lecs]:",
@@ -213,7 +213,7 @@
   {
    "nombre": "solicitud distinta del diseño registrado",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    distintos = _distintos(esperada, {k: v for k, v in c.items() if k not in CAMPOS_REF_SOLICITUD})",
@@ -230,7 +230,7 @@
   {
    "nombre": "lectura que nombra una solicitud registrada sin citarla",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "        if registrada is not None:\n            return [diag(\"SPEC009-LINAJE\"",
@@ -247,7 +247,7 @@
   {
    "nombre": "lectura que cita otra solicitud",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if sol[\"id\"] != nombrada:",
@@ -264,7 +264,7 @@
   {
    "nombre": "proyección parcial (evidencia omitida)",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "        if c[campo] != esperado[campo]:",
@@ -281,7 +281,7 @@
   {
    "nombre": "proyección sin recálculo",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    distintos = _distintos(esperado, c)\n    if distintos:\n        errores.append(diag(\"SPEC009-CALCULO\"",
@@ -298,7 +298,7 @@
   {
    "nombre": "presupuesto sin descontar las solicitudes (doble uso)",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    restante = contrato[\"presupuesto\"] - sum(s[\"costo\"] for s in solicitudes)",
@@ -315,7 +315,7 @@
   {
    "nombre": "solo la última versión de cada lectura (conflicto oculto)",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    lecs = [e for e in vista.por_clave.values() if e[\"tipo\"] == \"lectura\"",
@@ -332,7 +332,7 @@
   {
    "nombre": "reentrega idéntica registrada como evento nuevo",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "        if previa[\"tipo\"] == \"lectura\" and canonico(previa[\"contenido\"]) == canonico(contenido):",
@@ -349,7 +349,7 @@
   {
    "nombre": "recibo sin comprobar su hash",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if recibo.get(\"hash_estado\") != lote[\"hash_estado\"]:",
@@ -366,7 +366,7 @@
   {
    "nombre": "reconstrucción sin verificar los recibos almacenados",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "            diagnosticos.extend(verificar_recibo(reg, lote[\"recibo\"]))",
@@ -383,7 +383,7 @@
   {
    "nombre": "lectura de otra solicitud incorporada en el episodio",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "    if lectura.get(\"solicitud\") != sol[\"solicitud\"][\"id\"] or lectura.get(\"id\") in previas:",
@@ -400,7 +400,7 @@
   {
    "nombre": "reconstrucción con presupuesto del contrato, no el restante",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
      "original": "        presupuesto=contrato[\"presupuesto\"], presupuesto_restante=vigente[\"presupuesto_restante\"],",
@@ -417,11 +417,11 @@
   {
    "nombre": "reconstrucción sin separar autorización del cálculo",
    "archivo": "buffalo_lab/registro_proyeccion.py",
-   "sha256_original": "df6239be97f67c435c69222276072d707dd243aa6f9ae2601a179514e1afe924",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
    "sustituciones": [
     {
-     "original": "        autorizacion=dict(conclusion_autorizada=res[\"alcance\"][\"conclusion_autorizada\"],",
-     "sustitucion": "        autorizacion=dict(conclusion_autorizada=res[\"estado\"] != P.INCOMPLETO,"
+     "original": "        autorizacion=dict(conclusion_autorizada=res[\"alcance\"][\"conclusion_autorizada\"] and problema_contrato is None,",
+     "sustitucion": "        autorizacion=dict(conclusion_autorizada=res[\"estado\"] != P.INCOMPLETO and problema_contrato is None,"
     }
    ],
    "prueba": {
@@ -430,6 +430,125 @@
     "k": "alcance_separado"
    },
    "control_t2_2": "cálculo contrafactual vs conclusión autorizada"
+  },
+  {
+   "nombre": "H1: lectura sin linaje autorizada por el nombre de una solicitud posterior",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "        (pasan if len(cuerpos[e[\"id\"]]) > 1 or \"solicitud_ref\" in e[\"contenido\"] else aparte).append(e)",
+     "sustitucion": "        pasan.append(e)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H1"
+   },
+   "control_t2_2": "GPT-T2P-H1"
+  },
+  {
+   "nombre": "H1: conflicto de identidad ocultado por la separación de linaje",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "        (pasan if len(cuerpos[e[\"id\"]]) > 1 or \"solicitud_ref\" in e[\"contenido\"] else aparte).append(e)",
+     "sustitucion": "        (pasan if \"solicitud_ref\" in e[\"contenido\"] else aparte).append(e)"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H1_identidad"
+   },
+   "control_t2_2": "GPT-T2P-H1 capa 1"
+  },
+  {
+   "nombre": "H2: caché sin C20",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "    problema = _confirmado(vista, contrato_ref)\n    if problema:\n        return dict(ref=None, nuevo_evento=False",
+     "sustitucion": "    problema = None\n    if problema:\n        return dict(ref=None, nuevo_evento=False"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H2_contrato_superado"
+   },
+   "control_t2_2": "GPT-T2P-H2 caché"
+  },
+  {
+   "nombre": "H2: conclusión vigente solo con la física",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "        autorizacion=dict(conclusion_autorizada=res[\"alcance\"][\"conclusion_autorizada\"] and problema_contrato is None,",
+     "sustitucion": "        autorizacion=dict(conclusion_autorizada=res[\"alcance\"][\"conclusion_autorizada\"],"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H2"
+   },
+   "control_t2_2": "GPT-T2P-H2 reconstrucción"
+  },
+  {
+   "nombre": "H2: identidades reutilizadas entre versiones del contrato",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "               and separar_ref(e[\"contenido\"][\"contrato_ref\"])[0] == cid) + 1",
+     "sustitucion": "               and e[\"contenido\"][\"contrato_ref\"] == contrato_ref) + 1"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H2_contrato_superado"
+   },
+   "control_t2_2": "GPT-T2P-H2 control positivo"
+  },
+  {
+   "nombre": "H3: admisión del recibo sin comprobar",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "        if e.get(\"admision\") != el[\"admision\"][\"estado\"]:",
+     "sustitucion": "        if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H3"
+   },
+   "control_t2_2": "GPT-T2P-H3 admisión"
+  },
+  {
+   "nombre": "H3: limitaciones y condición del recibo sin comprobar",
+   "archivo": "buffalo_lab/registro_proyeccion.py",
+   "sha256_original": "0e64b439e1c24fc20be9373f5399c811f46152e6280531531fd3ef14ff9f2faa",
+   "sustituciones": [
+    {
+     "original": "            if canonico(e.get(campo)) != canonico(esperado.get(campo)):",
+     "sustitucion": "            if False:"
+    }
+   ],
+   "prueba": {
+    "tipo": "pytest",
+    "archivo": "tests/test_persistencia_t2.py",
+    "k": "H3"
+   },
+   "control_t2_2": "GPT-T2P-H3 limitaciones"
   }
  ]
 }

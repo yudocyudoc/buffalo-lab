@@ -59,12 +59,43 @@ def evidencia(vista, contrato_ref: str) -> tuple[list, list]:
     return _orden(vista, sols), _orden(vista, lecs)
 
 
+NO_AUTORIZADA_POR_LINAJE = ("la lectura no cita una solicitud registrada antes que ella: no la autoriza una solicitud "
+                            "posterior con el mismo nombre (GPT-T2P-H1)")
+
+
+def _autorizadas_por_linaje(lecs: list) -> tuple[list, list]:
+    """Separa las lecturas que el evaluador puede autorizar de las que no tienen linaje autorizante (GPT-T2P-H1).
+
+    La autorización en el expediente es la referencia `solicitud_ref`, que C23 solo acepta hacia una solicitud
+    registrada antes que la lectura; el nombre en el cuerpo no basta, porque una solicitud registrada después con
+    ese nombre la promovería. Una identidad con cuerpos distintos sigue siendo conflicto (capa 1), con o sin linaje.
+    """
+    cuerpos = {}
+    for e in lecs:
+        cuerpos.setdefault(e["id"], set()).add(canonico(e["contenido"]["cuerpo"]))
+    pasan, aparte = [], []
+    for e in lecs:
+        (pasan if len(cuerpos[e["id"]]) > 1 or "solicitud_ref" in e["contenido"] else aparte).append(e)
+    return pasan, aparte
+
+
 def calcular(contrato_el: dict, sols: list, lecs: list) -> dict:
-    """Resultado y diseño de §5–§6 sobre la evidencia dada. No lee nada fuera de los elementos."""
+    """Resultado y diseño de §5–§6 sobre la evidencia dada. No lee nada fuera de los elementos.
+
+    El evaluador de T2-1 no cambia: solo recibe las lecturas con linaje autorizante. Las demás conservan su
+    diagnóstico de no autorizadas, en orden de registro, sin entrar en la cobertura ni en el filtro."""
     contrato = contrato_de(contrato_el)
     solicitudes = [solicitud_de(e) for e in sols]
     restante = contrato["presupuesto"] - sum(s["costo"] for s in solicitudes)
-    resultado = P.proyectar(contrato, [lectura_de(e) for e in lecs], solicitudes)
+    pasan, aparte = _autorizadas_por_linaje(lecs)
+    resultado = P.proyectar(contrato, [lectura_de(e) for e in pasan], solicitudes)
+    if aparte:
+        posicion = {}
+        for i, e in enumerate(lecs):
+            posicion.setdefault(e["id"], i)
+        extra = [dict(P.admitir(contrato, lectura_de(e), {}), motivo=NO_AUTORIZADA_POR_LINAJE) for e in aparte]
+        orden = sorted(enumerate(resultado["diagnosticos"] + extra), key=lambda x: (posicion[x[1]["lectura"]], x[0]))
+        resultado["diagnosticos"] = [d for _, d in orden]
     diseno = P.disenar(contrato, resultado, contrato["menu"], restante)
     return dict(contrato_ref=clave_de(contrato_el), solicitud_refs=[clave_de(e) for e in sols],
                 lectura_refs=[clave_de(e) for e in lecs], presupuesto_restante=restante,
@@ -226,6 +257,14 @@ def registrar_contrato(reg: Registro, actor: dict, eid: str, contrato: dict, mot
     return _proponer(reg, actor, f"t2/contrato/{eid}/{hashlib.sha256(canonico(contrato)).hexdigest()}", el)
 
 
+def _siguiente(vista, tipo: str, contrato_ref: str) -> int:
+    """Número del siguiente elemento de `tipo` del contrato, contando todas sus versiones: una versión nueva del
+    contrato no reutiliza identidades de la anterior."""
+    cid = separar_ref(contrato_ref)[0]
+    return sum(1 for e in vista.por_clave.values() if e["tipo"] == tipo
+               and separar_ref(e["contenido"]["contrato_ref"])[0] == cid) + 1
+
+
 def ultima_proyeccion(vista, contrato_ref: str):
     ps = [e for e in vista.por_clave.values() if e["tipo"] == "proyeccion" and e["contenido"]["contrato_ref"] == contrato_ref]
     return _orden(vista, ps)[-1] if ps else None
@@ -234,15 +273,18 @@ def ultima_proyeccion(vista, contrato_ref: str):
 def registrar_proyeccion(reg: Registro, contrato_ref: str) -> dict:
     """Registra la proyección de toda la evidencia del contrato. Si la última ya la cubre, no hay evento nuevo."""
     vista = reg.vista()
+    # C20 también en la ruta sin evento nuevo (GPT-T2P-H2): una proyección anterior no es vigente para operar si
+    # el contrato no está confirmado o fue superado.
+    problema = _confirmado(vista, contrato_ref)
+    if problema:
+        return dict(ref=None, nuevo_evento=False, recibo=None, diagnosticos=[diag("SPEC009-CONTRATO", contrato_ref, problema)])
     sols, lecs = evidencia(vista, contrato_ref)
     ultima = ultima_proyeccion(vista, contrato_ref)
     refs = ([clave_de(e) for e in sols], [clave_de(e) for e in lecs])
     if ultima and (ultima["contenido"]["solicitud_refs"], ultima["contenido"]["lectura_refs"]) == refs:
         return dict(ref=clave_de(ultima), nuevo_evento=False, recibo=None)
     contenido = calcular(vista.por_clave[contrato_ref], sols, lecs)
-    n = sum(1 for e in vista.por_clave.values() if e["tipo"] == "proyeccion"
-            and e["contenido"]["contrato_ref"] == contrato_ref) + 1
-    eid = f"{separar_ref(contrato_ref)[0]}.proy-{n}"
+    eid = f"{separar_ref(contrato_ref)[0]}.proy-{_siguiente(vista, 'proyeccion', contrato_ref)}"
     derivado = sorted({contrato_ref, *refs[0], *refs[1]})
     el = _elemento(eid, "proyeccion", "Proyección de SPEC-009 §5–§6 sobre la evidencia registrada", contenido,
                    {"tipo": "derivado", "derivado_de": derivado})
@@ -258,8 +300,7 @@ def registrar_solicitud(reg: Registro, proyeccion_ref: str) -> dict:
     contrato_ref = proy["contrato_ref"]
     contrato = contrato_de(vista.por_clave[contrato_ref])
     sol = P.solicitud_para(contrato, proy["resultado"], proy["diseno"], contrato["menu"])
-    n = len(proy["solicitud_refs"]) + 1
-    eid = f"{separar_ref(contrato_ref)[0]}.sol-{sol['accion']}-{n}"
+    eid = f"{separar_ref(contrato_ref)[0]}.sol-{sol['accion']}-{_siguiente(vista, 'solicitud_lectura', contrato_ref)}"
     contenido = dict(contrato_ref=contrato_ref, proyeccion_ref=proyeccion_ref,
                      **{k: v for k, v in sol.items() if k != "id"})
     el = _elemento(eid, "solicitud_lectura", f"Solicitud de lectura de la acción {sol['accion']}", contenido,
@@ -295,7 +336,7 @@ def episodio_registrado(reg: Registro, contrato_ref: str, entregar, actor_entreg
     """§7: proyección vigente → solicitud registrada → lectura → proyección. Una adquisición por episodio."""
     antes = registrar_proyeccion(reg, contrato_ref)
     if antes["ref"] is None:
-        return dict(parada="proyeccion_rechazada", antes=antes)
+        return dict(parada="proyeccion_rechazada", antes=antes, solicitud=None, lectura=None, costo_consumido=0)
     proy = reg.vista().por_clave[antes["ref"]]["contenido"]
     dis = proy["diseno"]
     salida = dict(antes=antes["ref"], diseno=dis, solicitud=None, lectura=None, despues=antes["ref"],
@@ -338,7 +379,10 @@ def episodio_registrado(reg: Registro, contrato_ref: str, entregar, actor_entreg
 # --------------------------------------------------------------------------
 
 def verificar_recibo(reg: Registro, recibo: dict) -> list:
-    """Un recibo de registro corresponde a un lote de la cadena: revisión, hash de estado y elementos."""
+    """Un recibo de registro corresponde a un lote de la cadena. Se comprueban resultado, revisión, hash de estado,
+    referencias de los elementos y, para cada uno, su admisión (frente al elemento encadenado), su condición y sus
+    limitaciones (frente a la vista en esa revisión) (GPT-T2P-H3). Los avisos del recibo no están encadenados ni
+    se recalculan: no se les atribuye integridad. No es una firma externa."""
     rev = recibo.get("revision") if isinstance(recibo, dict) else None
     if not isinstance(rev, int) or not 1 <= rev <= reg.revision or recibo.get("resultado") != "registrado":
         return [diag("SPEC009-RECIBO", str(rev), "el recibo no corresponde a ningún lote registrado")]
@@ -348,6 +392,17 @@ def verificar_recibo(reg: Registro, recibo: dict) -> list:
         errores.append(diag("SPEC009-RECIBO", f"revision {rev}", "el hash de estado del recibo no es el de la cadena"))
     if [e.get("ref") for e in recibo.get("elementos", [])] != lote["elementos"]:
         errores.append(diag("SPEC009-RECIBO", f"revision {rev}", "los elementos del recibo no son los del lote"))
+        return errores
+    vista = reg.vista(hasta=rev)
+    for e in recibo["elementos"]:
+        el = vista.por_clave[e["ref"]]
+        if e.get("admision") != el["admision"]["estado"]:
+            errores.append(diag("SPEC009-RECIBO", e["ref"], f"admisión {e.get('admision')!r} en el recibo; "
+                                                            f"el elemento encadenado dice {el['admision']['estado']!r}"))
+        esperado = vista.limitaciones(el)
+        for campo in ("limitaciones", "condicion"):
+            if canonico(e.get(campo)) != canonico(esperado.get(campo)):
+                errores.append(diag("SPEC009-RECIBO", e["ref"], f"{campo} del recibo no coincide con la vista en la revisión {rev}"))
     return errores
 
 
@@ -367,6 +422,13 @@ def reconstruir(reg: Registro, contrato_ref: str | None = None) -> dict:
         contrato_ref = clave_de(_orden(vista, contratos)[-1])
     contrato_el = vista.por_clave[contrato_ref]
     contrato = contrato_de(contrato_el)
+    problema_contrato = _confirmado(vista, contrato_ref)
+    serie = vista.serie(contrato_ref)
+    estado_contrato = dict(
+        vigente=serie[-1] is vista.versiones[contrato_el["id"]][-1], admision=vista.admision(contrato_ref),
+        confirmado_por_persona=any(v["verificador"] == "confirmacion_persona" and v["resultado"] == "pasa"
+                                   for e in serie for v in e["admision"].get("verificaciones", [])),
+        apto_para_operar=problema_contrato is None, problema=problema_contrato)
     sols, lecs = evidencia(vista, contrato_ref)
     proys = _orden(vista, [e for e in vista.por_clave.values() if e["tipo"] == "proyeccion"
                            and e["contenido"]["contrato_ref"] == contrato_ref])
@@ -376,7 +438,10 @@ def reconstruir(reg: Registro, contrato_ref: str | None = None) -> dict:
         c = p["contenido"]
         rehecho = calcular(contrato_el, [por_clave[r] for r in c["solicitud_refs"]], [por_clave[r] for r in c["lectura_refs"]])
         distintos = _distintos(rehecho, c)
-        recalculos.append(dict(ref=clave_de(p), coincide=not distintos, distintos=distintos))
+        # Autorización histórica: la que tenía al registrarse, cuando C20 exigía el contrato vigente y confirmado.
+        recalculos.append(dict(ref=clave_de(p), coincide=not distintos, distintos=distintos,
+                               registrada_en_revision=vista.revision_de[clave_de(p)],
+                               autorizacion_historica=c["resultado"]["alcance"]["conclusion_autorizada"]))
         if distintos:
             diagnosticos.append(diag("SPEC009-CALCULO", clave_de(p), f"no coincide con el recálculo en {', '.join(distintos)}"))
     vigente = calcular(contrato_el, sols, lecs)
@@ -397,22 +462,27 @@ def reconstruir(reg: Registro, contrato_ref: str | None = None) -> dict:
     return dict(
         expediente=reg.cabecera["id"], version_esquema=reg.cabecera["version_esquema"], revision=reg.revision,
         hash_estado=reg.hash_estado, evaluador=P.VERSION, contrato_ref=contrato_ref,
-        admision_contrato=vista.admision(contrato_ref),
+        admision_contrato=vista.admision(contrato_ref), estado_contrato=estado_contrato,
         pregunta=contrato["pregunta"], familia=dict(ids=sorted(l["id"] for l in contrato["familia"]),
                                                     huella=P.huella_familia(contrato["familia"])),
         contexto_fisico_huella=P.huella_contexto_fisico(contrato), operador=contrato["operador"],
         presupuesto=contrato["presupuesto"], presupuesto_restante=vigente["presupuesto_restante"],
         solicitudes=solicitudes, lecturas=lecturas, proyecciones=recalculos,
-        proyeccion_registrada_al_dia=al_dia,
+        proyeccion_registrada_al_dia=al_dia, vigente_para_operar=al_dia and problema_contrato is None,
         calculo=dict(F_antes=res["F_antes"], F=res["F"], E=res["E"], S=res["S"], estado=res["estado"],
                      exclusiones=res["exclusiones"], cobertura=res["cobertura"],
                      diagnosticos=[{k: d.get(k) for k in ("lectura", "estado", "capa", "motivo")} for d in res["diagnosticos"]]),
-        autorizacion=dict(conclusion_autorizada=res["alcance"]["conclusion_autorizada"],
+        # GPT-T2P-H2: la conclusión vigente exige la autorización física y el contrato vigente y confirmado (C20);
+        # ninguna de las dos se oculta.
+        autorizacion=dict(conclusion_autorizada=res["alcance"]["conclusion_autorizada"] and problema_contrato is None,
+                          autorizacion_fisica=res["alcance"]["conclusion_autorizada"],
+                          contrato_vigente_y_confirmado=problema_contrato is None,
                           premisas_fisicas_bloqueantes=res["alcance"]["premisas_fisicas_bloqueantes"],
                           premisas_asumidas=sorted(set(res["premisas_asumidas"]) | set(res["alcance"]["premisas_fisicas_asumidas"])),
                           garantia=res["garantia"]),
         adquisicion=dict(adquisicion=vigente["diseno"]["adquisicion"], recomendacion=vigente["diseno"]["recomendacion"],
-                         W=vigente["diseno"]["W"], costo=vigente["diseno"]["costo"]),
+                         W=vigente["diseno"]["W"], costo=vigente["diseno"]["costo"],
+                         operable=problema_contrato is None),
         diagnosticos=diagnosticos)
 
 

@@ -289,7 +289,7 @@ class Idempotencia(Base):
 # Contratos de entrada C20–C24
 # --------------------------------------------------------------------------
 
-class Contratos(Base):
+class Propuestas(Base):
     def proponer(self, reg, actor, *elementos, clave=None):
         return reg.proponer(actor, reg.cabecera["id"], reg.revision, clave or f"prueba-{reg.revision}-{len(reg.bitacora())}",
                             [copy.deepcopy(e) for e in elementos])
@@ -299,6 +299,8 @@ class Contratos(Base):
         el.update(cambios)
         return el
 
+
+class Contratos(Propuestas):
     def test_C20_contrato_invalido_y_contrato_sin_confirmacion_humana(self):
         malo = copy.deepcopy(CONTRATO)
         malo["operador"]["tolerancia"] = 1
@@ -311,7 +313,11 @@ class Contratos(Base):
         self.assertEqual(rec["elementos"][0]["admision"], "pendiente")
         p = RP.registrar_proyeccion(reg, CREF)
         self.assertIsNone(p["ref"])
-        self.rechazado(p["recibo"], "SPEC009-CONTRATO")
+        self.assertEqual({d["codigo"] for d in p["diagnosticos"]}, {"SPEC009-CONTRATO"})
+        # El registro también lo impide si la proyección se propone directamente (C20 en la entrada).
+        contenido = RP.calcular(reg.vista().por_clave[CREF], [], [])
+        el = RP._elemento(f"{CID}.proy-1", "proyeccion", "Prueba", contenido, {"tipo": "declarado"})
+        self.rechazado(self.proponer(reg, MOTOR_PROYECCION, el), "SPEC009-CONTRATO")
 
     def test_C20_contrato_admitido_sin_confirmacion_de_una_persona(self):
         """Control negativo: otra compuerta lo admite, pero ninguna persona lo confirmó."""
@@ -322,7 +328,11 @@ class Contratos(Base):
         self.assertEqual(rec["elementos"][0]["admision"], "admitido")
         p = RP.registrar_proyeccion(reg, CREF)
         self.assertIsNone(p["ref"])
-        self.rechazado(p["recibo"], "SPEC009-CONTRATO")
+        self.assertEqual({d["codigo"] for d in p["diagnosticos"]}, {"SPEC009-CONTRATO"})
+        # El registro también lo impide si la proyección se propone directamente (C20 en la entrada).
+        contenido = RP.calcular(reg.vista().por_clave[CREF], [], [])
+        el = RP._elemento(f"{CID}.proy-1", "proyeccion", "Prueba", contenido, {"tipo": "declarado"})
+        self.rechazado(self.proponer(reg, MOTOR_PROYECCION, el), "SPEC009-CONTRATO")
 
     def test_C20_contrato_superado_no_admite_proyecciones_y_no_se_sobrescribe(self):
         reg = self.nuevo()
@@ -453,3 +463,122 @@ class Contratos(Base):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+# --------------------------------------------------------------------------
+# Revisión diferencial de GPT-Web sobre 4585a01 (GPT-T2P-H1 a H3)
+# --------------------------------------------------------------------------
+
+class RevisionGPT_T2P(Propuestas):
+    def anticipada(self, reg):
+        """Lectura registrada antes de su solicitud, sin citarla, con el nombre que la solicitud tendrá después."""
+        p0 = RP.registrar_proyeccion(reg, CREF)["ref"]
+        c0 = reg.elemento(p0)["contenido"]
+        sol = P.solicitud_para(CONTRATO, c0["resultado"], c0["diseno"], CONTRATO["menu"])
+        sol["id"] = f"{CID}.sol-u1-1"
+        inc = RP.incorporar_lectura(reg, IMPORTADOR, CREF, lectura_para(sol, z=3, id="lec-anticipada", raiz="raiz-anticipada"))
+        self.assertTrue(inc["nuevo_evento"])
+        self.assertNotIn("solicitud_ref", reg.elemento(inc["ref"])["contenido"])
+        p1 = RP.registrar_proyeccion(reg, CREF)["ref"]
+        s = RP.registrar_solicitud(reg, p1)
+        self.assertEqual(s["ref"], f"{CID}.sol-u1-1@1")
+        return s["solicitud"]
+
+    def test_H1_solicitud_posterior_con_el_mismo_nombre_no_autoriza(self):
+        reg = self.nuevo()
+        self.anticipada(reg)
+        p2 = RP.registrar_proyeccion(reg, CREF)
+        res = reg.elemento(p2["ref"])["contenido"]["resultado"]
+        self.assertEqual([(d["lectura"], d["estado"]) for d in res["diagnosticos"]], [("lec-anticipada", "no_autorizada")])
+        self.assertEqual(res["diagnosticos"][0]["motivo"], RP.NO_AUTORIZADA_POR_LINAJE)
+        self.assertEqual(res["F"], ["A0", "A1", "B3", "B4"])
+        self.assertEqual(res["cobertura"], dict(esperada=[f"{CID}.sol-u1-1"], recibida=[], usada=[], pendiente=[f"{CID}.sol-u1-1"]))
+        rec = RP.reconstruir(Registro.abrir(self.tmp / "exp"))
+        self.assertEqual((rec["calculo"]["F"], rec["calculo"]["estado"]), (["A0", "A1", "B3", "B4"], P.SIGNO_ABIERTO))
+        self.assertEqual(rec["diagnosticos"], [])
+        self.assertTrue(all(p["coincide"] for p in rec["proyecciones"]))
+
+    def test_H1_lectura_posterior_con_referencia_filtra_y_la_anticipada_sigue_sin_autorizar(self):
+        reg = self.nuevo()
+        sol = self.anticipada(reg)
+        inc = RP.incorporar_lectura(reg, IMPORTADOR, CREF, lectura_para(sol, "A1"))
+        self.assertEqual(reg.elemento(inc["ref"])["contenido"]["solicitud_ref"], f"{CID}.sol-u1-1@1")
+        res = reg.elemento(RP.registrar_proyeccion(reg, CREF)["ref"])["contenido"]["resultado"]
+        self.assertEqual([(d["lectura"], d["estado"]) for d in res["diagnosticos"]],
+                         [("lec-anticipada", "no_autorizada"), ("lec-u1-1", "usada")])
+        self.assertEqual(res["F"], ["A0", "A1"])
+        self.assertEqual(res["cobertura"]["pendiente"], [])
+
+    def test_H1_identidad_con_cuerpos_distintos_sigue_siendo_conflicto(self):
+        reg = self.nuevo()
+        sol = self.anticipada(reg)
+        otra = lectura_para(sol, "A1", id="lec-anticipada", raiz="raiz-anticipada")
+        self.assertTrue(RP.incorporar_lectura(reg, IMPORTADOR, CREF, otra)["nuevo_evento"])
+        res = reg.elemento(RP.registrar_proyeccion(reg, CREF)["ref"])["contenido"]["resultado"]
+        self.assertEqual({d["estado"] for d in res["diagnosticos"]}, {"conflicto_de_identidad"})
+        self.assertEqual(res["F"], ["A0", "A1", "B3", "B4"])
+
+    def test_H2_contrato_sin_confirmar_no_autoriza_la_conclusion_vigente(self):
+        signo_cero = copy.deepcopy(CONTRATO)
+        signo_cero["pregunta"].update(s_q=1, intervencion=1)
+        for nombre, contrato in (("base", CONTRATO), ("signo cero", signo_cero)):
+            with self.subTest(contrato=nombre):
+                shutil.rmtree(self.tmp / "exp", ignore_errors=True)
+                reg = self.nuevo(contrato, actor=LLM)
+                rec = RP.reconstruir(reg, CREF)
+                self.assertFalse(rec["estado_contrato"]["apto_para_operar"])
+                self.assertFalse(rec["estado_contrato"]["confirmado_por_persona"])
+                self.assertTrue(rec["autorizacion"]["autorizacion_fisica"])
+                self.assertFalse(rec["autorizacion"]["contrato_vigente_y_confirmado"])
+                self.assertFalse(rec["autorizacion"]["conclusion_autorizada"])
+                self.assertFalse(rec["adquisicion"]["operable"])
+                if nombre == "signo cero":
+                    self.assertEqual(rec["calculo"]["estado"], P.EFECTO_NULO)  # el cálculo se muestra, no se acredita
+        shutil.rmtree(self.tmp / "exp")
+        rec = RP.reconstruir(self.nuevo(signo_cero), CREF)  # control positivo: confirmado y vigente
+        self.assertTrue(rec["autorizacion"]["conclusion_autorizada"])
+        self.assertTrue(rec["adquisicion"]["operable"])
+
+    def test_H2_contrato_superado_conserva_la_historia_pero_no_opera(self):
+        reg = self.nuevo()
+        self.episodio(reg, "A1")
+        v2 = dict(copy.deepcopy(CONTRATO), presupuesto=3)
+        self.assertEqual(self.proponer(reg, PERSONA, self.propuesta(reg, CREF, contenido=v2))["resultado"], "registrado")
+        cache = RP.registrar_proyeccion(reg, CREF)
+        self.assertIsNone(cache["ref"])
+        self.assertEqual({d["codigo"] for d in cache["diagnosticos"]}, {"SPEC009-CONTRATO"})
+        self.assertEqual(self.episodio(reg, "A1")["parada"], "proyeccion_rechazada")
+        rec = RP.reconstruir(reg, CREF)
+        self.assertEqual(rec["calculo"]["F"], ["A0", "A1"])  # el cálculo histórico no se borra
+        self.assertEqual([p["autorizacion_historica"] for p in rec["proyecciones"]], [True, True])
+        self.assertFalse(rec["estado_contrato"]["vigente"])
+        self.assertFalse(rec["autorizacion"]["conclusion_autorizada"])
+        self.assertTrue(rec["proyeccion_registrada_al_dia"])
+        self.assertFalse(rec["vigente_para_operar"])
+        # Control positivo: la versión vigente sí opera, con su propia evidencia (ninguna todavía).
+        p = RP.registrar_proyeccion(reg, f"{CID}@2")
+        self.assertTrue(p["nuevo_evento"])
+        self.assertTrue(RP.reconstruir(reg, f"{CID}@2")["vigente_para_operar"])
+
+    def test_H3_admision_y_limitaciones_del_recibo(self):
+        reg = self.nuevo()
+        ep = self.episodio(reg, "A1")
+        original = ep["recibo_lectura"]
+        RP.registrar_contrato(reg, PERSONA, "otro-contrato", CONTRATO)  # revisiones posteriores
+        self.assertEqual(RP.verificar_recibo(reg, original), [])
+        for nombre, cambiar in (("admision", lambda e: e.__setitem__("admision", "admitido")),
+                                ("limitaciones", lambda e: e.__setitem__("limitaciones", [{"limitacion": "supuesto", "origen": CREF}])),
+                                ("condicion", lambda e: e.__setitem__("condicion", "sin_limitaciones_formales"))):
+            with self.subTest(campo=nombre):
+                alterado = copy.deepcopy(original)
+                cambiar(alterado["elementos"][0])
+                self.assertIn("SPEC009-RECIBO", {d["codigo"] for d in RP.verificar_recibo(reg, alterado)})
+        ops = self.tmp / "exp" / "operaciones.jsonl"
+        lineas = ops.read_text(encoding="utf-8").splitlines()
+        i = next(n for n, l in enumerate(lineas) if '"tipo": "lectura"' in l and '"lote"' in l)
+        op = json.loads(lineas[i])
+        op["recibo"]["elementos"][0]["admision"] = "admitido"
+        lineas[i] = json.dumps(op, ensure_ascii=False, sort_keys=True)
+        ops.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+        rec = RP.reconstruir(Registro.abrir(self.tmp / "exp"), CREF)
+        self.assertIn("SPEC009-RECIBO", {d["codigo"] for d in rec["diagnosticos"]})
