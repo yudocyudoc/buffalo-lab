@@ -1,0 +1,27 @@
+# antes (c5ce817)
+H1a solicitud contradice contrato -> [["B3", "B4"], "usada"]
+H1b premisa refutada en la solicitud -> [["B3", "B4"], "usada"]
+H1c recibo de otra solicitud -> ["u1", "4", false, "una_adquisicion_por_episodio"]
+H2 refutada -> [["B3", "B4"], [-1], "signo_identificado", false, "pregunta_resuelta"]
+H2 a_verificar/desconocida -> ["signo_abierto", "recomendada"]
+H3 región de otra pregunta -> "pregunta_resuelta"
+H4 s_m=None -> [true, [], null, false]
+H4 s_m=None comparador -> "u1"
+H4 s_m=-1 -> [true, [], null, false]
+H4 s_m=-1 comparador -> "u1"
+H4 u=5 -> [true, [], null, false]
+H4 u=5 comparador -> "u1"
+
+# después
+H1a solicitud contradice contrato -> [["A0", "A1", "B3", "B4"], "solicitud_incoherente"]
+H1b premisa refutada en la solicitud -> [["A0", "A1", "B3", "B4"], "no_transportable"]
+H1c recibo de otra solicitud -> ["u1", null, null, "recibo_no_corresponde"]
+H2 refutada -> [["B3", "B4"], [-1], "signo_identificado", false, "no_evaluable"]
+H2 a_verificar/desconocida -> ["signo_abierto", "no_evaluable"]
+H3 región de otra pregunta -> excepción ErrorDeContrato la región no corresponde al contrato (pregunta): recalcularla desde la evidencia con proyectar()
+H4 s_m=None -> [false, ["disponibilidad_desconocida"], null, true]
+H4 s_m=None comparador -> null
+H4 s_m=-1 -> excepción ErrorDeContrato acción u1: nivel o stock fuera del dominio físico
+H4 s_m=-1 comparador -> excepción ErrorDeContrato acción u1: nivel o stock fuera del dominio físico
+H4 u=5 -> excepción ErrorDeContrato acción u1: nivel o stock fuera del dominio físico
+H4 u=5 comparador -> excepción ErrorDeContrato acción u1: nivel o stock fuera del dominio físico

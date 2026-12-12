@@ -1,0 +1,90 @@
+{
+ "H1": {
+  "lectura_registrada": "lec-anticipada@1",
+  "solicitud_ref_en_lectura": null,
+  "p1_F": [
+   "A0",
+   "A1",
+   "B3",
+   "B4"
+  ],
+  "p1_diag": [
+   "no_autorizada"
+  ],
+  "solicitud": "contrato-d1.sol-u1-1@1",
+  "p2_F": [
+   "A0",
+   "A1",
+   "B3",
+   "B4"
+  ],
+  "p2_diag": [
+   "no_autorizada"
+  ],
+  "p2_cobertura": {
+   "esperada": [
+    "contrato-d1.sol-u1-1"
+   ],
+   "recibida": [],
+   "usada": [],
+   "pendiente": [
+    "contrato-d1.sol-u1-1"
+   ]
+  },
+  "reabierto_F": [
+   "A0",
+   "A1",
+   "B3",
+   "B4"
+  ],
+  "reabierto_estado": "signo_abierto",
+  "diagnosticos": []
+ },
+ "H2A": {
+  "admision": "pendiente",
+  "autorizada": false,
+  "recomendacion": "u1",
+  "signo0_admision": "pendiente",
+  "signo0_estado": "efecto_nulo",
+  "signo0_autorizada": false
+ },
+ "H2B": {
+  "v2": "registrado",
+  "cache": {
+   "ref": null,
+   "nuevo_evento": false,
+   "recibo": null,
+   "diagnosticos": [
+    {
+     "codigo": "SPEC009-CONTRATO",
+     "lugar": "contrato-d1@1",
+     "mensaje": "contrato-d1@1 no está vigente: tiene una versión posterior con otro contenido",
+     "nivel": "error"
+    }
+   ]
+  },
+  "episodio2_parada": "proyeccion_rechazada",
+  "reconstruir_autorizada": false,
+  "al_dia": true,
+  "admision": "admitido",
+  "diagnosticos": []
+ },
+ "H3": {
+  "verificar_recibo_alterado": [
+   {
+    "codigo": "SPEC009-RECIBO",
+    "lugar": "lec-u1-1@1",
+    "mensaje": "admisión 'admitido' en el recibo; el elemento encadenado dice 'solo_registro'",
+    "nivel": "error"
+   }
+  ],
+  "reconstruir_tras_alterar_archivo": [
+   {
+    "codigo": "SPEC009-RECIBO",
+    "lugar": "lec-u1-1@1",
+    "mensaje": "admisión 'admitido' en el recibo; el elemento encadenado dice 'solo_registro'",
+    "nivel": "error"
+   }
+  ]
+ }
+}

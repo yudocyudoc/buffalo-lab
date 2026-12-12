@@ -1,0 +1,66 @@
+{
+ "H1": {
+  "lectura_registrada": "lec-anticipada@1",
+  "solicitud_ref_en_lectura": null,
+  "p1_F": [
+   "A0",
+   "A1",
+   "B3",
+   "B4"
+  ],
+  "p1_diag": [
+   "no_autorizada"
+  ],
+  "solicitud": "contrato-d1.sol-u1-1@1",
+  "p2_F": [
+   "B3",
+   "B4"
+  ],
+  "p2_diag": [
+   "usada"
+  ],
+  "p2_cobertura": {
+   "esperada": [
+    "contrato-d1.sol-u1-1"
+   ],
+   "recibida": [
+    "contrato-d1.sol-u1-1"
+   ],
+   "usada": [
+    "contrato-d1.sol-u1-1"
+   ],
+   "pendiente": []
+  },
+  "reabierto_F": [
+   "B3",
+   "B4"
+  ],
+  "reabierto_estado": "signo_identificado",
+  "diagnosticos": []
+ },
+ "H2A": {
+  "admision": "pendiente",
+  "autorizada": true,
+  "recomendacion": "u1",
+  "signo0_admision": "pendiente",
+  "signo0_estado": "efecto_nulo",
+  "signo0_autorizada": true
+ },
+ "H2B": {
+  "v2": "registrado",
+  "cache": {
+   "ref": "contrato-d1.proy-2@1",
+   "nuevo_evento": false,
+   "recibo": null
+  },
+  "episodio2_parada": "pregunta_resuelta",
+  "reconstruir_autorizada": true,
+  "al_dia": true,
+  "admision": "admitido",
+  "diagnosticos": []
+ },
+ "H3": {
+  "verificar_recibo_alterado": [],
+  "reconstruir_tras_alterar_archivo": []
+ }
+}
