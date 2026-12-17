@@ -8,7 +8,7 @@
 
 **Ejemplo calculado (revisión 2).** [`modelo_colas.py`](../../../scripts/modelo_colas.py) construye el modelo del investigador solo con `datos/`. Su predicción quedó registrada en el commit `2351691` antes de correr el experimento en el mundo con [`experimento_mundo.py`](../../../scripts/experimento_mundo.py). Salidas en [`salidas/`](salidas/). La sección 7 presenta el contraste.
 
-**Contaminación declarada.** Este ejemplo no es ciego. Quien construyó el modelo ya conocía las cifras E06 (2.93 y 4.56 minutos) y había leído partes del generador de SDSC sobre registros y sensor, aunque no su modelo de colas. El ejemplo demuestra el procedimiento, no la capacidad predictiva de Buffalo. Para eso hace falta un mundo custodiado (documento 6, sección 9).
+**Contaminación declarada.** Este ejemplo no es ciego. Quien construyó el modelo ya conocía las cifras E06 (2.93 y 4.56 minutos) y había leído partes del generador de SDSC sobre registros y sensor, aunque no su modelo de colas. El ejemplo demuestra el procedimiento, no la capacidad predictiva de Buffalo. Para eso hace falta un segundo mundo cuya verdad el investigador no lea (documento 6, sección 9).
 
 ---
 

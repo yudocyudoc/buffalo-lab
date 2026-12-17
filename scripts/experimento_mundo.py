@@ -3,7 +3,7 @@ Uso: python -I scripts/experimento_mundo.py RUTA_A_SDSC [SEMILLAS]
 Corre el caso-01 hasta el 1 ago 2027 con y sin el cambio de plantilla (E03 de barra a caja, 7 a 13 h,
 desde el 5 jul), con semillas emparejadas. Mide, como lo haría una observación en campo, el tiempo hasta pagar
 y de pago a entrega de quienes llegan de 7 a 13 h de lunes a sábado y compran, del 5 jul al 1 ago.
-Este script lee la configuración y la verdad del mundo: lo opera el custodio, no el investigador."""
+Este script lee la configuración y la verdad del mundo: hace de prueba en campo y no forma parte del análisis del investigador."""
 import sys, json, copy
 from pathlib import Path
 import numpy as np, pandas as pd

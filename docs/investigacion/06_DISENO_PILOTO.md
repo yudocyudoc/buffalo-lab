@@ -289,7 +289,7 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 | Canales sin entrada física | Pedidos por aplicación o para recoger | Si no se modelan, el sensor no puede tener menos entradas que compras |
 | Identificador de cliente incompleto | La lealtad nunca cubre a todos | Tasa de identificación que puede variar con la carga |
 | Dos causas externas con fechas cercanas | Fuerza el caso indistinguible de la sección 6 | Explícito en el diseño del mundo |
-| Respuestas reservadas | Sin custodia, el ejercicio mide memoria, no método | Mismo esquema que el corte A: generador custodiado y entregas autorizadas |
+| Verdad no leída | Si el investigador conoce la respuesta, ajusta sus decisiones a ella sin querer | Segundo mundo generado por script; el investigador no abre su verdad hasta el final |
 
 **Defectos actuales a corregir.** En la tabla E01 del documento 3, el sensor registra menos entradas que compras reconstruidas en las cuatro ventanas (por ejemplo, 2,070 entradas y 2,139 compras). La causa está en el generador de SDSC: casi todas las visitas terminan en compra (98.6 % en la verdad del caso) y el sensor pierde el 4 % de las entradas y cuenta doble el 1.5 %. Además, en 26 semanas solo hay 4 abandonos de fila y 107 personas que se van al ver la fila, de modo que la espera casi no cuesta ventas inmediatas. Es probable que ambas proporciones sean poco realistas; falta una referencia verificada para fijarlas.
 
@@ -304,7 +304,7 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 | 5 | La respuesta sobre plazos es vaga («dependen del volumen») | Usar la tabla de la sección 3 con niveles de información |
 | 5 | No explica qué pasa si no se pueden distinguir causas | Añadir el ejemplo de la sección 6.3 |
 | 3 | La unión de caja y comandas se trata solo como mínimo | Añadir el control de continuidad de folios (en SDSC, cero huecos) y conciliación con el dinero. Captura-recaptura solo con fuentes independientes, como depósitos de terminal frente a tickets (ver M2) |
-| 3 | El evaluador conoce los mecanismos y las exploraciones previas también | Para medir el método, usar un mundo de cafetería custodiado como en el corte A |
+| 3 | El evaluador conoce los mecanismos y las exploraciones previas también | Para medir el método, usar un segundo mundo generado por script (sección 9) |
 | 2 | Faltan técnicas para cohortes de clientes y para evidencia documental | Añadir análisis de cohortes con censura y *process tracing* |
 
 ---
@@ -321,15 +321,17 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 | E06 barista a caja | Reproducido exactamente en el mundo con cinco semillas. Es un experimento en el mundo; el modelo propio del equipo lo predijo en dirección y orden de magnitud | M5, sección 7 |
 | E07 reversión | Pendiente | |
 
-### Diseño de un mundo custodiado
+### Segundo mundo para probar el método
 
-SDSC publica `verdad/` y `casos/`, y el equipo ya los conoce. Para medir descubrimiento hace falta un segundo mundo con estas condiciones:
+SDSC publica `verdad/` y `casos/`, y quien investiga ya los conoce. El problema no es formal: al conocer la respuesta, las decisiones del análisis (qué rango acotar, qué forma probar, cuándo parar) se ajustan a ella sin querer, y el proceso parece correcto sin haberse puesto a prueba. En M5, por ejemplo, el rango de llegadas se fijó conociendo ya E06.
 
-1. **Lo genera y custodia alguien que no investiga**, con una semilla y unos cambios que el equipo no ve. El generador puede ser SDSC con otra configuración.
-2. **Mecanismos fuera del catálogo conocido**, al menos uno, para probar si el equipo detecta lo que no esperaba.
-3. **Entregas por fases** como en el corte A: registros iniciales, observaciones pedidas por el equipo y resultados de intervenciones solicitadas con predicciones selladas antes.
-4. **Respuestas reservadas** que el custodio solo revela al cerrar la investigación.
-5. **Comparación con investigación convencional:** otro analista, sin Buffalo, con las mismas fuentes y el mismo tiempo.
+Basta con un script:
+
+1. **Generar** un caso nuevo de SDSC con semilla aleatoria y cambios elegidos al azar de una lista amplia (competencia, oficinas, proveedor, calidad, registro, precio, plantilla), con fechas y tamaños aleatorios. El script escribe `datos/` y guarda la verdad en un archivo que el investigador no abre.
+2. **Investigar** solo con `datos/`, con los scripts de M2 a M6, y dejar en git las conclusiones y predicciones antes de abrir la verdad.
+3. **Intervenir**, si M6 lo pide, con el mismo generador: el investigador pide el cambio y recibe solo los registros resultantes.
+4. **Evaluar** con un script que compara las conclusiones registradas con la verdad: qué mecanismos estaban, cuáles quedaron como compatibles, indistinguibles o incompatibles, y si las predicciones contenían el resultado.
+5. **Comparar** con otro analista sin Buffalo sobre el mismo caso y el mismo tiempo, cuando se quiera medir el aporte de Buffalo.
 
 ## 10. Criterios para decir que el piloto funcionó
 
@@ -337,7 +339,7 @@ Hay tres pilotos distintos dentro de este diseño. Cada uno pide evidencia difer
 
 | Piloto | Pregunta | Cómo se evalúa |
 |---|---|---|
-| Científico | ¿Se puede investigar correctamente un sistema desconocido? | Mundo custodiado: estados de las hipótesis frente a la verdad reservada, predicciones selladas frente a resultados |
+| Científico | ¿Se puede investigar correctamente un sistema desconocido? | Segundo mundo generado por script: estados de las hipótesis frente a la verdad, predicciones registradas frente a resultados |
 | Tecnológico | ¿Buffalo mejora la capacidad del investigador? | Comparación con un investigador sin Buffalo, con las mismas fuentes y el mismo tiempo: supuestos falsos detectados, evidencia obtenida, malas intervenciones evitadas, tiempo y costo, falsas alarmas |
 | Comercial | ¿Un dueño encuentra útil el servicio? | Negocio real: decisión tomada, esfuerzo del dueño, utilidad declarada y resultado posterior |
 
@@ -346,7 +348,7 @@ Criterios comunes a los tres:
 | Criterio | Cómo se comprueba |
 |---|---|
 | El dueño entendió qué recibe | Puede explicar con sus palabras la pregunta, el alcance y lo que quedó abierto |
-| No se afirmó más de lo que los datos permiten | Cada afirmación lleva etiqueta y procedencia; en el mundo custodiado, ninguna causa indistinguible se presentó como identificada |
+| No se afirmó más de lo que los datos permiten | Cada afirmación lleva etiqueta y procedencia; en el segundo mundo, ninguna causa indistinguible se presentó como identificada |
 | Las huellas se escribieron antes del contraste | Fechas en el expediente |
 | La recomendación sobrevivió a sus rivales o declaró el punto de cambio | Tabla de decisión con todas las explicaciones vivas |
 | El costo para el local fue el acordado | Tiempo real del dueño y del personal frente a la estimación |
