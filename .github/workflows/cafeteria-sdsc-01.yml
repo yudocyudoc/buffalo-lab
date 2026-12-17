@@ -1,0 +1,47 @@
+name: Auditoría del caso SDSC 01
+on:
+  workflow_dispatch:
+  push:
+    branches: ['investigacion/cafeteria-sdsc-01']
+  pull_request:
+    paths:
+      - 'estudios/cafeteria-sdsc-01/**'
+      - '.github/workflows/cafeteria-sdsc-01.yml'
+permissions:
+  contents: read
+jobs:
+  reproducir:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: yudocyudoc/SDSC
+          ref: 450abb1e07e2d1f3e00b84422b6bd171a63d7722
+          path: fuente
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12.10'
+      - name: Identificar ambas revisiones
+        run: |
+          git rev-parse HEAD
+          git -C fuente rev-parse HEAD
+          test "$(git -C fuente rev-parse HEAD)" = "450abb1e07e2d1f3e00b84422b6bd171a63d7722"
+          python -VV
+      - name: Verificar datos y ejecutar el estudio
+        run: |
+          cd estudios/cafeteria-sdsc-01
+          python -m pip install --only-binary=:all: numpy==2.3.5
+          python -m unittest discover -v
+          python auditar.py ../../fuente
+          cat resultados.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Pruebas de origen
+        working-directory: fuente
+        run: python -m unittest discover -s tests -v

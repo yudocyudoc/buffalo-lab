@@ -1,0 +1,15 @@
+{
+  "origen": "yudocyudoc/SDSC",
+  "commit": "450abb1e07e2d1f3e00b84422b6bd171a63d7722",
+  "git_blob": {
+    "sdsc/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+    "datos/caso-01/precios.csv": "593ea886184d0ee94c0b1e5139d71cace4079f56",
+    "datos/caso-01/turnos.csv": "3e91300df138994aa44e798a44080f96e0a1381e",
+    "datos/caso-01/contexto.csv": "517c05b174dd1d691a851ae526894a78b1336c38",
+    "casos/caso-01.json": "3a372f0465e8172c63352d02121fe7f59e415946",
+    "sdsc/mundo.py": "c3a0296073c948d9110aa734069c194fa106a9d1",
+    "datos/caso-01/sensor.csv": "70824bd04e30e6610a99834d2bbb97fd0a961a5d",
+    "datos/caso-01/pos.csv": "47d7dfcac3e97c1b6912cc18177e147d08ac6774",
+    "datos/caso-01/comandas.csv": "5d7f950bf9c2f88bbdd4f48cd55c1cba197b9fc0"
+  }
+}
