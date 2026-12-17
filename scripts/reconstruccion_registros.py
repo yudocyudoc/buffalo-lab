@@ -64,3 +64,23 @@ print("\n== Folios solo en comandas por día (junio) ==")
 solo = pd.Series(sorted(set(tc.index) - set(tp.index)))
 sd = tc[solo].value_counts().sort_index()
 print(sd[sd.index >= "2027-05-25"].to_string())
+
+print("\n== Controles de integridad adicionales ==")
+num = sorted(int(x[1:]) for x in set(pos.ticket_id) | set(com.ticket_id))
+print(f"Secuencia de folios: {num[0]} a {num[-1]}, {len(num)} distintos, huecos: {num[-1] - num[0] + 1 - len(num)}")
+print(f"Folios solo en POS: {len(set(pos.ticket_id) - set(com.ticket_id))}; "
+      f"de ellos sin bebida: {len(set(pos.ticket_id) - set(com.ticket_id) - tp_beb)}")
+print(f"Folios solo en comandas: {len(set(com.ticket_id) - set(pos.ticket_id))}")
+cerr = com.dropna(subset=["hora_cierre"])
+print(f"Comandas sin cierre: {len(com) - len(cerr)}; cierres que comparten segundo y barista con otro: "
+      f"{cerr.duplicated(['fecha', 'hora_cierre', 'barista_id'], keep=False).mean() * 100:.1f} %")
+orf = com[~com.ticket_id.isin(pos.ticket_id)]
+print("Huérfanos por barista:", orf.barista_id.value_counts().to_dict())
+print("Huérfanos por hora:", orf.hora_emision.str[:2].value_counts().sort_index().to_dict())
+
+print("\n== Sensibilidad: validez de las comandas huérfanas del 7 al 20 jun ==")
+ref = int(w.union[1]); P = int(w.pos[2]); H = int(w.solo_comandas[2])
+for q in (0, .25, .5, .75, 1):
+    est = P + q * H
+    print(f"{q:>4.0%} válidas: {est:,.0f} compras ({(est / ref - 1) * 100:+.1f} % frente a {ref:,})")
+print(f"Validez necesaria para igualar el periodo anterior: {(ref - P) / H * 100:.1f} %")

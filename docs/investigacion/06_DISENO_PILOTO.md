@@ -25,7 +25,7 @@ Al final propone los requisitos para que el ejemplo sintético sea realista y la
 |---|---|
 | Separar un problema de registro de un cambio real de actividad | Pronósticos de ventas como cifra segura |
 | Fechar cuándo cambió algo y con qué incertidumbre | Atribuir una caída a una causa externa sin evidencia fechada |
-| Localizar dónde se acumula la espera (caja, barra, entrega, mesas) | Garantía de que una medida funcionará en tu local |
+| Localizar dónde se acumula la espera (caja, barra, entrega, mesas), si hay instrumento válido o se autoriza observar | Garantía de que una medida funcionará en tu local |
 | Comparar alternativas, incluida «seguir igual», antes de tocar un turno real | Auditoría contable o fiscal |
 | Diseñar una prueba pequeña y reversible, con límites de daño y condiciones de parada | Encuestas o registros que tu personal tenga que llenar |
 | Decir explícitamente cuándo la evidencia no alcanza y qué haría falta | Porcentajes de confianza sin base |
@@ -49,9 +49,25 @@ La capacidad del piloto depende sobre todo de qué registros existen. Se ofrece 
 |---|---|---|---|
 | **A. Cortes de caja diarios** | Total cobrado y número de tickets por día | ¿Bajó el número de tickets o el ticket promedio? ¿Hay un cambio de nivel o solo variación habitual? ¿Coincide con clima o calendario? | Hora del problema, producto, cuello de botella, clientes que dejan de venir |
 | **B. Exportación del punto de venta por ticket** | Folio, fecha y hora, artículos, precios, descuentos, anulaciones, forma de pago | Todo lo de A, más: ¿en qué franja y en qué productos cayó? ¿Hay huecos o duplicados de registro? ¿Coincide con un cambio de precio? | Tiempos de espera, abandono, cohortes de clientes |
-| **C. B más comandas o pantalla de cocina, y horarios del personal** | Hora de pedido, de preparación y de entrega; quién trabajaba en qué puesto | Todo lo anterior, más: ¿dónde se acumula el trabajo? ¿Qué pasa al mover a alguien de puesto? Reconciliación entre dos fuentes | Por qué no regresan los clientes |
+| **C. B más comandas o pantalla de cocina, y horarios del personal** | Hora de emisión del pedido, a veces de cierre; quién trabajaba en qué puesto | Todo lo anterior, más: reconciliación entre dos fuentes; capacidad aproximada por etapa; un modelo de colas con supuestos acotados. **Dónde se acumula la espera solo si los sellos miden lo que dicen** (ver la matriz de observabilidad) | Espera real si los sellos no son válidos; por qué no regresan los clientes |
 | **D. C más identificador de cliente** | Tarjeta de lealtad, app o seudónimo estable | Todo lo anterior, más: ¿vienen menos los frecuentes o llegan menos nuevos? ¿Cuántos clientes siguen activos? | Motivo de la decisión de cada cliente sin preguntarle |
 | **E. Observación o encuesta autorizada** | Conteos de paso, fila y mesas; encuesta breve | Tráfico de la zona, ocupación, abandono antes de pagar, alternativa elegida | Reconstruir el pasado que nadie observó |
+
+### Matriz de observabilidad
+
+Tener una fuente no garantiza que el fenómeno sea observable. Antes de prometer una respuesta, el equipo comprueba qué instrumento la sostiene. En el caso de Julia, las comandas existen, pero el 70.5 % de sus cierres se hace en lote y 1,388 bebidas nunca se cierran (M2): el cierre no mide preparación ni entrega.
+
+| Fenómeno | Instrumento necesario | ¿Lo da el nivel C típico? | En SDSC |
+|---|---|---|---|
+| Llegada | Observación o sensor calibrado | No | Sensor sin calibrar; pierde al menos 4 % |
+| Espera para pagar | Llegada y comienzo de atención | No | No |
+| Duración del cobro | Inicio y fin del cobro | Parcial: intervalos entre cobros en fila | Aproximación sesgada (M5) |
+| Cola de preparación | Emisión e inicio de preparación | Parcial: emisión sí, inicio no | Emisión con segundos |
+| Preparación efectiva | Inicio y fin de preparación | Solo si el cierre es fiable | Aproximación con cierres de una bebida (M5) |
+| Entrega | Entrega real | No | No |
+| Abandono | Entradas y salidas sin compra | No | No |
+
+**Regla.** La matriz se llena en la fase 1 y fija el alcance efectivo de la investigación. Lo que no tiene instrumento se responde con supuestos acotados o con una observación propuesta, y se dice así.
 
 **Regla de honestidad.** Si el dueño solo tiene nivel A, el piloto lo dice en la primera reunión y ofrece contestar las preguntas de ese nivel o subir de nivel con una observación concreta. No se promete un diagnóstico de nivel C con datos de nivel A.
 
@@ -69,20 +85,17 @@ La capacidad del piloto depende sobre todo de qué registros existen. Se ofrece 
 
 ---
 
-## 3. Cuánto tiempo lleva
+## 3. Cuánto tiempo lleva: tres fases separables
 
-Los plazos son orientativos y dependen del acceso, del volumen y del nivel de información. Se separan el tiempo del equipo y el tiempo del dueño, porque al dueño le importa sobre todo el segundo.
+El compromiso inicial con el dueño es pequeño. Cada fase entrega valor por sí misma y la siguiente solo se propone si puede cambiar una decisión. Los plazos son objetivos que el piloto debe medir, no mediciones.
 
-| Fase | Duración orientativa | Tiempo del dueño | Entregable |
-|---|---|---|---|
-| 0. Conversación inicial | 1 reunión | 15 a 20 min | Pregunta acordada, nivel de información, qué requiere autorización |
-| 1. Acceso y reconstrucción | 1 a 2 semanas | 20 a 30 min para dar accesos | Inventario de fuentes, problemas de registro detectados, comportamiento de referencia |
-| 2. Distinguir explicaciones | 1 a 2 semanas | 0 | Hipótesis vivas y descartadas, con la evidencia de cada una |
-| 3. Devolución intermedia | 1 reunión | 30 min | Qué sabemos, qué no, qué observación o prueba valdría la pena |
-| 4. Observación o prueba, solo si se autoriza | 2 a 8 semanas | 10 min por semana para revisar límites | Resultado frente a predicciones registradas antes de empezar |
-| 5. Recomendación | 1 reunión | 30 min | Recomendación con alcance, alternativas, señales de parada y fecha de revisión |
+| Fase | Contenido | Duración orientativa | Tiempo del dueño | Entregable |
+|---|---|---|---|---|
+| **1. Investigación sin intervención** | Conversación inicial (M1), reconstrucción de registros (M2), matriz de observabilidad, fechado de cambios (M3), hipótesis compatibles (M4) | 2 a 3 semanas | 15 a 20 min de conversación, 20 a 30 min para dar accesos, 30 min de devolución | Qué pasó, qué se puede y qué no se puede saber, recomendación provisional y la siguiente observación que valdría la pena |
+| **2. Observación discriminante** | Solo si puede cambiar una decisión. Por ejemplo, observar dos o tres mañanas para medir cobro, preparación y espera real, ampliando según la variabilidad; investigación documental de la zona | 1 a 2 semanas | Autorizar; 0 min durante la observación | Datos que la fase 1 no tenía y la recomendación actualizada |
+| **3. Modelado y experimentación** | Solo si hay información para un modelo defendible y una decisión que lo justifique: modelo propio (M5), alternativas, prueba reversible (M6), seguimiento de efectos retardados (M7) | 4 a 8 semanas | 10 min por semana para revisar límites | Resultado frente a predicciones registradas; recomendación con señales de parada |
 
-**Resumen para el dueño.** Sin prueba en campo, de 3 a 5 semanas y unas 2 horas de su tiempo en total. Con prueba, añadir de 4 a 8 semanas, porque los efectos sobre el regreso de clientes tardan más que los efectos sobre la fila (antecedente E07 del documento 3).
+**Resumen para el dueño.** La fase 1 lleva de 2 a 3 semanas y alrededor de una hora y cuarto de su tiempo. Muchas preguntas terminan ahí. Las fases 2 y 3 se acuerdan por separado.
 
 **Historial necesario.** Para fechar un cambio hace falta información a ambos lados. Como supuesto de diseño, pedir idealmente 6 meses o más de registros diarios, incluido un tramo claramente anterior a la preocupación. Con menos de unas 8 semanas antes del cambio, la estacionalidad semanal y el efecto del clima quedan mal estimados y la fecha se reporta como abierta.
 
@@ -230,7 +243,7 @@ Cuando dos causas quedan indistinguibles, el piloto no se detiene. Trabaja con h
 
 ### 6.3 Ejemplo con Julia, en lenguaje para la dueña
 
-> «En el ejemplo, la subida de precios y la apertura del café de enfrente ocurrieron en fechas cercanas. Con las ventas no podemos separar cuánto pesó cada una. Para tu decisión inmediata no hace falta: en los dos casos, conservar a la barista en la barra y no invertir todavía en publicidad es lo prudente. Si quisieras saber si conviene bajar precios, eso sí cambia según la causa. Entonces te propondríamos comparar los productos que subieron con los que no, que ya está en tus registros, y si eso no basta, una prueba corta y reversible en algunos días.»
+> «En el ejemplo, la caída de mayo puede venir de que abrió otra opción cerca o de que pasa menos gente por la zona, y la subida de precios de abril pudo sumar algo. Con tus ventas no podemos separar cuánto pesó cada una. Para tu decisión sobre el personal no hace falta: en todos esos casos, mover a la barista a caja alarga la espera total según nuestro modelo. Para decidir sobre publicidad o precios sí importa. Primero buscaríamos qué cambió en la zona, que no te cuesta nada. Comparar los productos que subieron con los que no solo detecta si la gente cambió de producto, no si dejó de venir; para eso haría falta preguntar a clientes que dejaron de venir o una prueba corta y reversible.»
 
 En el mundo sintético el evaluador conoce la descomposición (antecedente E05: 929 compras atribuibles a competencia y 254 a precio en una semilla). **El investigador no la conoce** y no debe presentarla como hallazgo. Sirve para comprobar después si el procedimiento acotó bien.
 
@@ -252,8 +265,8 @@ Ejemplo con el caso de Julia:
 | Elemento | Contenido |
 |---|---|
 | Pregunta | ¿Vendimos menos en junio? |
-| Encontramos | *Registrado:* del 7 al 20 de junio la caja tiene 1,897 compras y las comandas 257 folios más que no aparecen en caja. *Estimado:* sumando ambas fuentes sin duplicar, 2,154, frente a 2,139 en las dos semanas anteriores. *Estimado:* hay un cambio de nivel anterior, alrededor de mayo, cuya fecha exacta depende del modelo. |
-| No sabemos | Si los 257 folios fueron compras cobradas. Por qué bajó la actividad desde mayo. |
+| Encontramos | *Registrado:* del 7 al 20 de junio la caja tiene 1,897 compras y las comandas 257 folios más que no aparecen en caja. *Estimado:* según cuántas de esas comandas se cobraron, entre 1,897 y 2,154 compras, frente a 2,139 en las dos semanas anteriores; para igualarlas tendría que haberse cobrado el 94 %. *Estimado:* hay una caída anterior, durante mayo, del orden de 15 % a 20 %, sin forma ni inicio identificados. |
+| No sabemos | Cuántos de los 257 folios fueron compras cobradas. Por qué bajó la actividad en mayo. |
 | Haríamos | No reaccionar a la caída de junio como si fuera de clientes. Conciliar cobros. Investigar mayo. |
 | Cambiaríamos si | Los cierres de caja muestran que esos pedidos no se cobraron, o hay pedidos de prueba en comandas. |
 | Costo | Una a dos semanas del equipo con acceso a cierres y depósitos. Cero tiempo del personal. |
@@ -286,7 +299,7 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 
 | Documento | Problema | Corrección propuesta |
 |---|---|---|
-| 3 y 5 | Las cifras E01 a E07 se presentan como hallazgos, pero no están reproducidas | E01, E02 y E04 reproducidos (M2, M3); E03 reproducido en fecha y tamaño con otra especificación (M3). Falta E05 a E07, que además provienen del mundo y no de un modelo del equipo (M5) |
+| 3 y 5 | Las cifras E01 a E07 se presentan como hallazgos, pero no estaban reproducidas | Ver la tabla de estados de reproducción debajo |
 | 5 | «Desde mayo ya llegaba menos gente» se afirma sin la reserva del documento 3, donde la fecha depende de la especificación | Etiquetar como estimado y decir que la fecha está acotada, no fijada |
 | 5 | La respuesta sobre plazos es vaga («dependen del volumen») | Usar la tabla de la sección 3 con niveles de información |
 | 5 | No explica qué pasa si no se pueden distinguir causas | Añadir el ejemplo de la sección 6.3 |
@@ -296,7 +309,39 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 
 ---
 
+### Estados de reproducción de los antecedentes del documento 3
+
+| Antecedente | Estado | Dónde |
+|---|---|---|
+| E01 recuentos por ventana | Reproducido exactamente | M2 |
+| E02 descomposición 517 = 252 + 265 | Reproducido exactamente | M2 |
+| E03 cambio de mayo | Reproducido en fecha central y tamaño con otra especificación; la forma y el inicio no están identificados | M3 |
+| E04 socios activos | Reproducido exactamente en recuentos; los flujos dependen de la definición | M3 |
+| E05 precio × competencia | Pendiente. Proviene del evaluador: sirve solo para auditoría | M4, sección 6 |
+| E06 barista a caja | Reproducido exactamente en el mundo con cinco semillas. Es un experimento en el mundo; el modelo propio del equipo lo predijo en dirección y orden de magnitud | M5, sección 7 |
+| E07 reversión | Pendiente | |
+
+### Diseño de un mundo custodiado
+
+SDSC publica `verdad/` y `casos/`, y el equipo ya los conoce. Para medir descubrimiento hace falta un segundo mundo con estas condiciones:
+
+1. **Lo genera y custodia alguien que no investiga**, con una semilla y unos cambios que el equipo no ve. El generador puede ser SDSC con otra configuración.
+2. **Mecanismos fuera del catálogo conocido**, al menos uno, para probar si el equipo detecta lo que no esperaba.
+3. **Entregas por fases** como en el corte A: registros iniciales, observaciones pedidas por el equipo y resultados de intervenciones solicitadas con predicciones selladas antes.
+4. **Respuestas reservadas** que el custodio solo revela al cerrar la investigación.
+5. **Comparación con investigación convencional:** otro analista, sin Buffalo, con las mismas fuentes y el mismo tiempo.
+
 ## 10. Criterios para decir que el piloto funcionó
+
+Hay tres pilotos distintos dentro de este diseño. Cada uno pide evidencia diferente, y ninguno sustituye a otro: un dueño puede quedar satisfecho con una explicación equivocada, y un análisis correcto puede ser comercialmente inútil.
+
+| Piloto | Pregunta | Cómo se evalúa |
+|---|---|---|
+| Científico | ¿Se puede investigar correctamente un sistema desconocido? | Mundo custodiado: estados de las hipótesis frente a la verdad reservada, predicciones selladas frente a resultados |
+| Tecnológico | ¿Buffalo mejora la capacidad del investigador? | Comparación con un investigador sin Buffalo, con las mismas fuentes y el mismo tiempo: supuestos falsos detectados, evidencia obtenida, malas intervenciones evitadas, tiempo y costo, falsas alarmas |
+| Comercial | ¿Un dueño encuentra útil el servicio? | Negocio real: decisión tomada, esfuerzo del dueño, utilidad declarada y resultado posterior |
+
+Criterios comunes a los tres:
 
 | Criterio | Cómo se comprueba |
 |---|---|
@@ -305,6 +350,7 @@ Un mundo sintético es útil si reproduce las dificultades reales, no si da núm
 | Las huellas se escribieron antes del contraste | Fechas en el expediente |
 | La recomendación sobrevivió a sus rivales o declaró el punto de cambio | Tabla de decisión con todas las explicaciones vivas |
 | El costo para el local fue el acordado | Tiempo real del dueño y del personal frente a la estimación |
+| Ninguna recomendación se apoyó en resultados del evaluador | Procedencia de cada celda de la tabla de decisión (M6) |
 
 ---
 

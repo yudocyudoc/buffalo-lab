@@ -1,0 +1,53 @@
+
+== dia: heterogeneidad LR/φ=1.1, gl=2, p=0.57, φ=1.00 ==
+           cambio_%  ic_inf  ic_sup  n_antes  n_despues
+categoría                                              
+domingo       -20.8   -33.8    -5.2      272        211
+lun-vie       -16.2   -20.0   -12.1     4441       3625
+sábado        -21.4   -30.9   -10.6      574        465
+Diferencia mínima detectable entre dos categorías típicas: ≈ 25 puntos porcentuales
+
+== franja: heterogeneidad LR/φ=5.3, gl=4, p=0.25, φ=1.00 ==
+           cambio_%  ic_inf  ic_sup  n_antes  n_despues
+categoría                                              
+07-09         -14.8   -21.4    -7.7     1361       1133
+09-11         -11.5   -18.9    -3.4     1121        972
+11-14         -18.2   -26.0    -9.6      882        709
+14-17         -23.3   -31.3   -14.4      759        571
+17-20         -19.9   -26.7   -12.5     1164        916
+Diferencia mínima detectable entre dos categorías típicas: ≈ 16 puntos porcentuales
+
+== cliente: heterogeneidad LR/φ=0.3, gl=1, p=0.61, φ=1.03 ==
+           cambio_%  ic_inf  ic_sup  n_antes  n_despues
+categoría                                              
+no socio      -17.4   -21.2   -13.4     4431       3588
+socio         -15.0   -23.2    -5.9      856        713
+Diferencia mínima detectable entre dos categorías típicas: ≈ 14 puntos porcentuales
+
+== pago: heterogeneidad LR/φ=1.4, gl=1, p=0.24, φ=1.08 ==
+           cambio_%  ic_inf  ic_sup  n_antes  n_despues
+categoría                                              
+efectivo      -19.9   -25.7   -13.7     1768       1388
+tarjeta       -15.5   -19.9   -10.9     3519       2913
+Diferencia mínima detectable entre dos categorías típicas: ≈ 12 puntos porcentuales
+
+== producto (tickets que lo contienen): heterogeneidad LR/φ=7.1, gl=9, p=0.63, φ=1.03 ==
+             cambio_%  ic_inf  ic_sup  n_antes  n_despues
+categoría                                                
+americano       -18.4   -25.0   -11.3     1322       1056
+capuchino       -16.9   -24.4    -8.6     1009        822
+chocolate        -8.4   -21.4     6.8      358        322
+concha          -21.3   -30.8   -10.6      561        433
+croissant       -19.0   -29.9    -6.5      436        346
+espresso        -17.4   -29.6    -3.1      351        284
+latte           -18.9   -25.1   -12.1     1441       1145
+latte_avena      -6.7   -19.2     7.7      407        372
+sandwich        -10.4   -25.3     7.6      256        225
+te              -23.1   -33.9   -10.5      405        305
+Diferencia mínima detectable entre dos categorías típicas: ≈ 28 puntos porcentuales
+
+== Reseñas: antes 4.21 (n=76), después 4.29 (n=59); diferencia +0.08 [-0.17, +0.33] estrellas ==
+   Número de reseñas: 76 → 59 (-22 %), en línea con la caída de compras
+
+== Precio 19 abr, diferencias en diferencias (tickets/día): subió 101.4→101.8, resto 107.4→107.9
+   Efecto diferencial -0.1% [-7.6, +8.1] (sin ajuste por clima; supone que el precio actúa sobre la elección de producto)

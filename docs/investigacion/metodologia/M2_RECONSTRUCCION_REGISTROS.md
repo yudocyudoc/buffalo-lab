@@ -73,7 +73,19 @@ Los folios que aparecen en comandas y no en POS, por día:
 
 La huella es la de una **falla de registro**: inicio y fin abruptos, una sola fuente afectada, sin relación con una persona ni una franja. El 7 de junio es una fecha observada en los registros, no un supuesto, y es independiente de que la dueña mencione junio.
 
-Lo que no se sabe con estos datos: si esos pedidos se cobraron. Que una comanda exista prueba que se preparó una bebida. Para afirmar que hubo cobro hace falta conciliar con cortes de caja o depósitos.
+**Qué acredita una comanda.** Su emisión acredita que se registró un pedido de bebida. No acredita que se preparó, que se entregó ni que se cobró. Una comanda emitida puede ser un pedido preparado y cobrado, preparado y cancelado, emitido y nunca preparado, una cortesía, una prueba del sistema o un error operativo. La primera versión de este documento afirmaba que una comanda prueba que se preparó una bebida; eso excedía la evidencia (revisión de Astra).
+
+**Sensibilidad a la validez de las comandas huérfanas.** Suponiendo válidos los registros del POS y los 7 folios adicionales del periodo anterior:
+
+| Comandas huérfanas del 7 al 20 de junio que fueron compras válidas | Compras estimadas | Frente a 2,139 del periodo anterior |
+|---|---:|---:|
+| 0 % | 1,897 | −11.3 % |
+| 25 % | 1,961 | −8.3 % |
+| 50 % | 2,026 | −5.3 % |
+| 75 % | 2,090 | −2.3 % |
+| 100 % | 2,154 | +0.7 % |
+
+Para igualar el periodo anterior tendría que ser válido el **94.2 %** de las 257. Eso convierte la duda en una pregunta concreta y económicamente relevante: ¿cuántas de esas comandas corresponden a operaciones cobradas? Se contesta con los cortes de caja o los depósitos de esas fechas, y es la siguiente evidencia que conviene pedir.
 
 ## 5. Paso 4: serie reconstruida y cobertura
 
@@ -88,7 +100,7 @@ Lo que no se sabe con estos datos: si esos pedidos se cobraron. Que una comanda 
 
 **Antecedente E02, reproducido.** Del 4 al 31 de mayo frente al 1 al 28 de junio, el POS pierde 517 folios y la unión pierde 265. La diferencia de cobertura explica 252.
 
-Regla de decisión que se desprende: **ninguna afirmación sobre la caída de ventas en junio se apoya en el POS solo.** Se usa la unión, y se declara que supone que cada comanda huérfana fue una compra.
+Regla de decisión que se desprende: **ninguna afirmación sobre la caída de ventas en junio se apoya en el POS solo ni en la unión sola.** Se reporta el rango de la tabla de sensibilidad del paso 3 hasta conciliar con el dinero.
 
 ## 6. Paso 5: estimar lo que ninguna fuente vio
 
@@ -129,7 +141,7 @@ El sensor no tiene folio. Se usa como **serie independiente de tendencia**, no p
 
 Una frase y una tabla. Por ejemplo:
 
-> «Del 7 al 19 de junio, la caja dejó de registrar unos 20 pedidos de bebida por día que sí se prepararon. Si se cobraron, en esas dos semanas vendiste lo mismo que en las dos anteriores. Para confirmarlo necesitamos ver tus cortes de caja o los depósitos de esas fechas. Antes de junio sí hay una caída que no se explica por el registro, y es lo siguiente que investigamos.»
+> «Del 7 al 19 de junio, la caja dejó de registrar unos 20 pedidos de bebida por día que sí aparecen en las comandas. Si casi todos se cobraron, en esas dos semanas vendiste lo mismo que en las dos anteriores; si ninguno, vendiste 11 % menos. Para confirmarlo necesitamos ver tus cortes de caja o los depósitos de esas fechas. Antes de junio sí hay una caída que no se explica por el registro, y es lo siguiente que investigamos.»
 
 **Nota de procedencia.** El cierre en lote se detecta solo con `datos/`. El equipo lo confirmó además leyendo el generador de SDSC, algo que un investigador de un caso real no podría hacer.
 
