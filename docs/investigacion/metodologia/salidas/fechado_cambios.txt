@@ -1,0 +1,43 @@
+
+== Serie: union (4 ene a 6 jun, n=154) ==
+sin cambio devianza=  202.4 criterio=  202.4 inicio=- efecto=   nan% dispersión=1.45
+tendencia  devianza=  192.1 criterio=  194.1 inicio=- efecto=   nan% dispersión=1.38
+escalón    devianza=  148.4 criterio=  152.4 inicio=2027-05-10 efecto= -15.4% dispersión=1.07
+rampa 7    devianza=  148.6 criterio=  154.6 inicio=2027-05-07 efecto= -16.0% dispersión=1.07
+rampa 14   devianza=  148.6 criterio=  154.6 inicio=2027-05-02 efecto= -17.1% dispersión=1.07
+rampa 28   devianza=  152.8 criterio=  158.8 inicio=2027-04-29 efecto= -18.4% dispersión=1.10
+rampa 56   devianza=  158.3 criterio=  164.3 inicio=2027-04-30 efecto= -28.9% dispersión=1.14
+Forma elegida por el criterio: escalón
+Autocorrelación de residuos del escalón: lag1=0.09 lag7=0.05
+
+== Serie: sensor (4 ene a 6 jun, n=154) ==
+sin cambio devianza=  202.8 criterio=  202.8 inicio=- efecto=   nan% dispersión=1.47
+tendencia  devianza=  193.1 criterio=  195.1 inicio=- efecto=   nan% dispersión=1.40
+escalón    devianza=  139.1 criterio=  143.1 inicio=2027-05-10 efecto= -16.8% dispersión=1.01
+rampa 7    devianza=  139.2 criterio=  145.2 inicio=2027-05-07 efecto= -17.4% dispersión=1.01
+rampa 14   devianza=  137.5 criterio=  143.5 inicio=2027-05-02 efecto= -18.8% dispersión=1.00
+rampa 28   devianza=  141.2 criterio=  147.2 inicio=2027-04-29 efecto= -20.5% dispersión=1.03
+rampa 56   devianza=  148.2 criterio=  154.2 inicio=2027-04-30 efecto= -31.9% dispersión=1.08
+Forma elegida por el criterio: escalón
+Autocorrelación de residuos del escalón: lag1=0.12 lag7=0.03
+
+Escalón de precios (19 abr) en el modelo con escalón de mayo: -1.5% [-5.2, 2.4] (supone efecto inmediato y sin retardo)
+Retrospectivo 7-20 jun con el escalón: esperado 2156; unión 2154; POS 1897
+
+== Réplicas generadas desde: escalón (inicio verdadero 2027-05-10), n=200 ==
+Forma elegida (%): {'escalón': 96.0, 'rampa 7': 2.0, 'rampa 14': 1.5, 'rampa 28': 0.5}
+Fecha de inicio de la forma elegida, p5/p50/p95: 2027-05-07 / 2027-05-10 / 2027-05-12
+Fecha media del cambio, p5/p50/p95: 2027-05-08 / 2027-05-10 / 2027-05-12
+Efecto, p5/p50/p95: -18.7 / -15.8 / -12.4 %
+
+== Réplicas generadas desde: rampa 14 (inicio verdadero 2027-05-02), n=200 ==
+Forma elegida (%): {'escalón': 47.5, 'rampa 14': 25.0, 'rampa 28': 19.5, 'rampa 7': 5.0, 'rampa 56': 3.0}
+Fecha de inicio de la forma elegida, p5/p50/p95: 2027-04-20 / 2027-05-05 / 2027-05-12
+Fecha media del cambio, p5/p50/p95: 2027-05-03 / 2027-05-08 / 2027-05-13
+Efecto, p5/p50/p95: -23.9 / -17.1 / -13.1 %
+
+== Réplicas generadas desde: rampa 56 (inicio verdadero 2027-04-30), n=200 ==
+Forma elegida (%): {'rampa 56': 46.0, 'escalón': 31.0, 'rampa 28': 18.5, 'rampa 14': 3.5, 'rampa 7': 1.0}
+Fecha de inicio de la forma elegida, p5/p50/p95: 2027-04-10 / 2027-05-04 / 2027-05-19
+Fecha media del cambio, p5/p50/p95: 2027-05-04 / 2027-05-17 / 2027-05-31
+Efecto, p5/p50/p95: -36.6 / -21.5 / -11.3 %

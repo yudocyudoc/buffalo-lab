@@ -1,0 +1,16 @@
+ semilla       politica  hasta_pagar  pago_entrega  total  compras_28d  visitas_sin_compra
+       0       habitual         1.24          1.79   3.04         4134                   9
+       0 barista a caja         0.94          4.11   5.05         3651                  40
+       1       habitual         1.20          1.71   2.91         3921                   3
+       1 barista a caja         0.93          3.71   4.65         3479                  22
+       2       habitual         1.16          1.73   2.89         3831                   1
+       2 barista a caja         0.94          3.54   4.48         3466                  10
+       3       habitual         1.16          1.71   2.87         3635                   5
+       3 barista a caja         0.94          3.29   4.23         3343                  22
+       4       habitual         1.11          1.85   2.96         3667                   7
+       4 barista a caja         0.95          3.45   4.40         3432                   9
+                hasta_pagar  pago_entrega  total  compras_28d  visitas_sin_compra
+politica                                                                         
+barista a caja         0.94          3.62   4.56       3474.2                20.6
+habitual               1.17          1.76   2.93       3837.6                 5.0
+Diferencia en total por semilla: [2.01, 1.74, 1.6, 1.36, 1.44]; media 1.63

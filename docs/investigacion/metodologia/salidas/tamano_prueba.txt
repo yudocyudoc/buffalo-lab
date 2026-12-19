@@ -1,0 +1,8 @@
+Días: 132; DE residual de log(compras 7-13 h): 0.103; autocorrelación lag1=0.06, lag6=-0.02
+Compras: efecto 5% → pares ≈ 70
+Compras: efecto 10% → pares ≈ 19
+Compras: efecto 15% → pares ≈ 9
+Espera total diaria según el modelo (habitual): media 3.25 min, DE entre días 0.46 min
+Espera total: diferencia de 0.25 min → pares ≈ 53 (planificación; recalcular con la medición real)
+Espera total: diferencia de 0.5 min → pares ≈ 14 (planificación; recalcular con la medición real)
+Espera total: diferencia de 1.0 min → pares ≈ 4 (planificación; recalcular con la medición real)

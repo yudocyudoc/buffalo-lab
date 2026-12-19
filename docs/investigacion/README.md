@@ -11,6 +11,8 @@ Esta edición reúne lo aprendido del documento fundacional, la propuesta operat
 | Recorrer una investigación completa con una dueña ficticia | [3. Protocolo de la cafetería](03_PROTOCOLO_CAFETERIA.md) |
 | Revisar la procedencia de una recomendación | [4. Transparencia y auditoría](04_TRANSPARENCIA_Y_AUDITORIA.md) |
 | Conversar con una persona interesada en el piloto | [5. Experiencia del propietario](05_EXPERIENCIA_PROPIETARIO.md) |
+| Diseñar el piloto: oferta, plazos, datos, distinguir eventos y decidir sin distinguirlos | [6. Diseño del piloto](06_DISENO_PILOTO.md) |
+| Ejecutar cada fase de la investigación, con ejemplos calculados | [Serie de metodología M1 a M7](metodologia/README.md) |
 
 ## Qué es Buffalo
 

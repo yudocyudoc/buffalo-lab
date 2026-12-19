@@ -35,20 +35,20 @@ Del 7 al 20 de junio, la caja mostraba 1,897 compras. Encontramos otros 257 foli
 | Antes del problema de registro | 2,132 | 2,139 |
 | Durante el problema de registro | 1,897 | 2,154 |
 
-Si cada pedido adicional corresponde a una compra válida, en esas dos semanas la actividad fue muy parecida a la anterior. Para saber cuánto dinero entró, necesitamos contrastar los cobros. Nuestro equipo se encargaría de hacerlo con el acceso que autorices.
+Si casi todos esos pedidos se cobraron, en esas dos semanas la actividad fue muy parecida a la anterior; si ninguno, fue 11 % menor. Para igualar las dos semanas anteriores tendría que haberse cobrado el 94 % de ellos. Para saber cuánto dinero entró, necesitamos contrastar los cortes de caja o los depósitos. Nuestro equipo se encargaría de hacerlo con el acceso que autorices.
 
-Al mirar más atrás encontramos otra señal. Desde mayo ya llegaba menos gente. Todavía no sabemos por qué. Vamos a investigar qué cambió en la zona y si los clientes que antes regresaban con frecuencia están viniendo menos.
+Al mirar más atrás encontramos otra señal. Durante mayo empezó a llegar menos gente, del orden de 15 % a 20 % menos; no sabemos si fue de golpe o poco a poco, ni exactamente desde cuándo. Todavía no sabemos por qué. Vamos a investigar qué cambió en la zona y si los clientes que antes regresaban con frecuencia están viniendo menos.
 
 ### Cobrar antes puede significar entregar después
 
-En el ejemplo pudimos probar el cambio en una simulación antes de tocar un turno real.
+En el ejemplo armamos un modelo de la cafetería solo con sus registros y predijimos qué pasaría. Después comprobamos la predicción en el mundo simulado, que en un local real equivaldría a hacer la prueba. La tabla muestra lo que se midió en esa comprobación.
 
 | En la mañana | Seguir como antes | Pasar una barista a caja |
 |---|---:|---:|
 | Tiempo hasta pagar | 1 min 10 s | 57 s |
 | Tiempo total hasta recibir el pedido | 2 min 56 s | 4 min 34 s |
 
-Son promedios aproximados de cinco escenarios. Quienes compran pagan antes, pero queda una persona menos preparando bebidas. En esta cafetería simulada, la espera completa aumenta alrededor de un minuto y medio.
+Son promedios aproximados de cinco escenarios. Quienes compran pagan antes, pero queda una persona menos preparando bebidas. En esta cafetería simulada, la espera completa aumenta alrededor de un minuto y medio. Nuestro modelo había anticipado un aumento de entre medio minuto y cuatro minutos: acertó en la dirección, pero con un rango demasiado amplio, y sobreestimó el tiempo hasta pagar. Por eso, en un local real, antes de recomendar una cifra observaríamos dos o tres mañanas.
 
 Al devolver a la barista a su puesto, el servicio recuperó la velocidad anterior en la segunda semana. Las visitas tardaron más en recuperarse. Por eso seguiríamos observando la cafetería después de corregir el problema inmediato.
 
