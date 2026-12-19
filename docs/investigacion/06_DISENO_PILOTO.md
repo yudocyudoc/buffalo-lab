@@ -41,6 +41,38 @@ Al final propone los requisitos para que el ejemplo sintético sea realista y la
 
 ---
 
+## 1.1 La investigación al centro: quién hace qué
+
+**Visión.** El centro del piloto es la investigación, no el servicio. Lo ideal es que Buffalo la conduzca de forma autónoma: formula el problema, construye el modelo mínimo de stocks, flujos y retardos, propone hipótesis y diseña experimentos. El investigador lo alimenta con información que el sistema no puede obtener solo y ejecuta las observaciones y los experimentos en el local. Este reparto es la meta; la sección siguiente describe cómo funciona en la primera versión.
+
+**Proyectar antes de intervenir.** Antes de cualquier experimento, Buffalo proyecta los resultados del modelo mínimo para cada alternativa e hipótesis viva. La proyección queda fija en el expediente antes de aplicar el experimento y después se contrasta con lo observado (M5 y M7). Una proyección que se ajusta después de ver el resultado ya no sirve como contraste.
+
+**El dueño decide.** El dueño decide si se aplica un experimento. Para hacerlo revisa dos cosas: la coherencia entre el planteamiento, las hipótesis y el experimento propuesto, y la viabilidad para su negocio (costo, riesgo, carga para el personal). Si lo rechaza, se registra el motivo. Un rechazo también es información: puede revelar una restricción que el modelo no tenía.
+
+**Trazabilidad.** Todo lo que se le presenta al dueño debe poder reconstruirse: de qué datos salió, con qué modelo y supuestos, qué se proyectó y qué se decidió, con el motivo.
+
+### Primera versión: el investigador como intermediario
+
+En el piloto, Buffalo todavía no tiene todas esas capacidades. Enrique hace de intermediario entre el sistema y el dueño: traduce lo que el sistema propone, lleva las preguntas del dueño al sistema y ejecuta lo que el sistema aún no puede hacer.
+
+Para no mezclar planos se mantienen dos registros separados:
+
+| Registro | Qué guarda | Quién lo escribe |
+|---|---|---|
+| **Salida del sistema** | Lo que Buffalo produjo, tal cual: análisis, modelo, proyecciones, propuestas | Se guarda de forma automática, sin editar |
+| **Diario del intermediario** | Lo que se presentó al dueño y cómo se vivió | El intermediario |
+
+Cada entrada del diario lleva cuatro campos:
+
+| Campo | Contenido |
+|---|---|
+| Fecha | Cuándo ocurrió |
+| Qué presenté | Qué parte de la salida del sistema se le mostró al dueño, y si se adaptó, cómo |
+| Reacción y fricción | Cómo lo recibió el dueño y dónde hubo fricción: algo que no se entendió, que no le pareció creíble, que le costó tiempo o que el sistema no supo contestar |
+| Decisión y motivo | Qué decidió el dueño y por qué |
+
+El diario sirve para evaluar el piloto comercial y tecnológico (sección 10): muestra dónde el sistema ayuda, dónde estorba y qué capacidades faltan para que la intermediación deje de ser necesaria.
+
 ## 2. Qué preguntas puede contestar, según la información
 
 La capacidad del piloto depende sobre todo de qué registros existen. Se ofrece al dueño un menú por niveles, para que sepa desde el principio qué alcance es realista.
