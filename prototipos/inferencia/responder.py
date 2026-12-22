@@ -27,13 +27,21 @@ def resumir(caso, r, ignorados=()):
         return {"abierta": "posible", "no exigida": "no_exigida", "no evaluable": "no_evaluable",
                 "sin conclusión": "sin_conclusion"}[q["estado"]]
     d = r["que_los_distingue"]
-    return {"caso": caso, "huella_biblioteca": r["ronda"]["huella_biblioteca"], "veredicto": r["veredicto"],
+    return {"caso": caso, "huella_biblioteca": r["ronda"]["huella_biblioteca"], "veredicto": r["veredicto"], "preguntas_antes_de_concluir": [q["pregunta"] for q in r["preguntas"]],
+            "supuestos_que_no_cambian_nada": r["supuestos_sin_efecto"],
+            "el_problema_esta_en": None if r["compatibles"] else
+            "un mecanismo ausente" if r["pista"] and r["pista"]["basta_un_solo_tramo"] else
+            "un mecanismo ausente o los supuestos de base",
             "minimas": [m["piezas"] for m in r["minimas"]], "compatibles": r["compatibles"],
             "piezas": {p: estado(q) for p, q in r["procedencia"].items()},
             "falta_mecanismo": "si" if r["veredicto"] == "biblioteca_insuficiente" else
             "sospecha" if r["sospecha"] else "no_detectado",
+            "alternativas_con_causa_desconocida": [
+                {"piezas": q["consecuencia"], "algo_cambio_en": q["causa_desconocida"]["actua_sobre"],
+                 "multiplicador": q["causa_desconocida"]["multiplicador"], "dias": q["causa_desconocida"]["dias"]}
+                for q in r["alternativas_con_causa_desconocida"]],
             "pista": r["pista"], "dato_siguiente": f"{d[0]['accion']}: {d[0]['observable']}" if d else None,
-            "propuesta_nueva": None, "observables_no_usados": list(ignorados)}
+            "fuente_recomendada": r["fuente_recomendada"], "propuesta_nueva": None, "observables_no_usados": list(ignorados)}
 
 
 def _uno(ruta):

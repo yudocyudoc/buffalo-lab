@@ -44,7 +44,9 @@ NUCLEO = (
     P("Wb", 0.4, 2.5, 1.0, "minutos", log=True),
     P("curva_espera", 1.0, 5.0, 2.5, "adimensional"),
     P("S0", 0.7, 1.4, 1.0, "personas", log=True),
-    P("conversion", 0.1, 1.0, 1.0, "fracción de quienes entran que compra"),
+    P("compras_por_visita", 0.05, 2.0, 1.0, "tickets por visita contada", log=True),
+    # siempre fijo: 0 en el modelo normal; `Problema` lo cambia solo para poner a prueba el supuesto
+    P("compras_sin_visita", -0.5, 0.6, 0.0, "fracción de las compras iniciales que no depende de la puerta"),
 )
 
 BIBLIOTECA = (
@@ -132,8 +134,12 @@ SUPUESTOS_NUCLEO = (
     "Hay un solo grupo de clientes activos, que entra y sale a una tasa base.",
     "Al inicio el sistema está en equilibrio, salvo la recomendación, que crece desde el día 0.",
     "La espera depende de la carga relativa del día (visitas por persona) con una curva de potencia.",
+    "La razón entre compras y visitas es constante si ninguna pieza la mueve. Mezcla tamaño de grupo, "
+    "compra, tickets por grupo, registro y conteo de la puerta: su nivel no se interpreta.",
+    "Los turnos siguen el patrón semanal de la demanda, si no se entrega el calendario.",
     "Cada pieza conserva sus parámetros todo el periodo.",
-    "Los errores de medición son independientes entre periodos y del tamaño declarado.",
+    "Los errores de medición son del tamaño declarado. Las variaciones semanales de la demanda mueven a la "
+    "vez visitas y compras, y son independientes entre semanas.",
 )
 
 
@@ -195,7 +201,8 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         if hay["comodin_espera"]:
             lw = lw + com["comodin_espera"]
         w = np.exp(lw)
-        compras = vis * g["conversion"]
+        aparte = g["compras_sin_visita"]
+        compras = np.maximum(vis * (1 - aparte) + g["V0"] * aparte, 0) * g["compras_por_visita"]
         if hay["abandono_en_fila"]:
             compras = compras * np.exp(-g["aba_intensidad"] * w)
         sal["visitas"][:, t] = vis

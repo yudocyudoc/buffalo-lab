@@ -7,7 +7,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("El prototipo de inferencia requiere numpy y scipy")
 
-from prototipos.inferencia import inferencia as inf, responder
+from prototipos.inferencia import inferencia as inf, responder, turno
+from prototipos.inferencia.fuentes import recomendar
 from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, PARAMETROS_DE, limites, simular)
 
 DIAS = 182
@@ -40,11 +41,14 @@ class Piezas(unittest.TestCase):
         self.assertTrue((C >= 0).all())
 
     def test_condiciones_extremas(self):
-        s = simular(al_azar(300), ENT, DIAS)
+        X = al_azar(300)
+        X[:, INDICE["compras_sin_visita"]] = 0  # solo se mueve al poner a prueba ese supuesto
+        s = simular(X, ENT, DIAS)
         for k, v in s.items():
             self.assertTrue(np.isfinite(v).all() and (v >= 0).all(), k)
         self.assertTrue((s["ventas_registradas"] <= s["compras"] + 1e-9).all())
-        self.assertTrue((s["compras"] <= s["visitas"] + 1e-9).all())
+        razon = X[:, INDICE["compras_por_visita"], None]
+        self.assertTrue((s["compras"] <= razon * s["visitas"] * (1 + 1e-9)).all())
 
     def test_intensidad_neutra_apaga_la_pieza(self):
         base = al_azar(8)
@@ -94,6 +98,37 @@ def corta(d, piezas, **k):
     return inf.inferir(d, max_piezas=2, piezas=piezas, gens=60, pob=30, **k)
 
 
+class Turno(unittest.TestCase):
+    def caso(self, factor=lambda t: 1.0, **extra):
+        rng = np.random.default_rng(3)
+        t = rng.poisson([120 * factor(i) for i in range(DIAS)])
+        return {"caso": "x", "diarias": {"tickets": t.tolist(), "importe": (t * 80.0).tolist()}, **extra}
+
+    def test_sin_cambios_no_gasta(self):
+        t, _ = turno.turno(self.caso(), max_piezas=2)
+        self.assertTrue(t["estado"].startswith("sin señal"))
+        self.assertIsNone(t["pedir"])
+
+    def test_una_caida_solo_en_ventas_no_se_concluye(self):
+        t, _ = turno.turno(self.caso(lambda i: 0.65 if i >= 90 else 1.0), max_piezas=2)
+        self.assertEqual(t["estado"], "no puedo concluir todavía")
+        self.assertIsNotNone(t["pedir"])
+        self.assertTrue(t["pedir"]["motivos"])
+        self.assertFalse(any("precios" in q for q in t["preguntas_al_encargado"]))
+
+    def test_sin_presupuesto_ni_entrevista_se_suspende(self):
+        t, _ = turno.turno(self.caso(lambda i: 0.65 if i >= 90 else 1.0,
+                                     evidencia={"presupuesto": 0, "pedidas": ["entrevista"]}), max_piezas=2)
+        self.assertIn("suspender", t["estado"])
+
+    def test_ticket_medio_delata_un_cambio_de_precio(self):
+        c = self.caso()
+        c["diarias"]["importe"] = [v * (1.1 if i >= 70 else 1) for i, v in enumerate(c["diarias"]["importe"])]
+        m = turno.ticket_medio(**c["diarias"])
+        self.assertTrue(m["claro"])
+        self.assertEqual(m["semana"], 10)
+
+
 class Inferencia(unittest.TestCase):
     PIEZAS = ("cambio_entorno", "espera_aleja", "encargado_ajusta", "falla_registro")
 
@@ -116,8 +151,36 @@ class Inferencia(unittest.TestCase):
         self.assertTrue({"visitas", "compras"} & medir)
 
     def test_que_no_todos_compren_no_exige_piezas(self):
-        d = datos(juego(conversion=0.6), ("visitas", "ventas_registradas"))
+        d = datos(juego(compras_por_visita=0.6), ("visitas", "ventas_registradas"))
         self.assertEqual(corta(d, self.PIEZAS)["veredicto"], "nucleo_basta")
+
+    def test_pregunta_que_cuenta_la_puerta_solo_si_importa(self):
+        x = juego(compras_por_visita=0.6, ent_efecto=0.35, ent_fecha=90, ent_retardo=2)
+        d = datos(x, ("visitas", "ventas_registradas"))
+        r = corta(d, self.PIEZAS)
+        self.assertIn("cada_visita_es_un_cliente", [q["supuesto"] for q in r["preguntas"]])
+        d["observables"]["visitas"]["unidad"] = "personas"
+        self.assertNotIn("cada_visita_es_un_cliente", [q["supuesto"] for q in corta(d, self.PIEZAS)["preguntas"]])
+        solo = corta(datos(x, ("ventas_registradas",)), self.PIEZAS)
+        self.assertNotIn("cada_visita_es_un_cliente", [q["supuesto"] for q in solo["preguntas"]])
+
+    def test_semana_rara_se_pregunta_y_no_se_explica(self):
+        x = juego()
+        festivo = lambda t, _: {"visitas": 0.7 if 84 <= t < 91 else 1.0}
+        prob = inf.Problema(datos(x, ("visitas", "ventas_registradas"), festivo))
+        self.assertEqual(prob.atipicas, [12])
+
+    def test_fuente_gratis_primero_y_sin_utilidad_aparte(self):
+        q = [{"supuesto": "a", "pregunta": "¿a?", "cuanto_cambia": 1.0}]
+        op = [{"accion": "medir el mismo periodo", "observable": "compras", "pares_que_separa": 1, "pares": 1,
+               "separa": [["falla_registro", "cambio_entorno"]]}]
+        r = recomendar({"terminal": {"costo": 3, "mide": ["compras"], "periodo": "pasado"},
+                        "entrevista": {"costo": 0, "aclara": "todos", "fiabilidad": 0.6},
+                        "salon": {"costo": 5}}, op, q,
+                       [("falla_registro",), ("cambio_entorno",)])
+        self.assertEqual([o["fuente"] for o in r["orden"]], ["entrevista", "terminal"])
+        self.assertTrue(r["orden"][0]["orienta_pero_no_descarta"])
+        self.assertEqual(r["sin_utilidad_aqui"], ["salon"])
 
     def test_sin_cambios_no_exige_piezas(self):
         r = corta(datos(juego(), ("visitas",)), ("cambio_entorno", "falla_registro"))

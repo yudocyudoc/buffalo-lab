@@ -34,6 +34,11 @@ def generar(rng, piezas, ajeno, dias, precio, programa):
     imit, merc = rng.uniform(0.015, 0.035), rng.uniform(1.6, 3)
     conv = rng.uniform(0.45, 1.0)
     dur_x, mag = rng.uniform(25, 50), rng.uniform(0.8, 1.2)
+    # la puerta cuenta personas y la caja tickets de grupo; clima y festivos mueven semanas enteras
+    tam = rng.uniform(0, 0.7)
+    semana = np.exp(rng.normal(0, rng.uniform(0.0, 0.035), dias // 7 + 1))
+    for b in rng.choice(np.arange(3, dias // 7 - 2), rng.integers(0, 3), replace=False):
+        semana[b] *= rng.uniform(0.72, 0.85)
     fase, ciclo = rng.uniform(0, 20), rng.uniform(22, 34)
     p1 = p2 = 0.0
     wp, fat, des, extra = 1.0, 0.0, 0.0, 0
@@ -42,7 +47,7 @@ def generar(rng, piezas, ajeno, dias, precio, programa):
     for t in range(dias):
         p1 += (precio[t] / precio[0] - 1 - p1) / (tp / 2)
         p2 += (p1 - p2) / (tp / 2)
-        m = DIAS_SEMANA[t % 7]
+        m = DIAS_SEMANA[t % 7] * semana[t // 7]
         if "cambio_entorno" in piezas:
             m *= 1 - d_ent / (1 + np.exp(-(t - fecha) / (tau_ent / 3)))
         if "precio_con_retardo" in piezas:
@@ -70,7 +75,7 @@ def generar(rng, piezas, ajeno, dias, precio, programa):
         caja = com
         if "falla_registro" in piezas and fecha_reg <= t < fecha_reg + dur_reg:
             caja = rng.binomial(com, 1 - np.clip(perd + rng.normal(0, 0.04), 0, 1))
-        filas.append((vis, com, caja, W0 * w * np.exp(rng.normal(0, 0.08)), S, C + C2))
+        filas.append((vis + rng.poisson(tam * vis), com, caja, W0 * w * np.exp(rng.normal(0, 0.08)), S, C + C2))
         wp += (w - wp) / tw
         tasa = 1 / perm
         if "espera_aleja" in piezas:

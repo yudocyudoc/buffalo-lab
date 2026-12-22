@@ -11,6 +11,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import chi2, norm
 
+from .fuentes import recomendar
 from .piezas import (BIBLIOTECA, INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, NUCLEO, OBSERVABLES, PARAMETROS,
                      PARAMETROS_DE, SUPUESTOS_NUCLEO, limites, simular)
 
@@ -21,8 +22,9 @@ ALFA_COMPARACION = 0.01  # error por estructura al compararla con todas las dem�
 # Diferencia relativa que se admite entre las fórmulas del motor y las del negocio, además del error de
 # medición. Sin ella, una curva de espera algo distinta parecería un mecanismo ausente.
 TOLERANCIA = {"visitas": 0.02, "compras": 0.02, "ventas_registradas": 0.02, "clientes_activos": 0.02,
-              "personal": 0.04, "espera": 0.12}
-MARGEN_SOSPECHA = 17.0  # elegido con 20 casos de casos_externos.py (semillas 0-19)
+              "personal": 0.02, "espera": 0.12}
+DEMANDA = ("visitas", "compras", "ventas_registradas")
+MARGEN_SOSPECHA = 10.0  # elegido con casos_externos.py 3000-3023 y el ensayo 01
 
 VEREDICTOS = {
     "nucleo_basta": "Los datos no exigen ninguna pieza: el núcleo sin cambios los reproduce.",
@@ -35,7 +37,7 @@ VEREDICTOS = {
 def huella_biblioteca():
     """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
     h = hashlib.sha256()
-    for f in ("piezas.py", "inferencia.py"):
+    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "catalogo_ensayo_02.json"):
         h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
@@ -51,13 +53,16 @@ class Problema:
     Cada valor es la media diaria de un bloque. `conteo` añade la variación de Poisson.
     """
 
-    def __init__(self, datos, tolerancia=None):
+    def __init__(self, datos, tolerancia=None, supuesto=None):
+        self.supuesto = supuesto  # respuesta alternativa que se pone a prueba, ver SUPUESTOS
         tolerancia = TOLERANCIA if tolerancia is None else tolerancia
         self.dias, self.bloque = int(datos["dias"]), int(datos.get("bloque", 7))
         if self.dias % self.bloque:
             raise ValueError("dias debe ser múltiplo de bloque")
         self.nb = self.dias // self.bloque
-        self.entradas = {k: v for k, v in datos.get("entradas", {}).items() if v is not None}
+        self.confirmados = datos.get("supuestos_confirmados", ())
+        self.crudo = {k: v for k, v in datos.get("entradas", {}).items() if v is not None}
+        self.entradas = dict(self.crudo)
         if not datos.get("observables"):
             raise ValueError("Hace falta al menos un observable")
         self.obs, self.filas = {}, []
@@ -71,7 +76,14 @@ class Problema:
             if not {"error_relativo", "error_absoluto", "conteo"} & set(o):
                 raise ValueError(f"{nombre}: falta el error de medición")
             var = var + (tolerancia.get(nombre, 0) * np.maximum(y, 0.1 * np.nanmedian(y))) ** 2
-            if o.get("conteo"):
+            if nombre == "espera" and tolerancia.get(nombre):
+                # la forma de la curva importa más cuanto más se aleja la espera de su punto de partida
+                inicio = np.nanmedian(y[:4]) if np.isfinite(y[:4]).any() else np.nanmedian(y)
+                lejos = np.abs(np.log(np.maximum(y, 1e-3) / max(inicio, 1e-3)))
+                var = var + (0.25 * np.minimum(lejos, 2) * y) ** 2
+            if nombre == "personal" and tolerancia.get(nombre):
+                var = var + 0.25 ** 2  # se contrata por personas enteras; el modelo lo hace de forma continua
+            if o.get("conteo") and nombre != "personal":  # los turnos se cuentan, pero no son al azar
                 var = var + np.maximum(y, 1.0 / self.bloque) / self.bloque
             ok = np.isfinite(y)
             if not ok.any() or np.any(var[ok] <= 0):
@@ -79,6 +91,9 @@ class Problema:
             self.obs[nombre] = (y, np.sqrt(np.where(ok, var, 1.0)), ok)
             self.filas += [(nombre, int(b)) for b in np.flatnonzero(ok)]
         self.n = len(self.filas)
+        self.unidades = {k: datos["observables"][k].get("unidad") for k in self.obs}
+        self._patron_semanal()
+        self._variacion_comun()
         lo, hi, neutro = limites(self.dias)
 
         def nivel(*nombres):
@@ -94,11 +109,16 @@ class Problema:
         if "clientes_activos" in self.obs:  # la frecuencia queda anclada por visitas / activos
             i = INDICE["frecuencia"]
             neutro[i] = np.clip(neutro[INDICE["V0"]] / nivel("clientes_activos"), lo[i], hi[i])
-        i, compra = INDICE["conversion"], nivel("compras", "ventas_registradas")
+        i, compra = INDICE["compras_por_visita"], nivel("compras", "ventas_registradas")
         if "visitas" in self.obs and ("compras" in self.obs or "ventas_registradas" in self.obs):
             neutro[i] = np.clip(compra / nivel("visitas"), lo[i], hi[i])
         else:  # sin ambas medidas no se separa del nivel de visitas
-            lo[i] = 1 - 1e-6
+            lo[i], hi[i] = 1 - 1e-6, 1 + 1e-6
+        if supuesto == "cada_visita_es_un_cliente" and hi[i] > 1.1:
+            lo[i], hi[i], neutro[i] = 1 - 1e-6, 1 + 1e-6, 1
+        i = INDICE["compras_sin_visita"]
+        neutro[i] = {"compras_por_otro_canal": 0.25, "entradas_que_no_son_clientes": -0.15}.get(supuesto, 0)
+        lo[i], hi[i] = neutro[i] - 1e-6, neutro[i] + 1e-6
         self.lo, self.hi, self.neutro = lo, hi, neutro
         self.log = np.array([q.log for q in PARAMETROS])
         self.simulaciones = 0
@@ -121,7 +141,126 @@ class Problema:
         self.simulaciones += len(U)
         sal = simular(self.natural(U), self.entradas, self.dias)
         r = [((self.bloques(sal[k]) - np.where(ok, y, 0)) / s)[:, ok] for k, (y, s, ok) in self.obs.items()]
-        return np.concatenate(r, 1)
+        return np.concatenate(r, 1) @ self.blanqueo.T
+
+    def _patron_semanal(self):
+        """Menos personal los domingos no es menos capacidad: responde a menos demanda."""
+        s = self.entradas.get("personal_programado")
+        if s is None or self.supuesto == "menos_turno_es_menos_capacidad" or "calendario" in self.entradas or self.dias < 28:
+            return
+        s = np.asarray(s, float)
+        patron = s[:28].reshape(4, 7).mean(0)
+        self.entradas["personal_programado"] = s / np.resize(patron / patron.mean(), self.dias)
+
+    def _variacion_comun(self):
+        """Lo que mueve a la vez visitas y compras no es error de cada fuente. Se estima con los saltos
+        entre semanas vecinas y se descuenta una sola vez. Las semanas sueltas muy distintas de sus dos
+        vecinas se apartan: no se explican con un mecanismo, se preguntan."""
+        grupo = [k for k in DEMANDA if k in self.obs]
+        self.sd_comun, self.atipicas, self.exceso = 0.0, [], None
+        self.blanqueo = np.eye(self.n)
+        if not grupo:
+            return
+        rel = np.array([np.where(ok, y / np.median(y[ok]), np.nan) for y, _, ok in (self.obs[k] for k in grupo)])
+        err = np.array([np.where(ok, s / np.maximum(y, 1e-9), np.nan) for y, s, ok in (self.obs[k] for k in grupo)])
+        if not np.isfinite(rel).all() or (rel <= 0).any() or self.nb < 10:
+            return
+        L = np.log(rel)
+        m = L.mean(0)
+        propio = float(np.sqrt((np.median(err, 1) ** 2).sum()) / len(grupo))
+        d2 = (m[2:] - 2 * m[1:-1] + m[:-2]) / np.sqrt(6)
+        total = 1.4826 * float(np.median(np.abs(d2)))
+        self.exceso = total / propio
+        self.sd_comun = float(np.clip(np.sqrt(max(total ** 2 - propio ** 2, 0)), 0.01, 0.05))
+        if self.supuesto == "la_variacion_declarada_basta":
+            self.sd_comun = 1e-6
+        sd = np.hypot(self.sd_comun, propio)
+        for b in range(1, self.nb - 1):
+            for signo in (1, -1):
+                # se aparta de ambas vecinas, y lo hace igual en todas las fuentes de demanda
+                salto = min(signo * (m[b] - m[b - 1]), signo * (m[b] - m[b + 1]))
+                juntas = (L[:, b] - (L[:, b - 1] + L[:, b + 1]) / 2)
+                if salto > 3 * np.sqrt(2) * sd and np.ptp(juntas) < 4 * np.sqrt(2) * np.median(err):
+                    self.atipicas.append((float(salto), b))
+        self.atipicas = sorted(b for _, b in sorted(self.atipicas, reverse=True)[:max(self.nb // 10, 1)])
+        if self.supuesto == "las_semanas_raras_cuentan":
+            self.atipicas = []
+        pos = {f: i for i, f in enumerate(self.filas)}
+        for b in range(self.nb):
+            i = [pos[k, b] for k in grupo]
+            comun = self.sd_comun if b not in self.atipicas else 0.5
+            v = np.array([self.obs[k][0][b] / self.obs[k][1][b] for k in grupo]) * comun
+            if ("espera", b) in pos:  # una semana de más gente también alarga la espera, sin saber cuánto
+                y, s, _ = self.obs["espera"]
+                i.append(pos["espera", b])
+                propia = np.hypot(1.0, 1.2 * comun * y[b] / s[b])
+                v = np.append(v, 2.5 * comun * y[b] / s[b] / propia)
+                self.blanqueo[i[-1], i[-1]] = 1 / propia
+            escala = np.diag(self.blanqueo[i, i])
+            self.blanqueo[np.ix_(i, i)] = np.linalg.inv(np.linalg.cholesky(np.eye(len(i)) + np.outer(v, v))) @ escala
+
+    def supuestos_por_confirmar(self):
+        """Los que este caso usa de verdad y nadie ha confirmado, con su respuesta alternativa."""
+        out, confirmados = {}, set(self.confirmados)
+        compras = "compras" in self.obs or "ventas_registradas" in self.obs
+        if "visitas" in self.obs and compras:
+            if not self.unidades["visitas"]:
+                v = 1 / self.neutro[INDICE["compras_por_visita"]]
+                out["cada_visita_es_un_cliente"] = (
+                    f"¿Qué cuenta la puerta: personas, grupos o cruces? Hay {v:.1f} entradas por compra; "
+                    "¿varias personas pueden compartir un ticket?")
+            out["compras_por_otro_canal"] = "¿Hay compras que no pasan por la puerta, como pedidos a domicilio?"
+            out["entradas_que_no_son_clientes"] = "¿La puerta cuenta también al personal o a proveedores?"
+        if self.exceso and self.exceso > 1.3 and self.sd_comun > 0.012:
+            out["la_variacion_declarada_basta"] = (
+                f"La demanda varía de una semana a otra {self.exceso:.1f} veces lo que explica el error declarado. "
+                "¿Es normal en este negocio?")
+        if self.atipicas:
+            out["las_semanas_raras_cuentan"] = "¿Qué pasó en los días " + ", ".join(
+                f"{b * self.bloque}-{(b + 1) * self.bloque - 1}" for b in self.atipicas) + "? ¿Festivo, cierre, lluvia?"
+        crudo = self.crudo.get("personal_programado")
+        if crudo is not None and not np.allclose(crudo, self.entradas["personal_programado"]):
+            out["menos_turno_es_menos_capacidad"] = ("Hay días de la semana con menos personal. ¿Es porque viene "
+                                                     "menos gente?")
+        return {k: v for k, v in out.items() if k not in confirmados}
+
+
+def _papeles(comp, minimas):
+    """Conclusión resumida: en qué parte de las mínimas aparece cada pieza."""
+    return {p: sum(p in e for e in minimas) / max(len(minimas), 1) for p in NOMBRES}, not comp
+
+
+def preguntas(datos, prob, ajustes, minimas, usadas, tolerancia, semilla, gens, pob):
+    """Pregunta solo lo que cambia la conclusión. Repite la inferencia con la otra respuesta de cada
+    supuesto sin confirmar, sobre las combinaciones pequeñas y las que quedaron mejor."""
+    por_confirmar = prob.supuestos_por_confirmar()
+    if not por_confirmar:
+        return [], []
+    mejores = sorted(ajustes, key=lambda e: ajustes[e]["S"])[:4]
+    cand = {e for k in range(3) for e in itertools.combinations(usadas, k)} | set(minimas) | set(mejores)
+    niveles = [sorted(e for e in cand if len(e) == k) for k in range(5)]
+
+    def concluir(supuesto):
+        p = Problema(datos, tolerancia, supuesto) if supuesto else prob
+        aj, rng = ({e: ajustes[e] for e in cand}, None) if not supuesto else ({}, np.random.default_rng(semilla))
+        if supuesto:
+            for estr in niveles:
+                if estr:
+                    aj.update(_ajustar_nivel(p, estr, aj, rng, gens, pob))
+        comp, _ = _separar(p, aj)
+        mins = sorted((e for e in comp if not any(set(o) < set(e) for o in comp)), key=lambda e: (len(e), e))
+        return _papeles(comp, mins), mins
+    (base, base_nada), _ = concluir(None)
+    preguntar, anotar = [], []
+    for s, texto in por_confirmar.items():
+        (otro, nada), mins = concluir(s)
+        cambio = {p: otro[p] - base[p] for p in NOMBRES if abs(otro[p] - base[p]) >= 0.5}
+        peso = 3.0 * (nada != base_nada) + (0 if nada or base_nada else sum(abs(v) for v in cambio.values()))
+        fila = {"supuesto": s, "pregunta": texto, "cuanto_cambia": round(peso, 1),
+                "si_fuera_asi": [list(e) for e in mins[:4]] if mins else "ninguna combinación encajaría"}
+        (preguntar if peso > 0 else anotar).append(fila)
+    preguntar.sort(key=lambda f: -f["cuanto_cambia"])
+    return preguntar, [f["supuesto"] for f in anotar]
 
 
 def _mascaras(estructuras):
@@ -300,8 +439,12 @@ def _separar(prob, ajustes):
     return comp, fuera
 
 
+OCULTO = {"comodin_visitas": "algo desconocido en las visitas", "comodin_espera": "algo desconocido en la espera",
+          "comodin_perdida": "algo desconocido en la pérdida de clientes"}
+
+
 def _nombre(e):
-    return " + ".join(e) if e else "solo núcleo"
+    return " + ".join(OCULTO.get(p, p) for p in e) if e else "solo núcleo"
 
 
 def _valores(prob, a, e):
@@ -385,6 +528,20 @@ def _pista(prob, comodines, e):
             "basta_un_solo_tramo": bool(p * m >= ALFA_AJUSTE)}
 
 
+def _alternativas(prob, ajustes, comodines, en_pie, minimas, margen=6.0):
+    """Explicaciones igual de buenas en las que una pieza sería consecuencia de algo desconocido: por
+    ejemplo, abandono por una espera que subió sin que sepamos por qué. Solo las que no llevan piezas de más."""
+    if not minimas:
+        return sorted((e for e in en_pie if not any(set(o) < set(e) for o in en_pie)),
+                      key=lambda e: _puntaje(prob, comodines[e], e))[:4]
+    tope = min(_puntaje(prob, ajustes[e], e) for e in minimas) + margen
+    buenas = [e for e in en_pie if _puntaje(prob, comodines[e], e) <= tope
+              and not any(set(c) <= set(e) for c in minimas)]
+    buenas = sorted((e for e in buenas if not any(set(o) < set(e) for o in buenas)),
+                    key=lambda e: _puntaje(prob, comodines[e], e))
+    return buenas[:4]
+
+
 def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
     """Qué dato separaría a las estructuras en pie: otra medición del mismo periodo, esperar, o una
     intervención reversible. Compara las envolventes de los juegos de parámetros compatibles."""
@@ -442,7 +599,7 @@ def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
 
 
 def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_distinguir=True, con_comodines=True,
-            tolerancia=None):
+            tolerancia=None, con_preguntas=True):
     t0 = time.time()
     prob = Problema(datos, tolerancia)
     rng = np.random.default_rng(semilla)
@@ -496,14 +653,20 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
             mejor = min(sin, key=lambda e: ajustes[e]["S"])
             procedencia[p] = {"estado": "inferida", "motivo": "ningún modelo sin ella sigue en pie",
                               "mejor_modelo_sin_ella": list(mejor), "descarte": fuera[mejor],
-                              "resiste_mecanismo_ausente": con_comodines and all(p in e for e in en_pie)}
+                              "resiste_mecanismo_ausente": bool(en_pie) and all(p in e for e in en_pie)}
         elif any(p in e for e in minimas):
             procedencia[p] = {"estado": "abierta", "motivo": "explica los datos en unas combinaciones y sobra en otras"}
         else:
             procedencia[p] = {"estado": "no exigida", "motivo": "puede estar presente, pero nada empeora al quitarla"}
 
+    preguntar, anotados = preguntas(datos, prob, ajustes, minimas, usadas, tolerancia, semilla,
+                                    gens, pob) if con_preguntas else ([], [])
+    alternativas = _alternativas(prob, ajustes, comodines, en_pie, minimas)
+    rivales = minimas[:5] + alternativas[:3]
+    opciones = distinguir(prob, {**ajustes, **comodines}, rivales) if con_distinguir and len(rivales) > 1 else []
     mejores = sorted(ajustes, key=lambda e: ajustes[e]["S"])[:3]
     return {
+        "preguntas": preguntar, "supuestos_sin_efecto": anotados,
         "veredicto": veredicto, "significado": VEREDICTOS[veredicto],
         "minimas": [{"piezas": list(e), "p_reproduccion": round(ajustes[e]["p_reproduccion"], 4),
                      "desajuste": round(ajustes[e]["S"], 1), "parametros": _valores(prob, ajustes[e], e),
@@ -514,14 +677,16 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         "por_construccion": list(SUPUESTOS_NUCLEO),
         "sospecha": sospecha,
         "pista": _pista(prob, comodines, mejor_com) if sospecha or not comp else None,
+        "alternativas_con_causa_desconocida": [
+            {"consecuencia": list(e[:-1]), "causa_desconocida": _pista(prob, comodines, e)} for e in alternativas],
+        "fuente_recomendada": recomendar(datos.get("fuentes"), opciones, preguntar, rivales, _nombre, set(prob.obs)),
         "ventaja_del_comodin": None if ventaja is None else round(float(ventaja), 1),
         "si_no_alcanza": None if comp else {
             "revisar_antes": ["el dato y el error de medición declarado", "un cambio de registro no declarado",
                               "que la búsqueda no haya encontrado el ajuste (repetir con otra semilla)"],
             "mejores_intentos": [{"piezas": list(e), "p": fuera[e]["p"], "donde": fuera[e]["donde"]}
                                  for e in mejores]},
-        "que_los_distingue": distinguir(prob, ajustes, minimas[:6])[:8]
-        if con_distinguir and len(minimas) > 1 else [],
+        "que_los_distingue": opciones[:8],
         "ronda": {"estructuras_probadas": len(ajustes), "con_comodin": len(comodines), "max_piezas": explorado, "observaciones": prob.n,
                   "simulaciones": prob.simulaciones, "segundos": round(time.time() - t0, 1),
                   "semilla": semilla, "huella_biblioteca": huella_biblioteca()},

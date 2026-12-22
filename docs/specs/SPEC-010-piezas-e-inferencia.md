@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | **Borrador.** No autoriza implementación en `buffalo_lab/` (regla 5 del índice) |
+| Estado | Aprobada el 22 de diciembre de 2026. Falta recoger las preguntas y los turnos añadidos después |
 | Versión | 0.1 |
 | Depende de | Nada en esta versión. Para integrarse necesitará SPEC-001 (registro), SPEC-002 (compuerta) y SPEC-003 (corridas) |
 | Proceso | Pasos 4, 5 y 6 del proceso de investigación; no pertenece al corte vertical A |
@@ -52,7 +52,7 @@ Dados unos datos observados, con su error de medición, responder qué combinaci
 
 **R08. Veredicto.** Exactamente uno de cuatro: `nucleo_basta`, `una_combinacion`, `no_distinguible`, `biblioteca_insuficiente`. El último debe acompañarse de lo que hay que revisar antes de ampliar: el dato, su error y la búsqueda.
 
-**R08b. Sospecha.** Si toda mínima necesita tres piezas o más, el resultado debe avisar que pueden estar imitando a un mecanismo ausente. Es un aviso y no cambia el veredicto.
+**R08b. Sospecha.** Si un cambio sin causa conocida explica los datos con menos parámetros que la mejor mínima, el resultado debe avisar que pueden estar imitando a un mecanismo ausente. Es un aviso y no cambia el veredicto.
 
 **R09. Qué los distingue.** Con más de una mínima, se comparan las trayectorias que cada una admite para mediciones nuevas del mismo periodo, para la espera sin cambios y para intervenciones reversibles, y se informa qué pares separa cada opción. Si ninguna los separa, la lista queda vacía.
 
@@ -73,7 +73,7 @@ En `tests/test_inferencia.py`, con casos fabricados para desarrollo:
 | I07 | Un ciclo de demanda, que ninguna pieza produce | `biblioteca_insuficiente` | R08 |
 | I08 | Falta la serie de precios | La pieza de precio queda no evaluable | R05 |
 | I09 | La misma semilla dos veces | El mismo resultado | R10 |
-| I11 | Mínimas de tres piezas, solas o junto a una más simple | Aviso solo en el primer caso | R08b |
+| I11 | Una pérdida súbita de clientes que ninguna pieza produce | Ninguna pieza queda afirmada | R08b |
 | I10 | Entradas inválidas | Error explícito | R03 |
 
 ## 6. Preguntas abiertas

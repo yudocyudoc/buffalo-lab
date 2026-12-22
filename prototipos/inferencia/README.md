@@ -1,6 +1,6 @@
 # Prototipo: biblioteca de piezas e inferencia inversa
 
-Dados unos datos observados, dice qué combinaciones de mecanismos conocidos pueden producirlos. Implementa el borrador [SPEC-010](../../docs/specs/SPEC-010-piezas-e-inferencia.md). Está fuera de `buffalo_lab/` porque la especificación no está aprobada; nada del paquete lo importa.
+Dados unos datos observados, dice qué combinaciones de mecanismos conocidos pueden producirlos. Implementa [SPEC-010](../../docs/specs/SPEC-010-piezas-e-inferencia.md). Pasará a `buffalo_lab/` después del ensayo; hoy nada del paquete lo importa.
 
 ## Usarlo
 
@@ -41,33 +41,33 @@ Fuera de la biblioteca, a sabiendas: inventario y faltantes, varios grupos de cl
 
 Además, un aviso de sospecha cuando hacen falta tres piezas o más a la vez, porque juntas pueden imitar a una que falta.
 
-## Resultados con casos propios
+## Investigar por turnos
 
-Dos tandas de 48 casos sorteados por `casos.py`, con semillas no usadas durante el desarrollo. Uno de cada tres lleva un mecanismo ajeno.
+```powershell
+python -m prototipos.inferencia.turno caso.json --salida turno.json
+```
 
-| | Semillas 1000–1047 | Semillas 2000–2047 |
-| --- | --- | --- |
-| La combinación verdadera quedó entre las compatibles | 32 de 32 | 32 de 32 |
-| Piezas dadas por inferidas que no estaban | 0 de 19 | 0 de 30 |
-| Avisos de insuficiencia sin faltar nada | 0 de 32 | 0 de 32 |
-| Insuficiencia reconocida cuando faltaba una pieza | **9 de 16** | **10 de 16** |
-| Insuficiencia o sospecha | no medida: la regla salió de esta tanda | 12 de 16 |
-| Sospecha sin faltar nada | no medida | 4 de 32, todas con tres piezas reales |
-| Pares de modelos que el dato recomendado separó | 13 de 13 | 5 de 5 |
+Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué preguntar gratis, qué fuente pedir y qué separaría, o que no puede concluir. Las fuentes y sus costos están en `catalogo_ensayo_02.json`. Pregunta solo los supuestos cuya respuesta cambia la conclusión.
 
-La tanda 1000 se corrió con la biblioteca congelada en el commit `63183cd`. Después se añadió solo el aviso de sospecha. En seis casos se repitió la búsqueda con unas cinco veces más cómputo y el conjunto compatible fue idéntico.
+## Resultados
 
-De los 6 casos no reconocidos en la tanda 2000, 4 tenían un cambio en el servicio que solo afecta a la espera, y la espera no estaba entre los datos: no había rastro que ver. En los otros 2, varias piezas imitaron un colapso por umbral. Ambos llevaron aviso de sospecha.
+La versión actual, con 24 casos nuevos (4000–4023) de `casos_externos.py`, que usa otras fórmulas, grupos, semanas atípicas y variación semanal:
+
+| | |
+| --- | --- |
+| La combinación verdadera quedó entre las compatibles | 12 de 16 |
+| Dijo que faltaba un mecanismo sin que faltara | 1 de 16 |
+| Dijo que faltaba cuando faltaba | 5 de 8 |
+
+El umbral de sospecha y las tolerancias se eligieron con otros casos (3000–3023 y el ensayo 01). Después de medir se corrigió un error por el que una pieza podía darse por afirmada sin contraste. Los archivos de `resultados/` son de la primera versión, que solo se probó con su propio simulador; sus cifras ya no describen al motor.
 
 ## Límites
 
-- **Cuando falta una pieza y otras la imitan, el sistema afirma piezas falsas como inferidas.** Pasó en el caso 2023: tres inferidas que no estaban. «Inferida» vale solo si la biblioteca alcanza.
-- **La prueba es favorable.** Los casos salen del mismo simulador que hace la inferencia y el error de medición es exactamente el declarado. Con un generador ajeno lo normal es que salga peor.
-- Con datos ambiguos el conjunto es grande: puede haber decenas de combinaciones compatibles. Lo legible son las mínimas.
-- Una pieza débil pasa inadvertida. Aparece como «no exigida», que no quiere decir ausente.
+- Si falta una pieza, otras pueden imitarla. Lo delata a veces el aviso de sospecha y la lista de alternativas con causa desconocida, no siempre.
+- Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
+- Una pieza débil aparece como «no exigida», que no quiere decir ausente.
+- Trabaja por semanas: lo que dura menos de una semana se aparta como semana atípica y se pregunta.
 - Los rangos de los parámetros son juicios de partida, sin datos de un negocio real.
-- Las envolventes con que se recomienda el siguiente dato cubren lo explorado, no todo lo posible.
-- Las colas de cada minuto no están: la espera responde a la carga del día.
 
 ## Aislamiento
 
@@ -79,4 +79,4 @@ Las piezas se eligieron desde la teoría y los documentos de este repositorio. N
 
 ## Congelar antes de una prueba
 
-Cada resultado lleva `ronda.huella_biblioteca`, el hash de `piezas.py` e `inferencia.py`. Para una prueba válida se anota antes de abrir los datos.
+Cada resultado lleva `ronda.huella_biblioteca`, el hash de las piezas, el motor, el turno y el catálogo. Para una prueba válida se anota antes de abrir los datos.
