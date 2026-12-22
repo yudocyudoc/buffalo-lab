@@ -7,7 +7,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("El prototipo de inferencia requiere numpy y scipy")
 
-from prototipos.inferencia import cuestionario as cu, diario as di, inferencia as inf, investigar as inv, responder, turno
+from prototipos.inferencia import cuenta as ct, cuestionario as cu, diario as di, inferencia as inf, investigar as inv, responder, turno
 from prototipos.inferencia.fuentes import recomendar
 from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, PARAMETROS_DE, limites, simular)
 
@@ -189,6 +189,46 @@ class Diario(unittest.TestCase):
         self.assertGreater(di.atencion({"fila_por_carga": f.tolist(), "tramos_por_carga": n.tolist()}, 90)["min"], 1.5)
 
 
+class Cuenta(unittest.TestCase):
+    def test_que_cuando_y_cuanto(self):
+        t = dias_de(110, np.random.default_rng(1), lambda d: 0.75 if d >= 97 else 1)
+        q = ct.cuenta_rapida({"tickets": t})["tickets"]
+        self.assertTrue(q["hay"] and q["hasta"] is None and q["entre"][0] <= -0.25 <= q["entre"][1])
+        self.assertLessEqual(abs(q["desde"] - 97), 3)
+
+    def test_lo_que_empieza_y_termina(self):
+        t = dias_de(110, np.random.default_rng(2), lambda d: 0.65 if 60 <= d < 95 else 1)
+        q = ct.cuenta_rapida({"tickets": t})["tickets"]
+        self.assertTrue(q["hay"] and abs(q["desde"] - 60) <= 3 and abs(q["hasta"] - 94) <= 3)
+
+    def test_sin_cambio_casi_nunca_avisa(self):
+        avisos = sum(ct.cuenta_rapida({"tickets": dias_de(110, np.random.default_rng(k))})["tickets"]["hay"] for k in range(40))
+        self.assertLessEqual(avisos, 2)
+
+    def test_punto_del_recorrido(self):
+        rng = np.random.default_rng(3)
+        ent = np.array(dias_de(150, rng))
+        com = rng.binomial(ent.astype(int), 0.8)
+        caja = np.where(np.arange(DIAS) >= 90, rng.binomial(com, 0.75), com)
+        s = {"tickets": caja.astype(float).tolist(), "comandas": com.astype(float).tolist(), "entradas": ent.tolist()}
+        c = ct.cuenta_rapida(s)
+        self.assertEqual(ct.punto_de_partida(c), "registrar")
+        self.assertTrue(ct.observa("registro", c, False)[0])
+        self.assertFalse(ct.observa("demanda", c, False)[0])
+
+    def test_recuerdo_de_algo_que_sigue(self):
+        ent = dias_de(150, np.random.default_rng(4), lambda d: 0.7 if d >= 97 else 1)
+        c = ct.cuenta_rapida({"tickets": ent, "entradas": ent})
+        h = {"id": "h1", "sobre": "gente_que_entra", "efecto": "baja", "inicio": 98, "dias": None, "margen": 2}
+        self.assertEqual(ct.contrastar_permanente(h, c)["estado"], "respaldada")
+        self.assertEqual(ct.contrastar_permanente({**h, "sobre": "gente_que_llega"}, c)["estado"], "compatible")
+        self.assertEqual(ct.contrastar_permanente({**h, "inicio": 40}, c)["estado"], "contradicha")
+        self.assertEqual(ct.contrastar_permanente({**h, "efecto": "sube"}, c)["estado"], "contradicha")
+        self.assertEqual(ct.contrastar_permanente({**h, "sobre": "registro_en_caja"}, c)["estado"], "sin contrastar")
+        q = dias_de(150, np.random.default_rng(5))
+        self.assertEqual(ct.contrastar_permanente(h, ct.cuenta_rapida({"tickets": q, "entradas": q}))["estado"], "no respaldada")
+
+
 class Cuestionario(unittest.TestCase):
     def test_pregunta_por_tramos_sin_pieza(self):
         """Ninguna pieza trata de cobros, y aun así se pregunta por ellos."""
@@ -227,6 +267,20 @@ class Investigacion(unittest.TestCase):
         self.assertEqual((r["estado"], [c["familia"] for c in r["conclusiones"]]), ("concluye", ["registro"]))
         self.assertLessEqual(abs((inv.date.fromisoformat(r["conclusiones"][0]["desde"]["mejor"]) - inv.date(2027, 1, 4)).days - 90), 2)
         self.assertIn("si lo que no se registró se cobró", r["no_se_puede_saber"])
+        self.assertEqual((r["conclusiones"][0]["certeza"], r["cuenta_rapida"]["donde_empieza"]), ("firme", "registrar"))
+
+    def test_lo_que_nadie_vio_queda_en_posible(self):
+        """Sin sensor ni comandas no se afirma, aunque solo quede una explicación en pie."""
+        t = dias_de(110, np.random.default_rng(7), lambda d: 0.7 if d >= 97 else 1)
+        dicho = {"llegar": {"respuesta": "sí", "afecta": "gente que pasa", "efecto": "baja", "inicio": "2027-04-11", "dias": "sigue",
+                            "seguridad": "seguro"}}
+        r = self.correr(t, {}, dicho)
+        self.assertFalse([c for c in r["conclusiones"] if c["certeza"] == "firme"])
+        self.assertEqual(r["lo_que_recuerda_el_encargado"][0]["estado"], "sin contrastar")
+        ent = np.random.default_rng(8).binomial(np.array(t, int), 0.99) + 5.0
+        r = self.correr(t, {"sensor_entrada": {"entradas": ent.tolist()}}, dicho)
+        q = r["lo_que_recuerda_el_encargado"][0]
+        self.assertEqual((q["estado"], q["explicaciones_con_esa_fecha"][0]), ("compatible", ["cambio_entorno"]))
 
     def test_recuerdo_se_contrasta_antes_de_concluir(self):
         rng = np.random.default_rng(6)

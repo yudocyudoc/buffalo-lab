@@ -7,7 +7,7 @@ se interpreta texto: se recibe ya estructurada y se contrasta con una fuente dis
  "inicio": 78, "dias": 3, "margen": 2, "texto": "Hubo un problema de conexión unos tres días"}
 
 `inicio` es el día desde el comienzo de los datos y `margen` cuánto puede equivocarse la fecha. Si `dias` es
-null, el cambio sería permanente.
+null, el cambio sigue y lo contrasta `cuenta.contrastar_permanente`.
 """
 import csv
 from datetime import date
@@ -266,7 +266,7 @@ def contrastar(h, series, fuera=()):
     decide = [s for s in c["decide"] if s in series and FUENTE_DE[s] != h.get("origen")]
     base = {"id": h.get("id"), "origen": h.get("origen"), "sobre": h["sobre"], "texto": h.get("texto")}
     if h.get("dias") is None:
-        return {**base, "estado": "a la inferencia", "motivo": "un cambio permanente lo contrasta el modelo, no una ventana"}
+        raise ValueError("un cambio que sigue no tiene ventana: usa cuenta.contrastar_permanente")
     margen, dur = int(h.get("margen", 3)), int(h["dias"])
     inicios = range(int(h["inicio"]) - margen - dur // 2, int(h["inicio"]) + margen + 1)
     largos = range(1, dur + 3)
@@ -366,12 +366,13 @@ def fecha_de_cambio(series, fuera=()):
     return mejor and mejor[1]
 
 
-def atencion(series, desde, repeticiones=300, semilla=0):
-    """Fila después / antes de `desde`, a igual afluencia, y cada cuánto hay alguien esperando."""
+def atencion(series, desde, repeticiones=300, semilla=0, hasta=None):
+    """Fila desde `desde` (y hasta `hasta`, si terminó) frente al resto, a igual afluencia, y cada cuánto hay alguien esperando."""
     if "fila_por_carga" not in series:
         return None
     F, N = np.array(series["fila_por_carga"], float), np.array(series["tramos_por_carga"], float)
-    antes, desp = np.arange(0, desde), np.arange(desde, len(F))
+    desp = np.arange(desde, len(F) if hasta is None else hasta + 1)
+    antes = np.setdiff1d(np.arange(len(F)), desp)
     if len(antes) < 14 or len(desp) < 14:
         return None
 
@@ -382,7 +383,7 @@ def atencion(series, desde, repeticiones=300, semilla=0):
     rng = np.random.default_rng(semilla)
     r = [razon(rng.choice(antes, len(antes)), rng.choice(desp, len(desp))) for _ in range(repeticiones)]
     lo, hi = np.percentile(r, [0.5, 99.5])
-    return {"desde": int(desde), "razon": round(float(razon(antes, desp)), 3), "min": round(float(lo), 3), "max": round(float(hi), 3),
+    return {"desde": int(desde), "hasta": hasta, "razon": round(float(razon(antes, desp)), 3), "min": round(float(lo), 3), "max": round(float(hi), 3),
             "personas_en_fila_antes": round(float(F[antes].sum() / N[antes].sum()), 3)}
 
 

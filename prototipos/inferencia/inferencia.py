@@ -40,7 +40,7 @@ VEREDICTOS = {
 def huella_biblioteca():
     """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
     h = hashlib.sha256()
-    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuestionario.py", "investigar.py",
+    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuenta.py", "cuestionario.py", "investigar.py",
               "catalogo_ensayo_02.json"):
         h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
@@ -612,10 +612,12 @@ def _a_diario(datos, ajustes, comodines, comp, en_pie, tolerancia, rng, gens, po
     return prob, aj, com, quedan, fuera
 
 
-def _lentitud(prob, a, desde):
+def _lentitud(prob, a, desde, hasta=None):
     """Cuánto más lento se atendería después de `desde`, a igual afluencia, según el modelo."""
     s = simular(prob.natural(_admisibles(prob, a)), prob.entradas, prob.dias, detalle=True)["_flujos"]["lentitud"]
-    r = s[:, desde:].mean(1) / s[:, :desde].mean(1)
+    m = np.zeros(prob.dias, bool)
+    m[desde:None if hasta is None else hasta + 1] = True
+    r = s[:, m].mean(1) / s[:, ~m].mean(1)
     return float(r.min()), float(r.max())
 
 
@@ -722,8 +724,10 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
     ritmo = datos.get("atencion")
     if ritmo and comp:
         def lenta(e, aj):
-            lo, _ = _lentitud(prob, aj[e], ritmo["desde"])
-            if lo > ritmo["max"]:
+            # si la fila creció, apunta hacia la espera y cuánto debía crecer depende de una curva que no conocemos.
+            # Si no creció, solo cae lo que exige más de lo que se tolera a la forma de esa curva
+            lo, _ = _lentitud(prob, aj[e], ritmo["desde"], ritmo.get("hasta"))
+            if ritmo["min"] <= 1 and lo > ritmo["max"] * (1 + TOLERANCIA["espera"]):
                 por_fila.append({"piezas": list(e), "exige_fila": round(lo, 2), "fila_observada_max": ritmo["max"]})
                 return True
         quedan = [e for e in comp if not lenta(e, ajustes)]

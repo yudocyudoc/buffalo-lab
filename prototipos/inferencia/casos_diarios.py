@@ -1,6 +1,6 @@
 """Casos propios para probar una investigación completa: el negocio de `casos_externos` visto día por día.
 
-Uso: python -m prototipos.inferencia.casos_diarios 100 116
+Uso: python -m prototipos.inferencia.casos_diarios 100 116 [--recuerdos]
 Las fórmulas son distintas a las del motor. Aquí se añaden las fuentes crudas (comandas, cobros, cortes, puerta y
 fila, clima) y un encargado que contesta con opciones cerradas y puede equivocarse o recordar algo que no pasó.
 """
@@ -35,7 +35,27 @@ def _fecha(d):
     return (date.fromisoformat(INICIO) + timedelta(days=int(d))).isoformat()
 
 
-def sortear(semilla, dias=182):
+def fecha_verdadera(semilla, dias=182):
+    """La fecha del cambio de entorno: repite los primeros sorteos de `casos_externos.generar`."""
+    rng = np.random.default_rng([semilla, 11])
+    rng.uniform(90, 260), rng.uniform(2, 6), rng.integers(4, 9)
+    rng.uniform(0.08, 0.35), rng.uniform(70, 220), rng.uniform(0.6, 0.78)
+    return int(rng.uniform(0.25, 0.65, 3)[0] * dias)
+
+
+def _recuerdo(rng, tipo, pasa):
+    """Algo que empezó y sigue, según el encargado: a veces acierta la fecha, a veces no, a veces calla."""
+    q = {"registro": ("registrar", "ventas que no quedan anotadas"), "menos_gente": ("llegar", "gente que pasa"),
+         "espera": ("esperar", "la fila")}.get(tipo)
+    u = rng.random()
+    if q is None or u < 0.25:
+        return {}
+    d = pasa + (rng.integers(-3, 4) if u < 0.75 else rng.choice([-1, 1]) * rng.integers(35, 50))
+    return {q[0]: {"respuesta": "sí", "afecta": q[1], "efecto": "sube" if tipo == "espera" else "baja",
+                   "inicio": _fecha(np.clip(d, 0, 181)), "dias": "sigue", "seguridad": "aproximado", "hay_registro": "no lo sé"}}
+
+
+def sortear(semilla, dias=182, recuerdos=False):
     rng = np.random.default_rng([semilla, 11])
     tipo = list(TIPOS)[semilla % len(TIPOS)]
     piezas, ajeno, familias = TIPOS[tipo]
@@ -78,31 +98,43 @@ def sortear(semilla, dias=182):
                            "tramos_por_carga": tramo.tolist()},
         "cortes_caja": {"diferencia_caja": (sobra + rng.choice([0, 0, 0, 20, -20], dias)).tolist()},
         "contexto": {"festivo": [0.0] * dias, "lluvia": lluvia.tolist()}}
+    if recuerdos:
+        antes, desp = (com, caja) if tipo == "registro" else (ent, ent)
+        pasa = int(np.argmax((antes > 0) & (desp < antes * 0.9))) if tipo == "registro" else fecha_verdadera(semilla, dias)
+        tramos.update(_recuerdo(np.random.default_rng([semilla, 13]), tipo, pasa))
     ventas = {"tickets": caja.astype(float).tolist(), "importe": (caja * precio * rng.normal(1, 0.03, dias)).tolist()}
     return ventas, fuentes, tramos, {"tipo": tipo, "familias": familias, "incidente": incidente}
 
 
-def probar(semilla):
+def probar(semilla, recuerdos=False):
     from .investigar import Caso, investigar
-    ventas, fuentes, tramos, verdad = sortear(semilla)
+    ventas, fuentes, tramos, verdad = sortear(semilla, recuerdos=recuerdos)
     r = investigar(Caso(str(semilla), INICIO, ventas), lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
-    dichas = {c["familia"] for c in r["conclusiones"]}
-    en_pie = [frozenset(e) for e in r["explicaciones_en_pie"]]
+    firmes, posibles = ({c["familia"] for c in r["conclusiones"] if c["certeza"] == q} for q in ("firme", "posible"))
+    # sin nada que encontrar, acierta quien dice que no hay señal, no quien se queda sin distinguir
+    acierta = firmes == verdad["familias"] and (bool(firmes) or r["estado"] == "sin señal")
+    cr = r["cuenta_rapida"]
     return {"semilla": semilla, **{k: sorted(v) if isinstance(v, set) else v for k, v in verdad.items()}, "estado": r["estado"],
-            "concluye": sorted(dichas), "falsas": sorted(dichas - verdad["familias"]), "acierta": dichas == verdad["familias"],
+            "firmes": sorted(firmes), "posibles": sorted(posibles), "falsas": sorted(firmes - verdad["familias"]),
+            "posibles_falsas": sorted(posibles - verdad["familias"]), "acierta": acierta,
+            "cuenta": [[c["que"], c["cambio"], c["desde"], c["hasta"]] for c in cr["cambios"]], "cuenta_empieza_en": cr["donde_empieza"],
             "puntos": r["puntos_gastados"], "preguntas": r["preguntas"], "fuentes": r["fuentes"], "sospecha": r["sospecha"],
-            "en_pie": [sorted(e) for e in en_pie][:4], "fechas": [(c.get("desde"), c.get("hasta")) for c in r["conclusiones"]],
-            "raros": len(r["dias_raros_sin_explicar"])}
+            "en_pie": r["explicaciones_en_pie"][:4], "por_que_no": [c.get("por_que_no_es_firme") for c in r["conclusiones"]],
+            "fechas": [(c["familia"], c.get("desde"), c.get("hasta")) for c in r["conclusiones"]],
+            "recuerdos": [(q["desde"], q["estado"]) for q in r["lo_que_recuerda_el_encargado"]], "raros": len(r["dias_raros_sin_explicar"])}
 
 
 def main():
+    from functools import partial
     a, b = map(int, sys.argv[1:3])
     with Pool(os.cpu_count()) as p:
         todos = []
-        for r in p.imap_unordered(probar, range(a, b)):
+        for r in p.imap_unordered(partial(probar, recuerdos="--recuerdos" in sys.argv), range(a, b)):
             todos.append(r)
             print(json.dumps(r, ensure_ascii=False), flush=True)
-    print(json.dumps({"casos": len(todos), "aciertan": sum(r["acierta"] for r in todos), "con_algo_falso": sum(bool(r["falsas"]) for r in todos)}))
+    falsas, bien = sum(bool(r["falsas"]) for r in todos), sum(r["acierta"] for r in todos)
+    print(json.dumps({"casos": len(todos), "aciertan": bien, "afirman_algo_falso": falsas,
+                      "se_abstienen": sum(not r["acierta"] and not r["falsas"] for r in todos)}))
 
 
 if __name__ == "__main__":

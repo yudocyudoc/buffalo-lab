@@ -14,6 +14,7 @@ from itertools import combinations
 from pathlib import Path
 
 from . import cuestionario as cu, diario as di
+from .cuenta import CLIMA, cuenta_rapida, contrastar_permanente, observa, punto_de_partida
 from .fuentes import recomendar
 from .inferencia import huella_biblioteca, inferir
 from .turno import CATALOGO, ticket_medio
@@ -24,7 +25,11 @@ FAMILIA = {"cambio_entorno": "demanda", "comodin_visitas": "demanda", "comodin_p
 DICE = {"demanda": "entra o compra menos gente", "registro": "parte de las ventas no queda registrada en caja",
         "espera": "se atiende más lento o con más espera, y se pierden compras o clientes", "precio": "los clientes reaccionan al precio",
         "recomendación": "unos clientes atraen a otros"}
-CAMBIO_QUE_PUEDE_SER_CLIMA = 0.15  # juicio de partida: por encima, el clima no basta
+# la fuente que muestra directamente lo que afirma cada familia
+FUENTE_DIRECTA = {"registro": "comandas", "demanda": "sensor_entrada", "espera": "sensor_entrada"}
+FUENTE_DEL_RECUERDO = {"gente_que_llega": "sensor_entrada", "gente_que_entra": "sensor_entrada", "espera": "sensor_entrada",
+                       "registro_en_caja": "comandas", "ventas": "comandas", "pago_con_tarjeta": "desglose_cobros",
+                       "pago_en_efectivo": "desglose_cobros"}
 PARTE_QUE_SEPARA = 0.25  # juicio de partida
 SUPUESTOS_EN_CLARO = {
     "la_variacion_declarada_basta": "¿Es normal que sus ventas suban y bajen tanto de una semana a otra?",
@@ -45,7 +50,7 @@ class Caso:
         self.presupuesto, self.catalogo = presupuesto, catalogo or CATALOGO
         self.pedidas, self.no_disponibles, self.respuestas, self.supuestos = [], [], {}, {}
         self.precisadas, self.bitacora, self.preguntas_hechas = set(), [], 0
-        self.opciones, self._r = opciones or {}, None
+        self.opciones, self._r, self._c = opciones or {}, None, None
 
     def fecha(self, d):
         return (date.fromisoformat(self.inicio) + timedelta(days=int(d))).isoformat()
@@ -56,6 +61,13 @@ class Caso:
         atip = di.dias_atipicos([self.series[k] for k in ("tickets", "comandas", "entradas") if k in self.series])
         return sorted(set(atip) | {t for t, v in enumerate(fest or []) if v})
 
+    def cuenta(self):
+        """Lo primero de cada turno: qué cambió, cuándo y cuánto, antes de simular nada."""
+        clave = tuple(sorted(set(self.series) - {"sin_registrar"}))
+        if self._c is None or self._c[0] != clave:
+            self._c = clave, cuenta_rapida(self.series, self.fuera())
+        return self._c[1]
+
     def inferencia(self, con_preguntas=False):
         """Calcular qué supuestos importan cuesta varias inferencias más: solo se hace si hace falta."""
         clave = tuple(sorted(set(self.series) - {"sin_registrar"})), tuple(sorted(self.supuestos.items()))
@@ -64,10 +76,11 @@ class Caso:
         if self._r is None or self._r[0] != clave:
             fuera = self.fuera()
             obs = di.a_observables(self.series, fuera)
-            f = di.fecha_de_cambio(self.series, fuera)
+            q = self.cuenta().get("fila")
+            f, h = (q["desde"], q["hasta"]) if q else (None, None)
             datos = {"dias": self.dias, "bloque": 7, "observables": di.por_semanas(obs), "diarios": obs, "entradas": {},
                      "supuestos_confirmados": [k for k, v in self.supuestos.items() if v == "sí"],
-                     "atencion": di.atencion(self.series, f) if f else None}
+                     "atencion": di.atencion(self.series, f, hasta=h) if q else None}
             self._r = clave, inferir(datos, con_preguntas=con_preguntas, **self.opciones), datos, con_preguntas
         return self._r[1]
 
@@ -83,7 +96,19 @@ class Caso:
         if "comandas" in self.series:
             self.series["sin_registrar"] = [None if a is None or b is None else max(a - b, 0.0) for a, b in
                                             zip(self.series["comandas"], self.series["tickets"])]
-        return [(h, di.contrastar(h, self.series, fuera)) for h in hip], notas, premisas
+        return [(h, di.contrastar(h, self.series, fuera) if h["dias"] else self._permanente(h)) for h in hip], notas, premisas
+
+    def _permanente(self, h):
+        """Contra los datos, y contra la fecha que pide cada explicación que sigue en pie."""
+        c = {"id": h["id"], **contrastar_permanente(h, self.cuenta()), "fuentes": [FUENTE_DEL_RECUERDO[h["sobre"]]]}
+        par = {"gente_que_llega": ("ent_fecha", "ent_mitad"), "gente_que_entra": ("ent_fecha", "ent_mitad"),
+               "registro_en_caja": ("reg_inicio", "reg_inicio")}.get(h["sobre"])
+        if par:
+            m = [q for q in self.inferencia()["minimas"] if par[0] in q["parametros"]]
+            si = [q["piezas"] for q in m if q["parametros"][par[0]]["min"] - h["margen"] - 7 <= h["inicio"]
+                  <= q["parametros"][par[1]]["max"] + h["margen"] + 7]
+            c["explicaciones_con_esa_fecha"] = si
+        return c
 
     def puede(self, fuente):
         return (fuente in self.catalogo and fuente not in self.pedidas and fuente not in self.no_disponibles
@@ -92,6 +117,7 @@ class Caso:
     # --- decisión
     def paso(self):
         """Una sola acción: preguntar, pedir una fuente o cerrar."""
+        self.cuenta()
         r, vivas = self.inferencia(), self.en_pie()
         senal = r["veredicto"] != "nucleo_basta"
         hip, notas, premisas = self.hipotesis()
@@ -129,6 +155,10 @@ class Caso:
                 "pregunta": SUPUESTOS_EN_CLARO.get(q["supuesto"], q["pregunta"]),
                 "motivo": "con la otra respuesta cambiaría la conclusión"}}
         comunes = frozenset.intersection(*familias) if familias else frozenset()
+        # 3c. que todas las explicaciones digan lo mismo no es verlo: falta la fuente que lo muestra directamente
+        for f in sorted(comunes):
+            if self.puede(FUENTE_DIRECTA.get(f)):
+                return self._pedir(FUENTE_DIRECTA[f], f"todas las explicaciones en pie dicen que {DICE[f]}, y nadie lo ha visto directamente")
         # 4. queda un cambio pequeño de demanda, del tamaño que puede causar el clima
         if senal and self.puede("contexto") and self._cambio_menor(r):
             return self._pedir("contexto", "queda un cambio pequeño en la demanda, del tamaño que puede causar la lluvia")
@@ -137,7 +167,8 @@ class Caso:
             return self._pedir("cortes_caja", "si lo que no se registra se cobró en efectivo, debería sobrar dinero desde la misma "
                                "fecha; si no sobra, no se cobró o el dinero fue a otro lado")
         # 6. una última pregunta, ya con fecha, sobre lo que ninguna fuente puede separar
-        if comunes == {"demanda"} and len(familias) == 1 and "origen" not in self.precisadas:
+        if comunes == {"demanda"} and len(familias) == 1 and "origen" not in self.precisadas and not any(
+                h["tramo"] in ("llegar", "entrar") for h, _ in hip):
             d = self._desde(r, "demanda") or (0, 0, 0)
             return {"accion": "preguntar", "pregunta": {
                 "id": "precisar:origen", "tipo": "precisar", "tramos": ["llegar", "entrar"], "opciones": list(cu.OPCIONES),
@@ -180,8 +211,9 @@ class Caso:
                    key=lambda f: self.catalogo[f]["costo"], default=None)
 
     def _cambio_menor(self, r):
-        ef = [m["parametros"]["ent_efecto"]["mejor"] for m in r["minimas"] if "cambio_entorno" in m["piezas"]]
-        return bool(ef) and max(abs(e) for e in ef) < CAMBIO_QUE_PUEDE_SER_CLIMA
+        ef = [abs(m["parametros"]["ent_efecto"]["mejor"]) for m in r["minimas"] if "cambio_entorno" in m["piezas"]]
+        ef += [abs(q["cambio"]) for k, q in self.cuenta().items() if k in ("entradas", "comandas") and q["hay"]]
+        return bool(ef) and min(ef) < CLIMA
 
     def _desde(self, r, familia):
         par = {"demanda": "ent_fecha", "registro": "reg_inicio"}.get(familia)
@@ -196,9 +228,14 @@ class Caso:
     def informe(self, r, vivas, hip, notas, premisas):
         familias = {_familia(e) for e in vivas}
         comunes = frozenset.intersection(*familias) if familias else frozenset()
-        concl, no_sabe, condicion, raros = [], [], [], []
+        concl, no_sabe, condicion, raros, recuerdos = [], [], [], [], []
+        cuenta = self.cuenta()
         for f in sorted(comunes):
-            c = {"que": DICE[f], "familia": f}
+            visto, falta = observa(f, cuenta, "lluvia" in self.series)
+            # una sospecha dice que puede faltar un mecanismo; no toca lo que se midió compra por compra
+            if visto and r["sospecha"] and f != "registro":
+                visto, falta = False, "un cambio de causa desconocida explica los datos con menos: puede faltar un mecanismo"
+            c = {"que": DICE[f], "familia": f, "certeza": "firme" if visto else "posible", **({} if visto else {"por_que_no_es_firme": falta})}
             d = self._desde(r, f)
             if d:
                 c["desde"] = {"mejor": self.fecha(d[0]), "entre": [self.fecha(d[1]), self.fecha(d[2])]}
@@ -211,7 +248,7 @@ class Caso:
                 if "entradas" in self.series:
                     c["donde_empieza"] = "en las entradas al establecimiento"
                     at = self._r[2]["atencion"]
-                    if at and at["max"] < 1.25:
+                    if at and cuenta.get("fila", {}).get("descarta_que_creciera"):
                         c["sobre_la_espera"] = ("a igual afluencia la fila no creció: los datos debilitan las explicaciones por espera, "
                                                 "sin descartarlas del todo")
                 no_sabe.append("si pasa menos gente, si entran menos de los que pasan (por algo externo o interno) u otra razón: todas "
@@ -223,16 +260,20 @@ class Caso:
                 no_sabe.append("si falla el sistema o si alguien no registra")
             concl.append(c)
         for h, c in hip:
-            if c["estado"] == "respaldada":
+            if not h["dias"]:
+                q = {k: c[k] for k in ("estado", "motivo", "explicaciones_con_esa_fecha") if k in c}
+                recuerdos.append({"sobre": cu.TRAMOS[h["tramo"]]["pregunta"], "desde": self.fecha(h["inicio"]), **q,
+                                  **({"los_datos_dicen": self.fecha(c["desde"])} if "desde" in c else {})})
+            elif c["estado"] == "respaldada":
                 e = c["efecto_en_ventas"]
-                concl.append({"que": f"problema temporal en {cu.TRAMOS[h['tramo']]['pregunta']}", "familia": "incidente", "sobre": h["sobre"],
+                concl.append({"que": f"problema temporal en {cu.TRAMOS[h['tramo']]['pregunta']}", "familia": "incidente", "certeza": "firme", "sobre": h["sobre"],
                               "desde": self.fecha(c["desde"]), "hasta": self.fecha(c["hasta"]), "evidencia": c["motivo"],
                               "ventas": e and {**e, "dias_medidos": [self.fecha(t) for t in e["dias_medidos"]],
                                                "sin_medir": [self.fecha(t) for t in e["sin_medir"]]}})
                 no_sabe.append(f"la causa del problema del {self.fecha(c['desde'])}: solo se conoce su efecto")
             else:
                 no_sabe.append(f"lo que recuerda el encargado del {self.fecha(h['inicio'])}: {c['estado']} ({c['motivo']})")
-        vistos = {(h["sobre"], t) for h, c in hip if c["estado"] == "respaldada" for t in range(c["desde"], c["hasta"] + 1)}
+        vistos = {(h["sobre"], t) for h, c in hip if h["dias"] and c["estado"] == "respaldada" for t in range(c["desde"], c["hasta"] + 1)}
         for i in di.incidentes(self.series, self.fuera()):
             if not any(t in range(i["desde"], i["hasta"] + 1) for _, t in vistos):
                 raros.append({"que": f"{i['serie']} se sale de lo normal unos días y vuelve ({i['cambio']:+.0%}); nadie lo explicó",
@@ -247,22 +288,50 @@ class Caso:
                           if self.supuestos.get(q["supuesto"]) in cu.SIN_INFORMACION]
         condicion += [f"revisar el supuesto que cuestionó el encargado en «{p['tramo']}»: {p['texto']}" for p in premisas]
         clima = di.efecto_del_clima(self.series, self.fuera())
+        lectura = self._desacuerdo(cuenta, r["veredicto"], comunes)
+        firmes = [c for c in concl if c["certeza"] == "firme"]
         if r["veredicto"] == "biblioteca_insuficiente":
-            estado = "no concluye: ninguna explicación de la biblioteca reproduce los datos"
-        elif concl and len(familias) <= 1:
-            estado = "concluye"
+            estado = "no concluye la causa: ninguna explicación de la biblioteca reproduce los datos"
+        elif firmes:
+            estado = "concluye" if len(familias) <= 1 and len(firmes) == len(concl) else "concluye en parte"
         elif concl:
-            estado = "concluye en parte"
+            estado = "solo una conclusión posible"
         elif r["veredicto"] == "nucleo_basta":
             estado = "sin señal"
         else:
             estado = "cierra sin distinguir"
         medio = ticket_medio(self.series["tickets"], self.series["importe"]) if "importe" in self.series else None
-        return {"caso": self.nombre, "estado": estado, "conclusiones": concl, "no_se_puede_saber": no_sabe,
+        return {"caso": self.nombre, "estado": estado, "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura, "conclusiones": concl,
+                "lo_que_recuerda_el_encargado": recuerdos, "no_se_puede_saber": no_sabe,
                 "condicionada_a": condicion, "anotado_sin_interpretar": notas, "dias_raros_sin_explicar": raros, "explicaciones_en_pie": [list(e) for e in vivas],
                 "veredicto_del_motor": r["veredicto"], "sospecha": bool(r["sospecha"]), "ticket_medio": medio,
                 "descartadas_por_la_fila": len(r["descartadas_por_la_fila"]), "atencion": self._r[2]["atencion"],
                 "lluvia": clima and {"por_10_mm": round(clima["por_10_mm"], 3), "z": round(clima["z"], 1)}}
+
+    def _desacuerdo(self, c, veredicto, comunes):
+        """La cuenta y el motor se leen juntos: donde no dicen lo mismo, se avisa y no se elige."""
+        punto = punto_de_partida(c)
+        if veredicto != "nucleo_basta" and not any(q["hay"] for q in c.values()):
+            tope = max((q["se_habria_visto"] for q in c.values() if "se_habria_visto" in q), default=0)
+            return f"la cuenta no ve ningún cambio, y habría visto uno de {tope:.0%}: lo que el motor intenta explicar es menor o no existe"
+        if veredicto == "nucleo_basta" and punto:
+            return f"la cuenta ve un cambio que empieza en «{punto}», y el motor no necesita ninguno para reproducir los datos"
+        esperado = {"registrar": "registro", "entre entrar y comprar": "espera"}.get(punto)
+        if esperado and esperado not in comunes:
+            return f"la cuenta ve que el cambio empieza en «{punto}», y el motor no llega a esa explicación"
+        return None
+
+    def _cuenta_con_fechas(self, c):
+        """Lo que se ve sin simular, para leerlo junto a lo que dice el motor."""
+        cambios, quietas = [], []
+        for q in c.values():
+            if q["hay"]:
+                cambios.append({"que": q["que"], "cambio": q["cambio"], "entre": q["entre"], "desde": self.fecha(q["desde"]),
+                                "hasta": None if q["hasta"] is None else self.fecha(q["hasta"])})
+            else:
+                quietas.append({"que": q["que"], **({"se_habria_visto": q["se_habria_visto"]} if "se_habria_visto" in q else {"entre": q["entre"]})})
+        return {"cambios": cambios, "sin_cambio_claro": quietas, "donde_empieza": punto_de_partida(c),
+                "descontada_la_lluvia": "lluvia" in self.series}
 
     def _dinero(self, d):
         t, c = self.series["tickets"], self.series.get("comandas")
