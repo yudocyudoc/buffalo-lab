@@ -98,11 +98,24 @@ BIBLIOTECA = (
            P("reg_duracion", 0.03, 1.0, 0.3, "días", fraccion=True))),
 )
 
+# Los comodines no son mecanismos ni explicaciones: son un salto o un pulso sin causa en un punto del
+# modelo. Representan «algo que no está en la biblioteca» y sirven solo para poner a prueba lo inferido.
+COMODINES = tuple(
+    Pieza(nombre, "comodin", relato, "ninguna",
+          (P(pre + "_efecto", -tope, tope, 0.0, "logaritmo del multiplicador"),
+           P(pre + "_inicio", 0.0, 0.95, 0.5, "día", fraccion=True),
+           P(pre + "_duracion", 0.03, 1.0, 0.3, "días", fraccion=True)))
+    for nombre, pre, tope, relato in (
+        ("comodin_visitas", "cvi", 0.8, "Algo desconocido multiplica las visitas durante un tramo."),
+        ("comodin_perdida", "cpe", 2.7, "Algo desconocido multiplica la pérdida de clientes durante un tramo."),
+        ("comodin_espera", "ces", 1.2, "Algo desconocido multiplica la espera durante un tramo.")))
+
 NOMBRES = tuple(p.nombre for p in BIBLIOTECA)
-PARAMETROS = NUCLEO + tuple(q for p in BIBLIOTECA for q in p.parametros)
+NOMBRES_COMODINES = tuple(p.nombre for p in COMODINES)
+PARAMETROS = NUCLEO + tuple(q for p in BIBLIOTECA + COMODINES for q in p.parametros)
 INDICE = {q.nombre: i for i, q in enumerate(PARAMETROS)}
-PARAMETROS_DE = {p.nombre: tuple(INDICE[q.nombre] for q in p.parametros) for p in BIBLIOTECA}
-INTENSIDAD_DE = {p.nombre: INDICE[p.parametros[0].nombre] for p in BIBLIOTECA}
+PARAMETROS_DE = {p.nombre: tuple(INDICE[q.nombre] for q in p.parametros) for p in BIBLIOTECA + COMODINES}
+INTENSIDAD_DE = {p.nombre: INDICE[p.parametros[0].nombre] for p in BIBLIOTECA + COMODINES}
 
 OBSERVABLES = {
     "visitas": "personas que entran por día",
@@ -154,13 +167,21 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
     sal = {k: np.empty((N, dias)) for k in OBSERVABLES}
     flujos = {k: np.empty((N, dias)) for k in ("ingreso", "salida")} if detalle else None
     fin_reg = g["reg_inicio"] + g["reg_duracion"]
-    hay = {p.nombre: bool(np.any(X[:, INTENSIDAD_DE[p.nombre]] != 0)) for p in BIBLIOTECA}
+    hay = {p.nombre: bool(np.any(X[:, INTENSIDAD_DE[p.nombre]] != 0)) for p in BIBLIOTECA + COMODINES}
 
     for t in range(dias):
         mult = perturbar(t, {"C": C, "C0": C0, "we": we}) if perturbar else {}
+        com = {}
+        for nombre, pre in (("comodin_visitas", "cvi"), ("comodin_perdida", "cpe"), ("comodin_espera", "ces")):
+            if hay[nombre]:
+                ini = g[pre + "_inicio"]
+                com[nombre] = g[pre + "_efecto"] * np.clip(
+                    np.minimum(t + 1, ini + g[pre + "_duracion"]) - np.maximum(t, ini), 0, 1)
         if t in mantenimiento:
             de = np.zeros(N)
         vis = C * g["frecuencia"] * calendario[t] * mult.get("visitas", 1.0)
+        if hay["comodin_visitas"]:
+            vis = vis * np.exp(com["comodin_visitas"])
         if hay["cambio_entorno"]:
             vis = vis * (1 - g["ent_efecto"] * en)
         if hay["precio_con_retardo"]:
@@ -170,6 +191,8 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         ef = np.exp(-de) / (1 + g["fat_efecto"] * fa)
         lw = np.clip(g["curva_espera"] * np.log(np.maximum(carga / ef, 1e-6)), -4, 4)
         lw = lw + np.log(mult.get("espera", 1.0))
+        if hay["comodin_espera"]:
+            lw = lw + com["comodin_espera"]
         w = np.exp(lw)
         compras = vis * np.exp(-g["aba_intensidad"] * w) if hay["abandono_en_fila"] else vis
         sal["visitas"][:, t] = vis
@@ -189,6 +212,8 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         salida = C / g["permanencia"] * mult.get("salida", 1.0)
         if hay["espera_aleja"]:
             salida = salida * np.exp(np.clip(g["esp_sensibilidad"] * we, -5, 5))
+        if hay["comodin_perdida"]:
+            salida = salida * np.exp(com["comodin_perdida"])
         salida = np.minimum(salida, C)
         if detalle:
             flujos["ingreso"][:, t], flujos["salida"][:, t] = ingreso, salida

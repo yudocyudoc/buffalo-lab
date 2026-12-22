@@ -7,8 +7,8 @@ try:
 except ImportError:
     raise unittest.SkipTest("El prototipo de inferencia requiere numpy y scipy")
 
-from prototipos.inferencia import inferencia as inf
-from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, PARAMETROS_DE, limites, simular)
+from prototipos.inferencia import inferencia as inf, responder
+from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, PARAMETROS_DE, limites, simular)
 
 DIAS = 182
 ENT = {"precio": np.r_[np.full(60, 50.0), np.full(122, 58.0)], "personal_programado": np.r_[np.ones(80), np.full(102, 0.75)]}
@@ -48,7 +48,7 @@ class Piezas(unittest.TestCase):
 
     def test_intensidad_neutra_apaga_la_pieza(self):
         base = al_azar(8)
-        for p in NOMBRES:
+        for p in NOMBRES + NOMBRES_COMODINES:
             a = base.copy()
             a[:, INTENSIDAD_DE[p]] = 0
             b = a.copy()
@@ -127,10 +127,19 @@ class Inferencia(unittest.TestCase):
         self.assertEqual(r["compatibles"], [])
         self.assertTrue(r["si_no_alcanza"]["mejores_intentos"])
 
-    def test_sospecha_solo_si_todas_las_minimas_son_complejas(self):
-        self.assertIsNone(inf._sospecha([("a", "b", "c"), ("d",)]))
-        self.assertIsNone(inf._sospecha([]))
-        self.assertIn("3 piezas", inf._sospecha([("a", "b", "c")]))
+    def test_mecanismo_ausente_imitado_no_se_da_por_afirmado(self):
+        """Una pérdida súbita de clientes, sin causa en la biblioteca, no debe dejar piezas afirmadas."""
+        golpe = lambda t, x: {"salida": 9.0 if 80 <= t < 95 else 1.0}
+        r = corta(datos(juego(), ("ventas_registradas", "clientes_activos"), golpe), self.PIEZAS)
+        self.assertNotIn("afirmada", responder.resumir("x", r)["piezas"].values())
+
+    def test_respuesta_ignora_y_anota_observables_desconocidos(self):
+        d = datos(juego(), ("visitas",))
+        d["observables"]["ruido_de_calle"] = {"valores": [1.0] * 26}
+        d["entradas"] = {**ENT, "calendario": None}
+        limpio, ignorados = responder.preparar(d)
+        self.assertEqual(ignorados, ["ruido_de_calle"])
+        self.assertEqual(responder.resumir("x", corta(limpio, ("cambio_entorno",)))["veredicto"], "nucleo_basta")
 
     def test_precio_sin_serie_no_es_evaluable(self):
         d = datos(juego(), ("visitas",))

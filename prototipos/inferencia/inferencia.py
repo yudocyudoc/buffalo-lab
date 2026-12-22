@@ -11,12 +11,18 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import chi2, norm
 
-from .piezas import (BIBLIOTECA, INDICE, INTENSIDAD_DE, NOMBRES, NUCLEO, OBSERVABLES, PARAMETROS,
+from .piezas import (BIBLIOTECA, INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, NUCLEO, OBSERVABLES, PARAMETROS,
                      PARAMETROS_DE, SUPUESTOS_NUCLEO, limites, simular)
 
 NK = len(NUCLEO)
 ALFA_AJUSTE = 0.01      # error por estructura en la prueba de reproducción
 ALFA_COMPARACION = 0.01  # error por estructura al compararla con todas las demás
+
+# Diferencia relativa que se admite entre las fórmulas del motor y las del negocio, además del error de
+# medición. Sin ella, una curva de espera algo distinta parecería un mecanismo ausente.
+TOLERANCIA = {"visitas": 0.02, "compras": 0.02, "ventas_registradas": 0.02, "clientes_activos": 0.02,
+              "personal": 0.04, "espera": 0.12}
+MARGEN_SOSPECHA = 17.0  # elegido con 20 casos de casos_externos.py (semillas 0-19)
 
 VEREDICTOS = {
     "nucleo_basta": "Los datos no exigen ninguna pieza: el núcleo sin cambios los reproduce.",
@@ -45,7 +51,8 @@ class Problema:
     Cada valor es la media diaria de un bloque. `conteo` añade la variación de Poisson.
     """
 
-    def __init__(self, datos):
+    def __init__(self, datos, tolerancia=None):
+        tolerancia = TOLERANCIA if tolerancia is None else tolerancia
         self.dias, self.bloque = int(datos["dias"]), int(datos.get("bloque", 7))
         if self.dias % self.bloque:
             raise ValueError("dias debe ser múltiplo de bloque")
@@ -61,6 +68,9 @@ class Problema:
             if len(y) != self.nb:
                 raise ValueError(f"{nombre}: se esperaban {self.nb} valores")
             var = (o.get("error_relativo", 0) * y) ** 2 + o.get("error_absoluto", 0) ** 2
+            if not {"error_relativo", "error_absoluto", "conteo"} & set(o):
+                raise ValueError(f"{nombre}: falta el error de medición")
+            var = var + (tolerancia.get(nombre, 0) * np.maximum(y, 0.1 * np.nanmedian(y))) ** 2
             if o.get("conteo"):
                 var = var + np.maximum(y, 1.0 / self.bloque) / self.bloque
             ok = np.isfinite(y)
@@ -329,15 +339,45 @@ def _avisos(prob, a, e):
     return av
 
 
-PIEZAS_SOSPECHA = 3
+def _puntaje(prob, a, e):
+    """Desajuste más el costo de las piezas, para comparar combinaciones de distinto tamaño (BIC)."""
+    return a["S"] + sum(len(PARAMETROS_DE[p]) for p in e) * np.log(prob.n)
 
 
-def _sospecha(minimas):
-    """Aviso, no veredicto: varias piezas juntas pueden imitar a un mecanismo que no está."""
-    if minimas and min(len(e) for e in minimas) >= PIEZAS_SOSPECHA:
-        return (f"Hacen falta al menos {min(len(e) for e in minimas)} piezas a la vez para reproducir los datos. "
-                "Puede ser cierto o puede que imiten a un mecanismo que falta en la biblioteca.")
-    return None
+def _contraste_comodines(prob, ajustes, comodines, comp, minimas):
+    """¿Algo desconocido explicaría lo mismo? Devuelve los modelos con comodín en pie y la sospecha."""
+    en_pie = []
+    for e, a in comodines.items():
+        (_, _, p), m = _reproduccion(prob, a)
+        if p * m < ALFA_AJUSTE:
+            continue
+        if any(set(c) - set(e) and a["S"] > ajustes[c]["S"] and
+               chi2.sf(a["S"] - ajustes[c]["S"], sum(len(PARAMETROS_DE[q]) for q in set(c) - set(e)))
+               * len(ajustes) < ALFA_COMPARACION for c in comp):
+            continue
+        en_pie.append(e)
+    ventaja, mejor = None, None
+    if en_pie and minimas:
+        mejor = min(en_pie, key=lambda e: _puntaje(prob, comodines[e], e))
+        ventaja = min(_puntaje(prob, ajustes[e], e) for e in minimas) - _puntaje(prob, comodines[mejor], mejor)
+    elif comodines and not minimas:
+        mejor = min(comodines, key=lambda e: _puntaje(prob, comodines[e], e))
+    return en_pie, mejor, ventaja
+
+
+def _pista(prob, comodines, e):
+    """Dónde actuaría lo que falta. Orienta la búsqueda; no propone el mecanismo."""
+    if e is None:
+        return None
+    a, c = comodines[e], e[-1]
+    x = prob.natural(a["u"][None])[0]
+    ef, ini, dur = (float(x[i]) for i in PARAMETROS_DE[c])
+    (_, _, p), m = _reproduccion(prob, a)
+    return {"actua_sobre": {"comodin_visitas": "las visitas", "comodin_perdida": "la pérdida de clientes",
+                            "comodin_espera": "la espera"}[c],
+            "multiplicador": round(float(np.exp(ef)), 2),
+            "dias": [round(ini), round(min(ini + dur, prob.dias))], "con_piezas": list(e[:-1]),
+            "basta_un_solo_tramo": bool(p * m >= ALFA_AJUSTE)}
 
 
 def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
@@ -396,9 +436,10 @@ def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
     return opciones
 
 
-def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_distinguir=True):
+def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_distinguir=True, con_comodines=True,
+            tolerancia=None):
     t0 = time.time()
-    prob = Problema(datos)
+    prob = Problema(datos, tolerancia)
     rng = np.random.default_rng(semilla)
     biblioteca = [p for p in NOMBRES if piezas is None or p in piezas]
     no_eval = {k: v for k, v in piezas_no_evaluables(prob, semilla).items() if k in biblioteca}
@@ -420,6 +461,16 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
 
     minimas = sorted((e for e in comp if not any(set(o) < set(e) for o in comp)),
                      key=lambda e: (len(e), ajustes[e]["S"]))
+    comodines = {}
+    if con_comodines:
+        for k in range(min(2, len(usadas)) + 1):
+            estr = [b + (c,) for b in itertools.combinations(usadas, k) for c in NOMBRES_COMODINES]
+            comodines.update(_ajustar_nivel(prob, estr, {**ajustes, **comodines}, rng, gens, pob))
+    en_pie, mejor_com, ventaja = _contraste_comodines(prob, ajustes, comodines, comp, minimas)
+    sospecha = None
+    if ventaja is not None and ventaja > MARGEN_SOSPECHA:
+        sospecha = ("Un cambio sin causa conocida explica los datos con menos que las piezas de la biblioteca. "
+                    "Puede faltar un mecanismo.")
     if not comp:
         veredicto = "biblioteca_insuficiente"
     elif minimas == [()]:
@@ -439,7 +490,8 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
             sin = [e for e in ajustes if p not in e]
             mejor = min(sin, key=lambda e: ajustes[e]["S"])
             procedencia[p] = {"estado": "inferida", "motivo": "ningún modelo sin ella sigue en pie",
-                              "mejor_modelo_sin_ella": list(mejor), "descarte": fuera[mejor]}
+                              "mejor_modelo_sin_ella": list(mejor), "descarte": fuera[mejor],
+                              "resiste_mecanismo_ausente": con_comodines and all(p in e for e in en_pie)}
         elif any(p in e for e in minimas):
             procedencia[p] = {"estado": "abierta", "motivo": "explica los datos en unas combinaciones y sobra en otras"}
         else:
@@ -455,7 +507,9 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         "descartadas": [{"piezas": list(e), **d} for e, d in fuera.items()],
         "procedencia": procedencia,
         "por_construccion": list(SUPUESTOS_NUCLEO),
-        "sospecha": _sospecha(minimas),
+        "sospecha": sospecha,
+        "pista": _pista(prob, comodines, mejor_com) if sospecha or not comp else None,
+        "ventaja_del_comodin": None if ventaja is None else round(float(ventaja), 1),
         "si_no_alcanza": None if comp else {
             "revisar_antes": ["el dato y el error de medición declarado", "un cambio de registro no declarado",
                               "que la búsqueda no haya encontrado el ajuste (repetir con otra semilla)"],
@@ -463,7 +517,7 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
                                  for e in mejores]},
         "que_los_distingue": distinguir(prob, ajustes, minimas[:6])[:8]
         if con_distinguir and len(minimas) > 1 else [],
-        "ronda": {"estructuras_probadas": len(ajustes), "max_piezas": explorado, "observaciones": prob.n,
+        "ronda": {"estructuras_probadas": len(ajustes), "con_comodin": len(comodines), "max_piezas": explorado, "observaciones": prob.n,
                   "simulaciones": prob.simulaciones, "segundos": round(time.time() - t0, 1),
                   "semilla": semilla, "huella_biblioteca": huella_biblioteca()},
     }
