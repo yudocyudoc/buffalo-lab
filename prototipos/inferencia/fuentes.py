@@ -27,7 +27,8 @@ def recomendar(fuentes, opciones, preguntas, en_pie, nombrar=" + ".join, medidos
                 separa.add(frozenset((nombrar(a), nombrar(b))))
         total = len(en_pie) * (len(en_pie) - 1) / 2
         pares = len(separa) / total if total else 0
-        externo = bool(f.get("sobre_la_calle")) and any(p in e for e in en_pie for p in ("cambio_entorno", "comodin_visitas"))
+        # contar la calle hoy no explica una baja pasada si nadie la contó antes
+        externo = bool(f.get("sobre_la_calle")) and f.get("periodo") == "pasado" and any(p in e for e in en_pie for p in ("cambio_entorno", "comodin_visitas"))
         # una duda vale como mucho 1: varias menores no deben pesar más que separar explicaciones
         valor = fiable * (min(sum(p["cuanto_cambia"] for p in dudas), 3) / 3 + 3 * pares + 0.3 * externo)
         nuevos = [] if en_pie or medidos is None or f.get("periodo") != "pasado" else [m for m in mide if m not in medidos]
@@ -39,7 +40,7 @@ def recomendar(fuentes, opciones, preguntas, en_pie, nombrar=" + ".join, medidos
         if nuevos:
             motivos.append("ninguna explicación encaja; muestra algo que aún no se ha medido: " + ", ".join(nuevos))
         if externo:
-            motivos.append("dice si la baja viene de menos paso por la calle o de otra causa externa")
+            motivos.append("dice si la baja viene de menos paso por la calle o de que entra menos gente de la que pasa")
         out.append({"fuente": nombre, "costo": f.get("costo", 0), "valor": round(valor, 2), "motivos": motivos,
                     **({"plan": f["plan"]} if "plan" in f else {}), "orienta_pero_no_descarta": fiable < 1})
     utiles = [o for o in out if o["valor"] > 0]

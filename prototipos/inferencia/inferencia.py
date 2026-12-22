@@ -24,6 +24,9 @@ ALFA_COMPARACION = 0.01  # error por estructura al compararla con todas las dem�
 TOLERANCIA = {"visitas": 0.02, "compras": 0.02, "ventas_registradas": 0.02, "clientes_activos": 0.02,
               "personal": 0.02, "espera": 0.12}
 DEMANDA = ("visitas", "compras", "ventas_registradas")
+# Deriva lenta que se admite en la relación entre fuentes (tamaño de grupo, conversión, conteo de la puerta) sin
+# buscarle un mecanismo. Es una diferencia que dura semanas: promediar más días no la borra.
+DERIVA, DURACION_DERIVA = 0.03, 60.0
 MARGEN_SOSPECHA = 10.0  # elegido con casos_externos.py 3000-3023 y el ensayo 01
 
 VEREDICTOS = {
@@ -37,7 +40,8 @@ VEREDICTOS = {
 def huella_biblioteca():
     """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
     h = hashlib.sha256()
-    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "catalogo_ensayo_02.json"):
+    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuestionario.py", "investigar.py",
+              "catalogo_ensayo_02.json"):
         h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
@@ -55,6 +59,7 @@ class Problema:
 
     def __init__(self, datos, tolerancia=None, supuesto=None):
         self.supuesto = supuesto  # respuesta alternativa que se pone a prueba, ver SUPUESTOS
+        self.tolerar_deriva = tolerancia is None
         tolerancia = TOLERANCIA if tolerancia is None else tolerancia
         self.dias, self.bloque = int(datos["dias"]), int(datos.get("bloque", 7))
         if self.dias % self.bloque:
@@ -65,7 +70,7 @@ class Problema:
         self.entradas = dict(self.crudo)
         if not datos.get("observables"):
             raise ValueError("Hace falta al menos un observable")
-        self.obs, self.filas = {}, []
+        self.obs, self.filas, self.varianza_conteo = {}, [], {}
         for nombre, o in datos["observables"].items():
             if nombre not in OBSERVABLES:
                 raise ValueError(f"Observable desconocido: {nombre}")
@@ -84,7 +89,10 @@ class Problema:
             if nombre == "personal" and tolerancia.get(nombre):
                 var = var + 0.25 ** 2  # se contrata por personas enteras; el modelo lo hace de forma continua
             if o.get("conteo") and nombre != "personal":  # los turnos se cuentan, pero no son al azar
-                var = var + np.maximum(y, 1.0 / self.bloque) / self.bloque
+                pois = np.array(o["varianza_conteo"], float) if "varianza_conteo" in o else \
+                    np.maximum(y, 1.0 / self.bloque) / self.bloque
+                self.varianza_conteo[nombre] = pois
+                var = var + pois
             ok = np.isfinite(y)
             if not ok.any() or np.any(var[ok] <= 0):
                 raise ValueError(f"{nombre}: faltan valores o el error de medición es cero")
@@ -137,9 +145,10 @@ class Problema:
     def bloques(self, serie):
         return serie.reshape(len(serie), -1, self.bloque).mean(2)
 
-    def residuos(self, U):
+    def residuos(self, U, rapido=False):
         self.simulaciones += len(U)
-        sal = simular(self.natural(U), self.entradas, self.dias)
+        X = self.natural(U)
+        sal = simular(X.astype(np.float32) if rapido else X, self.entradas, self.dias)
         r = [((self.bloques(sal[k]) - np.where(ok, y, 0)) / s)[:, ok] for k, (y, s, ok) in self.obs.items()]
         return np.concatenate(r, 1) @ self.blanqueo.T
 
@@ -153,44 +162,75 @@ class Problema:
         self.entradas["personal_programado"] = s / np.resize(patron / patron.mean(), self.dias)
 
     def _variacion_comun(self):
-        """Lo que mueve a la vez visitas y compras no es error de cada fuente. Se estima con los saltos
-        entre semanas vecinas y se descuenta una sola vez. Las semanas sueltas muy distintas de sus dos
-        vecinas se apartan: no se explican con un mecanismo, se preguntan."""
+        """Lo que mueve a la vez visitas y compras no es error de cada fuente: son los mismos clientes. Con
+        dos fuentes o más se mide cuánto comparten con los saltos entre bloques vecinos, incluido el azar
+        del conteo, y se descuenta una sola vez. Con una, se compara su salto con el error declarado.
+        Los bloques sueltos muy distintos de sus dos vecinos se apartan: se preguntan, no se explican."""
         grupo = [k for k in DEMANDA if k in self.obs]
         self.sd_comun, self.atipicas, self.exceso = 0.0, [], None
         self.blanqueo = np.eye(self.n)
-        if not grupo:
+        if not grupo or self.nb < 10:
             return
-        rel = np.array([np.where(ok, y / np.median(y[ok]), np.nan) for y, _, ok in (self.obs[k] for k in grupo)])
-        err = np.array([np.where(ok, s / np.maximum(y, 1e-9), np.nan) for y, s, ok in (self.obs[k] for k in grupo)])
-        if not np.isfinite(rel).all() or (rel <= 0).any() or self.nb < 10:
+        Y = np.array([np.where(ok, y, np.nan) for y, _, ok in (self.obs[k] for k in grupo)])
+        if (np.isfinite(Y).sum(1) < 10).any() or (Y[np.isfinite(Y)] <= 0).any():
             return
-        L = np.log(rel)
-        m = L.mean(0)
-        propio = float(np.sqrt((np.median(err, 1) ** 2).sum()) / len(grupo))
-        d2 = (m[2:] - 2 * m[1:-1] + m[:-2]) / np.sqrt(6)
-        total = 1.4826 * float(np.median(np.abs(d2)))
-        self.exceso = total / propio
-        self.sd_comun = float(np.clip(np.sqrt(max(total ** 2 - propio ** 2, 0)), 0.01, 0.05))
-        if self.supuesto == "la_variacion_declarada_basta":
-            self.sd_comun = 1e-6
-        sd = np.hypot(self.sd_comun, propio)
+        L = np.log(Y / np.nanmedian(Y, 1)[:, None])
+        S2 = np.array([self.obs[k][1] ** 2 for k in grupo]) / Y ** 2
+        P2 = np.array([self.varianza_conteo.get(k, np.zeros(self.nb)) for k in grupo]) / Y ** 2
+        if {"compras", "ventas_registradas"} <= set(grupo):  # lo que se deja de registrar también es al azar
+            i, j = grupo.index("compras"), grupo.index("ventas_registradas")
+            S2[j] += np.clip(Y[i] - Y[j], 0, None) / Y[i] * P2[j]
+        p, d2 = np.nanmedian(P2, 1), (L[:, 2:] - 2 * L[:, 1:-1] + L[:, :-2]) / np.sqrt(6)
+
+        def var(x):
+            return (1.4826 * np.nanmedian(np.abs(x))) ** 2
+        declarada = self.supuesto == "la_variacion_declarada_basta"
+        if len(grupo) == 1:
+            propio2, total2 = float(np.nanmedian(S2[0])), var(d2[0])
+            self.exceso = float(np.sqrt(total2 / propio2))
+            extra2 = 1e-12 if declarada else float(np.clip(total2 - propio2, 0.01 ** 2, 0.05 ** 2))
+            comun2 = np.full(self.nb, extra2)
+        else:
+            pares = [(var(a + b) - var(a - b)) / 4 for a, b in itertools.combinations(d2, 2)]
+            K = float(max(np.mean(pares), 0.0))
+            azar = min(K, float(p.max()))
+            if p.max() > 0:
+                self.exceso = float(np.sqrt(max(K, p.max()) / p.max()))
+            extra2 = 1e-12 if declarada else float(np.clip(K - azar, 0.01 ** 2, 0.05 ** 2))
+            forma = P2[p > 0] / p[p > 0][:, None] if azar else np.ones((1, self.nb))
+            comun2 = extra2 + azar * np.where(np.isfinite(forma), forma, 1.0).mean(0)
+            for i, k in enumerate(grupo):
+                resto = S2[i] - np.minimum(azar, p[i]) * (P2[i] / p[i] if p[i] > 0 else 0)
+                # si una fuente salta más de lo declarado por su cuenta, ese ruido es suyo
+                piso = max(var(d2[i]) - K - float(np.nanmedian(resto)), 0.0)
+                y, s, ok = self.obs[k]
+                self.obs[k] = (y, np.where(ok, np.sqrt(np.maximum(resto + min(piso, max(0.05 ** 2, p[i])), 1e-8)) * y, s), ok)
+            S2 = np.array([self.obs[k][1] ** 2 for k in grupo]) / Y ** 2
+        self.sd_comun = float(np.sqrt(extra2))
+        err = np.sqrt(np.nanmedian(S2, 1))
+        sd = float(np.sqrt(np.median(comun2) + (err ** 2).sum() / len(grupo) ** 2))
+        m = np.where(np.isfinite(L).all(0), L.mean(0), np.nan)
         for b in range(1, self.nb - 1):
+            if not np.isfinite(m[b - 1:b + 2]).all():
+                continue
             for signo in (1, -1):
                 # se aparta de ambas vecinas, y lo hace igual en todas las fuentes de demanda
                 salto = min(signo * (m[b] - m[b - 1]), signo * (m[b] - m[b + 1]))
                 juntas = (L[:, b] - (L[:, b - 1] + L[:, b + 1]) / 2)
-                if salto > 3 * np.sqrt(2) * sd and np.ptp(juntas) < 4 * np.sqrt(2) * np.median(err):
+                if salto > 3 * np.sqrt(2) * sd and np.ptp(juntas) < 4 * np.sqrt(2) * max(np.median(err), 0.02):
                     self.atipicas.append((float(salto), b))
         self.atipicas = sorted(b for _, b in sorted(self.atipicas, reverse=True)[:max(self.nb // 10, 1)])
         if self.supuesto == "las_semanas_raras_cuentan":
             self.atipicas = []
         pos = {f: i for i, f in enumerate(self.filas)}
         for b in range(self.nb):
-            i = [pos[k, b] for k in grupo]
-            comun = self.sd_comun if b not in self.atipicas else 0.5
-            v = np.array([self.obs[k][0][b] / self.obs[k][1][b] for k in grupo]) * comun
-            if ("espera", b) in pos:  # una semana de más gente también alarga la espera, sin saber cuánto
+            hay = [k for k in grupo if (k, b) in pos]
+            if not hay:
+                continue
+            i = [pos[k, b] for k in hay]
+            comun = float(np.sqrt(comun2[b])) if b not in self.atipicas else 0.5
+            v = np.array([self.obs[k][0][b] / self.obs[k][1][b] for k in hay]) * comun
+            if ("espera", b) in pos:  # un bloque de más gente también alarga la espera, sin saber cuánto
                 y, s, _ = self.obs["espera"]
                 i.append(pos["espera", b])
                 propia = np.hypot(1.0, 1.2 * comun * y[b] / s[b])
@@ -198,6 +238,15 @@ class Problema:
                 self.blanqueo[i[-1], i[-1]] = 1 / propia
             escala = np.diag(self.blanqueo[i, i])
             self.blanqueo[np.ix_(i, i)] = np.linalg.inv(np.linalg.cholesky(np.eye(len(i)) + np.outer(v, v))) @ escala
+        if self.tolerar_deriva:
+            inv = np.linalg.inv(self.blanqueo)
+            cov = inv @ inv.T
+            for k in grupo:
+                t = np.array([b for q, b in self.filas if q == k])
+                i = [pos[k, b] for b in t]
+                a = DERIVA * np.array([self.obs[k][0][b] / self.obs[k][1][b] for b in t])
+                cov[np.ix_(i, i)] += np.outer(a, a) * np.exp(-np.abs(t[:, None] - t[None]) * self.bloque / DURACION_DERIVA)
+            self.blanqueo = np.linalg.inv(np.linalg.cholesky(cov))
 
     def supuestos_por_confirmar(self):
         """Los que este caso usa de verdad y nadie ha confirmado, con su respuesta alternativa."""
@@ -215,7 +264,7 @@ class Problema:
             out["la_variacion_declarada_basta"] = (
                 f"La demanda varía de una semana a otra {self.exceso:.1f} veces lo que explica el error declarado. "
                 "¿Es normal en este negocio?")
-        if self.atipicas:
+        if self.atipicas and self.bloque > 1:
             out["las_semanas_raras_cuentan"] = "¿Qué pasó en los días " + ", ".join(
                 f"{b * self.bloque}-{(b + 1) * self.bloque - 1}" for b in self.atipicas) + "? ¿Festivo, cierre, lluvia?"
         crudo = self.crudo.get("personal_programado")
@@ -236,21 +285,19 @@ def preguntas(datos, prob, ajustes, minimas, usadas, tolerancia, semilla, gens, 
     por_confirmar = prob.supuestos_por_confirmar()
     if not por_confirmar:
         return [], []
-    mejores = sorted(ajustes, key=lambda e: ajustes[e]["S"])[:4]
+    mejores = sorted((e for e in ajustes if len(ajustes[e]["r"]) == prob.n), key=lambda e: ajustes[e]["S"])[:4]
     cand = {e for k in range(3) for e in itertools.combinations(usadas, k)} | set(minimas) | set(mejores)
     niveles = [sorted(e for e in cand if len(e) == k) for k in range(5)]
 
     def concluir(supuesto):
-        p = Problema(datos, tolerancia, supuesto) if supuesto else prob
-        aj, rng = ({e: ajustes[e] for e in cand}, None) if not supuesto else ({}, np.random.default_rng(semilla))
-        if supuesto:
-            for estr in niveles:
-                if estr:
-                    aj.update(_ajustar_nivel(p, estr, aj, rng, gens, pob))
+        p, aj, rng = Problema(datos, tolerancia, supuesto), {}, np.random.default_rng(semilla)
+        for estr in niveles:
+            if estr:
+                aj.update(_ajustar_nivel(p, estr, aj, rng, gens, pob))
         comp, _ = _separar(p, aj)
         mins = sorted((e for e in comp if not any(set(o) < set(e) for o in comp)), key=lambda e: (len(e), e))
         return _papeles(comp, mins), mins
-    (base, base_nada), _ = concluir(None)
+    base, base_nada = _papeles(minimas, minimas)
     preguntar, anotar = [], []
     for s, texto in por_confirmar.items():
         (otro, nada), mins = concluir(s)
@@ -299,7 +346,7 @@ def _evolucion(prob, estr, semillas_u, rng, gens, pob):
     for i, ss in enumerate(semillas_u):  # soluciones de subestructuras: garantizan el anidamiento
         for j, s in enumerate(ss[: pob // 3]):
             U[i, j] = np.where(M[i], s, u0)
-    f = (prob.residuos(U.reshape(-1, D)) ** 2).sum(1).reshape(nS, pob)
+    f = (prob.residuos(U.reshape(-1, D), rapido=True) ** 2).sum(1).reshape(nS, pob)
     ii = np.arange(nS)[:, None]
     for g in range(gens):
         a, b, c = (rng.integers(0, pob, (nS, pob)) for _ in range(3))
@@ -312,7 +359,7 @@ def _evolucion(prob, estr, semillas_u, rng, gens, pob):
         V = np.where(cruz & M[:, None], V, U)
         V = np.where(V < 0, -V, V)
         V = np.clip(np.where(V > 1, 2 - V, V), 0, 1)
-        fv = (prob.residuos(V.reshape(-1, D)) ** 2).sum(1).reshape(nS, pob)
+        fv = (prob.residuos(V.reshape(-1, D), rapido=True) ** 2).sum(1).reshape(nS, pob)
         gana = fv < f
         U[gana], f[gana] = V[gana], fv[gana]
     return U, f
@@ -360,7 +407,7 @@ def _pulir(prob, U, M, iters=12):
 
 def _ajustar_nivel(prob, estr, previas, rng, gens, pob):
     # primero las subestructuras más grandes, que son las de mejor ajuste
-    u_prev = [[previas[s]["u"] for s in reversed(previas) if set(s) < set(e)] for e in estr]
+    u_prev = [[previas[s]["u"] for s in reversed(previas) if set(s) <= set(e)] for e in estr]
     U, f = _evolucion(prob, estr, u_prev, rng, gens, pob)
     nS, D, M = len(estr), len(PARAMETROS), _mascaras(estr)
     orden = np.argsort(f, 1)
@@ -391,7 +438,8 @@ def _reproduccion(prob, a):
         pruebas.append((k, "tamaño del error", float(chi2.sf((rk ** 2).sum(), len(rk)))))
         if len(rk) >= 8:
             c = rk - rk.mean()
-            ac = (c[1:] * c[:-1]).sum() / max((c ** 2).sum(), 1e-9)
+            # un desajuste mucho menor que el error declarado no dice nada, tenga la forma que tenga
+            ac = (c[1:] * c[:-1]).sum() / max((c ** 2).sum(), len(c))
             pruebas.append((k, "patrón en el error", float(norm.sf(ac * np.sqrt(len(rk))))))
     p = min(pruebas, key=lambda q: q[2])
     return p, len(pruebas)
@@ -454,6 +502,9 @@ def _valores(prob, a, e):
     for i in list(range(NK)) + [i for p in e for i in PARAMETROS_DE[p]]:
         out[PARAMETROS[i].nombre] = {"mejor": float(X[0, i]), "min": float(X[:, i].min()),
                                      "max": float(X[:, i].max()), "unidad": PARAMETROS[i].unidad}
+    if "cambio_entorno" in e:  # con retardo, el inicio se adelanta: el día en que ya se dio la mitad es más firme
+        m = X[:, INDICE["ent_fecha"]] + np.log(2) * X[:, INDICE["ent_retardo"]]
+        out["ent_mitad"] = {"mejor": float(m[0]), "min": float(m.min()), "max": float(m.max()), "unidad": "día"}
     return out
 
 
@@ -542,6 +593,32 @@ def _alternativas(prob, ajustes, comodines, en_pie, minimas, margen=6.0):
     return buenas[:4]
 
 
+def _a_diario(datos, ajustes, comodines, comp, en_pie, tolerancia, rng, gens, pob):
+    """Vuelve a poner a prueba, día por día, lo que quedó en pie con semanas. La semana reúne evidencia de
+    cambios lentos; el día separa lo repentino de lo gradual."""
+    prob = Problema({**datos, "bloque": 1, "observables": datos["diarios"], "entradas": dict(datos.get("entradas", {}))},
+                    tolerancia)
+    aj, com = {}, {}
+    # se conserva cada combinación en pie y las que contiene, que sirven de punto de partida
+    for k in range(5):
+        estr = sorted(e for e in comp if len(e) == k)
+        if estr:
+            aj.update(_ajustar_nivel(prob, estr, {**ajustes, **aj}, rng, gens, pob))
+    for k in range(1, 4):
+        estr = sorted(e for e in en_pie if len(e) == k)
+        if estr:
+            com.update(_ajustar_nivel(prob, estr, {**ajustes, **comodines, **aj, **com}, rng, gens, pob))
+    quedan, fuera = _separar(prob, aj)
+    return prob, aj, com, quedan, fuera
+
+
+def _lentitud(prob, a, desde):
+    """Cuánto más lento se atendería después de `desde`, a igual afluencia, según el modelo."""
+    s = simular(prob.natural(_admisibles(prob, a)), prob.entradas, prob.dias, detalle=True)["_flujos"]["lentitud"]
+    r = s[:, desde:].mean(1) / s[:, :desde].mean(1)
+    return float(r.min()), float(r.max())
+
+
 def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
     """Qué dato separaría a las estructuras en pie: otra medición del mismo periodo, esperar, o una
     intervención reversible. Compara las envolventes de los juegos de parámetros compatibles."""
@@ -621,14 +698,41 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         nivel(explorado, int(gens * 1.5), pob)
         comp, fuera = _separar(prob, ajustes)
 
-    minimas = sorted((e for e in comp if not any(set(o) < set(e) for o in comp)),
-                     key=lambda e: (len(e), ajustes[e]["S"]))
     comodines = {}
     if con_comodines:
         for k in range(min(2, len(usadas)) + 1):
             estr = [b + (c,) for b in itertools.combinations(usadas, k) for c in NOMBRES_COMODINES]
             comodines.update(_ajustar_nivel(prob, estr, {**ajustes, **comodines}, rng, gens, pob))
+    def minimas_de(c, aj):
+        return sorted((e for e in c if not any(set(o) < set(e) for o in c)), key=lambda e: (len(e), aj[e]["S"]))
+    minimas = minimas_de(comp, ajustes)
     en_pie, mejor_com, ventaja = _contraste_comodines(prob, ajustes, comodines, comp, minimas)
+    prob_semanal, datos_base, escala, por_fila = prob, datos, "semanas", []
+    if datos.get("diarios") and comp:
+        # parte de lo encontrado por semanas: necesita menos búsqueda
+        pd, ad, cd, quedan, fd = _a_diario(datos, ajustes, comodines, comp, en_pie, tolerancia, rng, gens // 2, pob)
+        if quedan:
+            fuera.update({e: {**d, "escala": "días"} for e, d in fd.items()})
+            prob, ajustes, comodines, comp, escala = pd, {**ajustes, **ad}, {**comodines, **cd}, quedan, "semanas y días"
+            minimas = minimas_de(comp, ajustes)
+            en_pie, mejor_com, ventaja = _contraste_comodines(prob, {e: ajustes[e] for e in ad}, cd, comp, minimas)
+            datos_base = {**datos, "bloque": 1, "observables": datos["diarios"]}
+        else:
+            escala = "semanas; día por día ninguna combinación encaja del todo"
+    ritmo = datos.get("atencion")
+    if ritmo and comp:
+        def lenta(e, aj):
+            lo, _ = _lentitud(prob, aj[e], ritmo["desde"])
+            if lo > ritmo["max"]:
+                por_fila.append({"piezas": list(e), "exige_fila": round(lo, 2), "fila_observada_max": ritmo["max"]})
+                return True
+        quedan = [e for e in comp if not lenta(e, ajustes)]
+        if quedan:
+            for q in por_fila:
+                fuera[tuple(q["piezas"])] = {"motivo": "exige atender más lento, y a igual afluencia la fila no creció",
+                                             "prueba": "fila", "p": 0.0, "donde": q}
+            comp, minimas = quedan, minimas_de(quedan, ajustes)
+            en_pie = [e for e in en_pie if not lenta(e, comodines)]
     sospecha = None
     if ventaja is not None and ventaja > MARGEN_SOSPECHA:
         sospecha = ("Un cambio sin causa conocida explica los datos con menos que las piezas de la biblioteca. "
@@ -649,8 +753,8 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         elif not comp:
             procedencia[p] = {"estado": "sin conclusión"}
         elif all(p in e for e in comp):
-            sin = [e for e in ajustes if p not in e]
-            mejor = min(sin, key=lambda e: ajustes[e]["S"])
+            sin = [e for e in ajustes if p not in e and e in fuera]
+            mejor = min(sin, key=lambda e: (fuera[e].get("escala") is None, ajustes[e]["S"]))
             procedencia[p] = {"estado": "inferida", "motivo": "ningún modelo sin ella sigue en pie",
                               "mejor_modelo_sin_ella": list(mejor), "descarte": fuera[mejor],
                               "resiste_mecanismo_ausente": bool(en_pie) and all(p in e for e in en_pie)}
@@ -659,12 +763,12 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         else:
             procedencia[p] = {"estado": "no exigida", "motivo": "puede estar presente, pero nada empeora al quitarla"}
 
-    preguntar, anotados = preguntas(datos, prob, ajustes, minimas, usadas, tolerancia, semilla,
+    preguntar, anotados = preguntas(datos_base, prob, ajustes, minimas, usadas, tolerancia, semilla,
                                     gens, pob) if con_preguntas else ([], [])
     alternativas = _alternativas(prob, ajustes, comodines, en_pie, minimas)
     rivales = minimas[:5] + alternativas[:3]
-    opciones = distinguir(prob, {**ajustes, **comodines}, rivales) if con_distinguir and len(rivales) > 1 else []
-    mejores = sorted(ajustes, key=lambda e: ajustes[e]["S"])[:3]
+    opciones = distinguir(prob_semanal, {**ajustes, **comodines}, rivales) if con_distinguir and len(rivales) > 1 else []
+    mejores = sorted((e for e in ajustes if e in fuera), key=lambda e: ajustes[e]["S"])[:3]
     return {
         "preguntas": preguntar, "supuestos_sin_efecto": anotados,
         "veredicto": veredicto, "significado": VEREDICTOS[veredicto],
@@ -680,13 +784,14 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         "alternativas_con_causa_desconocida": [
             {"consecuencia": list(e[:-1]), "causa_desconocida": _pista(prob, comodines, e)} for e in alternativas],
         "fuente_recomendada": recomendar(datos.get("fuentes"), opciones, preguntar, rivales, _nombre, set(prob.obs)),
+        "escala": escala, "descartadas_por_la_fila": por_fila,
         "ventaja_del_comodin": None if ventaja is None else round(float(ventaja), 1),
         "si_no_alcanza": None if comp else {
             "revisar_antes": ["el dato y el error de medición declarado", "un cambio de registro no declarado",
                               "que la búsqueda no haya encontrado el ajuste (repetir con otra semilla)"],
             "mejores_intentos": [{"piezas": list(e), "p": fuera[e]["p"], "donde": fuera[e]["donde"]}
                                  for e in mejores]},
-        "que_los_distingue": opciones[:8],
+        "que_los_distingue": opciones[:8], "opciones": opciones,
         "ronda": {"estructuras_probadas": len(ajustes), "con_comodin": len(comodines), "max_piezas": explorado, "observaciones": prob.n,
                   "simulaciones": prob.simulaciones, "segundos": round(time.time() - t0, 1),
                   "semilla": semilla, "huella_biblioteca": huella_biblioteca()},

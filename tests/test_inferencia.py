@@ -1,4 +1,4 @@
-"""Pruebas del prototipo de SPEC-010 (borrador): biblioteca de piezas e inferencia inversa."""
+"""Pruebas del prototipo de SPEC-010: biblioteca de piezas e inferencia inversa."""
 import unittest
 
 try:
@@ -7,7 +7,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("El prototipo de inferencia requiere numpy y scipy")
 
-from prototipos.inferencia import inferencia as inf, responder, turno
+from prototipos.inferencia import cuestionario as cu, diario as di, inferencia as inf, investigar as inv, responder, turno
 from prototipos.inferencia.fuentes import recomendar
 from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, PARAMETROS_DE, limites, simular)
 
@@ -127,6 +127,120 @@ class Turno(unittest.TestCase):
         m = turno.ticket_medio(**c["diarias"])
         self.assertTrue(m["claro"])
         self.assertEqual(m["semana"], 10)
+
+
+def dias_de(nivel, rng, factor=lambda t: 1.0):
+    semana = [1.1, 1.1, 1.1, 1.1, 1.1, 0.9, 0.6]
+    return rng.poisson([nivel * semana[t % 7] * factor(t) for t in range(DIAS)]).astype(float).tolist()
+
+
+class Diario(unittest.TestCase):
+    H = {"id": "h1", "origen": "entrevista", "sobre": "pago_con_tarjeta", "efecto": "baja", "inicio": 78, "dias": 3, "margen": 2}
+
+    def series(self, corte=None, semilla=0):
+        rng = np.random.default_rng(semilla)
+        t = np.array(dias_de(110, rng))
+        c = rng.binomial(t.astype(int), 0.6).astype(float)
+        if corte:
+            c[slice(*corte)] = 0
+        return {"tickets": t.tolist(), "cobros_tarjeta": c.tolist(), "cobros_efectivo": (t - c).tolist()}
+
+    def test_recuerdo_respaldado_por_otra_fuente(self):
+        r = di.contrastar(self.H, self.series((79, 82)))
+        self.assertEqual((r["estado"], r["desde"], r["hasta"]), ("respaldada", 79, 81))
+        self.assertIn("tickets_de_menos", r["efecto_en_ventas"])
+
+    def test_recuerdo_falso_no_se_acepta(self):
+        for corte in (None, (140, 143)):
+            self.assertEqual(di.contrastar(self.H, self.series(corte))["estado"], "no respaldada")
+
+    def test_recuerdo_sin_otra_fuente_pide_una(self):
+        r = di.contrastar(self.H, {"tickets": self.series()["tickets"]})
+        self.assertEqual(r["estado"], "sin contrastar")
+        self.assertEqual(r["fuentes"][0], "desglose_cobros")
+
+    def test_un_dia_flojo_no_es_un_problema_de_tarjetas(self):
+        """Si viene menos gente también hay menos tarjetas: la proporción no cambia."""
+        s = self.series()
+        for k in s:
+            s[k] = [v * (0.5 if 100 <= i < 104 else 1) for i, v in enumerate(s[k])]
+        self.assertNotIn("cobros_tarjeta", [i["serie"] for i in di.incidentes(s)])
+
+    def test_la_misma_compra_no_cuenta_dos_veces(self):
+        """Añadir comandas idénticas a los tickets no debe parecer más variación ni más evidencia."""
+        t = dias_de(110, np.random.default_rng(1))
+        def prob(s):
+            return inf.Problema({"dias": DIAS, "bloque": 1, "observables": di.a_observables(s), "entradas": {}})
+        uno, dos = prob({"tickets": t}), prob({"tickets": t, "comandas": t})
+        self.assertLess(dos.exceso, 1.5)
+        x = uno.unitario(uno.neutro)[None]
+        x[0, INDICE["V0"]] += 0.1
+        a, b = (float((p.residuos(x) ** 2).sum()) for p in (uno, dos))
+        self.assertLess(b, 1.5 * a)
+
+    def test_fila_a_igual_afluencia(self):
+        rng = np.random.default_rng(0)
+        n = np.tile([60.0, 50, 36], (DIAS, 1))
+        f = rng.poisson(n * [0.05, 0.1, 0.2]).astype(float)
+        igual = di.atencion({"fila_por_carga": f.tolist(), "tramos_por_carga": n.tolist()}, 90)
+        self.assertLess(igual["min"], 1)
+        self.assertGreater(igual["max"], 1)
+        f[90:] = rng.poisson(n[90:] * [0.1, 0.2, 0.4])
+        self.assertGreater(di.atencion({"fila_por_carga": f.tolist(), "tramos_por_carga": n.tolist()}, 90)["min"], 1.5)
+
+
+class Cuestionario(unittest.TestCase):
+    def test_pregunta_por_tramos_sin_pieza(self):
+        """Ninguna pieza trata de cobros, y aun así se pregunta por ellos."""
+        self.assertIn("pagar", cu.tramos_abiertos([("cambio_entorno",)], True, {"tickets": []}, {}))
+
+    def test_no_pregunta_lo_descartado_ni_lo_contestado(self):
+        s = {"tickets": [], "comandas": [], "cobros_tarjeta": []}
+        t = cu.tramos_abiertos([("falla_registro",)], True, s, {})
+        self.assertEqual(t, ["registrar"])
+        self.assertEqual(cu.tramos_abiertos([("falla_registro",)], True, s, {"registrar": {"respuesta": "no lo sé"}}), [])
+
+    def test_respuestas_que_no_se_interpretan(self):
+        h, notas, premisas = cu.procesar({
+            "pagar": {"respuesta": "otro", "texto": "cambiamos de banco"}, "llegar": {"respuesta": "no lo sé"},
+            "esperar": {"respuesta": "la pregunta parte de un supuesto incorrecto", "texto": "no hay fila, es autoservicio"},
+            "entrar": {"respuesta": "sí", "afecta": "gente que entra"}}, "2027-01-04")
+        self.assertEqual(h, [])
+        self.assertEqual([n["tramo"] for n in notas], ["pagar", "entrar"])
+        self.assertEqual(premisas[0]["tramo"], "esperar")
+        with self.assertRaises(ValueError):
+            cu.procesar({"pagar": {"respuesta": "tal vez"}}, "2027-01-04")
+
+
+class Investigacion(unittest.TestCase):
+    RAPIDO = {"max_piezas": 1, "gens": 40, "pob": 24, "piezas": ("cambio_entorno", "falla_registro", "abandono_en_fila", "desgaste_equipo")}
+
+    def correr(self, tickets, fuentes, tramos=None, presupuesto=6):
+        caso = inv.Caso("x", "2027-01-04", {"tickets": tickets}, presupuesto=presupuesto, opciones=self.RAPIDO)
+        return inv.investigar(caso, lambda p: (tramos or {}) if p["tipo"] == "tramos" else None, fuentes.get)
+
+    def test_ventas_sin_registrar(self):
+        rng = np.random.default_rng(5)
+        com = np.array(dias_de(110, rng))
+        caja = np.array([rng.binomial(int(c), 0.75 if t >= 90 else 1) for t, c in enumerate(com)], float)
+        r = self.correr(caja.tolist(), {"comandas": {"comandas": com.tolist()}})
+        self.assertEqual((r["estado"], [c["familia"] for c in r["conclusiones"]]), ("concluye", ["registro"]))
+        self.assertLessEqual(abs((inv.date.fromisoformat(r["conclusiones"][0]["desde"]["mejor"]) - inv.date(2027, 1, 4)).days - 90), 2)
+        self.assertIn("si lo que no se registró se cobró", r["no_se_puede_saber"])
+
+    def test_recuerdo_se_contrasta_antes_de_concluir(self):
+        rng = np.random.default_rng(6)
+        t = np.array(dias_de(110, rng))
+        c = rng.binomial(t.astype(int), 0.6).astype(float)
+        c[78:81] = 0
+        dicho = {"pagar": {"respuesta": "sí", "afecta": "tarjetas", "efecto": "baja", "inicio": "2027-03-23", "dias": 3,
+                           "seguridad": "aproximado"}}
+        cobros = {"desglose_cobros": {"cobros_tarjeta": c.tolist(), "cobros_efectivo": (t - c).tolist()}}
+        r = self.correr(t.tolist(), cobros, dicho)
+        self.assertEqual((r["fuentes"], [q["familia"] for q in r["conclusiones"]]), (["desglose_cobros"], ["incidente"]))
+        r = self.correr(t.tolist(), {}, dicho)
+        self.assertEqual((r["estado"], r["conclusiones"]), ("sin señal", []))
+        self.assertTrue(any("sin contrastar" in q for q in r["no_se_puede_saber"]))
 
 
 class Inferencia(unittest.TestCase):

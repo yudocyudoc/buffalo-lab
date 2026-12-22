@@ -51,9 +51,9 @@ NUCLEO = (
 
 BIBLIOTECA = (
     Pieza("cambio_entorno", "entorno",
-          "Desde una fecha llega menos (o más) gente por algo externo; el efecto se completa con un "
-          "retardo. Un competidor y un cambio de tráfico en la zona son la misma pieza: con estos "
-          "observables no se separan.",
+          "Desde una fecha entra menos (o más) gente; el efecto se completa con un retardo. Menos paso por la "
+          "calle, menos captación (que puede tener una causa interna) u otra razón para no entrar son la misma "
+          "pieza: todos los observables del motor quedan después del punto donde se juntan.",
           "ninguna",
           (P("ent_efecto", -0.5, 0.6, 0.0, "fracción de visitas perdida"),
            P("ent_fecha", 0.03, 0.95, 0.5, "día", fraccion=True),
@@ -150,7 +150,9 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
     `perturbar(t, x)` sirve solo para fabricar casos con mecanismos ajenos a la biblioteca: puede
     alterar los multiplicadores 'visitas', 'salida' y 'espera'. La inferencia nunca lo usa.
     """
-    X = np.atleast_2d(np.asarray(X, float))
+    X = np.atleast_2d(np.asarray(X))
+    tipo = X.dtype if X.dtype == np.float32 else np.dtype(float)  # con float32 busca más rápido y pierde precisión
+    X = X.astype(tipo, copy=False)
     N = len(X)
     g = {q.nombre: X[:, i] for q, i in zip(PARAMETROS, range(X.shape[1]))}
     precio = np.asarray(entradas.get("precio", np.ones(dias)), float)
@@ -161,18 +163,19 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
             raise ValueError(f"La entrada {nombre} debe tener {dias} valores positivos")
     log_precio = np.log(precio / precio[0])
     programa = programa / programa[0]
+    log_precio, programa, calendario = (v.astype(tipo) for v in (log_precio, programa, calendario))
     mantenimiento = set(entradas.get("mantenimiento", ()))
 
     C0 = g["V0"] / g["frecuencia"]
     C = C0.copy()                      # stock: clientes activos
-    pp = np.zeros(N)                   # stock: precio percibido (log)
-    we = np.zeros(N)                   # stock: espera percibida (log, relativa a la base)
-    aj = np.zeros(N)                   # stock: ajuste de personal (log)
-    fa = np.zeros(N)                   # stock: fatiga
-    de = np.zeros(N)                   # stock: desgaste
-    en = np.zeros(N)                   # stock: avance del cambio de entorno
-    sal = {k: np.empty((N, dias)) for k in OBSERVABLES}
-    flujos = {k: np.empty((N, dias)) for k in ("ingreso", "salida")} if detalle else None
+    pp = np.zeros(N, tipo)                   # stock: precio percibido (log)
+    we = np.zeros(N, tipo)                   # stock: espera percibida (log, relativa a la base)
+    aj = np.zeros(N, tipo)                   # stock: ajuste de personal (log)
+    fa = np.zeros(N, tipo)                   # stock: fatiga
+    de = np.zeros(N, tipo)                   # stock: desgaste
+    en = np.zeros(N, tipo)                   # stock: avance del cambio de entorno
+    sal = {k: np.empty((N, dias), tipo) for k in OBSERVABLES}
+    flujos = {k: np.empty((N, dias), tipo) for k in ("ingreso", "salida", "lentitud")} if detalle else None
     fin_reg = g["reg_inicio"] + g["reg_duracion"]
     hay = {p.nombre: bool(np.any(X[:, INTENSIDAD_DE[p.nombre]] != 0)) for p in BIBLIOTECA + COMODINES}
 
@@ -185,7 +188,7 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
                 com[nombre] = g[pre + "_efecto"] * np.clip(
                     np.minimum(t + 1, ini + g[pre + "_duracion"]) - np.maximum(t, ini), 0, 1)
         if t in mantenimiento:
-            de = np.zeros(N)
+            de = np.zeros(N, tipo)
         vis = C * g["frecuencia"] * calendario[t] * mult.get("visitas", 1.0)
         if hay["comodin_visitas"]:
             vis = vis * np.exp(com["comodin_visitas"])
@@ -197,7 +200,8 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         carga = vis / g["V0"] / S
         ef = np.exp(-de) / (1 + g["fat_efecto"] * fa)
         lw = np.clip(g["curva_espera"] * np.log(np.maximum(carga / ef, 1e-6)), -4, 4)
-        lw = lw + np.log(mult.get("espera", 1.0))
+        if "espera" in mult:
+            lw = lw + np.log(mult["espera"])
         if hay["comodin_espera"]:
             lw = lw + com["comodin_espera"]
         w = np.exp(lw)
@@ -227,6 +231,8 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         salida = np.minimum(salida, C)
         if detalle:
             flujos["ingreso"][:, t], flujos["salida"][:, t] = ingreso, salida
+            # espera que queda al descontar la afluencia: cuánto más lento se atiende
+            flujos["lentitud"][:, t] = np.exp(lw - np.clip(g["curva_espera"] * np.log(np.maximum(vis / g["V0"], 1e-6)), -4, 4))
         C = C + ingreso - salida
         pp = pp + (log_precio[t] - pp) / g["pre_retardo"]
         we = we + (lw - we) / g["esp_retardo"]
