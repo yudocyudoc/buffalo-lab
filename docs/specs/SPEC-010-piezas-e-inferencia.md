@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| Estado | Aprobada el 22 de diciembre de 2026. Falta recoger las preguntas y los turnos añadidos después |
+| Estado | Aprobada el 22 de diciembre de 2026. Falta recoger las preguntas, los turnos y la investigación completa añadidos después, que se describen en el README del prototipo. No se amplía hasta terminar la revisión de la arquitectura |
 | Versión | 0.1 |
 | Depende de | Nada en esta versión. Para integrarse necesitará SPEC-001 (registro), SPEC-002 (compuerta) y SPEC-003 (corridas) |
 | Proceso | Pasos 4, 5 y 6 del proceso de investigación; no pertenece al corte vertical A |
