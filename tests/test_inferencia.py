@@ -127,6 +127,11 @@ class Inferencia(unittest.TestCase):
         self.assertEqual(r["compatibles"], [])
         self.assertTrue(r["si_no_alcanza"]["mejores_intentos"])
 
+    def test_sospecha_solo_si_todas_las_minimas_son_complejas(self):
+        self.assertIsNone(inf._sospecha([("a", "b", "c"), ("d",)]))
+        self.assertIsNone(inf._sospecha([]))
+        self.assertIn("3 piezas", inf._sospecha([("a", "b", "c")]))
+
     def test_precio_sin_serie_no_es_evaluable(self):
         d = datos(juego(), ("visitas",))
         d["entradas"] = {}

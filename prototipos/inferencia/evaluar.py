@@ -21,7 +21,7 @@ def caso(args):
     v = set(verdad["piezas"])
     conjuntos = {tuple(sorted(c)) for c in r["compatibles"]}
     fila = {**{k: verdad[k] for k in ("semilla", "piezas", "ajeno")}, "observables": list(datos["observables"]),
-            "veredicto": r["veredicto"], "minimas": [m["piezas"] for m in r["minimas"]],
+            "veredicto": r["veredicto"], "sospecha": bool(r["sospecha"]), "minimas": [m["piezas"] for m in r["minimas"]],
             "compatibles": len(conjuntos), "probadas": r["ronda"]["estructuras_probadas"],
             "verdad_dentro": tuple(sorted(v)) in conjuntos,
             "inferidas_falsas": [p for p, q in r["procedencia"].items() if q["estado"] == "inferida" and p not in v],
@@ -66,6 +66,8 @@ def resumen(filas):
         "veredictos": dict(Counter(f["veredicto"] for f in dentro)),
         "casos_con_mecanismo_ajeno": len(fuera),
         "insuficiencia_detectada": sum(f["veredicto"] == "biblioteca_insuficiente" for f in fuera),
+        "insuficiencia_o_sospecha": sum(f["veredicto"] == "biblioteca_insuficiente" or f["sospecha"] for f in fuera),
+        "sospecha_con_biblioteca_suficiente": sum(f["sospecha"] for f in dentro),
         "ajenos_no_detectados": [[f["semilla"], f["ajeno"], f["veredicto"], f["observables"]] for f in fuera
                                  if f["veredicto"] != "biblioteca_insuficiente"],
         "ronda_2": {"casos": len(r2), "verdad_dentro": sum(x["verdad_dentro"] for x in r2),

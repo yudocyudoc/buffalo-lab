@@ -1,0 +1,1669 @@
+{
+ "resumen": {
+  "casos_con_piezas_de_la_biblioteca": 32,
+  "verdad_entre_las_compatibles": 32,
+  "avisos_falsos_de_insuficiencia": 0,
+  "casos_con_alguna_pieza_inferida_que_no_estaba": 0,
+  "piezas_inferidas": 19,
+  "piezas_inferidas_que_no_estaban": 0,
+  "veredictos": {
+   "no_distinguible": 15,
+   "nucleo_basta": 9,
+   "una_combinacion": 8
+  },
+  "casos_con_mecanismo_ajeno": 16,
+  "insuficiencia_detectada": 9,
+  "ajenos_no_detectados": [
+   [
+    1005,
+    "cambio_en_el_servicio",
+    "no_distinguible",
+    [
+     "ventas_registradas",
+     "visitas",
+     "espera",
+     "clientes_activos"
+    ]
+   ],
+   [
+    1011,
+    "cambio_en_el_servicio",
+    "no_distinguible",
+    [
+     "ventas_registradas",
+     "espera",
+     "personal",
+     "clientes_activos"
+    ]
+   ],
+   [
+    1017,
+    "colapso_por_umbral",
+    "una_combinacion",
+    [
+     "ventas_registradas",
+     "visitas",
+     "compras",
+     "espera",
+     "personal"
+    ]
+   ],
+   [
+    1020,
+    "colapso_por_umbral",
+    "una_combinacion",
+    [
+     "ventas_registradas",
+     "visitas",
+     "espera"
+    ]
+   ],
+   [
+    1038,
+    "cambio_en_el_servicio",
+    "no_distinguible",
+    [
+     "ventas_registradas",
+     "espera",
+     "clientes_activos"
+    ]
+   ],
+   [
+    1041,
+    "colapso_por_umbral",
+    "no_distinguible",
+    [
+     "ventas_registradas",
+     "espera"
+    ]
+   ],
+   [
+    1044,
+    "cambio_en_el_servicio",
+    "no_distinguible",
+    [
+     "ventas_registradas",
+     "espera",
+     "personal",
+     "clientes_activos"
+    ]
+   ]
+  ],
+  "ronda_2": {
+   "casos": 5,
+   "verdad_dentro": 5,
+   "pares_prometidos": 13,
+   "pares_separados": 13,
+   "minimas_antes": 20,
+   "minimas_despues": 13
+  },
+  "busqueda_intensa": {
+   "casos": 6,
+   "mismo_veredicto": 6,
+   "ambas": 456,
+   "solo_normal": 0,
+   "solo_intensa": 0
+  },
+  "segundos_por_inferencia": 20.5,
+  "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd"
+ },
+ "casos": [
+  {
+   "semilla": 1000,
+   "piezas": [
+    "precio_con_retardo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "precio_con_retardo"
+    ],
+    [
+     "falla_registro"
+    ],
+    [
+     "abandono_en_fila",
+     "fatiga"
+    ],
+    [
+     "abandono_en_fila",
+     "desgaste_equipo"
+    ],
+    [
+     "espera_aleja",
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 93,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 15.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "ronda_2": {
+    "dato": "espera",
+    "minimas_antes": 6,
+    "minimas_despues": 3,
+    "compatibles_despues": 72,
+    "veredicto": "no_distinguible",
+    "verdad_dentro": true,
+    "pares_prometidos": 4,
+    "pares_separados": 4
+   },
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 93,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1001,
+   "piezas": [
+    "precio_con_retardo",
+    "desgaste_equipo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "desgaste_equipo"
+    ],
+    [
+     "precio_con_retardo",
+     "desgaste_equipo"
+    ]
+   ],
+   "compatibles": 15,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "desgaste_equipo"
+   ],
+   "segundos": 16.5,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 15,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1002,
+   "piezas": [],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 39.7,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1003,
+   "piezas": [
+    "cambio_entorno"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "falla_registro"
+    ],
+    [
+     "espera_aleja"
+    ],
+    [
+     "precio_con_retardo"
+    ],
+    [
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 115,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 16.7,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false,
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 115,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1004,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "clientes_activos"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 13.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false,
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 130,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1005,
+   "piezas": [],
+   "ajeno": "cambio_en_el_servicio",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "precio_con_retardo"
+    ],
+    [
+     "cambio_entorno",
+     "espera_aleja"
+    ]
+   ],
+   "compatibles": 15,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno"
+   ],
+   "inferidas": [
+    "cambio_entorno"
+   ],
+   "segundos": 14.6,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1006,
+   "piezas": [
+    "abandono_en_fila"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 37,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "abandono_en_fila"
+   ],
+   "segundos": 13.6,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false,
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 37,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1007,
+   "piezas": [
+    "precio_con_retardo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "precio_con_retardo"
+    ]
+   ],
+   "compatibles": 66,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "busqueda_intensa": {
+    "solo_normal": 0,
+    "solo_intensa": 0,
+    "ambas": 66,
+    "mismo_veredicto": true
+   }
+  },
+  {
+   "semilla": 1008,
+   "piezas": [
+    "espera_aleja"
+   ],
+   "ajeno": "cambio_en_el_servicio",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 35.3,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1009,
+   "piezas": [
+    "abandono_en_fila",
+    "desgaste_equipo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "abandono_en_fila",
+     "desgaste_equipo"
+    ]
+   ],
+   "compatibles": 8,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "abandono_en_fila",
+    "desgaste_equipo"
+   ],
+   "segundos": 14.0,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1010,
+   "piezas": [
+    "abandono_en_fila"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "abandono_en_fila"
+    ],
+    [
+     "espera_aleja"
+    ]
+   ],
+   "compatibles": 88,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.6,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "ronda_2": {
+    "dato": "espera",
+    "minimas_antes": 3,
+    "minimas_despues": 2,
+    "compatibles_despues": 44,
+    "veredicto": "no_distinguible",
+    "verdad_dentro": true,
+    "pares_prometidos": 1,
+    "pares_separados": 1
+   }
+  },
+  {
+   "semilla": 1011,
+   "piezas": [
+    "falla_registro"
+   ],
+   "ajeno": "cambio_en_el_servicio",
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "abandono_en_fila",
+     "falla_registro"
+    ],
+    [
+     "espera_aleja",
+     "fatiga",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 2,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "falla_registro"
+   ],
+   "segundos": 14.4,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1012,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "clientes_activos"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 16.1,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1013,
+   "piezas": [
+    "precio_con_retardo",
+    "abandono_en_fila",
+    "falla_registro"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "falla_registro"
+    ],
+    [
+     "precio_con_retardo",
+     "abandono_en_fila",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 9,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "falla_registro"
+   ],
+   "segundos": 15.2,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1014,
+   "piezas": [
+    "precio_con_retardo",
+    "desgaste_equipo"
+   ],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 33.4,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1015,
+   "piezas": [
+    "espera_aleja"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "espera_aleja"
+    ]
+   ],
+   "compatibles": 37,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "espera_aleja"
+   ],
+   "segundos": 14.4,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1016,
+   "piezas": [
+    "precio_con_retardo",
+    "encargado_ajusta",
+    "desgaste_equipo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "encargado_ajusta",
+     "desgaste_equipo"
+    ],
+    [
+     "precio_con_retardo",
+     "encargado_ajusta",
+     "desgaste_equipo"
+    ],
+    [
+     "encargado_ajusta",
+     "desgaste_equipo",
+     "falla_registro"
+    ],
+    [
+     "encargado_ajusta",
+     "abandono_en_fila",
+     "desgaste_equipo"
+    ]
+   ],
+   "compatibles": 4,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "encargado_ajusta",
+    "desgaste_equipo"
+   ],
+   "segundos": 14.5,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1017,
+   "piezas": [
+    "fatiga"
+   ],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "precio_con_retardo",
+     "espera_aleja"
+    ]
+   ],
+   "compatibles": 1,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno",
+    "precio_con_retardo",
+    "espera_aleja"
+   ],
+   "inferidas": [
+    "cambio_entorno",
+    "precio_con_retardo",
+    "espera_aleja"
+   ],
+   "segundos": 14.0,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1018,
+   "piezas": [
+    "desgaste_equipo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 15.3,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1019,
+   "piezas": [
+    "cambio_entorno"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "precio_con_retardo",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 43,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 13.9,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1020,
+   "piezas": [
+    "falla_registro"
+   ],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "espera_aleja",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 1,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno",
+    "espera_aleja"
+   ],
+   "inferidas": [
+    "cambio_entorno",
+    "espera_aleja",
+    "falla_registro"
+   ],
+   "segundos": 15.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1021,
+   "piezas": [
+    "espera_aleja",
+    "falla_registro"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "clientes_activos"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "espera_aleja",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 8,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "espera_aleja",
+    "falla_registro"
+   ],
+   "segundos": 13.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1022,
+   "piezas": [
+    "cambio_entorno",
+    "espera_aleja",
+    "abandono_en_fila"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "personal"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 8,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "cambio_entorno",
+    "abandono_en_fila"
+   ],
+   "segundos": 15.2,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1023,
+   "piezas": [],
+   "ajeno": "evento_con_rebote",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 38.1,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1024,
+   "piezas": [
+    "precio_con_retardo",
+    "encargado_ajusta",
+    "abandono_en_fila"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "encargado_ajusta"
+    ],
+    [
+     "precio_con_retardo",
+     "encargado_ajusta"
+    ],
+    [
+     "cambio_entorno",
+     "desgaste_equipo"
+    ],
+    [
+     "precio_con_retardo",
+     "desgaste_equipo"
+    ],
+    [
+     "cambio_entorno",
+     "abandono_en_fila",
+     "falla_registro"
+    ],
+    [
+     "precio_con_retardo",
+     "abandono_en_fila",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 30,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.3,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1025,
+   "piezas": [
+    "precio_con_retardo",
+    "fatiga"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "precio_con_retardo"
+    ],
+    [
+     "espera_aleja",
+     "encargado_ajusta",
+     "desgaste_equipo"
+    ]
+   ],
+   "compatibles": 67,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 15.9,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "ronda_2": {
+    "dato": "espera",
+    "minimas_antes": 3,
+    "minimas_despues": 3,
+    "compatibles_despues": 16,
+    "veredicto": "no_distinguible",
+    "verdad_dentro": true,
+    "pares_prometidos": 2,
+    "pares_separados": 2
+   }
+  },
+  {
+   "semilla": 1026,
+   "piezas": [
+    "cambio_entorno",
+    "fatiga"
+   ],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 40.6,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1027,
+   "piezas": [
+    "precio_con_retardo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "precio_con_retardo"
+    ]
+   ],
+   "compatibles": 66,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 15.7,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1028,
+   "piezas": [
+    "cambio_entorno",
+    "espera_aleja",
+    "encargado_ajusta"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "espera_aleja",
+     "encargado_ajusta"
+    ],
+    [
+     "cambio_entorno",
+     "encargado_ajusta",
+     "recomendacion"
+    ]
+   ],
+   "compatibles": 9,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "encargado_ajusta"
+   ],
+   "segundos": 19.7,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1029,
+   "piezas": [],
+   "ajeno": "evento_con_rebote",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 39.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1030,
+   "piezas": [
+    "encargado_ajusta"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "encargado_ajusta"
+    ]
+   ],
+   "compatibles": 37,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "encargado_ajusta"
+   ],
+   "segundos": 15.9,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1031,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 17.7,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1032,
+   "piezas": [],
+   "ajeno": "ciclo_de_demanda",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 38.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1033,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 20.5,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1034,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 16.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1035,
+   "piezas": [
+    "encargado_ajusta",
+    "desgaste_equipo"
+   ],
+   "ajeno": "evento_con_rebote",
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 43.1,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1036,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 18.2,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1037,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.6,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1038,
+   "piezas": [
+    "precio_con_retardo",
+    "encargado_ajusta"
+   ],
+   "ajeno": "cambio_en_el_servicio",
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "precio_con_retardo",
+     "falla_registro"
+    ],
+    [
+     "cambio_entorno",
+     "precio_con_retardo",
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 2,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno"
+   ],
+   "inferidas": [
+    "cambio_entorno",
+    "precio_con_retardo"
+   ],
+   "segundos": 15.5,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1039,
+   "piezas": [
+    "espera_aleja",
+    "fatiga"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "espera_aleja"
+    ],
+    [
+     "cambio_entorno"
+    ]
+   ],
+   "compatibles": 66,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1040,
+   "piezas": [
+    "cambio_entorno",
+    "encargado_ajusta",
+    "falla_registro"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "precio_con_retardo",
+     "falla_registro"
+    ],
+    [
+     "cambio_entorno",
+     "falla_registro"
+    ],
+    [
+     "espera_aleja",
+     "desgaste_equipo",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 16,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "falla_registro"
+   ],
+   "segundos": 20.1,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "ronda_2": {
+    "dato": "espera",
+    "minimas_antes": 3,
+    "minimas_despues": 2,
+    "compatibles_despues": 15,
+    "veredicto": "no_distinguible",
+    "verdad_dentro": true,
+    "pares_prometidos": 2,
+    "pares_separados": 2
+   }
+  },
+  {
+   "semilla": 1041,
+   "piezas": [
+    "encargado_ajusta",
+    "recomendacion"
+   ],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "espera"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "precio_con_retardo",
+     "recomendacion",
+     "falla_registro"
+    ],
+    [
+     "cambio_entorno",
+     "precio_con_retardo",
+     "encargado_ajusta",
+     "recomendacion"
+    ]
+   ],
+   "compatibles": 2,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno",
+    "precio_con_retardo"
+   ],
+   "inferidas": [
+    "cambio_entorno",
+    "precio_con_retardo",
+    "recomendacion"
+   ],
+   "segundos": 43.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1042,
+   "piezas": [
+    "cambio_entorno",
+    "encargado_ajusta",
+    "abandono_en_fila"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "espera",
+    "personal"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "encargado_ajusta",
+     "abandono_en_fila"
+    ]
+   ],
+   "compatibles": 1,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "cambio_entorno",
+    "encargado_ajusta",
+    "abandono_en_fila"
+   ],
+   "segundos": 14.5,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1043,
+   "piezas": [
+    "precio_con_retardo"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "compras",
+    "personal"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno"
+    ],
+    [
+     "espera_aleja"
+    ],
+    [
+     "precio_con_retardo"
+    ],
+    [
+     "abandono_en_fila",
+     "fatiga"
+    ],
+    [
+     "abandono_en_fila",
+     "desgaste_equipo"
+    ]
+   ],
+   "compatibles": 97,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 23.2,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true,
+   "ronda_2": {
+    "dato": "espera",
+    "minimas_antes": 5,
+    "minimas_despues": 3,
+    "compatibles_despues": 88,
+    "veredicto": "no_distinguible",
+    "verdad_dentro": true,
+    "pares_prometidos": 4,
+    "pares_separados": 4
+   }
+  },
+  {
+   "semilla": 1044,
+   "piezas": [
+    "abandono_en_fila"
+   ],
+   "ajeno": "cambio_en_el_servicio",
+   "observables": [
+    "ventas_registradas",
+    "espera",
+    "personal",
+    "clientes_activos"
+   ],
+   "veredicto": "no_distinguible",
+   "minimas": [
+    [
+     "cambio_entorno",
+     "abandono_en_fila"
+    ],
+    [
+     "cambio_entorno",
+     "falla_registro"
+    ]
+   ],
+   "compatibles": 15,
+   "probadas": 130,
+   "verdad_dentro": false,
+   "inferidas_falsas": [
+    "cambio_entorno"
+   ],
+   "inferidas": [
+    "cambio_entorno"
+   ],
+   "segundos": 15.4,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": true
+  },
+  {
+   "semilla": 1045,
+   "piezas": [
+    "encargado_ajusta"
+   ],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "visitas",
+    "compras",
+    "personal"
+   ],
+   "veredicto": "una_combinacion",
+   "minimas": [
+    [
+     "encargado_ajusta"
+    ]
+   ],
+   "compatibles": 37,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [
+    "encargado_ajusta"
+   ],
+   "segundos": 15.3,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1046,
+   "piezas": [],
+   "ajeno": null,
+   "observables": [
+    "ventas_registradas",
+    "personal"
+   ],
+   "veredicto": "nucleo_basta",
+   "minimas": [
+    []
+   ],
+   "compatibles": 130,
+   "probadas": 130,
+   "verdad_dentro": true,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 14.8,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  },
+  {
+   "semilla": 1047,
+   "piezas": [],
+   "ajeno": "colapso_por_umbral",
+   "observables": [
+    "ventas_registradas",
+    "espera"
+   ],
+   "veredicto": "biblioteca_insuficiente",
+   "minimas": [],
+   "compatibles": 0,
+   "probadas": 256,
+   "verdad_dentro": false,
+   "inferidas_falsas": [],
+   "inferidas": [],
+   "segundos": 33.4,
+   "huella": "a99d781edad93192bc06e4f3faffb976d92e69dc8fd5c7bcef1ce804e74586cd",
+   "hay_dato_que_separa": false
+  }
+ ]
+}

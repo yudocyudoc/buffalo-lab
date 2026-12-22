@@ -20,6 +20,8 @@ def main():
     print(r["veredicto"].upper(), "·", r["significado"])
     for m in r["minimas"]:
         print("  -", " + ".join(m["piezas"]) or "solo núcleo", "|", "; ".join(m["avisos"]) or "sin avisos")
+    if r["sospecha"]:
+        print("AVISO:", r["sospecha"])
     print("Piezas:")
     for p, v in r["procedencia"].items():
         print(f"  {p}: {v['estado']}" + (f" ({v['motivo']})" if "motivo" in v else ""))

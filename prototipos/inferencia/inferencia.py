@@ -329,6 +329,17 @@ def _avisos(prob, a, e):
     return av
 
 
+PIEZAS_SOSPECHA = 3
+
+
+def _sospecha(minimas):
+    """Aviso, no veredicto: varias piezas juntas pueden imitar a un mecanismo que no está."""
+    if minimas and min(len(e) for e in minimas) >= PIEZAS_SOSPECHA:
+        return (f"Hacen falta al menos {min(len(e) for e in minimas)} piezas a la vez para reproducir los datos. "
+                "Puede ser cierto o puede que imiten a un mecanismo que falta en la biblioteca.")
+    return None
+
+
 def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
     """Qué dato separaría a las estructuras en pie: otra medición del mismo periodo, esperar, o una
     intervención reversible. Compara las envolventes de los juegos de parámetros compatibles."""
@@ -444,6 +455,7 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         "descartadas": [{"piezas": list(e), **d} for e, d in fuera.items()],
         "procedencia": procedencia,
         "por_construccion": list(SUPUESTOS_NUCLEO),
+        "sospecha": _sospecha(minimas),
         "si_no_alcanza": None if comp else {
             "revisar_antes": ["el dato y el error de medición declarado", "un cambio de registro no declarado",
                               "que la búsqueda no haya encontrado el ajuste (repetir con otra semilla)"],
