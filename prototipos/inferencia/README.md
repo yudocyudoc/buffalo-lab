@@ -51,15 +51,18 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-La versión actual, con 24 casos nuevos (4000–4023) de `casos_externos.py`, que usa otras fórmulas, grupos, semanas atípicas y variación semanal:
+La versión congelada para el ensayo 02 (commit `07f357e`, huella `cb7247048328`), con 24 casos nuevos (5000–5023) de `casos_externos.py`, que usa otras fórmulas, grupos, semanas atípicas y variación semanal:
 
 | | |
 | --- | --- |
-| La combinación verdadera quedó entre las compatibles | 12 de 16 |
-| Dijo que faltaba un mecanismo sin que faltara | 1 de 16 |
-| Dijo que faltaba cuando faltaba | 5 de 8 |
+| La combinación verdadera quedó entre las compatibles | 13 de 16 |
+| Dijo que faltaba un mecanismo sin que faltara | 0 de 16, y lo sospechó en 3 |
+| Dijo que faltaba cuando faltaba | 4 de 8, y lo sospechó en 1 |
+| Piezas afirmadas que eran falsas | 0 de 7 |
 
-El umbral de sospecha y las tolerancias se eligieron con otros casos (3000–3023 y el ensayo 01). Después de medir se corrigió un error por el que una pieza podía darse por afirmada sin contraste. Los archivos de `resultados/` son de la primera versión, que solo se probó con su propio simulador; sus cifras ya no describen al motor.
+Es una tanda pequeña. Una versión casi igual, con otros 24 casos (4000–4023), dio 12 de 16, 1 falsa alarma, 5 de 8 y 2 piezas afirmadas falsas de 7. Estos casos los escribió el mismo autor que el motor y traen más series que las dos con que empieza el ensayo 02.
+
+Los archivos de `resultados/` son de la primera versión, que solo se probó con su propio simulador; sus cifras ya no describen al motor.
 
 ## Límites
 
