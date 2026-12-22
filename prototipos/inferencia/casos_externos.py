@@ -32,6 +32,7 @@ def generar(rng, piezas, ajeno, dias, precio, programa):
     k_aba, k_fat, tau_fat, k_des = rng.uniform(0.2, 0.4), rng.uniform(1.0, 2.5), rng.uniform(8, 25), rng.uniform(0.0015, 0.004)
     perd, dur_reg = rng.uniform(0.2, 0.5), rng.uniform(20, 70)
     imit, merc = rng.uniform(0.015, 0.035), rng.uniform(1.6, 3)
+    conv = rng.uniform(0.45, 1.0)
     dur_x, mag = rng.uniform(25, 50), rng.uniform(0.8, 1.2)
     fase, ciclo = rng.uniform(0, 20), rng.uniform(22, 34)
     p1 = p2 = 0.0
@@ -65,7 +66,7 @@ def generar(rng, piezas, ajeno, dias, precio, programa):
             compra = 1 - k_aba * 2 / (1 + np.exp(-(w - 2.2) / 0.5)) * 0.9
         if ajeno == "faltantes_recurrentes" and (t + fase) % ciclo < 8 and t > fecha_x * 0.5:
             compra *= 1 - 0.4 * mag
-        com = rng.binomial(vis, np.clip(compra, 0.05, 1))
+        com = rng.binomial(vis, np.clip(compra * conv, 0.03, 1))
         caja = com
         if "falla_registro" in piezas and fecha_reg <= t < fecha_reg + dur_reg:
             caja = rng.binomial(com, 1 - np.clip(perd + rng.normal(0, 0.04), 0, 1))

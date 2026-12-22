@@ -44,6 +44,7 @@ NUCLEO = (
     P("Wb", 0.4, 2.5, 1.0, "minutos", log=True),
     P("curva_espera", 1.0, 5.0, 2.5, "adimensional"),
     P("S0", 0.7, 1.4, 1.0, "personas", log=True),
+    P("conversion", 0.1, 1.0, 1.0, "fracción de quienes entran que compra"),
 )
 
 BIBLIOTECA = (
@@ -194,7 +195,9 @@ def simular(X, entradas, dias, perturbar=None, detalle=False):
         if hay["comodin_espera"]:
             lw = lw + com["comodin_espera"]
         w = np.exp(lw)
-        compras = vis * np.exp(-g["aba_intensidad"] * w) if hay["abandono_en_fila"] else vis
+        compras = vis * g["conversion"]
+        if hay["abandono_en_fila"]:
+            compras = compras * np.exp(-g["aba_intensidad"] * w)
         sal["visitas"][:, t] = vis
         sal["compras"][:, t] = compras
         if hay["falla_registro"]:

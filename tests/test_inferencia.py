@@ -115,6 +115,10 @@ class Inferencia(unittest.TestCase):
         medir = {q["observable"] for q in r["que_los_distingue"] if q["accion"] == "medir el mismo periodo"}
         self.assertTrue({"visitas", "compras"} & medir)
 
+    def test_que_no_todos_compren_no_exige_piezas(self):
+        d = datos(juego(conversion=0.6), ("visitas", "ventas_registradas"))
+        self.assertEqual(corta(d, self.PIEZAS)["veredicto"], "nucleo_basta")
+
     def test_sin_cambios_no_exige_piezas(self):
         r = corta(datos(juego(), ("visitas",)), ("cambio_entorno", "falla_registro"))
         self.assertEqual(r["veredicto"], "nucleo_basta")

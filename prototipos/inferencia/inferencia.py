@@ -94,6 +94,11 @@ class Problema:
         if "clientes_activos" in self.obs:  # la frecuencia queda anclada por visitas / activos
             i = INDICE["frecuencia"]
             neutro[i] = np.clip(neutro[INDICE["V0"]] / nivel("clientes_activos"), lo[i], hi[i])
+        i, compra = INDICE["conversion"], nivel("compras", "ventas_registradas")
+        if "visitas" in self.obs and ("compras" in self.obs or "ventas_registradas" in self.obs):
+            neutro[i] = np.clip(compra / nivel("visitas"), lo[i], hi[i])
+        else:  # sin ambas medidas no se separa del nivel de visitas
+            lo[i] = 1 - 1e-6
         self.lo, self.hi, self.neutro = lo, hi, neutro
         self.log = np.array([q.log for q in PARAMETROS])
         self.simulaciones = 0
