@@ -1,0 +1,216 @@
+"""Biblioteca de piezas: mecanismos causales completos que se combinan en modelos mínimos.
+
+Todos los modelos comparten un núcleo (clientes activos, visitas, carga y espera) y añaden piezas.
+Cada pieza tiene un parámetro de intensidad cuyo valor neutro la apaga: una estructura es el conjunto
+de piezas que pueden apartarse del neutro. Por eso las estructuras quedan anidadas de forma exacta y
+«quitar una pieza» significa algo preciso.
+
+Escala: días, con paso de Euler de un día. La cola de cada minuto no se representa; la espera responde
+a la carga del día. Las preguntas dentro de una jornada siguen en los modelos de SPEC-002.
+"""
+from dataclasses import dataclass
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class Parametro:
+    nombre: str
+    minimo: float
+    maximo: float
+    neutro: float
+    unidad: str
+    log: bool = False       # se busca en escala logarítmica
+    fraccion: bool = False  # el rango se multiplica por la duración de los datos (fechas)
+
+
+@dataclass(frozen=True)
+class Pieza:
+    nombre: str
+    familia: str            # entorno, demanda, operacion, decision, instrumento
+    relato: str             # cadena causal completa
+    realimentacion: str
+    parametros: tuple
+    entradas: tuple = ()    # entradas externas sin las cuales no se puede evaluar
+
+
+P = Parametro
+
+# Los rangos de V0, Wb y S0 son múltiplos del primer tramo observado; los fija `inferencia.Problema`.
+NUCLEO = (
+    P("V0", 0.5, 2.0, 1.0, "visitas/día", log=True),
+    P("frecuencia", 0.03, 0.7, 0.15, "visitas/cliente/día", log=True),
+    P("permanencia", 40, 400, 150, "días", log=True),
+    P("Wb", 0.4, 2.5, 1.0, "minutos", log=True),
+    P("curva_espera", 1.0, 5.0, 2.5, "adimensional"),
+    P("S0", 0.7, 1.4, 1.0, "personas", log=True),
+)
+
+BIBLIOTECA = (
+    Pieza("cambio_entorno", "entorno",
+          "Desde una fecha llega menos (o más) gente por algo externo; el efecto se completa con un "
+          "retardo. Un competidor y un cambio de tráfico en la zona son la misma pieza: con estos "
+          "observables no se separan.",
+          "ninguna",
+          (P("ent_efecto", -0.5, 0.6, 0.0, "fracción de visitas perdida"),
+           P("ent_fecha", 0.03, 0.95, 0.5, "día", fraccion=True),
+           P("ent_retardo", 1, 60, 10, "días", log=True))),
+    Pieza("precio_con_retardo", "demanda",
+          "El cliente percibe el precio con retraso y ajusta su frecuencia de visita.",
+          "ninguna",
+          (P("pre_elasticidad", 0.0, 3.0, 0.0, "adimensional"),
+           P("pre_retardo", 2, 60, 15, "días", log=True)),
+          ("precio",)),
+    Pieza("espera_aleja", "demanda",
+          "La espera se acumula en una percepción; al empeorar, los clientes activos se pierden antes. "
+          "Con menos clientes baja la carga y mejora la espera.",
+          "balance: espera -> pérdida de clientes -> menos carga -> menos espera",
+          (P("esp_sensibilidad", 0.0, 5.0, 0.0, "adimensional"),
+           P("esp_retardo", 2, 45, 12, "días", log=True))),
+    Pieza("encargado_ajusta", "decision",
+          "El encargado mira la fila y mueve el personal hacia lo que cree necesario, con retardo.",
+          "balance sola; con espera_aleja puede reforzar la caída: menos fila -> menos personal -> más espera",
+          (P("enc_respuesta", 0.0, 0.8, 0.0, "adimensional"),
+           P("enc_retardo", 3, 45, 14, "días", log=True))),
+    Pieza("recomendacion", "demanda",
+          "Los clientes activos atraen a otros hasta agotar un mercado potencial.",
+          "refuerzo con límite: más clientes -> más ingresos de clientes, hasta saturar",
+          (P("rec_tasa", 0.0, 0.05, 0.0, "1/día"),
+           P("rec_mercado", 1.1, 4.0, 2.0, "múltiplo de clientes iniciales", log=True))),
+    Pieza("abandono_en_fila", "operacion",
+          "Parte de quienes entran se va sin comprar, más cuanto mayor es la espera.",
+          "ninguna (quien se va ya cargó la fila)",
+          (P("aba_intensidad", 0.0, 0.5, 0.0, "adimensional"),)),
+    Pieza("fatiga", "operacion",
+          "La sobrecarga sostenida se acumula como fatiga y baja el rendimiento del personal.",
+          "la fatiga alarga la espera; con espera_aleja se modera sola",
+          (P("fat_efecto", 0.0, 4.0, 0.0, "adimensional"),
+           P("fat_retardo", 4, 60, 15, "días", log=True))),
+    Pieza("desgaste_equipo", "operacion",
+          "El equipo pierde rendimiento con el uso y lo recupera con el mantenimiento registrado.",
+          "balance débil: menos visitas -> menos desgaste",
+          (P("des_tasa", 0.0, 0.01, 0.0, "1/día"),)),
+    Pieza("falla_registro", "instrumento",
+          "Durante un tramo la caja deja de registrar una fracción de las compras. El negocio no cambia.",
+          "ninguna",
+          (P("reg_perdida", 0.0, 0.7, 0.0, "fracción de compras"),
+           P("reg_inicio", 0.0, 0.95, 0.5, "día", fraccion=True),
+           P("reg_duracion", 0.03, 1.0, 0.3, "días", fraccion=True))),
+)
+
+NOMBRES = tuple(p.nombre for p in BIBLIOTECA)
+PARAMETROS = NUCLEO + tuple(q for p in BIBLIOTECA for q in p.parametros)
+INDICE = {q.nombre: i for i, q in enumerate(PARAMETROS)}
+PARAMETROS_DE = {p.nombre: tuple(INDICE[q.nombre] for q in p.parametros) for p in BIBLIOTECA}
+INTENSIDAD_DE = {p.nombre: INDICE[p.parametros[0].nombre] for p in BIBLIOTECA}
+
+OBSERVABLES = {
+    "visitas": "personas que entran por día",
+    "compras": "compras reales por día, por un registro independiente de la caja (p. ej. comandas)",
+    "ventas_registradas": "compras por día que aparecen en la caja",
+    "espera": "espera media, minutos",
+    "personal": "personas en turno",
+    "clientes_activos": "clientes activos",
+}
+
+# Lo que toda estructura tiene porque así se construyó: nunca es una conclusión de los datos.
+SUPUESTOS_NUCLEO = (
+    "Hay un solo grupo de clientes activos, que entra y sale a una tasa base.",
+    "Al inicio el sistema está en equilibrio, salvo la recomendación, que crece desde el día 0.",
+    "La espera depende de la carga relativa del día (visitas por persona) con una curva de potencia.",
+    "Cada pieza conserva sus parámetros todo el periodo.",
+    "Los errores de medición son independientes entre periodos y del tamaño declarado.",
+)
+
+
+def simular(X, entradas, dias, perturbar=None, detalle=False):
+    """Simula N juegos de parámetros a la vez.
+
+    X: (N, len(PARAMETROS)), en unidades naturales. Devuelve {observable: (N, dias)}.
+    `perturbar(t, x)` sirve solo para fabricar casos con mecanismos ajenos a la biblioteca: puede
+    alterar los multiplicadores 'visitas', 'salida' y 'espera'. La inferencia nunca lo usa.
+    """
+    X = np.atleast_2d(np.asarray(X, float))
+    N = len(X)
+    g = {q.nombre: X[:, i] for q, i in zip(PARAMETROS, range(X.shape[1]))}
+    precio = np.asarray(entradas.get("precio", np.ones(dias)), float)
+    programa = np.asarray(entradas.get("personal_programado", np.ones(dias)), float)
+    calendario = np.asarray(entradas.get("calendario", np.ones(dias)), float)
+    for nombre, serie in (("precio", precio), ("personal_programado", programa), ("calendario", calendario)):
+        if len(serie) != dias or not np.all(np.isfinite(serie)) or np.any(serie <= 0):
+            raise ValueError(f"La entrada {nombre} debe tener {dias} valores positivos")
+    log_precio = np.log(precio / precio[0])
+    programa = programa / programa[0]
+    mantenimiento = set(entradas.get("mantenimiento", ()))
+
+    C0 = g["V0"] / g["frecuencia"]
+    C = C0.copy()                      # stock: clientes activos
+    pp = np.zeros(N)                   # stock: precio percibido (log)
+    we = np.zeros(N)                   # stock: espera percibida (log, relativa a la base)
+    aj = np.zeros(N)                   # stock: ajuste de personal (log)
+    fa = np.zeros(N)                   # stock: fatiga
+    de = np.zeros(N)                   # stock: desgaste
+    en = np.zeros(N)                   # stock: avance del cambio de entorno
+    sal = {k: np.empty((N, dias)) for k in OBSERVABLES}
+    flujos = {k: np.empty((N, dias)) for k in ("ingreso", "salida")} if detalle else None
+    fin_reg = g["reg_inicio"] + g["reg_duracion"]
+    hay = {p.nombre: bool(np.any(X[:, INTENSIDAD_DE[p.nombre]] != 0)) for p in BIBLIOTECA}
+
+    for t in range(dias):
+        mult = perturbar(t, {"C": C, "C0": C0, "we": we}) if perturbar else {}
+        if t in mantenimiento:
+            de = np.zeros(N)
+        vis = C * g["frecuencia"] * calendario[t] * mult.get("visitas", 1.0)
+        if hay["cambio_entorno"]:
+            vis = vis * (1 - g["ent_efecto"] * en)
+        if hay["precio_con_retardo"]:
+            vis = vis * np.exp(-g["pre_elasticidad"] * pp)
+        S = programa[t] * np.exp(aj)
+        carga = vis / g["V0"] / S
+        ef = np.exp(-de) / (1 + g["fat_efecto"] * fa)
+        lw = np.clip(g["curva_espera"] * np.log(np.maximum(carga / ef, 1e-6)), -4, 4)
+        lw = lw + np.log(mult.get("espera", 1.0))
+        w = np.exp(lw)
+        compras = vis * np.exp(-g["aba_intensidad"] * w) if hay["abandono_en_fila"] else vis
+        sal["visitas"][:, t] = vis
+        sal["compras"][:, t] = compras
+        if hay["falla_registro"]:
+            solape = np.clip(np.minimum(t + 1, fin_reg) - np.maximum(t, g["reg_inicio"]), 0, 1)
+            sal["ventas_registradas"][:, t] = compras * (1 - g["reg_perdida"] * solape)
+        else:
+            sal["ventas_registradas"][:, t] = compras
+        sal["espera"][:, t] = g["Wb"] * w
+        sal["personal"][:, t] = g["S0"] * S
+        sal["clientes_activos"][:, t] = C
+
+        ingreso = C0 / g["permanencia"]
+        if hay["recomendacion"]:
+            ingreso = ingreso + np.maximum(g["rec_tasa"] * C * (1 - C / C0 / g["rec_mercado"]), 0)
+        salida = C / g["permanencia"] * mult.get("salida", 1.0)
+        if hay["espera_aleja"]:
+            salida = salida * np.exp(np.clip(g["esp_sensibilidad"] * we, -5, 5))
+        salida = np.minimum(salida, C)
+        if detalle:
+            flujos["ingreso"][:, t], flujos["salida"][:, t] = ingreso, salida
+        C = C + ingreso - salida
+        pp = pp + (log_precio[t] - pp) / g["pre_retardo"]
+        we = we + (lw - we) / g["esp_retardo"]
+        if hay["encargado_ajusta"]:
+            objetivo = np.clip(g["enc_respuesta"] * (aj + lw / g["curva_espera"]), -1.0, 0.7)
+            aj = aj + (objetivo - aj) / g["enc_retardo"]
+        fa = fa + (np.maximum(carga - 1, 0) - fa) / g["fat_retardo"]
+        if hay["desgaste_equipo"]:
+            de = np.minimum(de + g["des_tasa"] * vis / g["V0"], 2.0)
+        if hay["cambio_entorno"]:
+            activo = np.clip(t + 1 - g["ent_fecha"], 0, 1)
+            en = en + activo * (1 - en) / g["ent_retardo"]
+    if detalle:
+        sal["_flujos"] = flujos
+    return sal
+
+
+def limites(dias):
+    """Rangos naturales (los tres de escala del núcleo son múltiplos)."""
+    e = np.array([dias if q.fraccion else 1.0 for q in PARAMETROS])
+    return (np.array([q.minimo for q in PARAMETROS]) * e, np.array([q.maximo for q in PARAMETROS]) * e,
+            np.array([q.neutro for q in PARAMETROS]) * e)

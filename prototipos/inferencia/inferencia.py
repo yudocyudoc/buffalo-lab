@@ -1,0 +1,457 @@
+"""Inferencia inversa: dados unos datos observados, qué combinaciones de piezas pueden producirlos.
+
+Entrega el conjunto de estructuras compatibles, las descartadas con su evidencia, la procedencia de
+cada pieza y qué dato separaría a las que siguen en pie. Nunca entrega «el» modelo.
+"""
+import hashlib
+import itertools
+import time
+from pathlib import Path
+
+import numpy as np
+from scipy.stats import chi2, norm
+
+from .piezas import (BIBLIOTECA, INDICE, INTENSIDAD_DE, NOMBRES, NUCLEO, OBSERVABLES, PARAMETROS,
+                     PARAMETROS_DE, SUPUESTOS_NUCLEO, limites, simular)
+
+NK = len(NUCLEO)
+ALFA_AJUSTE = 0.01      # error por estructura en la prueba de reproducción
+ALFA_COMPARACION = 0.01  # error por estructura al compararla con todas las demás
+
+VEREDICTOS = {
+    "nucleo_basta": "Los datos no exigen ninguna pieza: el núcleo sin cambios los reproduce.",
+    "una_combinacion": "Una sola combinación mínima reproduce los datos, entre las exploradas.",
+    "no_distinguible": "Varias combinaciones mínimas reproducen los datos: no permiten distinguirlas.",
+    "biblioteca_insuficiente": "Ninguna combinación explorada reproduce los datos.",
+}
+
+
+def huella_biblioteca():
+    """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
+    h = hashlib.sha256()
+    for f in ("piezas.py", "inferencia.py"):
+        h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
+
+class Problema:
+    """Datos observados, con su error, y entradas externas conocidas.
+
+    datos = {"dias": 182, "bloque": 7,
+             "entradas": {"precio": [...], "personal_programado": [...], "calendario": [...],
+                          "mantenimiento": [días]},
+             "observables": {"visitas": {"valores": [... o null], "error_relativo": 0.03,
+                                         "error_absoluto": 0, "conteo": true}}}
+    Cada valor es la media diaria de un bloque. `conteo` añade la variación de Poisson.
+    """
+
+    def __init__(self, datos):
+        self.dias, self.bloque = int(datos["dias"]), int(datos.get("bloque", 7))
+        if self.dias % self.bloque:
+            raise ValueError("dias debe ser múltiplo de bloque")
+        self.nb = self.dias // self.bloque
+        self.entradas = {k: v for k, v in datos.get("entradas", {}).items() if v is not None}
+        if not datos.get("observables"):
+            raise ValueError("Hace falta al menos un observable")
+        self.obs, self.filas = {}, []
+        for nombre, o in datos["observables"].items():
+            if nombre not in OBSERVABLES:
+                raise ValueError(f"Observable desconocido: {nombre}")
+            y = np.array([np.nan if v is None else v for v in o["valores"]], float)
+            if len(y) != self.nb:
+                raise ValueError(f"{nombre}: se esperaban {self.nb} valores")
+            var = (o.get("error_relativo", 0) * y) ** 2 + o.get("error_absoluto", 0) ** 2
+            if o.get("conteo"):
+                var = var + np.maximum(y, 1.0 / self.bloque) / self.bloque
+            ok = np.isfinite(y)
+            if not ok.any() or np.any(var[ok] <= 0):
+                raise ValueError(f"{nombre}: faltan valores o el error de medición es cero")
+            self.obs[nombre] = (y, np.sqrt(np.where(ok, var, 1.0)), ok)
+            self.filas += [(nombre, int(b)) for b in np.flatnonzero(ok)]
+        self.n = len(self.filas)
+        lo, hi, neutro = limites(self.dias)
+
+        def nivel(*nombres):
+            for q in nombres:
+                if q in self.obs:
+                    y, _, ok = self.obs[q]
+                    return float(np.median(y[ok][:4]))
+            return 1.0
+        for par, v in (("V0", nivel("visitas", "compras", "ventas_registradas")),
+                       ("Wb", nivel("espera")), ("S0", nivel("personal"))):
+            i = INDICE[par]
+            lo[i], hi[i], neutro[i] = lo[i] * v, hi[i] * v, v
+        if "clientes_activos" in self.obs:  # la frecuencia queda anclada por visitas / activos
+            i = INDICE["frecuencia"]
+            neutro[i] = np.clip(neutro[INDICE["V0"]] / nivel("clientes_activos"), lo[i], hi[i])
+        self.lo, self.hi, self.neutro = lo, hi, neutro
+        self.log = np.array([q.log for q in PARAMETROS])
+        self.simulaciones = 0
+
+    # búsqueda en [0, 1] por parámetro
+    def natural(self, U):
+        lin = self.lo + U * (self.hi - self.lo)
+        a, b = np.log(np.where(self.log, self.lo, 1)), np.log(np.where(self.log, self.hi, 1))
+        return np.where(self.log, np.exp(a + U * (b - a)), lin)
+
+    def unitario(self, X):
+        lin = (X - self.lo) / (self.hi - self.lo)
+        a, b = np.log(np.where(self.log, self.lo, 1)), np.log(np.where(self.log, self.hi, np.e))
+        return np.clip(np.where(self.log, (np.log(np.where(self.log, X, 1)) - a) / (b - a), lin), 0, 1)
+
+    def bloques(self, serie):
+        return serie.reshape(len(serie), -1, self.bloque).mean(2)
+
+    def residuos(self, U):
+        self.simulaciones += len(U)
+        sal = simular(self.natural(U), self.entradas, self.dias)
+        r = [((self.bloques(sal[k]) - np.where(ok, y, 0)) / s)[:, ok] for k, (y, s, ok) in self.obs.items()]
+        return np.concatenate(r, 1)
+
+
+def _mascaras(estructuras):
+    M = np.zeros((len(estructuras), len(PARAMETROS)), bool)
+    M[:, :NK] = True
+    for i, e in enumerate(estructuras):
+        for p in e:
+            M[i, list(PARAMETROS_DE[p])] = True
+    return M
+
+
+def piezas_no_evaluables(prob, semilla=0):
+    """Piezas que nunca mueven lo observado (falta la entrada o el observable), en ningún contexto."""
+    rng = np.random.default_rng(semilla)
+    U = rng.random((64, len(PARAMETROS)))
+    base = prob.residuos(U)
+    fuera = {}
+    for p in BIBLIOTECA:
+        i = INTENSIDAD_DE[p.nombre]
+        V = U.copy()
+        V[:, i] = prob.unitario(prob.neutro)[i]
+        if np.abs(prob.residuos(V) - base).max() < 0.05:
+            falta = [e for e in p.entradas if e not in prob.entradas]
+            fuera[p.nombre] = ("falta la entrada " + ", ".join(falta)) if falta else \
+                "ningún observable disponible responde a esta pieza"
+    return fuera
+
+
+def _evolucion(prob, estr, semillas_u, rng, gens, pob):
+    """Evolución diferencial simultánea para todas las estructuras de un nivel."""
+    M, D = _mascaras(estr), len(PARAMETROS)
+    nS = len(estr)
+    u0 = prob.unitario(prob.neutro)
+    U = np.where(M[:, None], rng.random((nS, pob, D)), u0)
+    U[:, : pob // 2, :3] = np.clip(u0[:3] + 0.15 * rng.standard_normal((nS, pob // 2, 3)), 0, 1)
+    for i, ss in enumerate(semillas_u):  # soluciones de subestructuras: garantizan el anidamiento
+        for j, s in enumerate(ss[: pob // 3]):
+            U[i, j] = np.where(M[i], s, u0)
+    f = (prob.residuos(U.reshape(-1, D)) ** 2).sum(1).reshape(nS, pob)
+    ii = np.arange(nS)[:, None]
+    for g in range(gens):
+        a, b, c = (rng.integers(0, pob, (nS, pob)) for _ in range(3))
+        mejor = U[np.arange(nS), f.argmin(1)][:, None]
+        F = rng.uniform(0.4, 0.9, (nS, pob, 1))
+        # mezcla: la mitad dirigida al mejor, la otra mitad exploratoria
+        origen = np.where(rng.random((nS, pob, 1)) < 0.5, U + F * (mejor - U), U[ii, a])
+        V = origen + F * (U[ii, b] - U[ii, c])
+        cruz = rng.random((nS, pob, D)) < 0.8
+        V = np.where(cruz & M[:, None], V, U)
+        V = np.where(V < 0, -V, V)
+        V = np.clip(np.where(V > 1, 2 - V, V), 0, 1)
+        fv = (prob.residuos(V.reshape(-1, D)) ** 2).sum(1).reshape(nS, pob)
+        gana = fv < f
+        U[gana], f[gana] = V[gana], fv[gana]
+    return U, f
+
+
+def _pulir(prob, U, M, iters=12):
+    """Levenberg-Marquardt por lotes, con las cotas proyectadas."""
+    n, D = U.shape
+    U = U.copy()
+    r = prob.residuos(U)
+    f = (r ** 2).sum(1)
+    lam = np.full(n, 1e-2)
+    h = 1e-4
+    for _ in range(iters):
+        J = np.zeros((n, r.shape[1], D))
+        paso = np.where(U + h > 1, -h, h)
+        lote, donde = [], []
+        for d in range(D):
+            k = np.flatnonzero(M[:, d])
+            if len(k):
+                V = U[k].copy()
+                V[:, d] += paso[k, d]
+                lote.append(V)
+                donde.append((d, k))
+        R = prob.residuos(np.concatenate(lote))
+        o = 0
+        for d, k in donde:
+            J[k, :, d] = (R[o:o + len(k)] - r[k]) / paso[k, d][:, None]
+            o += len(k)
+        A = np.einsum("nij,nik->njk", J, J)
+        b = np.einsum("nij,ni->nj", J, r)
+        dg = np.einsum("njj->nj", A)
+        for _ in range(3):
+            K = A + np.eye(D) * (lam[:, None] * dg + 1e-6)[:, None, :]
+            V = np.clip(U - np.where(M, np.linalg.solve(K, b[..., None])[..., 0], 0), 0, 1)
+            rv = prob.residuos(V)
+            fv = (rv ** 2).sum(1)
+            g = fv < f
+            U[g], r[g], f[g] = V[g], rv[g], fv[g]
+            lam = np.where(g, lam / 5, lam * 5)
+            if g.all():
+                break
+    return U, f, r, J
+
+
+def _ajustar_nivel(prob, estr, previas, rng, gens, pob):
+    # primero las subestructuras más grandes, que son las de mejor ajuste
+    u_prev = [[previas[s]["u"] for s in reversed(previas) if set(s) < set(e)] for e in estr]
+    U, f = _evolucion(prob, estr, u_prev, rng, gens, pob)
+    nS, D, M = len(estr), len(PARAMETROS), _mascaras(estr)
+    orden = np.argsort(f, 1)
+    cand = np.stack([orden[:, 0], orden[:, pob // 6], orden[:, pob // 2]], 1)
+    Uc = U[np.arange(nS)[:, None], cand].reshape(-1, D)
+    Up, fp, rp, Jp = _pulir(prob, Uc, np.repeat(M, 3, 0))
+    fp3 = fp.reshape(nS, 3)
+    out = {}
+    for i, e in enumerate(estr):
+        k = i * 3 + int(fp3[i].argmin())
+        muestras = np.concatenate([Up[i * 3:i * 3 + 3], U[i]])
+        fm = np.concatenate([fp3[i], f[i]])
+        sv = np.linalg.svd(Jp[k], compute_uv=False)
+        out[e] = {"u": Up[k], "S": float(fp[k]), "r": rp[k], "J": Jp[k], "M": M[i], "rango": int((sv > 0.3).sum()),
+                  "k": int(M[i].sum()), "muestras": muestras, "S_muestras": fm}
+    return out
+
+
+def _reproduccion(prob, a):
+    """¿El desajuste cabe en el error de medición? Global, por observable y por patrón temporal."""
+    r, pruebas = a["r"], []
+    gl = max(prob.n - a["rango"], 1)
+    pruebas.append(("todos", "tamaño del error", float(chi2.sf(a["S"], gl))))
+    nombres = np.array([f[0] for f in prob.filas])
+    for k in prob.obs:
+        rk = r[nombres == k]
+        # sin restar grados de libertad: conservador por observable
+        pruebas.append((k, "tamaño del error", float(chi2.sf((rk ** 2).sum(), len(rk)))))
+        if len(rk) >= 8:
+            c = rk - rk.mean()
+            ac = (c[1:] * c[:-1]).sum() / max((c ** 2).sum(), 1e-9)
+            pruebas.append((k, "patrón en el error", float(norm.sf(ac * np.sqrt(len(rk))))))
+    p = min(pruebas, key=lambda q: q[2])
+    return p, len(pruebas)
+
+
+def _peor_tramo(prob, r, observable=None, ganancia=None):
+    v = r ** 2 if ganancia is None else r ** 2 - ganancia ** 2
+    m = np.array([observable in (None, "todos", f[0]) for f in prob.filas])
+    i = int(np.argmax(np.where(m, v, -np.inf)))
+    k, b = prob.filas[i]
+    return {"observable": k, "dias": [b * prob.bloque, (b + 1) * prob.bloque - 1],
+            "desajuste_en_errores": round(float(-r[i]), 1)}
+
+
+def _separar(prob, ajustes):
+    """Compatibles y descartadas. Una estructura cae si no reproduce los datos o si otra los
+    reproduce mejor de lo que el azar permite a sus parámetros adicionales."""
+    pasan, fuera = [], {}
+    for e, a in ajustes.items():
+        (obs, tipo, p), m = _reproduccion(prob, a)
+        a["p_reproduccion"] = min(1.0, p * m)
+        if p * m < ALFA_AJUSTE:
+            fuera[e] = {"motivo": "no reproduce los datos", "prueba": tipo, "p": float(p * m),
+                        "donde": _peor_tramo(prob, a["r"], obs)}
+        else:
+            pasan.append(e)
+    comp = []
+    for e in pasan:
+        a, peor = ajustes[e], None
+        for e2 in pasan:
+            nuevos = set(e2) - set(e)
+            d = a["S"] - ajustes[e2]["S"]
+            if not nuevos or d <= 0:
+                continue
+            # La unión de ambas contiene a las dos, así que d es una cota inferior de su mejora.
+            p = float(chi2.sf(d, sum(len(PARAMETROS_DE[q]) for q in nuevos))) * len(ajustes)
+            if peor is None or p < peor[0]:
+                peor = (p, e2, d)
+        if peor and peor[0] < ALFA_COMPARACION:
+            fuera[e] = {"motivo": "otra combinación reproduce mejor", "rival": list(peor[1]),
+                        "p": peor[0], "mejora": round(peor[2], 1),
+                        "donde": _peor_tramo(prob, a["r"], None, ajustes[peor[1]]["r"])}
+        else:
+            comp.append(e)
+    return comp, fuera
+
+
+def _nombre(e):
+    return " + ".join(e) if e else "solo núcleo"
+
+
+def _valores(prob, a, e):
+    """Mejor ajuste y rango de los juegos de parámetros explorados que también son compatibles."""
+    X = prob.natural(np.concatenate([a["u"][None], _admisibles(prob, a)]))
+    out = {}
+    for i in list(range(NK)) + [i for p in e for i in PARAMETROS_DE[p]]:
+        out[PARAMETROS[i].nombre] = {"mejor": float(X[0, i]), "min": float(X[:, i].min()),
+                                     "max": float(X[:, i].max()), "unidad": PARAMETROS[i].unidad}
+    return out
+
+
+def _admisibles(prob, a, tope=80):
+    """Juegos de parámetros que también reproducen los datos, repartidos entre los explorados. A la
+    población final se añaden sorteos a lo largo de las direcciones que los datos no fijan."""
+    if "admisibles" not in a:
+        rng = np.random.default_rng(1)
+        act = np.flatnonzero(a["M"])
+        J = a["J"][:, act]
+        L = np.linalg.cholesky(np.linalg.inv(J.T @ J + np.eye(len(act)) / 0.4 ** 2))
+        z = rng.standard_normal((600, len(act))) * np.repeat([0.5, 1.0, 1.6], 200)[:, None]
+        U = np.repeat(a["u"][None], 600, 0)
+        U[:, act] = np.clip(U[:, act] + z @ L.T, 0, 1)
+        U = np.concatenate([a["muestras"], U])
+        S = np.concatenate([a["S_muestras"], (prob.residuos(U[-600:]) ** 2).sum(1)])
+        ok = np.flatnonzero(S <= a["S"] + chi2.ppf(0.95, max(a["rango"], 1)))
+        ok = ok[np.argsort(S[ok])]
+        a["admisibles"] = U[ok[np.unique(np.linspace(0, len(ok) - 1, tope).astype(int))]]
+    return a["admisibles"]
+
+
+def _avisos(prob, a, e):
+    """Señales de que puede faltar una estructura aunque el ajuste pase."""
+    av = []
+    for p in e:
+        for i in PARAMETROS_DE[p]:
+            q = PARAMETROS[i]
+            if not q.fraccion and (a["u"][i] > 0.995 or (i != INTENSIDAD_DE[p] and a["u"][i] < 0.005)):
+                av.append(f"{q.nombre} solo encaja en el extremo de su rango")
+    return av
+
+
+def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
+    """Qué dato separaría a las estructuras en pie: otra medición del mismo periodo, esperar, o una
+    intervención reversible. Compara las envolventes de los juegos de parámetros compatibles."""
+    errores = {**{k: 0.05 for k in OBSERVABLES}, **(errores or {})}
+    T = prob.dias + horizonte
+    base = {}
+    for k in ("precio", "personal_programado", "calendario"):
+        s = np.asarray(prob.entradas.get(k, np.ones(prob.dias)), float)
+        cola = s[-7:] if k == "calendario" else s[-1:]
+        base[k] = np.concatenate([s, np.resize(cola, horizonte)])
+    base["mantenimiento"] = list(prob.entradas.get("mantenimiento", ()))
+    futuros = {"esperar sin cambiar nada": {}, "personal +20 %": {"personal_programado": 1.2},
+               "personal -20 %": {"personal_programado": 0.8}, "precio -10 %": {"precio": 0.9}}
+    # Se simula cada estructura una vez por futuro
+    sims = {}
+    for nombre, cambios in futuros.items():
+        ent = {k: (v.copy() if isinstance(v, np.ndarray) else v) for k, v in base.items()}
+        for k, m in cambios.items():
+            ent[k][prob.dias:] *= m
+        for e in estructuras:
+            s = simular(prob.natural(_admisibles(prob, ajustes[e])), ent, T)
+            sims[nombre, e] = {k: prob.bloques(s[k][:, : T - T % prob.bloque]) for k in OBSERVABLES}
+
+    pares = list(itertools.combinations(estructuras, 2))
+    opciones = []
+    for nombre in futuros:
+        for k in OBSERVABLES:
+            candidatos = [(nombre, slice(prob.nb, None))]
+            if nombre == "esperar sin cambiar nada" and k not in prob.obs:
+                candidatos.append(("medir el mismo periodo", slice(0, prob.nb)))
+            for etiqueta, tr in candidatos:
+                sep = []
+                for a, b in pares:
+                    A, B = sims[nombre, a][k][:, tr], sims[nombre, b][k][:, tr]
+                    # Un nivel desconocido no es una huella: si no se ha medido, cuenta la forma
+                    if k not in prob.obs and etiqueta != "medir el mismo periodo":
+                        A = A / sims[nombre, a][k][:, prob.nb - 1:prob.nb]
+                        B = B / sims[nombre, b][k][:, prob.nb - 1:prob.nb]
+                    elif k not in prob.obs:
+                        A, B = A / A[:, :1], B / B[:, :1]
+                    hueco = np.maximum(A.min(0) - B.max(0), B.min(0) - A.max(0))
+                    escala = errores[k] * (np.abs(A).mean(0) + np.abs(B).mean(0)) / 2
+                    if k not in prob.obs:  # el nivel de partida también se mide con error
+                        escala = escala * np.sqrt(2)
+                    sep.append(float((hueco / escala).max()))
+                resueltos = [[_nombre(a), _nombre(b)] for (a, b), s in zip(pares, sep) if s > 3]
+                opciones.append({"accion": etiqueta, "observable": k, "ya_se_mide": k in prob.obs,
+                                 "pares_que_separa": len(resueltos), "pares": len(pares),
+                                 "separacion_maxima_en_errores": round(max(sep), 1), "separa": resueltos})
+    opciones = [o for o in opciones if o["pares_que_separa"]]
+    costo = {"medir el mismo periodo": 0, "esperar sin cambiar nada": 1}
+    opciones.sort(key=lambda o: (-o["pares_que_separa"], costo.get(o["accion"], 2), not o["ya_se_mide"],
+                                 -o["separacion_maxima_en_errores"]))
+    return opciones
+
+
+def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_distinguir=True):
+    t0 = time.time()
+    prob = Problema(datos)
+    rng = np.random.default_rng(semilla)
+    biblioteca = [p for p in NOMBRES if piezas is None or p in piezas]
+    no_eval = {k: v for k, v in piezas_no_evaluables(prob, semilla).items() if k in biblioteca}
+    usadas = [p for p in biblioteca if p not in no_eval]
+    ajustes = {}
+
+    def nivel(k, g=gens, q=pob):
+        estr = list(itertools.combinations(usadas, k))
+        if estr:
+            ajustes.update(_ajustar_nivel(prob, estr, ajustes, rng, g, q))
+    for k in range(max_piezas + 1):
+        nivel(k)
+    comp, fuera = _separar(prob, ajustes)
+    explorado = min(max_piezas, len(usadas))
+    if not comp and explorado < len(usadas):  # antes de declarar insuficiencia se busca más
+        explorado += 1
+        nivel(explorado, int(gens * 1.5), pob)
+        comp, fuera = _separar(prob, ajustes)
+
+    minimas = sorted((e for e in comp if not any(set(o) < set(e) for o in comp)),
+                     key=lambda e: (len(e), ajustes[e]["S"]))
+    if not comp:
+        veredicto = "biblioteca_insuficiente"
+    elif minimas == [()]:
+        veredicto = "nucleo_basta"
+    elif len(minimas) == 1:
+        veredicto = "una_combinacion"
+    else:
+        veredicto = "no_distinguible"
+
+    procedencia = {}
+    for p in biblioteca:
+        if p in no_eval:
+            procedencia[p] = {"estado": "no evaluable", "motivo": no_eval[p]}
+        elif not comp:
+            procedencia[p] = {"estado": "sin conclusión"}
+        elif all(p in e for e in comp):
+            sin = [e for e in ajustes if p not in e]
+            mejor = min(sin, key=lambda e: ajustes[e]["S"])
+            procedencia[p] = {"estado": "inferida", "motivo": "ningún modelo sin ella sigue en pie",
+                              "mejor_modelo_sin_ella": list(mejor), "descarte": fuera[mejor]}
+        elif any(p in e for e in minimas):
+            procedencia[p] = {"estado": "abierta", "motivo": "explica los datos en unas combinaciones y sobra en otras"}
+        else:
+            procedencia[p] = {"estado": "no exigida", "motivo": "puede estar presente, pero nada empeora al quitarla"}
+
+    mejores = sorted(ajustes, key=lambda e: ajustes[e]["S"])[:3]
+    return {
+        "veredicto": veredicto, "significado": VEREDICTOS[veredicto],
+        "minimas": [{"piezas": list(e), "p_reproduccion": round(ajustes[e]["p_reproduccion"], 4),
+                     "desajuste": round(ajustes[e]["S"], 1), "parametros": _valores(prob, ajustes[e], e),
+                     "avisos": _avisos(prob, ajustes[e], e)} for e in minimas],
+        "compatibles": [list(e) for e in comp],
+        "descartadas": [{"piezas": list(e), **d} for e, d in fuera.items()],
+        "procedencia": procedencia,
+        "por_construccion": list(SUPUESTOS_NUCLEO),
+        "si_no_alcanza": None if comp else {
+            "revisar_antes": ["el dato y el error de medición declarado", "un cambio de registro no declarado",
+                              "que la búsqueda no haya encontrado el ajuste (repetir con otra semilla)"],
+            "mejores_intentos": [{"piezas": list(e), "p": fuera[e]["p"], "donde": fuera[e]["donde"]}
+                                 for e in mejores]},
+        "que_los_distingue": distinguir(prob, ajustes, minimas[:6])[:8]
+        if con_distinguir and len(minimas) > 1 else [],
+        "ronda": {"estructuras_probadas": len(ajustes), "max_piezas": explorado, "observaciones": prob.n,
+                  "simulaciones": prob.simulaciones, "segundos": round(time.time() - t0, 1),
+                  "semilla": semilla, "huella_biblioteca": huella_biblioteca()},
+    }
