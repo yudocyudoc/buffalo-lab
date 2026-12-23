@@ -3,7 +3,9 @@
 Solo traduce unidades, fechas y opciones. No supone nada que el servidor no diga: lo que falta se anota en `avisos`.
 
 - El día se modela completo: 52 cuartos de hora, de 7 a 20, de lunes a sábado. Los domingos no se comparan con los demás días.
-- En la barra la unidad es el ticket, no el artículo, porque así cuenta el servidor los pendientes.
+- Hay dos rutas. El ticket presencial pasa por la puerta, la fila, la caja y la barra. El pedido por app (`pago == "app"`) entra directo a la barra.
+- En la barra la unidad es el ticket medio de las dos rutas, no el artículo, porque así cuenta el servidor los pendientes.
+- Contratar cuesta el salario por hora por las horas de la opción. `costo_turno` solo fija la tolerancia.
 - Solo existen las opciones publicadas, en horas enteras. No se genera ninguna otra.
 """
 from datetime import date, timedelta
@@ -18,6 +20,8 @@ DIAS_DE_REGISTRO = 48        # ocho semanas de lunes a sábado: lo bastante reci
 MINIMO_DE_UN_DIA = 0.5       # un día con menos de la mitad de lo normal en ese día de la semana tuvo una falla de registro
 PARTE_QUE_SE_DESCUENTA = 0.7 # de lo que cambian los tickets fuera del pico: el resto suele ser azar; elegido con negocios propios
 CAMBIO_DE_DEMANDA = 0.02     # lo que aun así puede moverse el pico por causas ajenas, como parte de sus tickets
+APP = "app"                  # valor de `pago` de los pedidos remotos
+FOTOS_POR_HORA = 12
 FOTO = 5                     # minutos que cubre cada conteo de abandonos
 PUNTOS_MEDIR, PUNTOS_CONTAR, PUNTOS_SENSOR = 5, 3, 2
 
@@ -94,18 +98,26 @@ class NegocioSDSC:
             "margen_ticket": [float(v) for v in n["margen_ticket"]],
             "espera_extra_aceptable": float("inf") if n.get("espera_extra_aceptable") is None else float(n["espera_extra_aceptable"]),
             "dias_en_juego": int(n.get("dias_en_juego") or 78),
-            "opciones": self._opciones(p["opciones"], turnos, personal, n),
+            "opciones": self._opciones(p["opciones"], turnos, personal, self._por_hora(p)),
             # una sola persona cuenta y cronometra el mismo día
             "fuentes": {f"medir_{d}": {"da": ["contar_fila", "contar_salidas", "cronometrar"], "dias": d, "observadores": 1} for d in (3, 6)},
             "contar_al_seguir": True, "pendientes_sin_empezar": True, "no_mide_desistir": True,
             "cambio_de_demanda": CAMBIO_DE_DEMANDA,
-            "cobertura_salidas": 2 * FOTO / 60,          # dos fotos por hora; se corrige con las que lleguen
+            "cobertura_salidas": FOTOS_POR_HORA * FOTO / 60,          # se corrige con las que lleguen
             "error_cronometro": {"cobro": 0.05, "preparacion": 0.25},
             "rangos": {"cobro": (0.2, 6.0), "preparacion": (0.2, 12.0)},
             "no_se_mide": ["los grupos que miran la fila y siguen de largo: el servidor los da como desconocidos"],
         }
 
-    def _opciones(self, publicadas, turnos, personal, n):
+    def _por_hora(self, p):
+        """Pesos por hora de una persona más."""
+        if p.get("salario_hora_mxn"):
+            return float(p["salario_hora_mxn"])
+        horas = p["negocio"].get("horas_minimas_turno") or 4
+        self._avisa(f"El servidor no publicó el salario por hora: se supone que `costo_turno` paga {horas} horas.")
+        return float(p["negocio"]["costo_turno"]) / horas
+
+    def _opciones(self, publicadas, turnos, personal, por_hora):
         """Cada opción publicada, con la plantilla que deja y su costo diario. El objeto original se guarda sin tocar."""
         self.publicadas, out = {}, {}
         for q in publicadas:
@@ -115,7 +127,7 @@ class NegocioSDSC:
                 nombre, hace = f"contratar_{puesto}_{horas}", f"contratar a otra persona para {puesto}, de {ini} a {fin}"
                 per[puesto + "_nuevo"] = np.zeros(B)
                 per[puesto + "_nuevo"][_tramo(ini, fin)] = 1
-                costo = float(n["costo_turno"])
+                costo = por_hora * (fin - ini)
             elif a in ("mover_turno", "reasignar"):
                 t = turnos[q["codigo"]]
                 quita = (t["inicio"], t["fin"]) if a == "mover_turno" else (ini, fin)
@@ -147,7 +159,7 @@ class NegocioSDSC:
         """Lunes a sábado comparables y recientes, por cuarto de hora. Pedidos por ticket: aquí la barra se cuenta en tickets."""
         self._exige(self.s.medir("pos"))
         filas = self.s.datos("pos")
-        folios, articulos, minutos = {}, {}, set()
+        folios, articulos, minutos, por_app = {}, {}, set(), set()
         completas = [f for f in filas if f["ticket_id"] is not None and f["fecha"] and f["hora"] is not None]
         if len(completas) < len(filas):
             self._avisa(f"{len(filas) - len(completas)} líneas del registro no traen folio, fecha u hora y no se cuentan.")
@@ -156,14 +168,17 @@ class NegocioSDSC:
             folios.setdefault(k, (dia(f["fecha"]), f["hora"]))
             articulos[k] = articulos.get(k, 0) + (f["cantidad"] or 1)
             minutos.add(minuto(f["hora"]) % 60)
+            if f.get("pago") == APP:
+                por_app.add(k)
         por_hora = minutos == {0.0}
         if por_hora:
             self._avisa("El registro solo trae la hora: los tickets de cada hora se reparten por igual entre sus cuartos.")
-        T, fuera = {}, 0
-        for d, h in folios.values():
+        T, R, fuera = {}, {}, 0                  # tickets que pasan por la caja y pedidos por app
+        for k, (d, h) in folios.items():
             if d.weekday() == 6:
                 continue
-            j, v = bloque(h), T.setdefault(d, np.zeros(B))
+            T.setdefault(d, np.zeros(B)), R.setdefault(d, np.zeros(B))
+            j, v = bloque(h), (R if k in por_app else T)[d]
             if not 0 <= j < B:
                 fuera += 1
             elif por_hora:
@@ -177,10 +192,19 @@ class NegocioSDSC:
         fuera_del_pico = r["tickets"][:, ~np.array(self.negocio["pico"])].sum(1)
         self.fuera_del_pico = {int(k): float(fuera_del_pico[r["dia_semana"] == k].mean()) for k in np.unique(r["dia_semana"])}
         en_uso = set(usados)
-        q = np.array([articulos[k] for k, (d, _) in folios.items() if d in en_uso], float)
+        presencial, app = (np.array([articulos[k] for k, (d, _) in folios.items() if d in en_uso and (k in por_app) == es], float) for es in (False, True))
+        q = np.r_[presencial, app]
         self.por_ticket = float(q.mean())
         # lo que varía el tiempo de barra de un ticket a otro por llevar más o menos artículos, puesto en tickets
-        self.negocio["pedidos_grupo"], self.negocio["lote"] = 1.0, float(((q ** 2).mean() / q.mean() + 0.25) / q.mean() - 0.25)
+        self.negocio["pedidos_grupo"], self.negocio["lote"] = float(presencial.mean()) / self.por_ticket, float(((q ** 2).mean() / q.mean() + 0.25) / q.mean() - 0.25)
+        self.remotos_pico = 0.0
+        if len(app):
+            remotos, pico = np.mean([R[d] for d in usados], 0), np.array(self.negocio["pico"])
+            self.remotos_pico = float(remotos[pico].sum())
+            self.negocio["remotos"] = (remotos * float(app.mean()) / self.por_ticket).tolist()
+            self.negocio["remotos_pico"] = round(self.remotos_pico, 1)
+            self._avisa(f"{len(app) / len(q):.0%} de los tickets son pedidos por app. Pasan por la barra y no por la caja, la fila ni el sensor. Se supone que `hora` es cuando entran a la barra, "
+                        "y que ninguno se pierde ni se gana por lo que se cambie.")
         self._ruido(r)
         if self.con_sensor and self.estado["saldo"] >= PUNTOS_SENSOR + PUNTOS_MEDIR + PUNTOS_CONTAR:
             self._exige(self.s.medir("sensor"))
@@ -292,15 +316,32 @@ class NegocioSDSC:
         return {"contar_fila": fila if len(fila) > 1 else None, "contar_salidas": [q for q in c.values() if q["se_van"] is not None] or None,
                 "cronometrar": self._tiempos(fechas) or None if fuente != "contar" else None}
 
+    def _nomina(self, accion, vino):
+        """Lo que de verdad costó la hora del refuerzo, para lo que queda por decidir."""
+        pagos = [p["mxn"] for p in self.estado["personal"].get("nomina_extra") or [] if dia(p["fecha"]) in vino]
+        if not accion.startswith("contratar") or not pagos:
+            return
+        q, antes = self.publicadas[accion], self.negocio["opciones"][accion]["costo"]
+        por_hora = float(np.mean(pagos)) / (int(q["fin"]) - int(q["inicio"]))
+        for a, o in self.publicadas.items():
+            if a.startswith("contratar"):
+                self.negocio["opciones"][a]["costo"] = por_hora * (int(o["fin"]) - int(o["inicio"]))
+        ahora = self.negocio["opciones"][accion]["costo"]
+        if abs(ahora - antes) > 0.01 * antes:
+            self._avisa(f"El refuerzo costó {ahora:,.0f} pesos por turno trabajado y se habían previsto {antes:,.0f}. Desde ahí se usa lo observado.")
+
     def _asistio(self, accion, fechas):
         """Días en que el refuerzo trabajó, según la nómina que publica el servidor. Lo demás no depende de asistencia extra."""
         if not accion.startswith("contratar"):
             return set(fechas)
-        pagos = self.estado["personal"].get("nomina_extra")
-        if pagos is None:
-            self._avisa("El servidor no publicó la nómina del refuerzo: se supone que asistió todos los días programados.")
-            return set(fechas)
-        return {dia(p["fecha"]) for p in pagos if p["mxn"]} & set(fechas)
+        vino = {dia(p["fecha"]) for p in self.estado["personal"].get("nomina_extra") or [] if p["mxn"]} & set(fechas)
+        if vino:
+            return vino
+        # una ausencia deja un hueco entre pagos; ni un solo pago en toda la prueba es un registro que falta
+        falta = f"la asistencia y el pago del refuerzo en los {len(fechas)} días de {accion}: la nómina no trae ninguno. No se toma como inasistencia"
+        self.negocio["sin_dato"] = [*self.negocio.get("sin_dato", []), falta]
+        self._avisa(f"Falta {falta}. Se supone que trabajó los días programados y se conserva el costo previsto.")
+        return set(fechas)
 
     def _resto_del_dia(self, fuera):
         """Sin días de comparación, un cambio de toda la demanda parecería efecto de lo aplicado. Se nota en las horas que no son pico.
@@ -330,19 +371,22 @@ class NegocioSDSC:
         vino, conteos = self._asistio(accion, con), self._conteos(cuenta) if cuenta else {}
         if len(vino) < len(con):
             self._avisa(f"El refuerzo faltó {len(con) - len(vino)} de {len(con)} días programados; esos días no se cuentan como días con el cambio.")
-        pico, T = np.array(self.negocio["pico"]), {d: (set(), set()) for d in fechas}
+        pico, T = np.array(self.negocio["pico"]), {d: (set(), set(), set()) for d in fechas}      # caja en el pico, caja fuera del pico, app en el pico
         for f in self.s.datos("pos"):
             if f["ticket_id"] is None or not f["fecha"] or f["hora"] is None:
                 continue
             d, j = dia(f["fecha"]), bloque(f["hora"])
-            if d in T and 0 <= j < B:
-                T[d][not pico[j]].add(f["ticket_id"])
+            if d in T and 0 <= j < B and (f.get("pago") != APP or pico[j]):
+                T[d][2 if f.get("pago") == APP else int(not pico[j])].add(f["ticket_id"])
         factor = 1.0 if alternar else self._resto_del_dia({d: len(v[1]) for d, v in T.items()})
+        self._nomina(accion, vino)
+        if self.remotos_pico:
+            self._avisa(f"Durante esos días hubo {np.mean([len(v[2]) for v in T.values()]):.1f} pedidos por app en el pico, frente a {self.remotos_pico:.1f} de antes. No se atribuyen al cambio.")
         out = []
         for d in fechas:
             if d in con - vino and not alternar:
                 continue
             q = conteos.get(d, {})
-            out.append({"con": d in vino, "dia_semana": d.weekday(), "tickets_pico": len(T[d][0]) / factor, "formados": q.get("formados"),
+            out.append({"con": d in vino, "dia_semana": d.weekday(), "tickets_pico": len(T[d][0]) / factor, "remotos_pico": len(T[d][2]), "formados": q.get("formados"),
                         "pendientes": q.get("pendientes"), "se_van": q.get("se_van")})
         return out if any(q["con"] for q in out) else None

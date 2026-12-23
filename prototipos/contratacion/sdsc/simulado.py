@@ -26,7 +26,11 @@ class Mal(Exception):
 
 
 def sortear(semilla):
-    """Un negocio y su verdad. La situación solo orienta el sorteo."""
+    """Un negocio y su verdad. La situación solo orienta el sorteo.
+
+    Cada 24 semillas, de seis en seis: 1) solo caja y turnos de 4 horas; 2) con pedidos por app; 3) con contrataciones también
+    de 6 horas; 4) con las dos cosas. Así se ve qué parte de un error viene de cada una.
+    """
     rng = np.random.default_rng([61, semilla])
     u, sit = rng.uniform, SITUACIONES[semilla % len(SITUACIONES)]
     ini = int(rng.choice([8, 9, 13]))
@@ -72,15 +76,33 @@ def sortear(semilla):
     negocio = {"pregunta": "Creo que estoy perdiendo ventas en las horas pico. ¿Me conviene contratar a otra persona?", "inicio_pico": ini, "fin_pico": fin,
                "horas_minimas_turno": largo, "costo_turno": turno, "costo_observar_dia": 150.0, "margen_ticket": margen, "espera_extra_aceptable": 2.0,
                "dias_en_juego": 78}
+    otro, grupo = np.random.default_rng([62, semilla]), semilla // 6 % 4
+    if grupo in (1, 3):
+        # más pedidos por app en el pico que fuera de él, con más artículos cada uno
+        v["remotos"], v["pedidos_remotos"] = llegan * otro.uniform(0.2, 0.7), [0.45, 0.35, 0.2]
+    if grupo in (2, 3):
+        desde = min(max(ini - 1, ABRE), CIERRA - 6)
+        largas = [{"accion": "contratar", "puesto": p, "inicio": desde, "fin": desde + 6} for p in ("caja", "barra")]
+        opciones = [*largas, *opciones] if otro.random() < 0.5 else [*opciones, *largas]        # el orden no debe decidir
     return negocio, turnos, opciones, dice, v
+
+
+def paga(negocio, opcion):
+    """Nómina de un refuerzo en un día. `costo_turno` es la cotización de 4 horas."""
+    return negocio["costo_turno"] / 4 * (opcion["fin"] - opcion["inicio"])
 
 
 class Negocio:
     """El estado de una sesión: un día tras otro, con puntos, días y avances limitados."""
 
-    def __init__(self, semilla, semanas=16):
+    publica_nomina = True
+
+    def __init__(self, semilla, semanas=16, **ademas):
+        """`ademas`: lo que el adaptador supone que no pasa, para ver cuánto importa. `falla_cobro` y `lote_maximo` como en `eventos`;
+        `ausencias`, parte de los turnos habituales que nadie cubre; `cuenta_al_atendido`, si la foto de la fila incluye a quien ya está pagando."""
         self.semilla = semilla
         self.negocio, self.turnos, self.opciones, self._dice, self._v = sortear(semilla)
+        self._v.update(ademas)
         self.hasta = CORTE
         self.inicio = self.hasta - timedelta(7 * semanas - 1)
         self.saldo, self.dias, self.cupo, self.abiertas, self.planes = 12, 28, 4, set(), []
@@ -99,7 +121,8 @@ class Negocio:
         cero = 8 if dom else ABRE
         s = lambda a, b: slice((a - cero) * 4, (b - cero) * 4)
         for t in self.turnos:
-            if t["domingo"] == dom:
+            falta = self._v.get("ausencias") and np.random.default_rng([self.semilla, 13, d.toordinal(), int(t["codigo"][1:])]).random() < self._v["ausencias"]
+            if t["domingo"] == dom and not falta:
                 per[t["puesto"]][s(t["inicio"], t["fin"])] += 1
         if plan:
             if plan["accion"] == "contratar":
@@ -108,7 +131,7 @@ class Negocio:
             else:
                 t = next(t for t in self.turnos if t["codigo"] == plan["codigo"])
                 quita = (t["inicio"], t["fin"]) if plan["accion"] == "mover_turno" else (plan["inicio"], plan["fin"])
-                per[t["puesto"]][s(*quita)] -= 1
+                per[t["puesto"]][s(*quita)] = np.maximum(per[t["puesto"]][s(*quita)] - 1, 0)
                 per[plan["puesto"]][s(plan["inicio"], plan["fin"])] += 1
         return per
 
@@ -118,8 +141,9 @@ class Negocio:
         f = np.exp(rng.normal(-v["dia_a_dia"] ** 2 / 2, v["dia_a_dia"])) * (0.8 if dom else v["semana"][d.weekday()])
         desde, largo, cambio = v["racha"]
         f *= cambio if desde <= (d - CORTE).days - 1 < desde + largo else 1
-        llegan = (v["llegan"][4:32] if dom else v["llegan"]) * f
-        return ev.dia({**v, "ritmo_nuevo": ritmo}, llegan, self.plantilla(d, plan, asiste), rng)[0]
+        del_dia = lambda x: (x[4:32] if dom else x) * f
+        llegan, remotos = del_dia(v["llegan"]), del_dia(v["remotos"]) if "remotos" in v else None
+        return ev.dia({**v, "ritmo_nuevo": ritmo, "remotos": remotos}, llegan, self.plantilla(d, plan, asiste), rng)[0]
 
     def ritmo(self, puesto, practica):
         v = self._v
@@ -135,7 +159,7 @@ class Negocio:
             self.miran[d] = int(rng.binomial(sum(g["estado"] == "no_entra" for g in pico), self._v["nota"]))     # no se publica: solo para probar cuánto importa
         if nuevo and asiste:
             self.practica[puesto] += 1
-            self.nomina.append({"fecha": d.isoformat(), "mxn": self.negocio["costo_turno"]})
+            self.nomina.append({"fecha": d.isoformat(), "mxn": round(paga(self.negocio, plan) * float(np.clip(rng.normal(1, 0.02), 0.9, 1.1)), 2)})
         self._registra(d, grupos, rng)
 
     def _registra(self, d, grupos, rng):
@@ -144,28 +168,31 @@ class Negocio:
         v, f = self._v, d.isoformat()
         perdido = d == self.falla
         for i, g in enumerate(grupos):
-            if g["estado"] != "no_entra" or g["se_asoma"]:
+            app = "remoto" in g
+            if not app and (g["estado"] != "no_entra" or g["se_asoma"]):
                 self.filas["sensor"].append((f, int((g["t"] + cero) // 5) * 5, rng.binomial(g["personas"], 1 - v["sensor_pierde"])))
             if "pago" in g and not (perdido and g["pago"] > 120) and g["pago"] + cero < CIERRA * 60:
                 folio = f"{d.toordinal()}-{i}"
-                base = {"fecha": f, "hora": reloj(g["pago"]), "ticket_id": folio, "precio_unitario": 55.0, "pago": "tarjeta" if rng.random() < 0.6 else "efectivo"}
-                self.filas["pos"].append({**base, "articulo": "café", "cantidad": g["pedidos"]})
-                if rng.random() < 0.2:
-                    self.filas["pos"].append({**base, "articulo": "pan", "cantidad": 1})
+                base = {"fecha": f, "hora": reloj(g["pago"]), "ticket_id": folio, "precio_unitario": 55.0, "pago": "app" if app else "tarjeta" if rng.random() < 0.6 else "efectivo"}
+                pan = int(rng.random() < 0.2 and g["pedidos"] > 1)          # todo lo que se vende se prepara en la barra
+                self.filas["pos"].append({**base, "articulo": "café", "cantidad": g["pedidos"] - pan})
+                if pan:
+                    self.filas["pos"].append({**base, "articulo": "pan", "cantidad": pan})
         for p in self.planes:
             if d not in p["fechas"]:
                 continue
             a, b = p["desde"] * 60 - cero, p["hasta"] * 60 - cero
             if p["fuente"] == "pico":
-                for t in np.arange(a + 15, b, 30):
-                    formados = sum(g["t"] <= t and g["estado"] != "no_entra" and t < g.get("atendido", g.get("se_fue", 1e9)) for g in grupos)
-                    cola = sum("pago" in g and g["pago"] <= t and (len(g.get("preparaciones", [])) < g["pedidos"] or max(x for x, _ in g["preparaciones"]) > t) for g in grupos)
+                for t in np.arange(a, b, 5):
+                    deja = lambda g: g.get("pago", g.get("cobro_fallido", 1e9)) if "atendido" in g and v.get("cuenta_al_atendido") else g.get("atendido", g.get("se_fue", 1e9))
+                    formados = sum("remoto" not in g and g["t"] <= t and g["estado"] != "no_entra" and t < deja(g) for g in grupos)
+                    cola = sum("pago" in g and g["pago"] <= t and (sum(k for _, _, k in g.get("preparaciones", [])) < g["pedidos"] or max(x for x, _, _ in g["preparaciones"]) > t) for g in grupos)
                     van = sum(t <= g["se_fue"] < t + 5 and rng.random() < v["nota"] for g in grupos if g["estado"] == "abandona")
                     mira = lambda x: int(max(0, round(x * np.exp(rng.normal(0, 0.12)))))
                     self.filas["pico"].append({"fecha": f, "hora": reloj(t), "formados": mira(formados), "pendientes": mira(cola), "se_van": int(van), "miran": None})
             else:
-                cobros = [(g["atendido"], g["pago"] - g["atendido"], 1) for g in grupos if "pago" in g and a <= g["atendido"] and g["pago"] < b]
-                lotes = [(x, y - x, 1) for g in grupos for x, y in g.get("preparaciones", []) if a <= x and y < b]
+                cobros = [(g["atendido"], x - g["atendido"], 1) for g in grupos if "atendido" in g for x in [g.get("pago", g.get("cobro_fallido", 1e9))] if a <= g["atendido"] and x < b]
+                lotes = [(x, y - x, k) for g in grupos for x, y, k in g.get("preparaciones", []) if a <= x and y < b]
                 for nombre, xs in (("cobro", cobros), ("preparacion", lotes)):
                     for k in rng.permutation(len(xs))[:15]:
                         self.filas["cronometro"].append({"fecha": f, "hora": reloj(xs[k][0]), "actividad": nombre, "minutos": round(float(xs[k][1]), 2), "unidades": xs[k][2]})
@@ -176,7 +203,7 @@ class Negocio:
                 "dias_restantes": self.dias, "agenda": [], "prospectivas": ["pico", "cronometro"], "autorizadas": sorted(self.abiertas),
                 "tarifas": {"pos": 0, "entrevista": 0, "sensor": 2, "pico": 3, "cronometro": 2}, "unidades": {},
                 "personal": {"version": 2, "perfil": "contratacion_v2", "acciones": ["observar", "contratar", "mover_turno", "reasignar"], "opciones": self.opciones,
-                             "salario_hora_mxn": round(self.negocio["costo_turno"] / 4, 2), "nomina_extra": self.nomina, "turnos": self.turnos, "negocio": self.negocio,
+                             "salario_hora_mxn": round(self.negocio["costo_turno"] / 4, 2), "nomina_extra": self.nomina if self.publica_nomina else [], "turnos": self.turnos, "negocio": self.negocio,
                              "aprendizaje": "por_turno_trabajado_y_puesto"}}
 
     def medir(self, tabla, plan):
@@ -235,7 +262,10 @@ class Negocio:
 
 
 def valores(n, dias=78, panel=4):
-    """Solo para calificar: margen y espera de cada opción fija en 78 días de trabajo, con el mismo azar para todas."""
+    """Solo para calificar: margen y espera de cada opción fija en 78 días de trabajo, con el mismo azar para todas.
+
+    Los pedidos por app se dejan fuera de los dos: aquí ninguno se pierde, y la espera que se mide es la de quien está en el local.
+    """
     margen, out = float(np.mean(n.negocio["margen_ticket"])), []
     ini, fin = ((n._v[k] - ABRE) * 60 for k in ("ini", "fin"))
     dias_lab = [d for d in (CORTE + timedelta(i + 1) for i in range(91)) if d.weekday() < 6][:dias]
@@ -246,8 +276,8 @@ def valores(n, dias=78, panel=4):
             for d in dias_lab:
                 rng = np.random.default_rng([n.semilla, 11, r, d.toordinal()])
                 nuevo, asiste = bool(op) and op["accion"] == "contratar", rng.random() < n._v["asiste"]
-                g = n.simula(d, op, rng, n.ritmo(op["puesto"], practica) if nuevo else 1.0, asiste)
-                suma += margen * sum("pago" in q for q in g) - (n.negocio["costo_turno"] if nuevo and asiste else 0)
+                g = [q for q in n.simula(d, op, rng, n.ritmo(op["puesto"], practica) if nuevo else 1.0, asiste) if "remoto" not in q]
+                suma += margen * sum("pago" in q for q in g) - (paga(n.negocio, op) if nuevo and asiste else 0)
                 practica += nuevo and asiste
                 espera += [q["entregado"] - q["t"] for q in g if "entregado" in q and ini <= q["t"] < fin]
             total.append(suma)
@@ -258,8 +288,8 @@ def valores(n, dias=78, panel=4):
 class Servidor:
     """HTTP en este equipo. `corta`: pierde la conexión en ese número de avance, después de aplicarlo, para probar la reanudación."""
 
-    def __init__(self, semilla, puerto=0, corta=None):
-        self.negocio, yo, avances = Negocio(semilla), self, [0]
+    def __init__(self, semilla, puerto=0, corta=None, **ademas):
+        self.negocio, yo, avances = Negocio(semilla, **ademas), self, [0]
 
         class Atiende(BaseHTTPRequestHandler):
             def log_message(self, *a):
