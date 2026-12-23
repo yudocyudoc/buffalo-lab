@@ -2,7 +2,7 @@
 
 Primera investigación de Buffalo de principio a fin: pregunta del dueño, cuenta rápida, modelos rivales, dato que cambiaría la decisión, proyección fijada, aplicación, comparación y revisión. Sin modelo de lenguaje. Usa las piezas de la biblioteca de `prototipos/inferencia/` sin modificarlas.
 
-> **La decisión cambió después de medir.** Las cifras de «Medición» y el caso 104 son de `20b9257`, que no contaba a los clientes que vuelven al decidir. La versión actual sí los cuenta y todavía no tiene una medición propia.
+> **La decisión cambió después de medir.** Las cifras de «Medición» y el caso 104 son de `20b9257`, que no contaba a los clientes que vuelven al decidir. La versión actual sí los cuenta y tiene su propia medición, más abajo: contrata de más.
 
 ```powershell
 python -m pip install numpy
@@ -171,6 +171,25 @@ Con 30 turnos de costo por deshacerla, en las semillas 500 a 547 (ya de desarrol
 ### Clientes que regresan
 
 En esa versión, si la espera alejara clientes en el extremo más fuerte que se supuso, la decisión sería otra en 23 de 96, y no se usaba para decidir. Ese era el error que se corrigió después.
+
+## Medición de la versión actual: contrata de más
+
+`da01874` en SDSC, 40 negocios sorteados (semillas impares 1001 a 1079) que no se usaron para ajustar, corridos una vez. En unos la espera afecta el regreso y en otros no. Detalle en [`sdsc/resultados/medicion_1001_1079.jsonl`](sdsc/resultados/medicion_1001_1079.jsonl).
+
+| | Buffalo | Regla sencilla | No hacer nada |
+| --- | --- | --- | --- |
+| Decisión buena, o casi igual de buena | 27 | 36 | 34 |
+| Contrató de más, con pérdida | 9 | 0 | 0 |
+| Dejó pasar un cambio que convenía | 3 | 4 | 6 |
+| Contrató, pero no la mejor opción | 1 | 0 | 0 |
+| Pesos por caso en 91 días, con lo que costó probar | −1,661 | +88 | 0 |
+
+- Frente a no hacer nada: entre −4,294 y +1,308 pesos por caso (intervalo del 95 %). Frente a la regla: −1,749 (−4,250 a +1,064). No está probado que sea peor, y tampoco hay señal de que sea mejor.
+- **En el ajuste parecía resuelto:** 0 de 19 contrataciones de más y 2,922 pesos por caso. No se sostuvo.
+- 8 de las 9 contrataciones de más ocurrieron donde a la gente casi no le importa esperar. Donde le importa como en SDSC sin tocar (13 negocios), ganó 3,799 por caso y la regla 0.
+- En 14 de sus 15 contrataciones la decisión dependía de cuántos miran la fila y siguen de largo, que nadie contó.
+- Los pesos suponen que lo contratado se queda los 91 días. Si se respeta la revisión acordada, la pérdida sumada de esas 15 contrataciones baja de 60,949 a cerca de 29,000; es una estimación.
+- Dijo «nada compensa» en firme en 10 negocios y se equivocó en 2.
 
 ## Qué dice contar la fila
 
