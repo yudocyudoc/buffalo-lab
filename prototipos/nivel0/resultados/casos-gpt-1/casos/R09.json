@@ -1,0 +1,112 @@
+{
+  "acumulacion": "agua",
+  "entradas": [
+    "entrada"
+  ],
+  "salidas": [
+    "desagüe"
+  ],
+  "capacidad": 115,
+  "lecturas": [
+    [
+      0,
+      88
+    ],
+    [
+      1,
+      86
+    ],
+    [
+      3,
+      82
+    ],
+    [
+      6,
+      76
+    ],
+    [
+      8,
+      72
+    ]
+  ],
+  "costos": {
+    "agua": 1,
+    "entrada": 2,
+    "desagüe": 4
+  },
+  "acciones": {
+    "mantener": {
+      "costo": 0
+    },
+    "ajuste A": {
+      "costo": 6,
+      "cambia": {
+        "desagüe": -2
+      }
+    },
+    "ajuste B": {
+      "costo": 9,
+      "cambia": {
+        "entrada": 2
+      }
+    },
+    "ajuste C": {
+      "costo": 4,
+      "fija": {
+        "desagüe": 0
+      }
+    },
+    "ajuste D": {
+      "costo": 3,
+      "cambia": {
+        "desagüe": 2
+      }
+    },
+    "ajuste E": {
+      "costo": 5,
+      "cambia": {
+        "entrada": 1
+      }
+    }
+  },
+  "objetivo": {
+    "cambio_min": 0,
+    "cambio_max": 0,
+    "horizonte": 6
+  },
+  "pasos": [
+    {
+      "medir": "entrada",
+      "valor": 3
+    },
+    {
+      "aplicar": "mantener",
+      "lecturas": [
+        [
+          9,
+          72
+        ],
+        [
+          12,
+          72
+        ],
+        [
+          14,
+          72
+        ]
+      ]
+    },
+    {
+      "medir": "agua",
+      "valor": 72
+    },
+    {
+      "medir": "entrada",
+      "valor": 5
+    },
+    {
+      "medir": "desagüe",
+      "valor": 5
+    }
+  ]
+}

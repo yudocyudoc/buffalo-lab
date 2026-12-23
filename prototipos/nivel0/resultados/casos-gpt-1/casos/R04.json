@@ -1,0 +1,112 @@
+{
+  "acumulacion": "volumen",
+  "entradas": [
+    "aporte"
+  ],
+  "salidas": [
+    "descarga"
+  ],
+  "capacidad": 100,
+  "lecturas": [
+    [
+      0,
+      71
+    ],
+    [
+      1,
+      "139/2"
+    ],
+    [
+      3,
+      "133/2"
+    ],
+    [
+      6,
+      62
+    ],
+    [
+      8,
+      59
+    ]
+  ],
+  "costos": {
+    "volumen": 3,
+    "aporte": 2,
+    "descarga": 7
+  },
+  "acciones": {
+    "mantener": {
+      "costo": 0
+    },
+    "ajuste A": {
+      "costo": 6,
+      "cambia": {
+        "descarga": "-3/2"
+      }
+    },
+    "ajuste B": {
+      "costo": 9,
+      "cambia": {
+        "aporte": "3/2"
+      }
+    },
+    "ajuste C": {
+      "costo": 4,
+      "fija": {
+        "descarga": 0
+      }
+    },
+    "ajuste D": {
+      "costo": 3,
+      "cambia": {
+        "descarga": "3/2"
+      }
+    },
+    "ajuste E": {
+      "costo": 5,
+      "cambia": {
+        "aporte": 1
+      }
+    }
+  },
+  "objetivo": {
+    "cambio_min": 0,
+    "cambio_max": 0,
+    "horizonte": 6
+  },
+  "pasos": [
+    {
+      "medir": "aporte",
+      "valor": "5/2"
+    },
+    {
+      "aplicar": "ajuste A",
+      "lecturas": [
+        [
+          9,
+          "119/2"
+        ],
+        [
+          12,
+          61
+        ],
+        [
+          14,
+          62
+        ]
+      ]
+    },
+    {
+      "medir": "volumen",
+      "valor": 59
+    },
+    {
+      "medir": "aporte",
+      "valor": "5/2"
+    },
+    {
+      "medir": "descarga",
+      "valor": "5/2"
+    }
+  ]
+}
