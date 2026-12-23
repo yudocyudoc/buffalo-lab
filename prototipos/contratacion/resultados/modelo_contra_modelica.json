@@ -1,0 +1,2237 @@
+{
+ "openmodelica": "v1.27.2-cmake",
+ "resumen": {
+  "situaciones": 68,
+  "no_corrieron_en_modelica": [],
+  "mayor_diferencia_en_un_cuarto_de_hora": {
+   "no_entran": [
+    0.031,
+    "al azar 14: mover_a_caja"
+   ],
+   "abandonan": [
+    0.027,
+    "al azar 4: horario_barra"
+   ],
+   "pagan": [
+    0.049,
+    "al azar 15: contratar_caja"
+   ],
+   "entregan": [
+    0.1,
+    "al azar 59: mover_a_caja"
+   ],
+   "formados": [
+    0.107,
+    "caja rebasada, gente paciente"
+   ],
+   "pendientes": [
+    0.327,
+    "al azar 21: mover_a_caja"
+   ]
+  },
+  "mayor_diferencia_en_el_dia": {
+   "no_entran": [
+    0.079,
+    "al azar 5: contratar_barra"
+   ],
+   "abandonan": [
+    0.102,
+    "caja rebasada, nadie mira antes"
+   ],
+   "pagan": [
+    0.103,
+    "caja rebasada, nadie mira antes"
+   ],
+   "entregan": [
+    0.154,
+    "caja rebasada, nadie mira antes"
+   ],
+   "formados": [
+    0.008,
+    "caja rebasada, gente paciente"
+   ],
+   "pendientes": [
+    0.143,
+    "al azar 35: nada"
+   ]
+  }
+ },
+ "detalle": {
+  "holgado": {
+   "no_entran": {
+    "python": 0.684,
+    "modelica": 0.682,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.464,
+    "modelica": 0.462,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 250.557,
+    "modelica": 250.562,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "entregan": {
+    "python": 375.449,
+    "modelica": 375.456,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "formados": {
+    "python": 0.252,
+    "modelica": 0.252,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 0.659,
+    "modelica": 0.658,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "caja casi al límite": {
+   "no_entran": {
+    "python": 4.531,
+    "modelica": 4.512,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "abandonan": {
+    "python": 4.571,
+    "modelica": 4.545,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "pagan": {
+    "python": 242.462,
+    "modelica": 242.507,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.021
+   },
+   "entregan": {
+    "python": 363.306,
+    "modelica": 363.374,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.037
+   },
+   "formados": {
+    "python": 0.722,
+    "modelica": 0.72,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "pendientes": {
+    "python": 0.618,
+    "modelica": 0.618,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "caja rebasada": {
+   "no_entran": {
+    "python": 15.441,
+    "modelica": 15.405,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "abandonan": {
+    "python": 15.419,
+    "modelica": 15.361,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "pagan": {
+    "python": 220.451,
+    "modelica": 220.546,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.027
+   },
+   "entregan": {
+    "python": 330.29,
+    "modelica": 330.433,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.043
+   },
+   "formados": {
+    "python": 1.29,
+    "modelica": 1.288,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "pendientes": {
+    "python": 0.535,
+    "modelica": 0.535,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "caja rebasada, nadie mira antes": {
+   "no_entran": {
+    "python": 0.0,
+    "modelica": 0.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 31.3,
+    "modelica": 31.198,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.025
+   },
+   "pagan": {
+    "python": 220.012,
+    "modelica": 220.115,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.027
+   },
+   "entregan": {
+    "python": 329.633,
+    "modelica": 329.787,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.042
+   },
+   "formados": {
+    "python": 1.292,
+    "modelica": 1.29,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "pendientes": {
+    "python": 0.533,
+    "modelica": 0.534,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "caja rebasada, gente paciente": {
+   "no_entran": {
+    "python": 2.873,
+    "modelica": 2.858,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "abandonan": {
+    "python": 2.922,
+    "modelica": 2.902,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   },
+   "pagan": {
+    "python": 245.669,
+    "modelica": 245.705,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.033
+   },
+   "entregan": {
+    "python": 368.117,
+    "modelica": 368.17,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.051
+   },
+   "formados": {
+    "python": 2.118,
+    "modelica": 2.11,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.107
+   },
+   "pendientes": {
+    "python": 0.624,
+    "modelica": 0.623,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   }
+  },
+  "dos cajas casi al límite": {
+   "no_entran": {
+    "python": 2.997,
+    "modelica": 2.984,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "abandonan": {
+    "python": 2.841,
+    "modelica": 2.825,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pagan": {
+    "python": 245.478,
+    "modelica": 245.507,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "entregan": {
+    "python": 367.83,
+    "modelica": 367.874,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.034
+   },
+   "formados": {
+    "python": 0.55,
+    "modelica": 0.549,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "pendientes": {
+    "python": 0.632,
+    "modelica": 0.632,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "barra rebasada": {
+   "no_entran": {
+    "python": 31.679,
+    "modelica": 31.601,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "abandonan": {
+    "python": 0.102,
+    "modelica": 0.102,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 219.927,
+    "modelica": 220.005,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.024
+   },
+   "entregan": {
+    "python": 328.649,
+    "modelica": 328.766,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.054
+   },
+   "formados": {
+    "python": 0.123,
+    "modelica": 0.123,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 3.601,
+    "modelica": 3.595,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.055
+   }
+  },
+  "barra rebasada, gente impaciente": {
+   "no_entran": {
+    "python": 43.247,
+    "modelica": 43.177,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "abandonan": {
+    "python": 0.263,
+    "modelica": 0.261,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 208.205,
+    "modelica": 208.276,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "entregan": {
+    "python": 311.1,
+    "modelica": 311.207,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.037
+   },
+   "formados": {
+    "python": 0.1,
+    "modelica": 0.1,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 2.508,
+    "modelica": 2.505,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.021
+   }
+  },
+  "al azar 1: contratar_barra": {
+   "no_entran": {
+    "python": 19.346,
+    "modelica": 19.325,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.006
+   },
+   "abandonan": {
+    "python": 31.311,
+    "modelica": 31.249,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "pagan": {
+    "python": 233.972,
+    "modelica": 234.056,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "entregan": {
+    "python": 312.584,
+    "modelica": 312.695,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.039
+   },
+   "formados": {
+    "python": 6.15,
+    "modelica": 6.147,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.059
+   },
+   "pendientes": {
+    "python": 0.354,
+    "modelica": 0.355,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 2: contratar_barra": {
+   "no_entran": {
+    "python": 64.873,
+    "modelica": 64.808,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.026
+   },
+   "abandonan": {
+    "python": 1.324,
+    "modelica": 1.321,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 170.403,
+    "modelica": 170.47,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "entregan": {
+    "python": 194.028,
+    "modelica": 194.105,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.033
+   },
+   "formados": {
+    "python": 2.72,
+    "modelica": 2.718,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.034
+   },
+   "pendientes": {
+    "python": 0.392,
+    "modelica": 0.392,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "al azar 3: nada": {
+   "no_entran": {
+    "python": 86.96,
+    "modelica": 86.925,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.009
+   },
+   "abandonan": {
+    "python": 0.001,
+    "modelica": 0.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 122.649,
+    "modelica": 122.684,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   },
+   "entregan": {
+    "python": 210.959,
+    "modelica": 211.019,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "formados": {
+    "python": 0.016,
+    "modelica": 0.016,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 1.885,
+    "modelica": 1.884,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   }
+  },
+  "al azar 4: horario_barra": {
+   "no_entran": {
+    "python": 5.469,
+    "modelica": 5.466,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 51.743,
+    "modelica": 51.652,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.027
+   },
+   "pagan": {
+    "python": 182.377,
+    "modelica": 182.472,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.031
+   },
+   "entregan": {
+    "python": 245.297,
+    "modelica": 245.425,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.043
+   },
+   "formados": {
+    "python": 9.35,
+    "modelica": 9.346,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.081
+   },
+   "pendientes": {
+    "python": 0.402,
+    "modelica": 0.403,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "al azar 5: contratar_barra": {
+   "no_entran": {
+    "python": 40.201,
+    "modelica": 40.122,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "abandonan": {
+    "python": 0.01,
+    "modelica": 0.01,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 219.546,
+    "modelica": 219.625,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "entregan": {
+    "python": 377.296,
+    "modelica": 377.433,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.072
+   },
+   "formados": {
+    "python": 0.198,
+    "modelica": 0.198,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.006
+   },
+   "pendientes": {
+    "python": 11.108,
+    "modelica": 11.089,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.164
+   }
+  },
+  "al azar 6: contratar_barra": {
+   "no_entran": {
+    "python": 0.011,
+    "modelica": 0.011,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.074,
+    "modelica": 0.073,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 241.409,
+    "modelica": 241.409,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "entregan": {
+    "python": 420.74,
+    "modelica": 420.74,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.009
+   },
+   "formados": {
+    "python": 0.194,
+    "modelica": 0.194,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 0.985,
+    "modelica": 0.985,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 7: contratar_caja": {
+   "no_entran": {
+    "python": 2.053,
+    "modelica": 2.049,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.001,
+    "modelica": 0.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 212.547,
+    "modelica": 212.551,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "entregan": {
+    "python": 325.527,
+    "modelica": 325.533,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.042
+   },
+   "formados": {
+    "python": 0.032,
+    "modelica": 0.032,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 9.641,
+    "modelica": 9.613,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.201
+   }
+  },
+  "al azar 8: contratar_barra": {
+   "no_entran": {
+    "python": 87.131,
+    "modelica": 87.098,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "abandonan": {
+    "python": 15.201,
+    "modelica": 15.167,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.011
+   },
+   "pagan": {
+    "python": 146.572,
+    "modelica": 146.639,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   },
+   "entregan": {
+    "python": 201.75,
+    "modelica": 201.844,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.047
+   },
+   "formados": {
+    "python": 2.94,
+    "modelica": 2.937,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.035
+   },
+   "pendientes": {
+    "python": 3.495,
+    "modelica": 3.494,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.04
+   }
+  },
+  "al azar 9: nada": {
+   "no_entran": {
+    "python": 19.572,
+    "modelica": 19.509,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "abandonan": {
+    "python": 0.003,
+    "modelica": 0.003,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 228.357,
+    "modelica": 228.42,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "entregan": {
+    "python": 277.581,
+    "modelica": 277.657,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.026
+   },
+   "formados": {
+    "python": 0.055,
+    "modelica": 0.055,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 2.347,
+    "modelica": 2.344,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.036
+   }
+  },
+  "al azar 10: nada": {
+   "no_entran": {
+    "python": 42.617,
+    "modelica": 42.581,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "abandonan": {
+    "python": 1.085,
+    "modelica": 1.083,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 169.703,
+    "modelica": 169.742,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   },
+   "entregan": {
+    "python": 228.976,
+    "modelica": 229.028,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "formados": {
+    "python": 0.23,
+    "modelica": 0.23,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 1.002,
+    "modelica": 1.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   }
+  },
+  "al azar 11: nada": {
+   "no_entran": {
+    "python": 135.925,
+    "modelica": 135.867,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 113.129,
+    "modelica": 113.187,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "entregan": {
+    "python": 180.353,
+    "modelica": 180.445,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.075
+   },
+   "formados": {
+    "python": 0.016,
+    "modelica": 0.016,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 12.504,
+    "modelica": 12.501,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.031
+   }
+  },
+  "al azar 12: nada": {
+   "no_entran": {
+    "python": 0.01,
+    "modelica": 0.01,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.015,
+    "modelica": 0.015,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 226.099,
+    "modelica": 226.099,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "entregan": {
+    "python": 399.482,
+    "modelica": 399.482,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "formados": {
+    "python": 0.072,
+    "modelica": 0.072,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 0.728,
+    "modelica": 0.727,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "al azar 13: contratar_caja": {
+   "no_entran": {
+    "python": 2.584,
+    "modelica": 2.57,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "abandonan": {
+    "python": 0.018,
+    "modelica": 0.018,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 243.541,
+    "modelica": 243.555,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "entregan": {
+    "python": 434.933,
+    "modelica": 434.956,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "formados": {
+    "python": 0.112,
+    "modelica": 0.112,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 4.889,
+    "modelica": 4.874,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.15
+   }
+  },
+  "al azar 14: mover_a_caja": {
+   "no_entran": {
+    "python": 82.923,
+    "modelica": 82.875,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.031
+   },
+   "abandonan": {
+    "python": 0.008,
+    "modelica": 0.008,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 216.926,
+    "modelica": 216.974,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "entregan": {
+    "python": 341.856,
+    "modelica": 341.932,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.041
+   },
+   "formados": {
+    "python": 0.017,
+    "modelica": 0.017,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 2.81,
+    "modelica": 2.805,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.048
+   }
+  },
+  "al azar 15: contratar_caja": {
+   "no_entran": {
+    "python": 49.468,
+    "modelica": 49.392,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "abandonan": {
+    "python": 0.057,
+    "modelica": 0.056,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 198.429,
+    "modelica": 198.506,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.049
+   },
+   "entregan": {
+    "python": 274.341,
+    "modelica": 274.448,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.053
+   },
+   "formados": {
+    "python": 0.424,
+    "modelica": 0.423,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.034
+   },
+   "pendientes": {
+    "python": 6.552,
+    "modelica": 6.546,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.084
+   }
+  },
+  "al azar 16: nada": {
+   "no_entran": {
+    "python": 22.131,
+    "modelica": 22.127,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 63.202,
+    "modelica": 63.152,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.011
+   },
+   "pagan": {
+    "python": 179.223,
+    "modelica": 179.277,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 296.341,
+    "modelica": 296.431,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.022
+   },
+   "formados": {
+    "python": 0.892,
+    "modelica": 0.892,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pendientes": {
+    "python": 0.483,
+    "modelica": 0.483,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 17: contratar_barra": {
+   "no_entran": {
+    "python": 2.761,
+    "modelica": 2.76,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 59.977,
+    "modelica": 59.893,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.025
+   },
+   "pagan": {
+    "python": 217.585,
+    "modelica": 217.672,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.022
+   },
+   "entregan": {
+    "python": 276.768,
+    "modelica": 276.879,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.026
+   },
+   "formados": {
+    "python": 6.305,
+    "modelica": 6.303,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.051
+   },
+   "pendientes": {
+    "python": 0.684,
+    "modelica": 0.684,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "al azar 18: mover_a_caja": {
+   "no_entran": {
+    "python": 58.844,
+    "modelica": 58.835,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "abandonan": {
+    "python": 0.012,
+    "modelica": 0.012,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 153.103,
+    "modelica": 153.112,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "entregan": {
+    "python": 249.035,
+    "modelica": 249.051,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.048
+   },
+   "formados": {
+    "python": 0.048,
+    "modelica": 0.048,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 28.412,
+    "modelica": 28.353,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.306
+   }
+  },
+  "al azar 19: nada": {
+   "no_entran": {
+    "python": 109.975,
+    "modelica": 109.935,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.025
+   },
+   "abandonan": {
+    "python": 0.002,
+    "modelica": 0.002,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 114.47,
+    "modelica": 114.51,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.021
+   },
+   "entregan": {
+    "python": 168.492,
+    "modelica": 168.551,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.052
+   },
+   "formados": {
+    "python": 0.09,
+    "modelica": 0.09,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "pendientes": {
+    "python": 16.431,
+    "modelica": 16.423,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.063
+   }
+  },
+  "al azar 20: horario_caja": {
+   "no_entran": {
+    "python": 2.809,
+    "modelica": 2.789,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "abandonan": {
+    "python": 0.001,
+    "modelica": 0.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 196.43,
+    "modelica": 196.45,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "entregan": {
+    "python": 285.193,
+    "modelica": 285.223,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.054
+   },
+   "formados": {
+    "python": 0.019,
+    "modelica": 0.019,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 1.473,
+    "modelica": 1.467,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.069
+   }
+  },
+  "al azar 21: mover_a_caja": {
+   "no_entran": {
+    "python": 4.687,
+    "modelica": 4.692,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 190.405,
+    "modelica": 190.418,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.035
+   },
+   "entregan": {
+    "python": 266.981,
+    "modelica": 267.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.076
+   },
+   "formados": {
+    "python": 0.009,
+    "modelica": 0.007,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pendientes": {
+    "python": 5.311,
+    "modelica": 5.3,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.327
+   }
+  },
+  "al azar 22: contratar_barra": {
+   "no_entran": {
+    "python": 0.097,
+    "modelica": 0.097,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 23.337,
+    "modelica": 23.273,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.023
+   },
+   "pagan": {
+    "python": 233.919,
+    "modelica": 233.981,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "entregan": {
+    "python": 341.033,
+    "modelica": 341.121,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.036
+   },
+   "formados": {
+    "python": 1.187,
+    "modelica": 1.186,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "pendientes": {
+    "python": 0.956,
+    "modelica": 0.956,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   }
+  },
+  "al azar 23: mover_a_caja": {
+   "no_entran": {
+    "python": 41.64,
+    "modelica": 41.567,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "abandonan": {
+    "python": 0.251,
+    "modelica": 0.25,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 203.755,
+    "modelica": 203.828,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "entregan": {
+    "python": 328.281,
+    "modelica": 328.402,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.035
+   },
+   "formados": {
+    "python": 0.178,
+    "modelica": 0.178,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 3.381,
+    "modelica": 3.378,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.023
+   }
+  },
+  "al azar 24: horario_caja": {
+   "no_entran": {
+    "python": 2.006,
+    "modelica": 2.001,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 17.208,
+    "modelica": 17.144,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "pagan": {
+    "python": 284.089,
+    "modelica": 284.158,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.023
+   },
+   "entregan": {
+    "python": 484.466,
+    "modelica": 484.584,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.04
+   },
+   "formados": {
+    "python": 0.785,
+    "modelica": 0.784,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pendientes": {
+    "python": 1.047,
+    "modelica": 1.047,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.009
+   }
+  },
+  "al azar 25: horario_barra": {
+   "no_entran": {
+    "python": 26.82,
+    "modelica": 26.814,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "abandonan": {
+    "python": 13.907,
+    "modelica": 13.834,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "pagan": {
+    "python": 179.815,
+    "modelica": 179.894,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.045
+   },
+   "entregan": {
+    "python": 309.441,
+    "modelica": 309.577,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.057
+   },
+   "formados": {
+    "python": 2.03,
+    "modelica": 2.025,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.042
+   },
+   "pendientes": {
+    "python": 10.027,
+    "modelica": 10.016,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.123
+   }
+  },
+  "al azar 26: nada": {
+   "no_entran": {
+    "python": 0.019,
+    "modelica": 0.019,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.002,
+    "modelica": 0.002,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 278.687,
+    "modelica": 278.687,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "entregan": {
+    "python": 340.079,
+    "modelica": 340.079,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.022
+   },
+   "formados": {
+    "python": 0.053,
+    "modelica": 0.053,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 0.413,
+    "modelica": 0.404,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   }
+  },
+  "al azar 27: contratar_barra": {
+   "no_entran": {
+    "python": 39.323,
+    "modelica": 39.256,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "abandonan": {
+    "python": 0.032,
+    "modelica": 0.032,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 220.561,
+    "modelica": 220.628,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "entregan": {
+    "python": 326.017,
+    "modelica": 326.118,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.041
+   },
+   "formados": {
+    "python": 0.054,
+    "modelica": 0.054,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 3.99,
+    "modelica": 3.985,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.043
+   }
+  },
+  "al azar 28: contratar_barra": {
+   "no_entran": {
+    "python": 24.544,
+    "modelica": 24.499,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "abandonan": {
+    "python": 0.043,
+    "modelica": 0.043,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 262.263,
+    "modelica": 262.308,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 371.522,
+    "modelica": 371.612,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.061
+   },
+   "formados": {
+    "python": 0.34,
+    "modelica": 0.339,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "pendientes": {
+    "python": 29.799,
+    "modelica": 29.746,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.245
+   }
+  },
+  "al azar 29: mover_a_caja": {
+   "no_entran": {
+    "python": 16.569,
+    "modelica": 16.534,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "abandonan": {
+    "python": 1.239,
+    "modelica": 1.234,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pagan": {
+    "python": 232.278,
+    "modelica": 232.318,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 289.347,
+    "modelica": 289.398,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "formados": {
+    "python": 0.289,
+    "modelica": 0.289,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 0.769,
+    "modelica": 0.769,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   }
+  },
+  "al azar 30: mover_a_caja": {
+   "no_entran": {
+    "python": 0.553,
+    "modelica": 0.55,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.003,
+    "modelica": 0.003,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 251.513,
+    "modelica": 251.516,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.037
+   },
+   "entregan": {
+    "python": 381.772,
+    "modelica": 381.777,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.06
+   },
+   "formados": {
+    "python": 0.706,
+    "modelica": 0.703,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.05
+   },
+   "pendientes": {
+    "python": 0.757,
+    "modelica": 0.755,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.021
+   }
+  },
+  "al azar 31: nada": {
+   "no_entran": {
+    "python": 39.124,
+    "modelica": 39.052,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "abandonan": {
+    "python": 0.004,
+    "modelica": 0.004,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 244.44,
+    "modelica": 244.512,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "entregan": {
+    "python": 295.262,
+    "modelica": 295.349,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.04
+   },
+   "formados": {
+    "python": 0.071,
+    "modelica": 0.071,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 5.073,
+    "modelica": 5.066,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.071
+   }
+  },
+  "al azar 32: nada": {
+   "no_entran": {
+    "python": 29.722,
+    "modelica": 29.726,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "abandonan": {
+    "python": 86.037,
+    "modelica": 85.979,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "pagan": {
+    "python": 123.287,
+    "modelica": 123.341,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 161.635,
+    "modelica": 161.705,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "formados": {
+    "python": 0.717,
+    "modelica": 0.717,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 0.359,
+    "modelica": 0.359,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 33: contratar_caja": {
+   "no_entran": {
+    "python": 1.442,
+    "modelica": 1.434,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.625,
+    "modelica": 0.621,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 232.377,
+    "modelica": 232.388,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.025
+   },
+   "entregan": {
+    "python": 379.819,
+    "modelica": 379.837,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.05
+   },
+   "formados": {
+    "python": 1.131,
+    "modelica": 1.128,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.028
+   },
+   "pendientes": {
+    "python": 0.85,
+    "modelica": 0.849,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   }
+  },
+  "al azar 34: nada": {
+   "no_entran": {
+    "python": 0.554,
+    "modelica": 0.551,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 5.862,
+    "modelica": 5.828,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "pagan": {
+    "python": 181.896,
+    "modelica": 181.933,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "entregan": {
+    "python": 250.103,
+    "modelica": 250.154,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.038
+   },
+   "formados": {
+    "python": 1.215,
+    "modelica": 1.211,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.04
+   },
+   "pendientes": {
+    "python": 2.084,
+    "modelica": 2.077,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.112
+   }
+  },
+  "al azar 35: nada": {
+   "no_entran": {
+    "python": 4.156,
+    "modelica": 4.157,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 16.587,
+    "modelica": 16.522,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "pagan": {
+    "python": 235.289,
+    "modelica": 235.353,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.022
+   },
+   "entregan": {
+    "python": 151.442,
+    "modelica": 151.522,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.07
+   },
+   "formados": {
+    "python": 3.466,
+    "modelica": 3.459,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.074
+   },
+   "pendientes": {
+    "python": 156.403,
+    "modelica": 156.546,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.231
+   }
+  },
+  "al azar 36: contratar_barra": {
+   "no_entran": {
+    "python": 2.578,
+    "modelica": 2.573,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 11.706,
+    "modelica": 11.675,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pagan": {
+    "python": 236.359,
+    "modelica": 236.395,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "entregan": {
+    "python": 343.278,
+    "modelica": 343.33,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.01
+   },
+   "formados": {
+    "python": 0.413,
+    "modelica": 0.412,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 0.482,
+    "modelica": 0.482,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   }
+  },
+  "al azar 37: contratar_barra": {
+   "no_entran": {
+    "python": 33.491,
+    "modelica": 33.502,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.009
+   },
+   "abandonan": {
+    "python": 0.014,
+    "modelica": 0.014,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 226.685,
+    "modelica": 226.683,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "entregan": {
+    "python": 185.062,
+    "modelica": 185.139,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.041
+   },
+   "formados": {
+    "python": 0.036,
+    "modelica": 0.036,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 113.969,
+    "modelica": 113.971,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.148
+   }
+  },
+  "al azar 38: contratar_barra": {
+   "no_entran": {
+    "python": 6.807,
+    "modelica": 6.788,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 217.294,
+    "modelica": 217.327,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "entregan": {
+    "python": 360.478,
+    "modelica": 360.532,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.033
+   },
+   "formados": {
+    "python": 0.038,
+    "modelica": 0.036,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 8.8,
+    "modelica": 8.781,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.151
+   }
+  },
+  "al azar 39: contratar_caja": {
+   "no_entran": {
+    "python": 37.767,
+    "modelica": 37.722,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.002,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 163.753,
+    "modelica": 163.814,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.018
+   },
+   "entregan": {
+    "python": 273.818,
+    "modelica": 273.921,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.052
+   },
+   "formados": {
+    "python": 0.008,
+    "modelica": 0.006,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 1.917,
+    "modelica": 1.916,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.022
+   }
+  },
+  "al azar 40: contratar_barra": {
+   "no_entran": {
+    "python": 0.006,
+    "modelica": 0.006,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.025,
+    "modelica": 0.025,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 282.951,
+    "modelica": 282.951,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "entregan": {
+    "python": 508.326,
+    "modelica": 508.326,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "formados": {
+    "python": 0.155,
+    "modelica": 0.155,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 0.577,
+    "modelica": 0.577,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   }
+  },
+  "al azar 41: contratar_barra": {
+   "no_entran": {
+    "python": 46.142,
+    "modelica": 46.129,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "abandonan": {
+    "python": 27.406,
+    "modelica": 27.377,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.006
+   },
+   "pagan": {
+    "python": 143.721,
+    "modelica": 143.763,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "entregan": {
+    "python": 217.959,
+    "modelica": 218.023,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "formados": {
+    "python": 0.852,
+    "modelica": 0.852,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pendientes": {
+    "python": 0.388,
+    "modelica": 0.388,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 42: contratar_barra": {
+   "no_entran": {
+    "python": 69.654,
+    "modelica": 69.587,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "abandonan": {
+    "python": 0.031,
+    "modelica": 0.031,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 185.003,
+    "modelica": 185.071,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "entregan": {
+    "python": 324.547,
+    "modelica": 324.664,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.032
+   },
+   "formados": {
+    "python": 0.053,
+    "modelica": 0.053,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 4.726,
+    "modelica": 4.722,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.028
+   }
+  },
+  "al azar 43: contratar_barra": {
+   "no_entran": {
+    "python": 22.881,
+    "modelica": 22.854,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "abandonan": {
+    "python": 0.011,
+    "modelica": 0.011,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 157.494,
+    "modelica": 157.521,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.007
+   },
+   "entregan": {
+    "python": 273.399,
+    "modelica": 273.447,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.051
+   },
+   "formados": {
+    "python": 0.025,
+    "modelica": 0.025,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 6.192,
+    "modelica": 6.173,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.186
+   }
+  },
+  "al azar 44: horario_caja": {
+   "no_entran": {
+    "python": 0.455,
+    "modelica": 0.452,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.25,
+    "modelica": 0.248,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pagan": {
+    "python": 206.16,
+    "modelica": 206.165,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.032
+   },
+   "entregan": {
+    "python": 335.931,
+    "modelica": 335.94,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.055
+   },
+   "formados": {
+    "python": 0.551,
+    "modelica": 0.549,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.043
+   },
+   "pendientes": {
+    "python": 1.042,
+    "modelica": 1.037,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   }
+  },
+  "al azar 45: mover_a_caja": {
+   "no_entran": {
+    "python": 8.571,
+    "modelica": 8.568,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "abandonan": {
+    "python": 0.168,
+    "modelica": 0.167,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 199.25,
+    "modelica": 199.254,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "entregan": {
+    "python": 258.682,
+    "modelica": 258.737,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.057
+   },
+   "formados": {
+    "python": 0.067,
+    "modelica": 0.067,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 55.889,
+    "modelica": 55.876,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.136
+   }
+  },
+  "al azar 46: contratar_barra": {
+   "no_entran": {
+    "python": 57.276,
+    "modelica": 57.262,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "abandonan": {
+    "python": 25.025,
+    "modelica": 25.004,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pagan": {
+    "python": 123.547,
+    "modelica": 123.583,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 180.555,
+    "modelica": 180.608,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "formados": {
+    "python": 1.008,
+    "modelica": 1.008,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 1.016,
+    "modelica": 1.016,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "al azar 47: contratar_barra": {
+   "no_entran": {
+    "python": 20.972,
+    "modelica": 20.924,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.011
+   },
+   "abandonan": {
+    "python": 5.724,
+    "modelica": 5.715,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pagan": {
+    "python": 191.229,
+    "modelica": 191.285,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "entregan": {
+    "python": 337.163,
+    "modelica": 337.263,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.06
+   },
+   "formados": {
+    "python": 1.069,
+    "modelica": 1.068,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "pendientes": {
+    "python": 2.276,
+    "modelica": 2.272,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.039
+   }
+  },
+  "al azar 48: horario_barra": {
+   "no_entran": {
+    "python": 0.228,
+    "modelica": 0.228,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.4,
+    "modelica": 0.404,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 279.679,
+    "modelica": 279.678,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "entregan": {
+    "python": 354.869,
+    "modelica": 354.868,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "formados": {
+    "python": 0.126,
+    "modelica": 0.126,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 0.829,
+    "modelica": 0.828,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   }
+  },
+  "al azar 49: contratar_caja": {
+   "no_entran": {
+    "python": 2.716,
+    "modelica": 2.703,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.012,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 271.459,
+    "modelica": 271.466,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.027
+   },
+   "entregan": {
+    "python": 388.98,
+    "modelica": 388.99,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.045
+   },
+   "formados": {
+    "python": 0.019,
+    "modelica": 0.016,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.006
+   },
+   "pendientes": {
+    "python": 1.727,
+    "modelica": 1.723,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   }
+  },
+  "al azar 50: contratar_barra": {
+   "no_entran": {
+    "python": 50.929,
+    "modelica": 50.879,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.017
+   },
+   "abandonan": {
+    "python": 2.23,
+    "modelica": 2.226,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pagan": {
+    "python": 173.957,
+    "modelica": 174.013,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "entregan": {
+    "python": 245.466,
+    "modelica": 245.545,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   },
+   "formados": {
+    "python": 3.585,
+    "modelica": 3.583,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.024
+   },
+   "pendientes": {
+    "python": 0.337,
+    "modelica": 0.337,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   }
+  },
+  "al azar 51: contratar_barra": {
+   "no_entran": {
+    "python": 0.076,
+    "modelica": 0.076,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "abandonan": {
+    "python": 0.011,
+    "modelica": 0.011,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 287.062,
+    "modelica": 287.062,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "entregan": {
+    "python": 324.414,
+    "modelica": 324.414,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "formados": {
+    "python": 0.152,
+    "modelica": 0.152,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "pendientes": {
+    "python": 0.463,
+    "modelica": 0.462,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   }
+  },
+  "al azar 52: horario_caja": {
+   "no_entran": {
+    "python": 39.546,
+    "modelica": 39.485,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.012
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 165.727,
+    "modelica": 165.788,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "entregan": {
+    "python": 193.869,
+    "modelica": 193.94,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.036
+   },
+   "formados": {
+    "python": 0.007,
+    "modelica": 0.007,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 3.699,
+    "modelica": 3.693,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.063
+   }
+  },
+  "al azar 53: horario_caja": {
+   "no_entran": {
+    "python": 84.535,
+    "modelica": 84.488,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   },
+   "abandonan": {
+    "python": 0.04,
+    "modelica": 0.04,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 143.519,
+    "modelica": 143.566,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.011
+   },
+   "entregan": {
+    "python": 159.724,
+    "modelica": 159.777,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "formados": {
+    "python": 0.111,
+    "modelica": 0.111,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pendientes": {
+    "python": 1.006,
+    "modelica": 1.005,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   }
+  },
+  "al azar 54: horario_caja": {
+   "no_entran": {
+    "python": 13.837,
+    "modelica": 13.795,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "abandonan": {
+    "python": 0.697,
+    "modelica": 0.695,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "pagan": {
+    "python": 175.004,
+    "modelica": 175.049,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.023
+   },
+   "entregan": {
+    "python": 222.705,
+    "modelica": 222.763,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.033
+   },
+   "formados": {
+    "python": 0.495,
+    "modelica": 0.495,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.016
+   },
+   "pendientes": {
+    "python": 0.987,
+    "modelica": 0.985,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.02
+   }
+  },
+  "al azar 55: mover_a_caja": {
+   "no_entran": {
+    "python": 5.451,
+    "modelica": 5.444,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   },
+   "abandonan": {
+    "python": 0.057,
+    "modelica": 0.056,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 236.569,
+    "modelica": 236.576,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.008
+   },
+   "entregan": {
+    "python": 267.636,
+    "modelica": 267.644,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.057
+   },
+   "formados": {
+    "python": 0.055,
+    "modelica": 0.055,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 3.451,
+    "modelica": 3.438,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.284
+   }
+  },
+  "al azar 56: contratar_barra": {
+   "no_entran": {
+    "python": 28.675,
+    "modelica": 28.674,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "abandonan": {
+    "python": 0.504,
+    "modelica": 0.503,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 210.733,
+    "modelica": 210.735,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.003
+   },
+   "entregan": {
+    "python": 246.844,
+    "modelica": 246.906,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.041
+   },
+   "formados": {
+    "python": 0.071,
+    "modelica": 0.071,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.001
+   },
+   "pendientes": {
+    "python": 41.368,
+    "modelica": 41.322,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.096
+   }
+  },
+  "al azar 57: horario_caja": {
+   "no_entran": {
+    "python": 8.924,
+    "modelica": 8.911,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.002
+   },
+   "abandonan": {
+    "python": 0.031,
+    "modelica": 0.031,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 191.416,
+    "modelica": 191.429,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.019
+   },
+   "entregan": {
+    "python": 242.535,
+    "modelica": 242.553,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.03
+   },
+   "formados": {
+    "python": 0.248,
+    "modelica": 0.248,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.005
+   },
+   "pendientes": {
+    "python": 13.306,
+    "modelica": 13.276,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.128
+   }
+  },
+  "al azar 58: contratar_caja": {
+   "no_entran": {
+    "python": 79.985,
+    "modelica": 79.98,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.014
+   },
+   "abandonan": {
+    "python": 0.118,
+    "modelica": 0.117,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 137.214,
+    "modelica": 137.219,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.015
+   },
+   "entregan": {
+    "python": 185.199,
+    "modelica": 185.243,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.044
+   },
+   "formados": {
+    "python": 0.054,
+    "modelica": 0.054,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pendientes": {
+    "python": 24.095,
+    "modelica": 24.058,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.081
+   }
+  },
+  "al azar 59: mover_a_caja": {
+   "no_entran": {
+    "python": 19.8,
+    "modelica": 19.729,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "abandonan": {
+    "python": 0.855,
+    "modelica": 0.853,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.004
+   },
+   "pagan": {
+    "python": 169.526,
+    "modelica": 169.599,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.024
+   },
+   "entregan": {
+    "python": 280.294,
+    "modelica": 280.415,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.1
+   },
+   "formados": {
+    "python": 0.794,
+    "modelica": 0.794,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.029
+   },
+   "pendientes": {
+    "python": 3.942,
+    "modelica": 3.928,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.244
+   }
+  },
+  "al azar 60: nada": {
+   "no_entran": {
+    "python": 124.097,
+    "modelica": 124.035,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.013
+   },
+   "abandonan": {
+    "python": 0.0,
+    "modelica": 0.0,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.0
+   },
+   "pagan": {
+    "python": 163.117,
+    "modelica": 163.198,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.025
+   },
+   "entregan": {
+    "python": 264.389,
+    "modelica": 264.535,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.096
+   },
+   "formados": {
+    "python": 0.013,
+    "modelica": 0.01,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.006
+   },
+   "pendientes": {
+    "python": 6.644,
+    "modelica": 6.637,
+    "mayor_diferencia_en_un_cuarto_de_hora": 0.05
+   }
+  }
+ }
+}

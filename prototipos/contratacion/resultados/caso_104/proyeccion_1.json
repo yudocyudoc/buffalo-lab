@@ -1,0 +1,82 @@
+{
+ "huella": "d6122671d77b859de7163065ee066454ebee6c9f3c350ee34b0a97185aa1cbc8",
+ "conclusion": "cambiar",
+ "accion": "contratar_barra",
+ "supuestos": [],
+ "como": {
+  "accion": "contratar_barra",
+  "dias": 24,
+  "alternar": false,
+  "contar": false,
+  "por_que": "probar antes cuesta más de lo que evitaría perder según estos modelos; se aplica y se compara con los registros"
+ },
+ "se_espera": {
+  "barra": {
+   "bandas": {
+    "tickets_pico": [
+     0.0,
+     25.9
+    ]
+   },
+   "parte_minima": 0.257
+  },
+  "equipo": {
+   "bandas": {
+    "tickets_pico": [
+     -6.0,
+     5.7
+    ]
+   },
+   "parte_minima": 1.0
+  },
+  "sin_perdida": {
+   "bandas": {
+    "tickets_pico": [
+     -4.3,
+     5.7
+    ]
+   },
+   "parte_minima": 1.0
+  }
+ },
+ "clientes_que_regresan": {
+  "es": "hipótesis sin medir: si la espera aleja clientes, al bajar volverían más",
+  "cae_si": "seis meses después del cambio los clientes activos no superan la línea base de hoy",
+  "por_accion": {
+   "contratar_caja": {
+    "pesos_por_dia_hoy": [
+     -407.88,
+     -397.25
+    ],
+    "pesos_por_dia_a_seis_meses_extremo_alto": [
+     -396.02,
+     -338.72
+    ],
+    "clientes_activos_extremo_alto": [
+     1.0,
+     1.01
+    ]
+   },
+   "contratar_barra": {
+    "pesos_por_dia_hoy": [
+     -408.0,
+     1374.98
+    ],
+    "pesos_por_dia_a_seis_meses_extremo_alto": [
+     -408.0,
+     5496.13
+    ],
+    "clientes_activos_extremo_alto": [
+     1.0,
+     1.45
+    ]
+   }
+  },
+  "cambiaria_la_decision": false,
+  "convendria": "contratar_barra"
+ },
+ "revisar_en": {
+  "efecto_inmediato": "al terminar esos días",
+  "clientes_que_vuelven": "a los 3 y a los 6 meses, con una línea base tomada hoy"
+ }
+}

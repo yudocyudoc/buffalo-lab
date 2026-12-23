@@ -1,0 +1,400 @@
+{
+ "78_dias": {
+  "casos": 96,
+  "decidir": {
+   "buffalo_sin_investigar": {
+    "exacta": 18,
+    "falta_evidencia": 12,
+    "mala": 55,
+    "tolerada": 11
+   },
+   "buffalo_antes_de_aplicar": {
+    "exacta": 71,
+    "falta_evidencia": 9,
+    "mala": 9,
+    "sin_modelo": 1,
+    "tolerada": 6
+   },
+   "buffalo_al_final": {
+    "exacta": 72,
+    "falta_evidencia": 12,
+    "mala": 5,
+    "sin_modelo": 1,
+    "tolerada": 6
+   },
+   "regla_sencilla": {
+    "exacta": 74,
+    "mala": 14,
+    "tolerada": 8
+   },
+   "no_hacer_nada": {
+    "exacta": 34,
+    "mala": 51,
+    "tolerada": 11
+   },
+   "lo_que_pide_el_dueno": {
+    "exacta": 12,
+    "mala": 84
+   }
+  },
+  "pesos_netos_por_caso": {
+   "26": {
+    "lo_mejor": 9603,
+    "buffalo": 7910,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -1222,
+    "regla_sencilla": 6900,
+    "buffalo_sin_investigar": 1072
+   },
+   "78": {
+    "lo_mejor": 29042,
+    "buffalo": 26365,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -3459,
+    "regla_sencilla": 23755,
+    "buffalo_sin_investigar": 3378
+   },
+   "156": {
+    "lo_mejor": 58201,
+    "buffalo": 53994,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -6815,
+    "regla_sencilla": 49038,
+    "buffalo_sin_investigar": 6837
+   }
+  },
+  "investigar": {
+   "observaciones": 123,
+   "pago_por_observar_y_probar": 417,
+   "dias_antes_de_aplicar": 2.8,
+   "cuesta_con_demora_y_correcciones": 1157,
+   "gana_por_dia_frente_a_decidir_sin_medir": 310,
+   "se_recupera_en_dias": 3.7,
+   "cambia_la_primera_decision": 67
+  },
+  "buffalo_frente_a": {
+   "regla_sencilla": {
+    "pesos": 2610,
+    "intervalo_95": [
+     882,
+     4338
+    ],
+    "mejor_en": 62,
+    "peor_en": 28
+   },
+   "buffalo_sin_investigar": {
+    "pesos": 22987,
+    "intervalo_95": [
+     16582,
+     29391
+    ],
+    "mejor_en": 65,
+    "peor_en": 31
+   },
+   "no_hacer_nada": {
+    "pesos": 26365,
+    "intervalo_95": [
+     18788,
+     33942
+    ],
+    "mejor_en": 56,
+    "peor_en": 39
+   }
+  },
+  "pruebas": {
+   "hechas": 6,
+   "cambiaron_la_decision": 1,
+   "dejaron_en_promedio": -5217,
+   "pagaron_su_costo": 0
+  },
+  "cambios_aplicados_y_seguidos": 79,
+  "explicaciones": {
+   "solo_la_verdadera": 24,
+   "la_verdadera_entre_varias": 65,
+   "descarta_la_verdadera": 6,
+   "sin_modelo": 1,
+   "caen_y_siguen_en_pie": 0,
+   "al_comparar_la_verdadera_se_sostiene": [
+    79,
+    82
+   ],
+   "al_comparar_las_falsas_caen": [
+    42,
+    146
+   ]
+  },
+  "describir": {
+   "entradas_contra_tickets_se_equivoca_en_mas_de_5_grupos": 72,
+   "ve_un_cambio_que_no_hay": 5
+  },
+  "clientes_que_regresan_cambiarian_la_decision": 23,
+  "firmes_y_malas": [
+   714
+  ]
+ },
+ "26_dias": {
+  "casos": 48,
+  "decidir": {
+   "buffalo_sin_investigar": {
+    "exacta": 9,
+    "falta_evidencia": 5,
+    "mala": 28,
+    "tolerada": 6
+   },
+   "buffalo_antes_de_aplicar": {
+    "exacta": 33,
+    "falta_evidencia": 5,
+    "mala": 5,
+    "sin_modelo": 1,
+    "tolerada": 4
+   },
+   "buffalo_al_final": {
+    "exacta": 33,
+    "falta_evidencia": 7,
+    "mala": 3,
+    "sin_modelo": 1,
+    "tolerada": 4
+   },
+   "regla_sencilla": {
+    "exacta": 35,
+    "mala": 9,
+    "tolerada": 4
+   },
+   "no_hacer_nada": {
+    "exacta": 17,
+    "mala": 26,
+    "tolerada": 5
+   },
+   "lo_que_pide_el_dueno": {
+    "exacta": 6,
+    "mala": 42
+   }
+  },
+  "pesos_netos_por_caso": {
+   "26": {
+    "lo_mejor": 9320,
+    "buffalo": 7402,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -1788,
+    "regla_sencilla": 6173,
+    "buffalo_sin_investigar": 1068
+   },
+   "78": {
+    "lo_mejor": 28118,
+    "buffalo": 23359,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -5136,
+    "regla_sencilla": 21293,
+    "buffalo_sin_investigar": 3274
+   },
+   "156": {
+    "lo_mejor": 56315,
+    "buffalo": 47293,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -10159,
+    "regla_sencilla": 43972,
+    "buffalo_sin_investigar": 6583
+   }
+  },
+  "investigar": {
+   "observaciones": 60,
+   "pago_por_observar_y_probar": 275,
+   "dias_antes_de_aplicar": 1.8,
+   "cuesta_con_demora_y_correcciones": 523,
+   "gana_por_dia_frente_a_decidir_sin_medir": 264,
+   "se_recupera_en_dias": 2.0,
+   "cambia_la_primera_decision": 31
+  },
+  "buffalo_frente_a": {
+   "regla_sencilla": {
+    "pesos": 1229,
+    "intervalo_95": [
+     147,
+     2311
+    ],
+    "mejor_en": 34,
+    "peor_en": 13
+   },
+   "buffalo_sin_investigar": {
+    "pesos": 6335,
+    "intervalo_95": [
+     3548,
+     9122
+    ],
+    "mejor_en": 32,
+    "peor_en": 15
+   },
+   "no_hacer_nada": {
+    "pesos": 7402,
+    "intervalo_95": [
+     3582,
+     11223
+    ],
+    "mejor_en": 24,
+    "peor_en": 24
+   }
+  },
+  "pruebas": {
+   "hechas": 0,
+   "cambiaron_la_decision": 0,
+   "dejaron_en_promedio": null,
+   "pagaron_su_costo": 0
+  },
+  "cambios_aplicados_y_seguidos": 34,
+  "explicaciones": {
+   "solo_la_verdadera": 9,
+   "la_verdadera_entre_varias": 37,
+   "descarta_la_verdadera": 1,
+   "sin_modelo": 1,
+   "caen_y_siguen_en_pie": 0,
+   "al_comparar_la_verdadera_se_sostiene": [
+    33,
+    33
+   ],
+   "al_comparar_las_falsas_caen": [
+    16,
+    55
+   ]
+  },
+  "describir": {
+   "entradas_contra_tickets_se_equivoca_en_mas_de_5_grupos": 35,
+   "ve_un_cambio_que_no_hay": 1
+  },
+  "clientes_que_regresan_cambiarian_la_decision": 13,
+  "firmes_y_malas": []
+ },
+ "156_dias": {
+  "casos": 48,
+  "decidir": {
+   "buffalo_sin_investigar": {
+    "exacta": 10,
+    "falta_evidencia": 4,
+    "mala": 28,
+    "tolerada": 6
+   },
+   "buffalo_antes_de_aplicar": {
+    "exacta": 35,
+    "falta_evidencia": 5,
+    "mala": 4,
+    "sin_modelo": 1,
+    "tolerada": 3
+   },
+   "buffalo_al_final": {
+    "exacta": 34,
+    "falta_evidencia": 7,
+    "mala": 2,
+    "sin_modelo": 1,
+    "tolerada": 4
+   },
+   "regla_sencilla": {
+    "exacta": 35,
+    "mala": 9,
+    "tolerada": 4
+   },
+   "no_hacer_nada": {
+    "exacta": 17,
+    "mala": 26,
+    "tolerada": 5
+   },
+   "lo_que_pide_el_dueno": {
+    "exacta": 6,
+    "mala": 42
+   }
+  },
+  "pesos_netos_por_caso": {
+   "26": {
+    "lo_mejor": 9320,
+    "buffalo": 6717,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -1788,
+    "regla_sencilla": 6173,
+    "buffalo_sin_investigar": 1572
+   },
+   "78": {
+    "lo_mejor": 28118,
+    "buffalo": 23554,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -5136,
+    "regla_sencilla": 21293,
+    "buffalo_sin_investigar": 4826
+   },
+   "156": {
+    "lo_mejor": 56315,
+    "buffalo": 49049,
+    "no_hacer_nada": 0,
+    "lo_que_pide_el_dueno": -10159,
+    "regla_sencilla": 43972,
+    "buffalo_sin_investigar": 9707
+   }
+  },
+  "investigar": {
+   "observaciones": 70,
+   "pago_por_observar_y_probar": 800,
+   "dias_antes_de_aplicar": 5.3,
+   "cuesta_con_demora_y_correcciones": 1801,
+   "gana_por_dia_frente_a_decidir_sin_medir": 264,
+   "se_recupera_en_dias": 6.8,
+   "cambia_la_primera_decision": 33
+  },
+  "buffalo_frente_a": {
+   "regla_sencilla": {
+    "pesos": 5077,
+    "intervalo_95": [
+     -1456,
+     11609
+    ],
+    "mejor_en": 25,
+    "peor_en": 20
+   },
+   "buffalo_sin_investigar": {
+    "pesos": 39342,
+    "intervalo_95": [
+     22362,
+     56322
+    ],
+    "mejor_en": 32,
+    "peor_en": 16
+   },
+   "no_hacer_nada": {
+    "pesos": 49049,
+    "intervalo_95": [
+     26251,
+     71847
+    ],
+    "mejor_en": 25,
+    "peor_en": 23
+   }
+  },
+  "pruebas": {
+   "hechas": 11,
+   "cambiaron_la_decision": 1,
+   "dejaron_en_promedio": -6385,
+   "pagaron_su_costo": 0
+  },
+  "cambios_aplicados_y_seguidos": 41,
+  "explicaciones": {
+   "solo_la_verdadera": 11,
+   "la_verdadera_entre_varias": 34,
+   "descarta_la_verdadera": 2,
+   "sin_modelo": 1,
+   "caen_y_siguen_en_pie": 0,
+   "al_comparar_la_verdadera_se_sostiene": [
+    50,
+    51
+   ],
+   "al_comparar_las_falsas_caen": [
+    19,
+    91
+   ]
+  },
+  "describir": {
+   "entradas_contra_tickets_se_equivoca_en_mas_de_5_grupos": 35,
+   "ve_un_cambio_que_no_hay": 1
+  },
+  "clientes_que_regresan_cambiarian_la_decision": 14,
+  "firmes_y_malas": [
+   709,
+   746
+  ]
+ }
+}
