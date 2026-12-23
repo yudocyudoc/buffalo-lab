@@ -82,9 +82,45 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-### Versión actual: tres notas que no se suman
+### Medición de la versión actual, `51a0a98`
 
-Calificada en los 64 casos ya vistos (200–215, 7000–7015 y 9000–9031), con la misma vara para las tres versiones. Es desarrollo: **no se ha medido con casos nuevos**. Las cifras de aciertos que se publicaron antes usaban otra vara y no se comparan con estas.
+Una sola vez, con semillas nuevas y sin ajustar nada después. El protocolo se subió antes de correr, en `7c0f825`.
+
+**32 casos como los anteriores** (16000–16031, con `--recuerdos`):
+
+| Nota | Resultado |
+| --- | --- |
+| Describir: variaciones informadas que coinciden con los registros | 54 de 54 |
+| Reconocer un cambio que existe | 19 de 20 |
+| Llamar cambio a algo que no lo es | 0 de 12 |
+| Identificar la causa | 9 de 24; en otros 8 queda entre las posibles y en 7 ni la nombra |
+| Afirmar una causa falsa | 0 de 32 |
+
+El cambio que no reconoció es una obra de 26 días (16031). De los 7 donde no nombra la causa, 3 son clientes que se van por la espera: la lista de causas posibles no la incluye. En otros 3 casos de espera ninguna explicación de la biblioteca encaja.
+
+**Qué cuesta el límite de 28 días** (`medir_limite.py`). Con la cuenta sola, en 400 casos:
+
+| Qué pasa | Casos | Lo describe | Lo llama cambio |
+| --- | --- | --- | --- |
+| Cambio real de 7 a 13 días | 32 | 3 | 1 |
+| Cambio real de 14 a 20 días | 24 | 4 | 1 |
+| Cambio real de 21 a 27 días | 48 | 37 | 7 |
+| Cambio real de 28 a 34 días | 33 | 32 | 31 |
+| Cambio real de 35 a 48 días | 63 | 58 | 58 |
+| Rachas habituales, sin ningún cambio | 200 | 47 | **45** |
+
+Con el motor completo: de 12 cambios de menos de 28 días describe 8 y no llama cambio a ninguno; de 12 negocios con rachas, llama cambio a la racha en 3.
+
+- El límite casi no protege. Las rachas que engañan duran más de 28 días (la mediana es de 70), así que solo evita 2 de 47. A cambio deja fuera 35 de los 44 cambios cortos que la cuenta sí había visto.
+- El 0 de 12 de la primera tabla no contradice esto: en esos casos las semanas flojas son sueltas. Un negocio cuyas semanas buenas y malas vienen juntas engaña a la cuenta, porque compara contra semanas barajadas y barajar rompe las rachas.
+- Los cambios de menos de 21 días casi siempre pasan inadvertidos: 7 descritos de 56. La nota de descripción no lo refleja, porque solo revisa lo que se informa.
+- Cuánto fluctúa un negocio real no se sabe. Las rachas simuladas (de 5 a 12 % por semana, con persistencia de 0.5 a 0.8) son un supuesto.
+
+Resultados en `resultados/medicion_51a0a98_16000_16031.jsonl` y `resultados/limite_28_dias_*.jsonl`.
+
+### Comparación de tres versiones en casos ya vistos
+
+Calificada en los 64 casos ya vistos (200–215, 7000–7015 y 9000–9031), con la misma vara para las tres versiones. Es desarrollo. Las cifras de aciertos que se publicaron antes usaban otra vara y no se comparan con estas.
 
 | | `d1ae7ea` | `4c6b7f7` | Actual |
 | --- | --- | --- | --- |
@@ -158,7 +194,7 @@ La traducción de cada pieza a moléculas de Hines está en [este documento](htt
 - Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
 - Una pieza débil aparece como «no exigida», que no quiere decir ausente.
 - Un cambio que empieza y termina, como una obra, no tiene pieza: el motor lo sospecha y no lo nombra.
-- Reconoce que entra menos gente, pero no por qué. Un cambio real de menos de 28 días queda como racha.
+- Reconoce que entra menos gente, pero no por qué. Un cambio real de menos de 28 días queda como racha, y una racha habitual más larga puede pasar por cambio.
 - La fila a igual afluencia es una pista por comprobar con distintas afluencias, horarios, productividad y errores. No basta para llamar cambio a nada, pero la conclusión sobre la espera todavía se apoya en ella.
 - No distingue a los clientes que se van por la espera de una baja propia de la demanda. Ahora se abstiene en vez de equivocarse.
 - Un recuerdo falso puede coincidir con una casualidad: en el 9020 las tarjetas bajaron 28 % dos días por azar y lo dio por bueno, aunque las ventas no bajaron.
