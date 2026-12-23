@@ -7,7 +7,7 @@ try:
 except ImportError:
     raise unittest.SkipTest("El prototipo de inferencia requiere numpy y scipy")
 
-from prototipos.inferencia import cuenta as ct, cuestionario as cu, diario as di, inferencia as inf, investigar as inv, responder, turno
+from prototipos.inferencia import cuenta as ct, cuestionario as cu, diario as di, fluctuacion as fl, inferencia as inf, investigar as inv, responder, turno
 from prototipos.inferencia.fuentes import recomendar
 from prototipos.inferencia.piezas import (INDICE, INTENSIDAD_DE, NOMBRES, NOMBRES_COMODINES, PARAMETROS_DE, limites, simular)
 
@@ -217,19 +217,46 @@ class Cuenta(unittest.TestCase):
         self.assertFalse(ct.observa("demanda", c, False)[0])
 
     def test_una_racha_no_es_un_cambio(self):
-        """Se observa igual, pero solo se llama cambio si dura, no depende de una semana y no la explica la lluvia."""
+        """Se observa igual, pero solo se llama cambio si no cabe en lo que fluctúa el negocio, no depende de una semana y
+        no la explica la lluvia."""
         def ve(f, clima=True):
-            t = dias_de(150, np.random.default_rng(2), f)
+            t = dias_de(400, np.random.default_rng(2), f)
             q = ct.cambio(*ct._limpia({"entradas": t}, "entradas", (), None))
             self.assertTrue(q["hay"])
             return ct.cambio_de_comportamiento("entradas", q, clima)[0]
         self.assertTrue(ve(lambda d: 0.7 if d >= 97 else 1))
         self.assertTrue(ve(lambda d: 0.7 if 70 <= d < 105 else 1))
-        self.assertFalse(ve(lambda d: 0.7 if 70 <= d < 91 else 1))
-        self.assertEqual([ve(lambda d: 0.9 if d >= 97 else 1, q) for q in (False, True)], [False, True])
+        self.assertTrue(ve(lambda d: 0.7 if 70 <= d < 91 else 1))  # corto, pero en un negocio que casi no fluctúa
+        self.assertEqual([ve(lambda d: 0.87 if d >= 97 else 1, q) for q in (False, True)], [False, True])
         una = {"cambio": -0.15, "sin_su_peor_semana": -0.03, "dias": 40}
         self.assertFalse(ct.cambio_de_comportamiento("entradas", una, True)[0])
         self.assertTrue(ct.cambio_de_comportamiento("registrado", {"cambio": -0.2, "dias": 15}, True)[0])
+
+    def test_la_vara_es_la_fluctuacion_del_negocio(self):
+        """La misma caída es un cambio en un negocio tranquilo y no lo es en uno que va por rachas."""
+        rng = np.random.default_rng(0)
+        baja = np.where(np.arange(26) >= 13, -0.2, 0)
+        self.assertEqual(fl.comparar(baja + 0.03 * fl.fluctuar(rng, 1, 26, 0.3)[0])["veredicto"], "cambio")
+        self.assertNotEqual(fl.comparar(baja + 0.15 * fl.fluctuar(rng, 1, 26, 0.8)[0])["veredicto"], "cambio")
+        for phi in (0, 0.6, 0.9):  # sin ningún cambio, lo que se mueva y lo que dure cada racha no deben importar
+            falsos = (fl.azar(0.1 * fl.fluctuar(rng, 400, 26, phi))[0] <= fl.P_AZAR).mean()
+            self.assertLessEqual(falsos, 0.05)
+
+    def test_dice_cuanta_historia_falta(self):
+        rng = np.random.default_rng(1)
+        lenta = -0.25 * np.clip((np.arange(26) - 8) / 14, 0, 1) + 0.04 * fl.fluctuar(rng, 1, 26, 0.4)[0]
+        q = fl.comparar(lenta)
+        self.assertEqual((q["veredicto"], q["semanas"]), ("falta historia", 26))
+        self.assertIn(q["semanas_necesarias"][0], fl.HISTORIAS[1:])
+        pocas = fl.comparar(np.where(np.arange(14) >= 7, -0.4, 0) + 0.02 * rng.standard_normal(14))
+        self.assertEqual(pocas["veredicto"], "falta historia")
+
+    def test_una_semana_suelta_no_cuenta_dos_si(self):
+        z = 0.03 * np.random.default_rng(2).standard_normal((1, 26))
+        una, dos = z.copy(), z.copy()
+        una[0, 12] = dos[0, 12] = dos[0, 13] = -0.4
+        self.assertGreater(fl._sin_semanas_sueltas(una)[0, 12], -0.1)
+        self.assertTrue(np.allclose(fl._sin_semanas_sueltas(dos)[0, 12:14], -0.4))
 
     def test_recuerdo_de_algo_que_sigue(self):
         ent = dias_de(150, np.random.default_rng(4), lambda d: 0.7 if d >= 97 else 1)
@@ -318,7 +345,8 @@ class Investigacion(unittest.TestCase):
             return {c["serie"]: c["certeza"] for c in caso._cambios(caso.cuenta(), vivas)}["entradas"]
         self.assertEqual(cambios(lambda d: 0.7 if d >= 97 else 1, [("cambio_entorno",)]), "firme")
         self.assertEqual(cambios(lambda d: 0.7 if d >= 97 else 1, [("cambio_entorno",), ("falla_registro",)]), "posible")
-        self.assertEqual(cambios(lambda d: 0.7 if 70 <= d < 91 else 1, [("cambio_entorno",)]), "sin evidencia suficiente")
+        malas = np.exp(0.12 * fl.fluctuar(np.random.default_rng(15), 1, 26, 0.8)[0])
+        self.assertEqual(cambios(lambda d: malas[d // 7], [("cambio_entorno",)]), "sin evidencia suficiente")
 
     def test_la_cuenta_cierra_una_pregunta_descriptiva(self):
         """Sin motor, y pagando solo la fuente que describe lo que se pregunta."""
@@ -331,6 +359,17 @@ class Investigacion(unittest.TestCase):
         self.assertEqual((r["estado"], r["puntos_gastados"], len(r["observado"])), ("descrito", 2, 1))
         self.assertTrue(r["lo_que_falta_en_caja"]["folios_sin_registrar"] > 0 and r["queda_abierto"])
         self.assertIn("falta la fuente", inv.describir(inv.Caso("x", "2027-01-04", {"tickets": caja.tolist()}), {}.get, "entradas")["estado"])
+
+    def test_la_poca_historia_no_frena_lo_demas(self):
+        """Sin saber cuánto fluctúa el negocio, lo que falta en caja se cuenta igual y las causas siguen en estudio."""
+        rng = np.random.default_rng(8)
+        com = np.array(dias_de(110, rng))[:112]
+        caja = np.array([rng.binomial(int(c), 0.7 if t >= 63 else 1) for t, c in enumerate(com)], float)
+        caso = inv.Caso("x", "2027-01-04", {"tickets": caja.tolist(), "comandas": com.tolist()})
+        c = {q["serie"]: q for q in caso._cambios(caso.cuenta())}
+        self.assertEqual((c["registrado"]["certeza"], c["tickets"]["certeza"]), ("firme", "sin evidencia suficiente"))
+        self.assertIn("fluctuación habitual", c["tickets"]["por_que_no_es_firme"])
+        self.assertTrue(inv._abierto(c["tickets"]))
 
     def test_recuerdo_se_contrasta_antes_de_concluir(self):
         rng = np.random.default_rng(6)
@@ -367,6 +406,18 @@ class Inferencia(unittest.TestCase):
         self.assertEqual({tuple(m["piezas"]) for m in r["minimas"]}, {("cambio_entorno",), ("falla_registro",)})
         medir = {q["observable"] for q in r["que_los_distingue"] if q["accion"] == "medir el mismo periodo"}
         self.assertTrue({"visitas", "compras"} & medir)
+
+    def test_la_fila_puede_esconder_que_se_atiende_mas_lento(self):
+        """Si los clientes se van por la espera, el día tiene menos gente y la fila apenas crece: eso no los descarta."""
+        from types import SimpleNamespace
+        ent = {"precio": np.full(DIAS, 50.0), "personal_programado": np.ones(DIAS), "calendario": np.ones(DIAS), "mantenimiento": ()}
+        x = juego(frecuencia=0.2, permanencia=70, curva_espera=2.5, esp_sensibilidad=4, esp_retardo=10, des_tasa=0.003)
+        prob = SimpleNamespace(natural=lambda u: u, entradas=ent, dias=DIAS)
+        s = simular(x[None], ent, DIAS, detalle=True)
+        lento = s["_flujos"]["lentitud"][0]
+        self.assertLess(s["visitas"][0, 90:].mean(), 0.85 * s["visitas"][0, :90].mean())
+        self.assertGreater(lento[90:].mean() / lento[:90].mean(), 1.5)
+        self.assertLess(inf._lentitud(prob, {"admisibles": x[None]}, 90), 1.2)
 
     def test_que_no_todos_compren_no_exige_piezas(self):
         d = datos(juego(compras_por_visita=0.6), ("visitas", "ventas_registradas"))

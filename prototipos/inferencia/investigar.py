@@ -14,8 +14,9 @@ from itertools import combinations
 from pathlib import Path
 
 from . import cuestionario as cu, diario as di
-from .cuenta import (CLIMA, DIAS_DE_CAMBIO, SIN_CLIMA, cambio_de_comportamiento, contrastar_permanente, cuenta_rapida, observa,
+from .cuenta import (CLIMA, SIN_CLIMA, cambio_de_comportamiento, contrastar_permanente, cuenta_rapida, observa,
                      punto_de_partida)
+from .fluctuacion import HISTORIAS
 from .fuentes import recomendar
 from .inferencia import huella_biblioteca, inferir
 from .turno import CATALOGO, ticket_medio
@@ -51,6 +52,11 @@ SUPUESTOS_EN_CLARO = {
 
 def _familia(e):
     return frozenset(FAMILIA[p] for p in e)
+
+
+def _abierto(c):
+    """Es un cambio, o podría serlo y solo falta historia para decirlo: sus causas siguen en estudio."""
+    return c["certeza"] != "sin evidencia suficiente" or "semanas_que_harian_falta" in c
 
 
 class Caso:
@@ -246,7 +252,7 @@ class Caso:
         concl, no_sabe, condicion, raros, recuerdos = [], [], [], [], []
         cuenta = self.cuenta()
         cambios = self._cambios(cuenta, vivas)
-        baja = any(c["serie"] == "entradas" and c["cambio"] < 0 and c["certeza"] != "sin evidencia suficiente" for c in cambios)
+        baja = any(c["serie"] == "entradas" and c["cambio"] < 0 and _abierto(c) for c in cambios)
         for f in sorted(comunes):
             visto, falta = observa(f, cuenta, "lluvia" in self.series)
             # una sospecha dice que puede faltar un mecanismo; no toca lo que se midió compra por compra
@@ -268,8 +274,8 @@ class Caso:
                     c["donde_empieza"] = "en las entradas al establecimiento"
                     at = self._r[2]["atencion"]
                     if at and cuenta.get("fila", {}).get("descarta_que_creciera"):
-                        c["sobre_la_espera"] = ("a igual afluencia la fila no creció: los datos debilitan las explicaciones por espera, "
-                                                "sin descartarlas del todo")
+                        c["sobre_la_espera"] = ("a igual afluencia la fila no creció. Eso no descarta la espera: con menos gente en el día la "
+                                                "fila también baja, y puede esconder que se atiende más lento")
                 no_sabe.append("si pasa menos gente, si entran menos de los que pasan (por algo externo o interno) u otra razón: todas "
                                "las fuentes con historial quedan después del punto donde esas causas se juntan")
             if f == "registro" and d:
@@ -315,6 +321,8 @@ class Caso:
             estado = "concluye" if len(familias) <= 1 and len(firmes) == len(concl) else "concluye en parte"
         elif any(c["certeza"] == "firme" for c in cambios):
             estado = "hay un cambio, sin causa conocida"
+        elif any("semanas_que_harian_falta" in c for c in cambios):
+            estado = "hay una variación, y falta historia para saber si se sale de su fluctuación habitual"
         elif concl:
             estado = "solo una explicación posible"
         elif cambios:
@@ -327,12 +335,21 @@ class Caso:
         return {"caso": self.nombre, "estado": estado, "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura,
                 "observado": self._observado(cuenta), "cambios_de_comportamiento": cambios, "conclusiones": concl,
                 "causas_posibles_de_que_entre_menos_gente": self._causas(vivas) if baja else [],
+                "lo_que_mas_se_acerca": self._cercanas(r),
                 "que_medir": self._por_medir(cambios, vivas, *({c["familia"] for c in concl if c["certeza"] == q} for q in ("firme", "posible"))),
                 "lo_que_recuerda_el_encargado": recuerdos, "no_se_puede_saber": no_sabe,
                 "condicionada_a": condicion, "anotado_sin_interpretar": notas, "dias_raros_sin_explicar": raros, "explicaciones_en_pie": [list(e) for e in vivas],
                 "veredicto_del_motor": r["veredicto"], "sospecha": bool(r["sospecha"]), "ticket_medio": medio,
                 "descartadas_por_la_fila": len(r["descartadas_por_la_fila"]), "atencion": self._r[2]["atencion"],
                 "lluvia": clima and {"por_10_mm": round(clima["por_10_mm"], 3), "z": round(clima["z"], 1)}}
+
+    def _cercanas(self, r):
+        """Si nada reproduce los datos, en qué coinciden los intentos que menos fallan. Orienta la búsqueda; no es una causa."""
+        if not r["si_no_alcanza"]:
+            return None
+        fam = frozenset.intersection(*(_familia(q["piezas"]) for q in r["si_no_alcanza"]["mejores_intentos"]))
+        return {"familias": sorted(fam), "que": [DICE[f] for f in sorted(fam)],
+                "aviso": "ninguna explicación reproduce los datos; en esto coinciden las que menos fallan"} if fam else None
 
     def _causas(self, vivas):
         causas = list(dict.fromkeys(BAJAN_LAS_ENTRADAS[p] for e in vivas for p in e if p in BAJAN_LAS_ENTRADAS))
@@ -356,13 +373,14 @@ class Caso:
         for s, q in cuenta.items():
             if not q["hay"]:
                 continue
-            si, falta = cambio_de_comportamiento(s, q, "lluvia" in self.series)
+            si, falta, f = cambio_de_comportamiento(s, q, "lluvia" in self.series)
+            historia = {"semanas_de_historia": f["semanas"], "semanas_que_harian_falta": f["semanas_necesarias"]} if f else {}
             veredicto = "firme" if si else "sin evidencia suficiente"
             if si and s == "entradas" and q["cambio"] < 0 and vivas is not None and not (
                     vivas and all(set(e) & set(BAJAN_LAS_ENTRADAS) for e in vivas)):
                 veredicto, falta = "posible", "hay explicaciones en pie que no lo necesitan"
             out.append({"serie": s, "que": q["que"], "cambio": q["cambio"], "entre": q["entre"], "certeza": veredicto,
-                        **({"por_que_no_es_firme": falta} if falta else {}),
+                        **({"por_que_no_es_firme": falta} if falta else {}), **historia,
                         "desde": self.fecha(q["desde"]), "hasta": None if q["hasta"] is None else self.fecha(q["hasta"])})
         return out
 
@@ -375,12 +393,13 @@ class Caso:
         entradas = causas and next((c for c in cambios if c["serie"] == "entradas" and c["cambio"] < 0), None)
         if any(c.get("por_que_no_es_firme") == SIN_CLIMA for c in cambios):
             falta("la lluvia de cada día", RESUELVE, FUTURA, "dice si la variación es la que causa el clima; suele haber registros públicos")
-        sigue = [c["que"] for c in cambios if c["certeza"] == "sin evidencia suficiente" and c["por_que_no_es_firme"] != SIN_CLIMA and c["hasta"] is None
-                 and c["serie"] in ("tickets", "comandas", "entradas")]
-        if sigue:
-            falta("seguir registrando " + ", ".join(sigue), None, RESUELVE,
-                  f"con {DIAS_DE_CAMBIO} días o más se podrá decir si es un cambio o una racha")
-        if entradas and entradas["certeza"] != "sin evidencia suficiente":
+        for c in cambios:
+            if "semanas_que_harian_falta" in c:
+                hi = c["semanas_que_harian_falta"][1]
+                falta(f"{c['que']} de las {(hi or HISTORIAS[-1]) - c['semanas_de_historia']} semanas anteriores", REDUCE, LINEA_BASE,
+                      "solo para saber si cambió respecto a su fluctuación habitual; lo demás se investiga sin eso. Suele bastar para distinguir este cambio de una racha, "
+                      "salvo que el negocio vaya por rachas largas")
+        if entradas and _abierto(entradas):
             falta("la gente que pasa por la calle", REDUCE, LINEA_BASE,
                   "separa que pasen menos de que entren menos de los que pasan, pero solo si se contó antes y después de la baja")
             if any(set(e) & {"espera_aleja", "comodin_perdida"} for e in vivas):

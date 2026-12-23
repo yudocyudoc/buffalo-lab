@@ -1,14 +1,14 @@
 """Cuenta rápida: qué cambió, cuándo y cuánto, sin simular nada y sin decir por qué.
 
 Va antes del motor y se entrega junto a su resultado. Parte cada serie en un antes y un después, o en un tramo que
-empieza y termina, y pregunta si barajar las semanas daría un salto igual. Los umbrales son una probabilidad y las
-tolerancias que ya usa el motor; ninguno se ajustó con casos resueltos.
+empieza y termina, y pregunta si barajar las semanas daría un salto igual. Eso basta para describir. Para llamarlo cambio de
+comportamiento se compara con la fluctuación propia del negocio, que respeta sus rachas (`fluctuacion.py`).
 """
 import numpy as np
 
 from . import diario as di
+from .fluctuacion import azar, comparar
 
-DIAS_DE_CAMBIO = 28       # juicio de partida: una racha más corta no se distingue de una fluctuación habitual
 P_AZAR = 0.01             # probabilidad de ver un salto así barajando semanas
 MINIMO = 0.05             # por debajo no se informa: la deriva admitida (3 %) más el error de estimarla
 FILA_MINIMO = 0.12        # lo que se tolera a la forma de la curva de espera
@@ -101,7 +101,9 @@ def cambio(num, den, semilla=0, vueltas=999):
         if len(gi) > 1 else 0
     # lo que esta serie habría dejado ver, partida por la mitad
     ruido = float(np.sqrt(np.average((zs[util][1:] - zs[util][:-1]) ** 2) / 2))
-    return {"hay": bool(p <= P_AZAR and abs(c) >= MINIMO and lo * hi > 0), "cambio": round(c, 3), "entre": [round(float(lo), 3), round(float(hi), 3)],
+    # barajar se queda corto con los cambios breves: de 26 semanas, tres muy bajas salen juntas por azar en 1 de cada 100
+    hay = abs(c) >= MINIMO and lo * hi > 0 and (p <= P_AZAR or bool(azar(zs[None, util])[0][0] <= P_AZAR))
+    return {"hay": bool(hay), **({"fluctuacion": comparar(zs[util])} if hay else {}), "cambio": round(c, 3), "entre": [round(float(lo), 3), round(float(hi), 3)],
             "desde": int(a), "desde_entre": [int(cerca[:, 0].min()), int(cerca[:, 0].max())],
             "hasta": None if forma == "sigue" else int(b - 1), "azar": round(float(p), 3),
             "dias": int(b - a), "sin_su_peor_semana": round(float(queda * np.sign(c)), 3),
@@ -174,19 +176,25 @@ def observa(familia, c, con_clima):
 
 
 def cambio_de_comportamiento(serie, q, con_clima):
-    """Lo que varió, ¿es otro comportamiento o una racha? Devuelve (sí o no, por qué no)."""
+    """Lo que varió, ¿es otro comportamiento o cabe en lo que este negocio fluctúa? Devuelve sí o no, por qué no y,
+    si lo que impide decidir es la poca historia, cuánta hay y cuánta haría falta."""
     if serie == "registrado":  # se cuenta compra por compra: no tiene una fluctuación habitual con la que confundirse
-        return True, None
+        return True, None, None
     if serie == "fila":
-        return False, "la fila a igual afluencia es una pista por comprobar, no una prueba"
+        return False, "la fila a igual afluencia es una pista por comprobar, no una prueba", None
     if serie in ("tickets", "comandas", "entradas") and abs(q["cambio"]) < CLIMA and not con_clima:
-        return False, SIN_CLIMA
+        return False, SIN_CLIMA, None
     if q["sin_su_peor_semana"] * np.sign(q["cambio"]) < MINIMO:
-        return False, "casi toda la variación viene de una sola semana"
-    if q["dias"] < DIAS_DE_CAMBIO:
-        return False, (f"dura {q['dias']} días, y con menos de {DIAS_DE_CAMBIO} no hay evidencia suficiente para distinguir una "
-                       "fluctuación habitual de un cambio en el comportamiento del negocio")
-    return True, None
+        return False, "casi toda la variación viene de una sola semana", None
+    f = q["fluctuacion"]
+    if f["veredicto"] == "falta historia":
+        lo, hi = f["semanas_necesarias"]
+        cuantas = f"al menos {lo}, y quizá no basten dos años," if hi is None else f"unas {lo}" if lo == hi else f"entre {lo} y {hi}"
+        return False, (f"para saber si cambió respecto a su fluctuación habitual no alcanzan {f['semanas']} semanas: harían falta "
+                       f"{cuantas} para distinguir un cambio como este de una racha. Otras preguntas pueden necesitar menos"), f
+    if f["veredicto"] == "fluctuación":
+        return False, "cabe en la fluctuación habitual de este negocio: ni con dos años de historia se distinguiría de una de sus rachas", None
+    return True, None, None
 
 
 def contrastar_permanente(h, c):

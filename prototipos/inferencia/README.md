@@ -61,13 +61,15 @@ La carpeta trae `ventas.csv`, `respuestas.json` y `fuentes/*.csv`. El motor elig
 - **Firme o posible:** una conclusión es firme solo si la fuente que la muestra directamente la confirma (tickets contra comandas, entradas, fila a igual afluencia) y no hay sospecha de un mecanismo ausente. Si no, sale como posible, con el motivo. El registro no depende de la sospecha, porque se cuenta compra por compra.
 - **Tres niveles que no se mezclan:**
   - `observado`: lo que dicen los registros. «Del 24 de mayo al 12 de junio, las entradas: -15 % frente al resto del periodo».
-  - `cambios_de_comportamiento`: si eso es otro comportamiento o una racha. Es firme si dura 28 días o más, no depende de una sola semana, no es del tamaño que causa la lluvia sin haberla mirado y, en las entradas, todas las explicaciones en pie lo necesitan. Si no, dice «sin evidencia suficiente» y por qué.
+  - `cambios_de_comportamiento`: si eso es otro comportamiento o una racha. Es firme si no cabe en la fluctuación propia del negocio, no depende de una sola semana, no es del tamaño que causa la lluvia sin haberla mirado y, en las entradas, todas las explicaciones en pie lo necesitan. Si no, dice «sin evidencia suficiente» y por qué; si lo que falta es historia, dice cuántas semanas harían falta.
   - `conclusiones` y `causas_posibles_de_que_entre_menos_gente`: la explicación.
+- **La fluctuación propia de cada negocio** (`fluctuacion.py`): de sus semanas salen cuánto se mueve y cuánto se parece una semana a la anterior. Con eso se simulan negocios que fluctúan igual y en los que nada cambió, y se cuenta cuántos muestran por azar algo tan marcado. Con poca historia el parecido se conoce mal, así que la conclusión tiene que valer con todos los valores que las semanas admiten. Hay tres respuestas: es un cambio, cabe en su fluctuación habitual, o falta historia. Una semana suelta muy mala no cuenta como cambio; dos seguidas, sí.
 - **Para qué sirve cada dato:** `que_medir` dice por separado qué aporta si ya existe el historial y qué aporta si se empieza a medir hoy: resolver la duda, reducirla, una investigación futura o una línea base. Contar hoy a la gente que pasa no explica una baja de hace tres meses.
 - **Preguntas** (`cuestionario.py`): cerradas, sobre los puntos que recorre una compra (llegar, entrar, esperar, pedir, pagar, preparar, registrar), empezando por los que los datos no descartan. «Otro» se anota sin interpretar.
 - **Lo que alguien recuerda** (`diario.py`): se vuelve una hipótesis con fecha y solo se concluye si otra fuente la respalda. Si dice que algo empezó y sigue, se compara con la cuenta y con la fecha que pide cada explicación en pie: respaldado, compatible, contradicho o no respaldado.
 - **Escala diaria:** lo que queda en pie por semanas se vuelve a probar día por día. Tickets y comandas son las mismas compras, y su variación compartida se descuenta una vez.
-- **Fila:** se compara a igual afluencia. Si creció, no descarta nada. Si no creció, quita solo las explicaciones que exigen bastante más de lo que se tolera a la forma de la curva.
+- **Fila:** se compara a igual afluencia. Si creció, no descarta nada. Si no creció, quita solo las explicaciones que exigen una fila bastante mayor, contando que con menos gente en el día la fila baja sola.
+- **Si nada encaja:** `lo_que_mas_se_acerca` dice en qué coinciden las explicaciones que menos fallan. Orienta la búsqueda; no es una causa.
 - **Cierre:** cierra cuando lo que falta no cambia la conclusión, o dice qué sigue sin separarse.
 
 No lee la terminal ni el estado de cuenta. Las respuestas abiertas hay que pasarlas a las opciones cerradas a mano.
@@ -82,7 +84,27 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-### Medición de la versión actual, `51a0a98`
+### Cuánta historia hace falta
+
+`medir_fluctuacion.py` simula negocios con una fluctuación conocida. El tamaño de la caída va en veces lo que el negocio se mueve de una semana cualquiera a su promedio: una baja de 25 % son 8 veces en un negocio que se mueve 3 %, y 2.5 veces en uno que se mueve 10 %.
+
+| Negocios simulados, 1000 por casilla | 13 semanas | 26 | 52 | 104 |
+| --- | --- | --- | --- | --- |
+| **Nada cambia y Buffalo diría cambio** | | | | |
+| Rachas cortas o medias (parecido de 0 a 0.8) | 0–1 % | 0–2 % | 0–2 % | 0–1 % |
+| Rachas muy largas (0.95) | 4 % | 3 % | 2 % | 1 % |
+| Además, una o dos semanas malísimas al azar | 6–14 % | 5–9 % | 3–6 % | 2–4 % |
+| **Hay un cambio de 5 veces y lo reconoce** | | | | |
+| De golpe y sigue (parecido 0.5) | 48 % | 83 % | 97 % | 100 % |
+| Dura 5 semanas (0.5) | 48 % | 96 % | 99 % | 100 % |
+| Dura 3 semanas (0.5) | 69 % | 91 % | 98 % | 99 % |
+| Gradual en 8 semanas (0.5) | 5 % | 22 % | 49 % | 93 % |
+| Gradual en 8 semanas, en un negocio de rachas largas (0.8) | 11 % | 27 % | 30 % | 51 % |
+
+- **Esto solo vale para una pregunta:** ¿cambió respecto a su fluctuación habitual? Con menos de 20 semanas no la responde, porque unas semanas malas lo engañarían hasta en 1 de cada 7 negocios. No es un requisito para usar Buffalo: el motor, los registros, los problemas de pocos días y las causas se investigan igual, y otra pregunta, como si la caja se satura, puede avanzar con observaciones de unos días.
+- Con 26 alcanza para una caída brusca y grande para ese negocio. Para una baja lenta hace falta un año o más, y con rachas largas puede no bastar con dos.
+
+### Medición de `51a0a98`
 
 Una sola vez, con semillas nuevas y sin ajustar nada después. El protocolo se subió antes de correr, en `7c0f825`.
 
@@ -98,7 +120,7 @@ Una sola vez, con semillas nuevas y sin ajustar nada después. El protocolo se s
 
 El cambio que no reconoció es una obra de 26 días (16031). De los 7 donde no nombra la causa, 3 son clientes que se van por la espera: la lista de causas posibles no la incluye. En otros 3 casos de espera ninguna explicación de la biblioteca encaja.
 
-**Qué cuesta el límite de 28 días** (`medir_limite.py`). Con la cuenta sola, en 400 casos:
+**Qué costaba el límite de 28 días** (`medir_limite.py` en `7c0f825`; después lo sustituye `medir_cambios.py`). Con la cuenta sola, en 400 casos:
 
 | Qué pasa | Casos | Lo describe | Lo llama cambio |
 | --- | --- | --- | --- |
@@ -194,9 +216,11 @@ La traducción de cada pieza a moléculas de Hines está en [este documento](htt
 - Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
 - Una pieza débil aparece como «no exigida», que no quiere decir ausente.
 - Un cambio que empieza y termina, como una obra, no tiene pieza: el motor lo sospecha y no lo nombra.
-- Reconoce que entra menos gente, pero no por qué. Un cambio real de menos de 28 días queda como racha, y una racha habitual más larga puede pasar por cambio.
-- La fila a igual afluencia es una pista por comprobar con distintas afluencias, horarios, productividad y errores. No basta para llamar cambio a nada, pero la conclusión sobre la espera todavía se apoya en ella.
-- No distingue a los clientes que se van por la espera de una baja propia de la demanda. Ahora se abstiene en vez de equivocarse.
+- Reconoce que entra menos gente, pero no por qué.
+- Con 26 semanas, una baja lenta casi nunca se distingue de una racha larga: Buffalo pide más historia. Pedir más historia supone que el negocio fluctuaba antes igual que ahora, y no descuenta la temporada: con más de un año habrá que separarla.
+- Dos semanas malas seguidas por casualidad pasan por un cambio.
+- La fila a igual afluencia es una pista por comprobar con distintas afluencias, horarios, productividad y errores. No basta para llamar cambio a nada. Hasta `abc1368` descartaba por error a los clientes que se van por la espera: comparaba ratos con la misma gente sin contar que el día tenía menos.
+- No distingue a los clientes que se van por la espera de una baja propia de la demanda. Deja las dos abiertas.
 - Un recuerdo falso puede coincidir con una casualidad: en el 9020 las tarjetas bajaron 28 % dos días por azar y lo dio por bueno, aunque las ventas no bajaron.
 - La cuenta rápida también falla: en el 9012 vio una subida de 12 % que nadie puso, en el 9030 no vio nada y en el 9017 tomó tres semanas flojas de junio por el principio del cambio.
 - Una baja lenta por lluvia le parece un cambio del negocio. En los casos 203, 204, 211 y 212 las entradas bajaron de 4 a 9 % y la lluvia explica cerca de la mitad o más; gastó los puntos en otras fuentes y no llegó a pedir el contexto.

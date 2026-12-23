@@ -139,7 +139,8 @@ def calificar(cambios, conclusiones, causas, tipo, familias, datos):
     elif origen is None:
         cambio = "calla bien"
     else:
-        cambio = "detectado" if origen in firmes else "no detectado"
+        pide = {c["serie"] for c in cambios if "semanas_que_harian_falta" in c}
+        cambio = "detectado" if origen in firmes else "pide más historia" if origen in pide else "no detectado"
     si, quiza = ({c["familia"] for c in conclusiones if c["certeza"] == q} for q in ("firme", "posible"))
     if causas:
         quiza |= {"demanda"} | ({"espera"} if any("por la espera" in c for c in causas) else set())
@@ -162,6 +163,8 @@ def probar(semilla, recuerdos=False, alterar=None, verdad=None):
     r = investigar(caso, lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
     nota = calificar(r["cambios_de_comportamiento"], r["conclusiones"], r["causas_posibles_de_que_entre_menos_gente"], verdad["tipo"],
                      verdad["familias"], caso.series)
+    if nota["causa"] == "no la nombra" and verdad["familias"] & set((r["lo_que_mas_se_acerca"] or {}).get("familias", ())):
+        nota["causa"] = "nada encaja; la da como lo más cercano"
     return {"semilla": semilla, **{k: sorted(v) if isinstance(v, set) else v for k, v in verdad.items()}, "estado": r["estado"], **nota,
             "observado": r["observado"], "cambios": [[c["serie"], c["certeza"], c["cambio"], c["desde"], c["hasta"]]
                                                      for c in r["cambios_de_comportamiento"]],

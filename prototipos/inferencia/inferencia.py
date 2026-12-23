@@ -40,7 +40,7 @@ VEREDICTOS = {
 def huella_biblioteca():
     """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
     h = hashlib.sha256()
-    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuenta.py", "cuestionario.py", "investigar.py",
+    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuenta.py", "fluctuacion.py", "cuestionario.py", "investigar.py",
               "catalogo_ensayo_02.json"):
         h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()
@@ -613,12 +613,16 @@ def _a_diario(datos, ajustes, comodines, comp, en_pie, tolerancia, rng, gens, po
 
 
 def _lentitud(prob, a, desde, hasta=None):
-    """Cuánto más lento se atendería después de `desde`, a igual afluencia, según el modelo."""
-    s = simular(prob.natural(_admisibles(prob, a)), prob.entradas, prob.dias, detalle=True)["_flujos"]["lentitud"]
+    """Lo menos que debería crecer la fila después de `desde`, a igual afluencia, según el modelo.
+
+    La fila se compara entre ratos con la misma gente, y eso no descuenta que el día entero tenga menos: si los clientes
+    se van por la espera, la fila baja y esconde que se atiende más lento. Por eso, de la lentitud y la espera total que
+    predice cada juego de parámetros, solo se exige la menor."""
+    s = simular(prob.natural(_admisibles(prob, a)), prob.entradas, prob.dias, detalle=True)
     m = np.zeros(prob.dias, bool)
     m[desde:None if hasta is None else hasta + 1] = True
-    r = s[:, m].mean(1) / s[:, ~m].mean(1)
-    return float(r.min()), float(r.max())
+    r = [q[:, m].mean(1) / q[:, ~m].mean(1) for q in (s["_flujos"]["lentitud"], s["espera"])]
+    return float(np.minimum(*r).min())
 
 
 def distinguir(prob, ajustes, estructuras, horizonte=56, errores=None):
@@ -726,7 +730,7 @@ def inferir(datos, max_piezas=3, gens=90, pob=36, semilla=0, piezas=None, con_di
         def lenta(e, aj):
             # si la fila creció, apunta hacia la espera y cuánto debía crecer depende de una curva que no conocemos.
             # Si no creció, solo cae lo que exige más de lo que se tolera a la forma de esa curva
-            lo, _ = _lentitud(prob, aj[e], ritmo["desde"], ritmo.get("hasta"))
+            lo = _lentitud(prob, aj[e], ritmo["desde"], ritmo.get("hasta"))
             if ritmo["min"] <= 1 and lo > ritmo["max"] * (1 + TOLERANCIA["espera"]):
                 por_fila.append({"piezas": list(e), "exige_fila": round(lo, 2), "fila_observada_max": ritmo["max"]})
                 return True
