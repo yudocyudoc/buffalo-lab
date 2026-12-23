@@ -51,6 +51,7 @@ La carpeta trae `ventas.csv`, `respuestas.json` y `fuentes/*.csv`. El motor elig
 
 - **Cuenta rápida** (`cuenta.py`): antes de simular, dice qué serie cambió, cuándo y cuánto, y en qué punto del recorrido empieza. No atribuye causas. Va en el informe junto al resultado del motor, y avisa si no coinciden.
 - **Firme o posible:** una conclusión es firme solo si la fuente que la muestra directamente la confirma (tickets contra comandas, entradas, fila a igual afluencia) y no hay sospecha de un mecanismo ausente. Si no, sale como posible, con el motivo. El registro no depende de la sospecha, porque se cuenta compra por compra.
+- **El hecho y su causa:** que entra menos gente se afirma en firme si la cuenta lo ve en las entradas y todas las explicaciones en pie lo necesitan. Las causas van aparte, como posibles, con el dato que las separaría. El estado dice entonces «concluye el hecho, no la causa».
 - **Preguntas** (`cuestionario.py`): cerradas, sobre los puntos que recorre una compra (llegar, entrar, esperar, pedir, pagar, preparar, registrar), empezando por los que los datos no descartan. «Otro» se anota sin interpretar.
 - **Lo que alguien recuerda** (`diario.py`): se vuelve una hipótesis con fecha y solo se concluye si otra fuente la respalda. Si dice que algo empezó y sigue, se compara con la cuenta y con la fecha que pide cada explicación en pie: respaldado, compatible, contradicho o no respaldado.
 - **Escala diaria:** lo que queda en pie por semanas se vuelve a probar día por día. Tickets y comandas son las mismas compras, y su variación compartida se descuenta una vez.
@@ -69,7 +70,22 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-Versión congelada en el commit `d1ae7ea`, huella `ff29fa0d090c`.
+### Versión actual: el hecho en firme y la causa como posible
+
+Comprobada en los 64 casos ya vistos (200–215, 7000–7015 y 9000–9031). Es desarrollo: **no se ha medido con casos nuevos**. Solo cambia el informe, no las preguntas ni las fuentes que pide. Los 26 casos donde puede cambiar están en `resultados/casos_diarios_hecho_y_causa.jsonl`.
+
+| | Acierta | Solo en parte | Se abstiene | Afirma algo falso |
+| --- | --- | --- | --- | --- |
+| Versión `d1ae7ea` | 32 | 0 | 31 | 1 |
+| Versión actual | 44 | 7 | 10 | 3 |
+
+Parte de la mejora viene de cómo se cuenta: en «entra menos gente» y «obra temporal» basta con acertar el hecho. «Solo en parte» son los clientes que se van por la espera: el hecho es cierto y falta la causa. Las dos falsas nuevas (204 y 9017) son bajas de tres semanas que sí están en los datos, pero que nadie provocó.
+
+En los cuatro casos del ensayo 02, los dos donde entra menos gente pasan a concluir el hecho y no la causa; los otros dos quedan igual.
+
+### Versión medida `d1ae7ea`
+
+Congelada, huella `ff29fa0d090c`.
 
 **32 casos nuevos** de `casos_diarios.py` (9000–9031, con `--recuerdos`), medidos una sola vez y sin correcciones posteriores. Salida en `resultados/casos_diarios_9000_9031.jsonl`:
 
@@ -123,10 +139,10 @@ La traducción de cada pieza a moléculas de Hines está en [este documento](htt
 - Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
 - Una pieza débil aparece como «no exigida», que no quiere decir ausente.
 - Un cambio que empieza y termina, como una obra, no tiene pieza: el motor lo sospecha y no lo nombra.
-- Cuando entra menos gente casi nunca lo cierra (1 de 4), aunque la cuenta rápida ve la baja en las entradas en los 4: siguen en pie explicaciones que el motor no puede descartar.
+- Afirma que entra menos gente, pero no por qué. Una racha floja de unas tres semanas puede parecerle un cambio (casos 204 y 9017).
 - No distingue a los clientes que se van por la espera de una baja propia de la demanda. Ahora se abstiene en vez de equivocarse.
 - Un recuerdo falso puede coincidir con una casualidad: en el 9020 las tarjetas bajaron 28 % dos días por azar y lo dio por bueno, aunque las ventas no bajaron.
-- La cuenta rápida también falla: en el 9012 vio una subida de 12 % que nadie puso, en el 9030 no vio nada y en el 9017 tomó dos semanas flojas de junio por el principio del cambio.
+- La cuenta rápida también falla: en el 9012 vio una subida de 12 % que nadie puso, en el 9030 no vio nada y en el 9017 tomó tres semanas flojas de junio por el principio del cambio.
 - Una baja lenta por lluvia le parece un cambio del negocio. En los casos 203, 204, 211 y 212 las entradas bajaron de 4 a 9 % y la lluvia explica cerca de la mitad o más; gastó los puntos en otras fuentes y no llegó a pedir el contexto.
 - Un problema de pocos días se detecta si alguien lo recuerda o si se aparta mucho de lo normal; en ese caso solo queda anotado.
 - Con una conclusión en pie pide a veces cortes o sensor que el negocio no tiene: no sabe de antemano qué hay disponible.

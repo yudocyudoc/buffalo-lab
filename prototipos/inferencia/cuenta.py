@@ -167,6 +167,16 @@ def observa(familia, c, con_clima):
     return False, "ninguna fuente lo muestra directamente"
 
 
+def entra_menos_gente(c, con_clima):
+    """El hecho, sin su causa: ¿las entradas bajan más de lo que hace el azar o la lluvia? Devuelve (sí o no, por qué no)."""
+    q = c.get("entradas")
+    if not q or not q["hay"] or q["cambio"] > 0:
+        return False, None
+    if abs(q["cambio"]) < CLIMA and not con_clima:
+        return False, "la baja de las entradas es del tamaño que puede causar la lluvia, y no se miró el clima"
+    return True, None
+
+
 def contrastar_permanente(h, c):
     """Un recuerdo de algo que empezó y sigue, contra la serie donde debería verse. La memoria nunca basta sola."""
     s = SERIE_DE[h["sobre"]]

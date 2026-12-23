@@ -216,6 +216,10 @@ class Cuenta(unittest.TestCase):
         self.assertTrue(ct.observa("registro", c, False)[0])
         self.assertFalse(ct.observa("demanda", c, False)[0])
 
+    def test_una_baja_como_la_de_la_lluvia_pide_el_clima(self):
+        c = {"entradas": {"hay": True, "cambio": -0.1}}
+        self.assertEqual([ct.entra_menos_gente(c, q)[0] for q in (False, True)], [False, True])
+
     def test_recuerdo_de_algo_que_sigue(self):
         ent = dias_de(150, np.random.default_rng(4), lambda d: 0.7 if d >= 97 else 1)
         c = ct.cuenta_rapida({"tickets": ent, "entradas": ent})
@@ -281,6 +285,25 @@ class Investigacion(unittest.TestCase):
         r = self.correr(t, {"sensor_entrada": {"entradas": ent.tolist()}}, dicho)
         q = r["lo_que_recuerda_el_encargado"][0]
         self.assertEqual((q["estado"], q["explicaciones_con_esa_fecha"][0]), ("compatible", ["cambio_entorno"]))
+
+    def test_afirma_el_hecho_y_deja_abierta_la_causa(self):
+        t = dias_de(150, np.random.default_rng(7), lambda d: 0.7 if d >= 97 else 1)
+        ent = np.random.default_rng(8).binomial(np.array(t, int), 0.99) + 5.0
+        r = self.correr(t, {"sensor_entrada": {"entradas": ent.tolist()}})
+        q = r["conclusiones"][0]
+        self.assertEqual((r["estado"], q["familia"], q["certeza"]), ("concluye el hecho, no la causa", "entradas", "firme"))
+        self.assertTrue(q["tamano"]["min"] <= 0.3 <= q["tamano"]["max"] and q["causas_posibles"] and q["que_las_separaria"])
+        self.assertEqual(len(r["conclusiones"]), 1)
+
+    def test_no_afirma_que_entra_menos_gente_si_algo_en_pie_no_lo_necesita(self):
+        """Una racha floja puede parecer una baja: si una explicación en pie prescinde de ella, no es firme."""
+        t = dias_de(150, np.random.default_rng(7), lambda d: 0.7 if d >= 97 else 1)
+        caso = inv.Caso("x", "2027-01-04", {"tickets": t, "entradas": t})
+        self.assertEqual(caso._hecho(caso.cuenta(), [("cambio_entorno",)])["certeza"], "firme")
+        self.assertEqual(caso._hecho(caso.cuenta(), [("cambio_entorno",), ("falla_registro",)])["certeza"], "posible")
+        sube = dias_de(150, np.random.default_rng(7), lambda d: 1.3 if d >= 97 else 1)
+        caso = inv.Caso("x", "2027-01-04", {"tickets": sube, "entradas": sube})
+        self.assertIsNone(caso._hecho(caso.cuenta(), [("cambio_entorno",)]))
 
     def test_recuerdo_se_contrasta_antes_de_concluir(self):
         rng = np.random.default_rng(6)

@@ -21,13 +21,15 @@ INICIO = "2027-01-04"
 TIPOS = {
     "nada": ((), None, set()),
     "registro": (("falla_registro",), None, {"registro"}),
-    "menos_gente": (("cambio_entorno",), None, {"demanda"}),
+    "menos_gente": (("cambio_entorno",), None, {"entradas"}),
     "tarjeta": ((), None, {"incidente"}),
     "recuerdo_falso": ((), None, set()),
     "espera": (("abandono_en_fila", "desgaste_equipo"), None, {"espera"}),
     "clientes_que_se_van": (("espera_aleja", "desgaste_equipo"), None, {"espera"}),
-    "obra": ((), "obra_temporal", {"demanda"}),
+    "obra": ((), "obra_temporal", {"entradas"}),
 }
+# lo que también es cierto en cada caso, aunque no sea toda la explicación
+TAMBIEN = {"menos_gente": {"demanda"}, "obra": {"demanda"}, "clientes_que_se_van": {"entradas"}}
 
 
 def _fecha(d):
@@ -111,12 +113,15 @@ def probar(semilla, recuerdos=False):
     ventas, fuentes, tramos, verdad = sortear(semilla, recuerdos=recuerdos)
     r = investigar(Caso(str(semilla), INICIO, ventas), lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
     firmes, posibles = ({c["familia"] for c in r["conclusiones"] if c["certeza"] == q} for q in ("firme", "posible"))
+    cierto = verdad["familias"] | TAMBIEN.get(verdad["tipo"], set())
+    falsas = firmes - cierto
     # sin nada que encontrar, acierta quien dice que no hay señal, no quien se queda sin distinguir
-    acierta = firmes == verdad["familias"] and (bool(firmes) or r["estado"] == "sin señal")
+    acierta = not falsas and verdad["familias"] <= firmes and (bool(firmes) or r["estado"] == "sin señal")
     cr = r["cuenta_rapida"]
     return {"semilla": semilla, **{k: sorted(v) if isinstance(v, set) else v for k, v in verdad.items()}, "estado": r["estado"],
-            "firmes": sorted(firmes), "posibles": sorted(posibles), "falsas": sorted(firmes - verdad["familias"]),
-            "posibles_falsas": sorted(posibles - verdad["familias"]), "acierta": acierta,
+            "firmes": sorted(firmes), "posibles": sorted(posibles), "falsas": sorted(falsas),
+            "posibles_falsas": sorted(posibles - cierto), "acierta": acierta,
+            "en_parte": bool(firmes) and not acierta and not falsas,
             "cuenta": [[c["que"], c["cambio"], c["desde"], c["hasta"]] for c in cr["cambios"]], "cuenta_empieza_en": cr["donde_empieza"],
             "puntos": r["puntos_gastados"], "preguntas": r["preguntas"], "fuentes": r["fuentes"], "sospecha": r["sospecha"],
             "en_pie": r["explicaciones_en_pie"][:4], "por_que_no": [c.get("por_que_no_es_firme") for c in r["conclusiones"]],
@@ -134,7 +139,8 @@ def main():
             print(json.dumps(r, ensure_ascii=False), flush=True)
     falsas, bien = sum(bool(r["falsas"]) for r in todos), sum(r["acierta"] for r in todos)
     print(json.dumps({"casos": len(todos), "aciertan": bien, "afirman_algo_falso": falsas,
-                      "se_abstienen": sum(not r["acierta"] and not r["falsas"] for r in todos)}))
+                      "aciertan_solo_en_parte": sum(r["en_parte"] for r in todos),
+                      "se_abstienen": sum(not (r["acierta"] or r["falsas"] or r["en_parte"]) for r in todos)}))
 
 
 if __name__ == "__main__":
