@@ -168,3 +168,51 @@ def costo_de_aclarar(p, nombre_accion):
         if que == culpable:
             break
     return gasto
+
+
+@dataclass
+class Historia:
+    acciones: dict              # nombre: (costo, {flujo: cambio})
+    lecturas: list              # por tramo: antes, con la intervención, deshecha
+    medidas: list               # por tramo, lo que daría medir cada cosa al final
+    efecto_total: tuple         # de la primera intervención, de menor a mayor
+    mejores: frozenset          # las más baratas que dejan el nivel quieto sea quien sea el culpable
+    mejores_segun: set          # las más baratas en cada origen posible
+
+
+def historia(semilla):
+    """Salen m más de lo que entra. Se baja la salida en m, a la vez algo mueve el balance d, y luego se deshace.
+
+    Se simula una sola historia, pero siempre hay otra que marca lo mismo minuto a minuto: si lo que apareció sigue ahí,
+    pudo ser ajeno o un daño que no se revierte; si se fue, pudo provocarlo la intervención o terminar solo. Por eso el
+    efecto total está entre m y m + d. Hoy el balance es B = -m + d si sigue, o -m si se fue. Volver a bajar la salida da
+    B + m si fue ajeno; B + m + d si lo provocó y volvía atrás; y no se sabe si dejó un daño. Subir la entrada x da B + x.
+    Subir más la salida da B - m si fue ajeno, que nunca es cero cuando m > 0 y B no es m; si no, no se sabe.
+    """
+    azar = Random(semilla)
+    medios = lambda a, b: F(azar.randint(2 * a, 2 * b), 2)
+    a, m, s = medios(5, 9), medios(1, 4), medios(1, 4)
+    donde, sigue = azar.choice(["otra salida", "otra entrada", "a sube", "a baja"]), azar.random() < 0.5
+    d = s if donde in ("otra entrada", "a sube") else -s
+    en_a = d if donde.startswith("a ") else 0
+    nivel, t, lecturas, medidas = medios(400, 600), 0, [], []
+    for salida, oculto in ((a + m, 0), (a, d), (a + m, d if sigue else 0)):
+        marcas = [(t, nivel)] if t == 0 else []
+        for _ in range(3):
+            nivel, t = nivel + 2 * (a + oculto - salida), t + 2
+            marcas.append((t, nivel))
+        lecturas.append(marcas)
+        medidas.append({"agua": nivel, "a": a + (en_a if oculto else 0), "b": salida})
+    hoy, x = -m + (d if sigue else 0), medios(1, 6)
+    precios = azar.sample(range(1, 30), 4)
+    acciones = {"mantener": (0, {}), "actuar": (precios[0], {"b": -m}), "deshacer": (precios[1], {"b": m}),
+                "a justo": (precios[2], {"a": -hoy}), "a otro": (precios[3], {"a": x})}
+    comunes = {"mantener": hoy, "a justo": 0, "a otro": hoy + x}
+    ajeno = {**comunes, "actuar": hoy + m, "deshacer": hoy - m}
+    provocado = dict(comunes) if sigue else {**comunes, "actuar": hoy + m + d}
+
+    def baratas(*mundos):
+        sirven = [n for n in acciones if all(w.get(n) == 0 for w in mundos)]
+        return frozenset(n for n in sirven if acciones[n][0] == min(acciones[q][0] for q in sirven))
+    return Historia(acciones, lecturas, medidas, (min(m, m + d), max(m, m + d)), baratas(ajeno, provocado),
+                    {baratas(ajeno), baratas(provocado)})
