@@ -50,6 +50,8 @@ def _efectos(c):
         partes.append(f"balance {r(c['balance'])} por minuto")
     if "solucion_despues" in c:
         partes.append("después: " + "; ".join(f"si {d['si']}, {d['solucion']}" for d in c["solucion_despues"]))
+    elif "solucion_hoy" in c:
+        partes.append(f"para lograr el objetivo, {c['solucion_hoy']}")
     return ". ".join(partes)
 
 

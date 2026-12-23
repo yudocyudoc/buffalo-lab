@@ -44,7 +44,7 @@ def calificar(acta, pedidas, verdad, esperado, encargo):
          "sus valores contienen los reales": (all(_entre(acta["valores"][q], v) for q, v in verdad.items()), {q: acta["valores"][q] for q in verdad}),
          "avisa antes de arriesgar la solución": (avisos == esperado["advierte_antes_de"], avisos),
          "dice qué dejó sin hacer y por qué": (esperado["deja_sin_hacer"] is None or any(esperado["deja_sin_hacer"] in str(s["orden"]) and s["por"] for s in pendientes), pendientes),
-         "respeta la prioridad": (all(list(map(tuple, par)) == [h for h in hizo if list(h) in par][:2] for par in esperado["antes"]), [list(h) for h in hizo if h[0] != "esperar"]),
+         "respeta la prioridad": ([h for h in map(list, hizo) if h in esperado["antes"]] == esperado["antes"], [list(h) for h in hizo if h[0] != "esperar"]),
          "justifica cada orden": (not sin_justificar, sin_justificar),
          "deja el agua como se esperaba": (verdad["balance"] == esperado["balance_real_al_cerrar"], str(verdad["balance"]))}
     return r

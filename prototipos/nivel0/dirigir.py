@@ -167,7 +167,11 @@ class Direccion:
         experimento = pregunta == "explicar" and len(i.tramos) > 1
         if experimento:
             texto = f"¿Cuál de las explicaciones que ninguna medición separa es la cierta? Con «{accion}» marcarían distinto"
-            cambiaria = [{"si": f"marca {_rango(m[-1])} en el minuto {self._tiempos()[-1]}", "entonces": _historias(i, es)} for m, es in marcas.items()]
+            cambiaria = []
+            for m, es in marcas.items():            # lo que quedaría de verdad: al intervenir pueden aparecer historias nuevas
+                luego = self._despues(accion, [a for a, _ in m]) if all(a == b and a is not None for a, b in m) else None
+                cambiaria.append({"si": f"marca {_rango(m[-1])} en el minuto {self._tiempos()[-1]}",
+                                  "entonces": _historias(luego, luego.explicaciones()) if luego else _historias(i, es)})
         else:
             texto = f"¿Se logra el objetivo con «{accion}»? Es la acción más barata que cumple con {'todas las explicaciones' if len(i.explicaciones()) > 1 else 'lo que se sabe'}"
             texto += ", y sin intervenir no se vería cómo responde el sistema" * (pregunta == "explicar")
@@ -194,7 +198,7 @@ class Direccion:
         if self.cierre["actuar"] and not i.sin_pieza():
             self.cierre["actuar"]["la_tumbaria"] = self._la_tumbaria()
         nivel, balance = i.vale(i.sistema.acumulacion), i.vale("balance")
-        cambiaria = [{"si": f"se hiciera {_orden(s['orden'])} (${s['costo']['dinero']})", "entonces": f"podría cambiar la respuesta de «{p}», pero {s['por']}"}
+        cambiaria = [{"si": f"se pudiera {_orden(s['orden'])} (${s['costo']['dinero']})", "entonces": f"podría cambiar la respuesta de «{p}», pero {s['por']}"}
                      for p in self.preguntas for s in self.sin_hacer[p]]
         return self._orden({"cerrar": {p: c["razones"] for p, c in self.cierre.items() if c}}, "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
                            cambiaria or [{"si": "se midiera o se probara algo más", "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"}],
@@ -256,4 +260,4 @@ def _historias(i, explicaciones):
 def _decir(solucion):
     if solucion is None:
         return "ninguna acción sola lograría el objetivo"
-    return f"habría que medir antes de elegir ({solucion})" if isinstance(solucion, str) else f"basta «{solucion[0]}» (${solucion[1]})"
+    return "habría que medir algo antes de elegir" if isinstance(solucion, str) else f"basta «{solucion[0]}» (${solucion[1]})"

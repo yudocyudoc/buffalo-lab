@@ -74,6 +74,20 @@ class DecideQueHacer(unittest.TestCase):
         self.assertEqual(acta["cierre"]["actuar"]["razones"], ["insuficiencia estructural"])
 
 
+class LoQueAnunciaEsLoQuePasa(unittest.TestCase):
+    """Añadida después de la primera corrida: anunciaba que el experimento dejaría una sola explicación, y quedaban dos."""
+
+    def test_dice_que_explicaciones_dejaria_el_experimento(self):
+        for mundo, marca, quedan in (("fuga independiente", 181, 2), ("fuga inducida", 183, 3)):
+            # -4: ya estaba, o es un daño que no vuelve. -3: se cerró al devolver, o apareció sola y terminó, sola o por devolver.
+            acta, *_ = investigar(mundo, ["explicar"])
+            turno = next(t for t in acta["turnos"] if t["orden"].get("aplicar") == DEVOLVER)
+            anuncio = next(c["entonces"] for c in turno["cambiaria"] if f"marca {marca} " in c["si"])
+            self.assertEqual(len(anuncio.split("; o bien, ")), quedan, anuncio)
+            if mundo == "fuga independiente":
+                self.assertEqual(anuncio, "quedan: " + "; o bien, ".join(acta["en_palabras"]))
+
+
 class NoSabeEnQueMundoEsta(unittest.TestCase):
     PROPOSITOS = (["actuar"], ["explicar"], ["actuar", "explicar"], ["explicar", "actuar"])
 
