@@ -1,11 +1,9 @@
 import json
-import tempfile
 import unittest
-from pathlib import Path
 
 try:
     import numpy as np
-    from prototipos.contratacion import casos, cuenta, decidir, eventos, investigar, jornada, modelos
+    from prototipos.contratacion import casos, cuenta, decidir, eventos, informe, investigar, jornada, medir, modelos
 except ImportError:
     np = None
 
@@ -63,6 +61,60 @@ class Jornada(unittest.TestCase):
         self.assertAlmostEqual(x[0].sum() / self.llegan.sum(), 1, delta=0.03)
 
 
+class Limitado:
+    """Un negocio que solo puede dar lo indispensable: sin sensor, sin contar a los que se van y con un dueño que no acepta pruebas."""
+
+    def __init__(self, semilla):
+        self._c = casos.NegocioSintetico(semilla)
+        self.negocio, self.preguntar = self._c.negocio, lambda clave: "no sé"
+
+    def registros(self):
+        return {**self._c.registros(), "entradas": None}
+
+    def observar(self, fuente, dias=3):
+        return None if fuente == "contar_salidas" else self._c.observar(fuente, dias)
+
+    def probar(self, accion, personal, dias, alternar=True, contar=True):
+        return None if alternar or accion.startswith("contratar") else self._c.probar(accion, personal, dias, alternar, contar)
+
+
+@unittest.skipIf(np is None, "requiere numpy")
+class Decidir(unittest.TestCase):
+    def grupos(self, r):
+        return decidir.grupos(np.array(r), np.ones(len(r), bool))
+
+    def test_no_hacer_nada_gana_si_cambiar_no_se_justifica(self):
+        J, g, si = np.array([[0.0, 5.0]] * 4), self.grupos(["caja"] * 4), np.ones(2, bool)
+        self.assertEqual(decidir.mejor(J, g, si, tolera=10)[0], 0)
+        self.assertEqual(decidir.mejor(J, g, si, tolera=1)[0], 1)
+
+    def test_un_rival_raro_cuenta_igual_que_uno_frecuente(self):
+        J = np.array([[0.0, 100.0]] * 95 + [[0.0, -300.0]] * 5)
+        self.assertEqual(decidir.mejor(J, self.grupos(["caja"] * 95 + ["equipo"] * 5), np.ones(2, bool), tolera=1)[0], 0)
+
+    def test_observar_va_antes_que_probar_y_nada_que_no_pague(self):
+        f = lambda fuente, vale: {"fuente": fuente, "vale": vale}
+        self.assertEqual(decidir.que_sigue([f("probar:contratar_caja", 9), f("contar_fila", 5)])["fuente"], "contar_fila")
+        self.assertEqual(decidir.que_sigue([f("probar:contratar_caja", 9), f("contar_fila", -5)])["fuente"], "probar:contratar_caja")
+        self.assertIsNone(decidir.que_sigue([f("probar:contratar_caja", -1), f("contar_fila", 0)]))
+
+    def test_no_se_propone_dejar_un_puesto_vacio(self):
+        n = {**casos.NegocioSintetico(8).negocio, "personal": {"caja": [1] * B, "barra": [1] * B}, "turno_movible": None}
+        self.assertEqual(set(modelos.acciones(n)), {"nada", "contratar_caja", "contratar_barra"})
+
+    def test_los_pesos_netos_cuentan_gasto_demora_y_aprendizaje(self):
+        pesos = {"nada": 0, "contratar_caja": 100, "contratar_caja/novato": -50, "horario_caja": 80}
+        self.assertEqual(medir.neto(pesos, [], "horario_caja", 0, 10), 800)
+        self.assertEqual(medir.neto(pesos, [("nada", 3)], "horario_caja", 450, 10), 7 * 80 - 450)
+        self.assertEqual(medir.neto(pesos, [("nada", 6), ("contratar_caja", 6)], "contratar_caja", 0, 40), 18 * -50 + 16 * 100)
+
+    def test_no_tener_modelo_no_es_acertar_ni_dejar_todo_igual(self):
+        r = {"plazo": 78, "aceptables": ["nada"], "neto": {"78": {"lo_mejor": 0}}, "pesos": {"nada": 0}, "costo_turno": 300}
+        self.assertEqual(medir.nota(r, "sin_modelo", None), "sin_modelo")
+        self.assertEqual(medir.nota(r, "falta_evidencia", "nada"), "falta_evidencia")
+        self.assertEqual(medir.nota(r, "conviene_mantener", "nada"), "exacta")
+
+
 @unittest.skipIf(np is None, "requiere numpy")
 class Ciclo(unittest.TestCase):
     @classmethod
@@ -70,25 +122,10 @@ class Ciclo(unittest.TestCase):
         cls.caso = casos.NegocioSintetico(8)
         cls.x = investigar.hasta_proyectar(cls.caso, 8)
 
-    def test_la_cuenta_cierra_sola_si_ni_el_techo_paga(self):
+    def test_la_cuenta_descarta_contratar_si_ni_el_techo_paga(self):
         n = {**self.caso.negocio, "costo_turno": 1e5}
         self.assertIsNotNone(cuenta.cuenta_rapida(n, self.caso.registros())["cierra"])
         self.assertIsNone(cuenta.cuenta_rapida(self.caso.negocio, self.caso.registros())["cierra"])
-
-    def test_no_se_propone_dejar_un_puesto_vacio(self):
-        n = {**self.caso.negocio, "personal": {"caja": [1] * B, "barra": [1] * B}, "turno_movible": None}
-        self.assertEqual(set(modelos.acciones(n)), {"nada", "contratar_caja", "contratar_barra"})
-
-    def test_no_hacer_nada_gana_si_cambiar_no_se_justifica(self):
-        V, vivos = np.array([[0.0, 5.0]] * 4), np.ones(4, bool)
-        r, si = np.array(["caja"] * 4), np.ones(2, bool)
-        self.assertEqual(decidir.mejor(V, r, vivos, si, tolera=10)[0], 0)
-        self.assertEqual(decidir.mejor(V, r, vivos, si, tolera=1)[0], 1)
-
-    def test_un_rival_raro_cuenta_igual_que_uno_frecuente(self):
-        V = np.array([[0.0, 100.0]] * 95 + [[0.0, -300.0]] * 5)
-        r = np.array(["caja"] * 95 + ["equipo"] * 5)
-        self.assertEqual(decidir.mejor(V, r, np.ones(100, bool), np.ones(2, bool), tolera=1)[0], 0)
 
     def test_el_recorrido_guarda_cada_paso(self):
         pasos = [d["paso"] for d in self.x.diario]
@@ -108,6 +145,57 @@ class Ciclo(unittest.TestCase):
         antes = investigar.huella(p)
         p["accion"] = "otra"
         self.assertNotEqual(antes, investigar.huella(p))
+
+    def test_los_pedidos_pueden_acumularse_un_rato_en_la_barra(self):
+        """Caso 529: con 2.28 minutos por pedido, la barra no saca en cada cuarto de hora todo lo que se cobra, y aun así hay modelos."""
+        c = casos.NegocioSintetico(529)
+        x = investigar.Investigacion(c, 529)
+        x.empezar()
+        x.usar("cronometrar")
+        self.assertTrue(x.hay_modelo)
+        self.assertIn("barra", x.en_pie())
+
+    def test_sin_modelo_lo_dice_y_no_recomienda(self):
+        x = investigar.Investigacion(self.caso, 8)
+        x.empezar()
+        x.aprende(investigar.Evidencia("algo imposible", lambda c: np.full(len(c), 5.0)))
+        d = x.recomienda()
+        self.assertEqual((d["conclusion"], d["accion"]), ("sin_modelo", None))
+        self.assertIn("algo imposible", d["no_cuadra"])
+        x.buscar_evidencia()
+        x.proyectar()
+        texto = informe.escribe(x.diario, x.proyeccion, False)
+        self.assertIn("No tengo un modelo que permita decidir", texto)
+        self.assertNotIn("Conviene mantener", texto)
+
+    def test_lo_que_cae_al_comparar_ya_no_sigue_en_pie(self):
+        x = investigar.hasta_proyectar(casos.NegocioSintetico(0), 0)
+        x.avanzar()
+        c = next(d for d in x.diario if d["paso"] == "comparacion")
+        caen = {k for k, q in c["por_rival"].items() if q["queda"] == "cae"}
+        self.assertTrue(caen)
+        self.assertFalse(caen & set(x.en_pie()))
+
+    def test_un_resultado_que_nadie_esperaba_no_deja_en_pie_lo_que_no_lo_reproduce(self):
+        class Raro(casos.NegocioSintetico):
+            def probar(self, *a, **k):
+                return [{**d, "tickets_pico": d["tickets_pico"] + 500} for d in super().probar(*a, **k)]
+        x = investigar.hasta_proyectar(Raro(0), 0)
+        aplicada = x.plan["accion"]
+        x.avanzar()
+        self.assertTrue(next(d for d in x.diario if d["paso"] == "comparacion")["sorprende_a_todas"])
+        self.assertEqual((x.decision["conclusion"], x.decision["accion"], x.decision["dejar_puesto"]), ("sin_modelo", None, aplicada))
+        self.assertIn("déjalo puesto", informe.escribe(x.diario, x.proyeccion, False))
+
+    def test_sigue_con_lo_minimo_del_contrato(self):
+        x = investigar.hasta_proyectar(Limitado(522), 522)
+        vueltas = 0
+        while x.plan and vueltas < 8:
+            x.avanzar()
+            vueltas += 1
+            informe.escribe(x.diario, x.proyeccion, bool(x.plan))
+        self.assertIsNone(x.plan)
+        self.assertIn("cambio_no_aceptado", [d["paso"] for d in x.diario])
 
 
 if __name__ == "__main__":

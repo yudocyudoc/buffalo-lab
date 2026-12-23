@@ -15,7 +15,7 @@ def _razon(a, b, rng, vueltas=2000):
 
 
 def cuenta_rapida(negocio, por_dia, semilla=0):
-    """por_dia: {"tickets": (días, bloques), "entradas": igual, opcional}."""
+    """por_dia: {"tickets": (días, bloques), "entradas": igual o None}."""
     rng = np.random.default_rng(semilla)
     pico = np.array(negocio["pico"], bool)
     T = por_dia["tickets"]
@@ -35,7 +35,7 @@ def cuenta_rapida(negocio, por_dia, semilla=0):
     a, b = en_pico[:len(T) // 2], en_pico[len(T) // 2:]
     z = (b.mean() - a.mean()) / np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b))
     out["pico_segunda_mitad_contra_primera"] = {"cambio": round(float(b.mean() / a.mean() - 1), 3), "fuera_de_lo_habitual": bool(abs(z) > 2.6)}
-    if "entradas" in por_dia:
+    if por_dia.get("entradas") is not None:
         E = por_dia["entradas"]
         valle, _ = _razon(E[:, ~pico].sum(1), T[:, ~pico].sum(1), rng)
         faltan = E[:, pico].sum(1) / valle - en_pico

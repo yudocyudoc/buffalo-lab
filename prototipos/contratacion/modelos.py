@@ -65,24 +65,25 @@ def cuesta(accion, negocio):
 
 
 def sortear(n, negocio, rng, centro=None):
-    """Candidatos al azar en los rangos, o alrededor de los que siguen en pie."""
-    p = {}
-    eleccion = rng.integers(0, len(centro["cobro"]), n) if centro is not None else None
-    for k, q in jo.PARAMETROS.items():
-        if k == "personas_grupo":
+    """Candidatos al azar en los rangos o, si hay centro, alrededor de los que mejor encajan de cada rival."""
+    p, manos = {}, max(negocio["personal"]["barra"])
+    if centro is not None:
+        k = centro["_rival"]
+        eleccion = rng.integers(0, len(k), n)
+    for nombre, q in jo.PARAMETROS.items():
+        if nombre in ("personas_grupo", "personas_pico"):          # se despejan de las entradas, no se sortean
             continue
-        lo, hi = q.minimo, q.maximo
-        if k == "puestos_barra":
-            lo, hi = max(negocio["personal"]["barra"]), max(negocio["personal"]["barra"]) + 1
+        if nombre == "puestos_barra":
             # la mitad con sitio para otra persona y la mitad sin él: es una pregunta de sí o no
-            p[k] = centro[k][eleccion] if centro is not None else rng.choice([lo, hi], n).astype(float)
+            p[nombre] = centro[nombre][eleccion] if centro is not None else rng.choice([manos, manos + 1], n).astype(float)
             continue
-        f, g = (np.log, np.exp) if q.log else (float, np.asarray)
+        f, g = (np.log, np.exp) if q.log else (np.asarray, np.asarray)
         if centro is None:
-            p[k] = g(rng.uniform(f(lo), f(hi), n))
+            p[nombre] = g(rng.uniform(f(q.minimo), f(q.maximo), n))
         else:
-            v = np.log(centro[k]) if q.log else centro[k]
-            p[k] = np.clip(g(v[eleccion] + rng.normal(0, 0.5 * v.std() + 1e-3, n)), lo, hi)
+            v = f(centro[nombre])
+            ancho = {r: 0.6 * v[k == r].std() + 1e-3 for r in np.unique(k)}
+            p[nombre] = np.clip(g(v[eleccion] + rng.normal(0, 1, n) * np.array([ancho[r] for r in k[eleccion]])), q.minimo, q.maximo)
     p["pedidos_grupo"] = np.full(n, negocio["pedidos_grupo"])
     return p
 
@@ -99,50 +100,69 @@ def _resume(s, pico):
 
 
 class Candidatos:
-    """Juegos de parámetros, sus llegadas y lo que daría cada acción."""
+    """Juegos de parámetros con sus llegadas. `distancia` dice cuánto se aparta cada uno de la evidencia; encaja si es 1 o menos."""
 
     def __init__(self, n, negocio, registros, rng, centro=None):
         self.negocio, self.pico = negocio, np.array(negocio["pico"], bool)
+        self.personal = acciones(negocio)
         y = registros["tickets"]                         # media por bloque
         p = sortear(n * (4 if centro is None else 2), negocio, rng, centro)
-        # sin capacidad para lo que ya se vende en el mejor tramo, no hay nada que simular
+        # La caja no puede cobrar más de lo que da. La barra sí puede ir por debajo de lo que se cobra durante un rato:
+        # para eso se acumulan los pedidos. Solo se descarta de antemano lo que no saldría ni con mucha holgura.
         caja, barra = (np.array(negocio["personal"][k], float) for k in ("caja", "barra"))
         ritmo = y / jo.BLOQUE
+        manos = np.minimum(barra[None], p["puestos_barra"][:, None])
         ok = np.all(ritmo[None] * p["cobro"][:, None] < 1.03 * caja[None], 1)
-        ok &= np.all(ritmo[None] * negocio["pedidos_grupo"] * p["preparacion"][:, None]
-                     < 1.03 * np.minimum(barra[None], p["puestos_barra"][:, None]), 1)
+        ok &= (ritmo * negocio["pedidos_grupo"])[self.pico].mean() * p["preparacion"] < 1.6 * manos[:, self.pico].mean(1)
         i = np.flatnonzero(ok)[:n]
         p = {k: v[i] for k, v in p.items()}
-        lote = negocio["lote"]
-        self.llegadas, s = jo.llegadas_que_explican(p, y, negocio["personal"], lote)
-        # personas por grupo sale del nivel de las entradas; el factor del pico, de lo que falta por explicar
+        self.llegadas, s = jo.llegadas_que_explican(p, y, negocio["personal"], negocio["lote"])
         entradas = registros.get("entradas")
         if entradas is not None:
-            dentro = s["llegan"] - s["no_entran"]
-            valle = ~self.pico
+            # personas por grupo sale del nivel de las entradas; el factor del pico, de lo que falta por explicar
+            dentro, valle = s["llegan"] - s["no_entran"], ~self.pico
             p["personas_grupo"] = entradas[valle].sum() / dentro[:, valle].sum(1)
             p["personas_pico"] = entradas[self.pico].sum() / dentro[:, self.pico].sum(1) / p["personas_grupo"]
-        else:
-            p["personas_grupo"] = np.full(len(i), np.nan)
         self.p = p
-        malo = np.abs(s["pagan"] - y[None])
-        self.ajuste = np.sqrt((malo ** 2).mean(1)) / y.mean()
         self.base = _resume(s, self.pico)
+        self.base["ajuste"] = np.sqrt(((s["pagan"] - y[None]) ** 2).mean(1)) / y.mean()
         self.margen = rng.uniform(*negocio["margen_ticket"], len(i))
-        self.efecto = {}
-        self._simula_acciones(lote)
-        self.vivos = np.ones(len(i), bool)
-        self.motivos = {}
+        self.distancia = np.zeros(len(i))
+        self._efecto = {}
 
-    def _simula_acciones(self, lote):
-        """Cada acción con las mismas llegadas: efecto inmediato. Las contrataciones, además, ya con práctica."""
-        for a, per in acciones(self.negocio).items():
-            if a == "nada":
-                self.efecto[a] = self.base
-                continue
-            self.efecto[a] = _resume(jo.simular({**self.p, "ritmo_nuevo": np.ones_like(self.margen)}, self.llegadas, per, lote), self.pico)
-            if a.startswith("contratar"):
-                self.efecto[a + "/primeras_semanas"] = _resume(jo.simular(self.p, self.llegadas, per, lote), self.pico)
+    def __len__(self):
+        return len(self.margen)
+
+    @property
+    def vivos(self):
+        return self.distancia <= 1
+
+    def quedan(self, cuales):
+        """Conserva solo algunos candidatos."""
+        self.p = {k: v[cuales] for k, v in self.p.items()}
+        self.base = {k: v[cuales] for k, v in self.base.items()}
+        self._efecto = {a: {k: v[cuales] for k, v in e.items()} for a, e in self._efecto.items()}
+        self.llegadas, self.margen, self.distancia = self.llegadas[cuales], self.margen[cuales], self.distancia[cuales]
+        return self
+
+    def suma(self, otro):
+        """Junta dos poblaciones; lo simulado por acción se vuelve a calcular cuando haga falta."""
+        une = lambda a, b: {k: np.concatenate([a[k], b[k]]) for k in a}
+        self.p, self.base, self._efecto = une(self.p, otro.p), une(self.base, otro.base), {}
+        self.llegadas = np.concatenate([self.llegadas, otro.llegadas])
+        self.margen = np.concatenate([self.margen, otro.margen])
+        self.distancia = np.concatenate([self.distancia, otro.distancia])
+        return self
+
+    def efecto(self, accion, novato=False):
+        """Un día con la acción y las mismas llegadas. novato: la persona contratada, en sus primeras semanas."""
+        if accion == "nada":
+            return self.base
+        clave = (accion, novato and accion.startswith("contratar"))
+        if clave not in self._efecto:
+            p = self.p if clave[1] else {**self.p, "ritmo_nuevo": np.ones(len(self))}
+            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"]), self.pico)
+        return self._efecto[clave]
 
     def rival(self):
         """Qué explicación representa cada candidato."""
@@ -152,19 +172,13 @@ class Candidatos:
         return np.where(perdida < PERDIDA_MINIMA, "sin_perdida",
                         np.where(~en_barra, "caja", np.where(cabe, "barra", "equipo")))
 
-    def descarta(self, bien, motivo):
-        """Quita lo que no encaja y anota qué evidencia quitó a cada rival."""
-        r = self.rival()
-        for k in RIVALES:
-            antes = (self.vivos & (r == k)).sum()
-            if antes and not (self.vivos & bien & (r == k)).any():
-                self.motivos[k] = motivo
-        self.vivos &= bien
-
-    def valor(self, accion, plazo=""):
-        """Pesos por día frente a no hacer nada, sin contar clientes que regresen más."""
-        mas = self.efecto[accion + plazo]["tickets_dia"] - self.base["tickets_dia"]
+    def valor(self, accion, novato=False):
+        """Pesos por día frente a no hacer nada, con la demanda de hoy. No cuenta clientes que regresen más."""
+        mas = self.efecto(accion, novato)["tickets_dia"] - self.base["tickets_dia"]
         return mas * self.margen - cuesta(accion, self.negocio)
 
-    def centro(self):
-        return {k: v[self.vivos] for k, v in self.p.items()}
+    def centro(self, por_rival=40):
+        """Los que mejor encajan de cada rival, para buscar cerca sin perder ninguno por el camino."""
+        r = self.rival()
+        i = np.concatenate([np.flatnonzero(r == k)[np.argsort(self.distancia[r == k])[:por_rival]] for k in np.unique(r)])
+        return {**{k: v[i] for k, v in self.p.items()}, "_rival": r[i]}

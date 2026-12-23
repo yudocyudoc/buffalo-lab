@@ -2,7 +2,7 @@
 
 El negocio corre por eventos discretos, con cosas que el modelo no representa: días buenos y malos, sensor de puerta con
 errores, gente que calcula mal la espera o se asoma sin comprar, y otra forma de perder la paciencia.
-`NegocioSintetico` es lo único que ve la investigación: registros, una respuesta, observaciones y pruebas.
+`NegocioSintetico` es lo único que ve la investigación y cumple el contrato de CONTRATO.md.
 """
 import numpy as np
 
@@ -74,6 +74,9 @@ class NegocioSintetico:
         dueno, self._verdad = sortear_mundo(semilla)
         self._cabe = dueno.pop("_cabe")
         self.negocio, self._semilla, self._hoy = dueno, semilla, 0
+        # esto se sortea aparte para no cambiar los negocios ya generados
+        rng = np.random.default_rng([98, semilla])
+        self._nota, self._cuentan_salidas = rng.uniform(0.55, 0.95), rng.random() < 0.5
         self._historia = self._dias(dias, dueno["personal"])
 
     def _dias(self, n, personal):
@@ -97,9 +100,9 @@ class NegocioSintetico:
                 n = rng.binomial(g["personas"], 1 - v["sensor_pierde"])
                 d["entradas"][j] += n + rng.binomial(n, v["sensor_repite"])
             if g["estado"] == "no_entra" and pico[j]:
-                d["miran"] += rng.random() < 0.75          # quien observa no los ve a todos
+                d["miran"] += rng.random() < self._nota          # quien observa no los ve a todos
             if g["estado"] == "abandona" and pico[min(int(g["se_fue"] // BLOQUE), B - 1)]:
-                d["se_van"] += 1
+                d["se_van"] += rng.random() < self._nota
             if "pago" in g:
                 d["tickets"][min(int(g["pago"] // BLOQUE), B - 1)] += 1
                 d["pedidos"].append(g["pedidos"])
@@ -117,39 +120,45 @@ class NegocioSintetico:
         return {"cabe_otra_en_barra": self._cabe}[clave]
 
     def observar(self, fuente, dias=3):
-        """Días nuevos con la operación de siempre."""
+        """Días nuevos con la operación de siempre. None si el negocio no puede darlo."""
         pico = self.negocio["pico"]
         if fuente == "cronometrar":
             v, rng = self._verdad, np.random.default_rng([self._semilla, 8])
             f = lambda m, cv: [round(float(ev._lognormal(rng, m, cv)), 2) for _ in range(40)]
             return {"cobro": f(v["cobro"], v["cv_cobro"]), "preparacion": f(v["preparacion"], v["cv_preparacion"])}
-        out = []
-        for d in self._dias(dias, self.negocio["personal"]):
-            m = [(f, q) for t, f, q in d["muestras"] if pico[int(t // BLOQUE)]]
-            out.append({"formados": float(np.mean([f for f, _ in m])), "pendientes": float(np.mean([q for _, q in m])),
-                        "se_van": d["se_van"], "miran": int(d["miran"])})
-        quita = ("se_van", "miran") if fuente == "contar_fila" else ("formados", "pendientes")
-        return [{k: v for k, v in d.items() if k not in quita} for d in out]
+        if fuente == "contar_salidas":
+            if not self._cuentan_salidas:
+                return None
+            return [{"se_van": int(d["se_van"]), "miran": int(d["miran"])} for d in self._dias(dias, self.negocio["personal"])]
+        return [self._fila(d, pico) for d in self._dias(dias, self.negocio["personal"])]
 
-    def probar(self, personal, dias=6):
-        """Días alternos con y sin la persona de prueba, observando el pico."""
-        out = {"con": [], "sin": []}
-        for i in range(2 * dias):
-            quien = "con" if i % 2 else "sin"
-            d = self._dias(1, personal if quien == "con" else self.negocio["personal"])[0]
-            pico = np.array(self.negocio["pico"])
-            m = [(f, q) for t, f, q in d["muestras"] if pico[int(t // BLOQUE)]]
-            out[quien].append({"tickets_pico": float(d["tickets"][pico].sum()), "tickets_resto": float(d["tickets"][~pico].sum()),
-                               "se_van": d["se_van"], "formados": float(np.mean([f for f, _ in m])),
-                               "pendientes": float(np.mean([q for _, q in m]))})
+    @staticmethod
+    def _fila(d, pico):
+        m = [(f, q) for t, f, q in d["muestras"] if pico[int(t // BLOQUE)]]
+        return {"formados": float(np.mean([f for f, _ in m])), "pendientes": float(np.mean([q for _, q in m]))}
+
+    def probar(self, accion, personal, dias, alternar=True, contar=True):
+        """Aplica un cambio. Con `alternar`, un día sí y otro no; con `contar`, alguien observa el pico."""
+        pico, out = self.negocio["pico"], []
+        for i in range(dias):
+            con = bool(i % 2) or not alternar
+            d = self._dias(1, personal if con else self.negocio["personal"])[0]
+            fila = self._fila(d, pico) if contar else {"formados": None, "pendientes": None}
+            out.append({"con": con, "tickets_pico": float(d["tickets"][np.array(pico)].sum()), **fila,
+                        "se_van": int(d["se_van"]) if contar and self._cuentan_salidas else None})
         return out
 
 
 def valores_verdaderos(caso, acciones, dias=150):
-    """Solo para calificar: tickets de más por día y espera de cada acción, con las mismas llegadas y práctica completa."""
-    v = {**caso._verdad, "ritmo_nuevo": 1.0}
+    """Solo para calificar: tickets por día y espera de cada acción con las mismas llegadas, sin que nadie vuelva más ni menos.
+
+    Las contrataciones van dos veces: ya con práctica y, con «/novato», en las primeras semanas.
+    """
     out = {}
-    for a, per in acciones.items():
+    casos = [(a, per, 1.0) for a, per in acciones.items()]
+    casos += [(a + "/novato", per, caso._verdad["ritmo_nuevo"]) for a, per in acciones.items() if a.startswith("contratar")]
+    for a, per, ritmo in casos:
+        v = {**caso._verdad, "ritmo_nuevo": ritmo}
         t, w, perdidos, llegan = 0, [], 0, 0
         for d in range(dias):
             rng = np.random.default_rng([caso._semilla, 77, d])
