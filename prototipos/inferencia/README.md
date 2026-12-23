@@ -101,6 +101,22 @@ Los casos los escribió el mismo autor que el motor. Hace falta un mundo ajeno p
 
 Los demás archivos de `resultados/` son de la primera versión, que solo se probó con su propio simulador; sus cifras ya no describen al motor.
 
+## Qué piezas se distinguen
+
+`distinguibles.py` fabrica datos con las propias ecuaciones del motor y cuenta en cuántos de 6 sorteos se reconoce cada pieza. Es un caso favorable: en un negocio real se distinguirá menos.
+
+- Con tickets, comandas y entradas solo se reconocen con seguridad `falla_registro` y `abandono_en_fila`.
+- `encargado_ajusta` necesita los turnos reales; `espera_aleja` y `recomendacion`, los clientes activos.
+- `cambio_entorno` y `precio_con_retardo` se confunden con una sola subida de precio, aunque se conozca su fecha. Con un precio que sube y vuelve, y clientes activos, se reconocen en 6 y 4 de 6.
+- `desgaste_equipo` se confunde con `fatiga` si no hay un mantenimiento registrado; con él se reconoce en 5 de 6.
+- `fatiga` no se reconoce de forma fiable con ninguno de estos datos.
+
+```powershell
+python -m prototipos.inferencia.distinguibles distinguibles.jsonl 6
+```
+
+La traducción de cada pieza a moléculas de Hines está en [este documento](https://claude.ai/artifact/CbMXDNKU9m9tu2pjdhzJxD).
+
 ## Límites
 
 - Si falta una pieza, otras pueden imitarla. Lo delata a veces el aviso de sospecha y la lista de alternativas con causa desconocida, no siempre.
