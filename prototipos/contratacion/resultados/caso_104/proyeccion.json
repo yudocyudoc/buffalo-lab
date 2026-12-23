@@ -1,0 +1,95 @@
+{
+ "huella": "bf2cd1a45a7853eaeed982c3f338681341853580fe0a510dcb55eb9aba537f6d",
+ "accion": "contratar_barra",
+ "decision_provisional": true,
+ "supuestos": [],
+ "prueba": "poner dos semanas, en días alternos, a una persona de prueba en barra",
+ "se_espera": {
+  "barra": {
+   "tickets_pico": [
+    -4.47,
+    27.62
+   ],
+   "se_van": [
+    -0.4,
+    0.51
+   ],
+   "formados": [
+    -0.03,
+    0.27
+   ],
+   "pendientes": [
+    -6.68,
+    0.44
+   ]
+  },
+  "equipo": {
+   "tickets_pico": [
+    -9.57,
+    9.57
+   ],
+   "se_van": [
+    -0.49,
+    0.49
+   ],
+   "formados": [
+    -0.06,
+    0.06
+   ],
+   "pendientes": [
+    -1.91,
+    1.91
+   ]
+  }
+ },
+ "lo_minimo_que_veria_la_prueba": {
+  "tickets_por_dia": 12.0,
+  "hacen_falta_para_pagar": [
+   6.3,
+   7.7
+  ],
+  "nota": "los tickets solos no bastan si lo primero es mayor que lo segundo; por eso también se cuentan los que se van y la fila"
+ },
+ "plazos": {
+  "inmediato": {
+   "entre": [
+    0.0,
+    18.7
+   ],
+   "que": "tickets de más por día, con alguien recién llegado"
+  },
+  "corto_plazo": {
+   "entre": [
+    0.0,
+    25.5
+   ],
+   "que": "tickets de más por día, ya con práctica (semanas)"
+  },
+  "mediano_plazo": {
+   "hipotesis": "si la espera aleja clientes, al bajar volverían más; nadie lo ha medido",
+   "cae_si": "seis meses después del cambio los clientes activos no superan la línea base de hoy",
+   "extremo_bajo": {
+    "tickets_de_mas_por_dia": {
+     "semana 1": 0.0,
+     "semana 4": 0.0,
+     "semana 13": 0.0,
+     "semana 26": 0.0
+    },
+    "clientes_activos": 1.0
+   },
+   "extremo_alto": {
+    "tickets_de_mas_por_dia": {
+     "semana 1": 29.6,
+     "semana 4": 36.0,
+     "semana 13": 67.2,
+     "semana 26": 80.4
+    },
+    "clientes_activos": 1.326
+   }
+  }
+ },
+ "revisar_en": {
+  "efecto_inmediato": "al terminar las dos semanas",
+  "clientes_que_vuelven": "a los 3 y a los 6 meses, con una línea base tomada hoy"
+ }
+}
