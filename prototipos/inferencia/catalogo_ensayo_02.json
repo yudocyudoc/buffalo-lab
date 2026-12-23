@@ -1,0 +1,13 @@
+{
+ "entrevista": {"costo": 0, "unidad": "pregunta", "periodo": "pasado", "aclara": "todos", "fiabilidad": 0.6},
+ "contexto": {"costo": 1, "unidad": "día", "periodo": "pasado", "aclara": ["las_semanas_raras_cuentan", "la_variacion_declarada_basta"]},
+ "desglose_cobros": {"costo": 1, "unidad": "movimiento", "periodo": "pasado"},
+ "cortes_caja": {"costo": 1, "unidad": "día", "periodo": "pasado", "separa_pieza": ["falla_registro"], "fiabilidad": 0.7},
+ "sensor_entrada": {"costo": 2, "unidad": "intervalo de 5 min", "periodo": "pasado", "mide": ["visitas"]},
+ "comandas": {"costo": 2, "unidad": "bebida", "periodo": "pasado", "mide": ["compras", "espera"], "fiabilidad": 0.9},
+ "terminal": {"costo": 2, "unidad": "intento de pago", "periodo": "pasado", "mide": ["compras"], "fiabilidad": 0.9},
+ "estado_cuenta": {"costo": 2, "unidad": "liquidación", "periodo": "pasado", "mide": ["compras"], "fiabilidad": 0.8},
+ "conteo_banqueta": {"costo": 2, "unidad": "intervalo de 15 min", "periodo": "futuro", "sobre_la_calle": true, "plan": "14 días, en las horas de más venta"},
+ "observacion_manual": {"costo": 3, "unidad": "grupo", "periodo": "futuro", "mide": ["espera", "compras"], "plan": "14 días, en las horas de más venta", "aclara": ["cada_visita_es_un_cliente", "compras_por_otro_canal"]},
+ "salon": {"costo": 4, "unidad": "intervalo de 5 min", "periodo": "pasado"}
+}

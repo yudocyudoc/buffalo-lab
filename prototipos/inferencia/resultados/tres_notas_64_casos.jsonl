@@ -1,0 +1,64 @@
+{"semilla": 200, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 201, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 202, "tipo": "menos_gente", "descripcion": [2, 2], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 203, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 204, "tipo": "recuerdo_falso", "descripcion": [1, 1], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 205, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "no la nombra"}
+{"semilla": 206, "tipo": "clientes_que_se_van", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 207, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 208, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 209, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 210, "tipo": "menos_gente", "descripcion": [2, 2], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 211, "tipo": "tarjeta", "descripcion": [4, 4], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 212, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 213, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 214, "tipo": "clientes_que_se_van", "descripcion": [2, 2], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 215, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7000, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 7001, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 7002, "tipo": "menos_gente", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7003, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 7004, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 7005, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "no la nombra"}
+{"semilla": 7006, "tipo": "clientes_que_se_van", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7007, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7008, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 7009, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 7010, "tipo": "menos_gente", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7011, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 7012, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "solo posibles, y no hay ninguna"}
+{"semilla": 7013, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7014, "tipo": "clientes_que_se_van", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 7015, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9000, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9001, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9002, "tipo": "menos_gente", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9003, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 9004, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9005, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9006, "tipo": "clientes_que_se_van", "descripcion": [2, 2], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9007, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9008, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9009, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9010, "tipo": "menos_gente", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9011, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 9012, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "solo posibles, y no hay ninguna"}
+{"semilla": 9013, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9014, "tipo": "clientes_que_se_van", "descripcion": [2, 2], "cambio": "detectado", "causa": "no la nombra"}
+{"semilla": 9015, "tipo": "obra", "descripcion": [1, 1], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9016, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9017, "tipo": "registro", "descripcion": [3, 3], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9018, "tipo": "menos_gente", "descripcion": [2, 2], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9019, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 9020, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "falsa"}
+{"semilla": 9021, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9022, "tipo": "clientes_que_se_van", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9023, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9024, "tipo": "nada", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9025, "tipo": "registro", "descripcion": [2, 2], "cambio": "detectado", "causa": "identificada"}
+{"semilla": 9026, "tipo": "menos_gente", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9027, "tipo": "tarjeta", "descripcion": [0, 0], "cambio": "calla bien", "causa": "identificada"}
+{"semilla": 9028, "tipo": "recuerdo_falso", "descripcion": [0, 0], "cambio": "calla bien", "causa": "calla bien"}
+{"semilla": 9029, "tipo": "espera", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}
+{"semilla": 9030, "tipo": "clientes_que_se_van", "descripcion": [0, 0], "cambio": "no detectado", "causa": "entre las posibles"}
+{"semilla": 9031, "tipo": "obra", "descripcion": [3, 3], "cambio": "detectado", "causa": "entre las posibles"}

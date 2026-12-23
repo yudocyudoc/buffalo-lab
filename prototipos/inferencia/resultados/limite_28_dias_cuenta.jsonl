@@ -1,0 +1,401 @@
+{"clase": "cambio", "semilla": 18008, "tramo": [90, 106], "se_describe": false, "dias_vistos": 17, "variacion": -0.296, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18000, "tramo": [112, 145], "se_describe": true, "dias_vistos": 33, "variacion": -0.231, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19600, "tramo": null, "se_describe": true, "dias_vistos": 98, "variacion": 0.199, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19608, "tramo": null, "se_describe": true, "dias_vistos": 63, "variacion": 0.161, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18016, "tramo": [61, 82], "se_describe": true, "dias_vistos": 30, "variacion": -0.201, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19616, "tramo": null, "se_describe": true, "dias_vistos": 150, "variacion": -0.155, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18032, "tramo": [39, 85], "se_describe": true, "dias_vistos": 47, "variacion": -0.204, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18024, "tramo": [87, 134], "se_describe": true, "dias_vistos": 48, "variacion": -0.316, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19632, "tramo": null, "se_describe": true, "dias_vistos": 78, "variacion": 0.139, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19624, "tramo": null, "se_describe": false, "dias_vistos": 29, "variacion": -0.13, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18040, "tramo": [59, 69], "se_describe": true, "dias_vistos": 18, "variacion": -0.264, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18048, "tramo": [120, 146], "se_describe": true, "dias_vistos": 26, "variacion": -0.205, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19640, "tramo": null, "se_describe": true, "dias_vistos": 23, "variacion": -0.181, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18056, "tramo": [71, 101], "se_describe": true, "dias_vistos": 31, "variacion": -0.293, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19648, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": -0.155, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19656, "tramo": null, "se_describe": false, "dias_vistos": 147, "variacion": 0.237, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18064, "tramo": [107, 118], "se_describe": false, "dias_vistos": 14, "variacion": -0.319, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19664, "tramo": null, "se_describe": false, "dias_vistos": 90, "variacion": -0.097, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18072, "tramo": [31, 51], "se_describe": true, "dias_vistos": 21, "variacion": -0.281, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19672, "tramo": null, "se_describe": false, "dias_vistos": 75, "variacion": 0.13, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19680, "tramo": null, "se_describe": false, "dias_vistos": 49, "variacion": -0.131, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18080, "tramo": [104, 117], "se_describe": false, "dias_vistos": 15, "variacion": -0.147, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18088, "tramo": [60, 96], "se_describe": true, "dias_vistos": 37, "variacion": -0.25, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19688, "tramo": null, "se_describe": true, "dias_vistos": 63, "variacion": 0.225, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18096, "tramo": [95, 131], "se_describe": true, "dias_vistos": 38, "variacion": -0.32, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18104, "tramo": [119, 145], "se_describe": true, "dias_vistos": 27, "variacion": -0.337, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19696, "tramo": null, "se_describe": false, "dias_vistos": 61, "variacion": 0.157, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18112, "tramo": [45, 64], "se_describe": true, "dias_vistos": 20, "variacion": -0.327, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19712, "tramo": null, "se_describe": false, "dias_vistos": 15, "variacion": 0.227, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19704, "tramo": null, "se_describe": false, "dias_vistos": 56, "variacion": 0.183, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18120, "tramo": [106, 127], "se_describe": true, "dias_vistos": 34, "variacion": -0.244, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19720, "tramo": null, "se_describe": true, "dias_vistos": 53, "variacion": 0.158, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18128, "tramo": [96, 115], "se_describe": true, "dias_vistos": 20, "variacion": -0.307, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18136, "tramo": [107, 132], "se_describe": true, "dias_vistos": 33, "variacion": -0.337, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19728, "tramo": null, "se_describe": true, "dias_vistos": 56, "variacion": -0.106, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19736, "tramo": null, "se_describe": false, "dias_vistos": 126, "variacion": -0.166, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19744, "tramo": null, "se_describe": false, "dias_vistos": 165, "variacion": -0.219, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18144, "tramo": [86, 124], "se_describe": false, "dias_vistos": 39, "variacion": -0.19, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18152, "tramo": [110, 140], "se_describe": true, "dias_vistos": 31, "variacion": -0.368, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19752, "tramo": null, "se_describe": true, "dias_vistos": 46, "variacion": 0.123, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18160, "tramo": [98, 143], "se_describe": true, "dias_vistos": 46, "variacion": -0.302, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19760, "tramo": null, "se_describe": false, "dias_vistos": 63, "variacion": 0.081, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18168, "tramo": [79, 102], "se_describe": true, "dias_vistos": 23, "variacion": -0.428, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18176, "tramo": [44, 84], "se_describe": true, "dias_vistos": 41, "variacion": -0.125, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19768, "tramo": null, "se_describe": false, "dias_vistos": 41, "variacion": 0.093, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19776, "tramo": null, "se_describe": false, "dias_vistos": 144, "variacion": -0.131, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18184, "tramo": [77, 105], "se_describe": true, "dias_vistos": 30, "variacion": -0.238, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19784, "tramo": null, "se_describe": false, "dias_vistos": 26, "variacion": 0.183, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18192, "tramo": [43, 67], "se_describe": true, "dias_vistos": 25, "variacion": -0.398, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19792, "tramo": null, "se_describe": true, "dias_vistos": 53, "variacion": 0.198, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18200, "tramo": [104, 112], "se_describe": false, "dias_vistos": 19, "variacion": -0.118, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19800, "tramo": null, "se_describe": false, "dias_vistos": 25, "variacion": -0.129, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18208, "tramo": [65, 104], "se_describe": true, "dias_vistos": 40, "variacion": -0.405, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18216, "tramo": [45, 71], "se_describe": true, "dias_vistos": 27, "variacion": -0.21, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19808, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": 0.218, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19816, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.116, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18224, "tramo": [46, 88], "se_describe": true, "dias_vistos": 43, "variacion": -0.211, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19824, "tramo": null, "se_describe": false, "dias_vistos": 140, "variacion": 0.181, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18232, "tramo": [127, 137], "se_describe": false, "dias_vistos": 14, "variacion": -0.367, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19832, "tramo": null, "se_describe": false, "dias_vistos": 91, "variacion": -0.13, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18240, "tramo": [104, 114], "se_describe": true, "dias_vistos": 22, "variacion": -0.265, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19840, "tramo": null, "se_describe": true, "dias_vistos": 49, "variacion": 0.184, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19848, "tramo": null, "se_describe": false, "dias_vistos": 108, "variacion": -0.124, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18248, "tramo": [98, 120], "se_describe": true, "dias_vistos": 22, "variacion": -0.229, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19856, "tramo": null, "se_describe": false, "dias_vistos": 86, "variacion": 0.133, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18256, "tramo": [50, 57], "se_describe": false, "dias_vistos": 14, "variacion": -0.145, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18264, "tramo": [114, 151], "se_describe": true, "dias_vistos": 38, "variacion": -0.198, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19864, "tramo": null, "se_describe": false, "dias_vistos": 45, "variacion": -0.226, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18272, "tramo": [49, 73], "se_describe": true, "dias_vistos": 25, "variacion": -0.204, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19872, "tramo": null, "se_describe": true, "dias_vistos": 107, "variacion": 0.143, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19880, "tramo": null, "se_describe": false, "dias_vistos": 42, "variacion": 0.147, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18280, "tramo": [46, 83], "se_describe": true, "dias_vistos": 38, "variacion": -0.34, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18288, "tramo": [93, 124], "se_describe": true, "dias_vistos": 32, "variacion": -0.304, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19888, "tramo": null, "se_describe": false, "dias_vistos": 26, "variacion": 0.103, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19896, "tramo": null, "se_describe": false, "dias_vistos": 44, "variacion": 0.082, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18296, "tramo": [100, 126], "se_describe": true, "dias_vistos": 27, "variacion": -0.209, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18304, "tramo": [68, 113], "se_describe": true, "dias_vistos": 51, "variacion": -0.266, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19904, "tramo": null, "se_describe": false, "dias_vistos": 76, "variacion": -0.125, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18312, "tramo": [88, 113], "se_describe": true, "dias_vistos": 26, "variacion": -0.298, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19912, "tramo": null, "se_describe": true, "dias_vistos": 114, "variacion": 0.102, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18320, "tramo": [39, 77], "se_describe": true, "dias_vistos": 39, "variacion": -0.406, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19920, "tramo": null, "se_describe": false, "dias_vistos": 70, "variacion": 0.193, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18328, "tramo": [38, 49], "se_describe": false, "dias_vistos": 14, "variacion": -0.33, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19928, "tramo": null, "se_describe": false, "dias_vistos": 27, "variacion": -0.163, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18336, "tramo": [59, 74], "se_describe": false, "dias_vistos": 18, "variacion": -0.281, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19936, "tramo": null, "se_describe": false, "dias_vistos": 35, "variacion": 0.247, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18344, "tramo": [91, 114], "se_describe": true, "dias_vistos": 23, "variacion": -0.176, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19944, "tramo": null, "se_describe": false, "dias_vistos": 168, "variacion": -0.079, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19952, "tramo": null, "se_describe": true, "dias_vistos": 71, "variacion": 0.187, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18352, "tramo": [36, 63], "se_describe": true, "dias_vistos": 28, "variacion": -0.328, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18360, "tramo": [33, 57], "se_describe": false, "dias_vistos": 33, "variacion": -0.157, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19960, "tramo": null, "se_describe": false, "dias_vistos": 26, "variacion": -0.138, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18368, "tramo": [40, 59], "se_describe": true, "dias_vistos": 20, "variacion": -0.374, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18376, "tramo": [60, 88], "se_describe": true, "dias_vistos": 38, "variacion": -0.372, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19968, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.199, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18384, "tramo": [115, 141], "se_describe": true, "dias_vistos": 29, "variacion": -0.349, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 19976, "tramo": null, "se_describe": false, "dias_vistos": 24, "variacion": -0.135, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19984, "tramo": null, "se_describe": true, "dias_vistos": 63, "variacion": 0.197, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18392, "tramo": [61, 72], "se_describe": false, "dias_vistos": 29, "variacion": -0.198, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20000, "tramo": null, "se_describe": true, "dias_vistos": 20, "variacion": 0.263, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 19992, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": -0.168, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18400, "tramo": [101, 142], "se_describe": true, "dias_vistos": 42, "variacion": -0.221, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20008, "tramo": null, "se_describe": true, "dias_vistos": 106, "variacion": -0.17, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18408, "tramo": [50, 96], "se_describe": true, "dias_vistos": 47, "variacion": -0.404, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18416, "tramo": [42, 79], "se_describe": true, "dias_vistos": 38, "variacion": -0.326, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20016, "tramo": null, "se_describe": false, "dias_vistos": 91, "variacion": -0.12, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18424, "tramo": [57, 64], "se_describe": false, "dias_vistos": 32, "variacion": -0.128, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18432, "tramo": [78, 119], "se_describe": true, "dias_vistos": 42, "variacion": -0.25, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20024, "tramo": null, "se_describe": false, "dias_vistos": 27, "variacion": 0.127, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18440, "tramo": [91, 99], "se_describe": false, "dias_vistos": 14, "variacion": -0.221, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20040, "tramo": null, "se_describe": false, "dias_vistos": 25, "variacion": -0.124, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20032, "tramo": null, "se_describe": false, "dias_vistos": 141, "variacion": 0.095, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20048, "tramo": null, "se_describe": false, "dias_vistos": 54, "variacion": -0.115, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18448, "tramo": [104, 140], "se_describe": true, "dias_vistos": 36, "variacion": -0.211, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18456, "tramo": [62, 74], "se_describe": false, "dias_vistos": 14, "variacion": -0.241, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20056, "tramo": null, "se_describe": false, "dias_vistos": 75, "variacion": 0.103, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18464, "tramo": [55, 98], "se_describe": true, "dias_vistos": 44, "variacion": -0.316, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18472, "tramo": [34, 43], "se_describe": false, "dias_vistos": 23, "variacion": -0.226, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20072, "tramo": null, "se_describe": false, "dias_vistos": 29, "variacion": 0.169, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20064, "tramo": null, "se_describe": false, "dias_vistos": 53, "variacion": -0.135, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18480, "tramo": [89, 101], "se_describe": false, "dias_vistos": 14, "variacion": -0.38, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20080, "tramo": null, "se_describe": true, "dias_vistos": 70, "variacion": -0.09, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18488, "tramo": [74, 100], "se_describe": true, "dias_vistos": 27, "variacion": -0.335, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18504, "tramo": [55, 89], "se_describe": true, "dias_vistos": 35, "variacion": -0.313, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20088, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": -0.136, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20096, "tramo": null, "se_describe": true, "dias_vistos": 31, "variacion": -0.246, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18496, "tramo": [30, 55], "se_describe": true, "dias_vistos": 26, "variacion": -0.317, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20104, "tramo": null, "se_describe": true, "dias_vistos": 97, "variacion": -0.189, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18520, "tramo": [125, 152], "se_describe": true, "dias_vistos": 28, "variacion": -0.317, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20112, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": 0.141, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18512, "tramo": [128, 142], "se_describe": false, "dias_vistos": 15, "variacion": -0.392, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20120, "tramo": null, "se_describe": true, "dias_vistos": 141, "variacion": 0.178, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18528, "tramo": [118, 139], "se_describe": true, "dias_vistos": 43, "variacion": -0.239, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20128, "tramo": null, "se_describe": false, "dias_vistos": 17, "variacion": -0.154, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20136, "tramo": null, "se_describe": false, "dias_vistos": 162, "variacion": -0.159, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18536, "tramo": [49, 89], "se_describe": true, "dias_vistos": 41, "variacion": -0.317, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20144, "tramo": null, "se_describe": false, "dias_vistos": 18, "variacion": -0.141, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18544, "tramo": [67, 102], "se_describe": true, "dias_vistos": 46, "variacion": -0.162, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18552, "tramo": [79, 104], "se_describe": true, "dias_vistos": 26, "variacion": -0.396, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18560, "tramo": [116, 141], "se_describe": true, "dias_vistos": 26, "variacion": -0.373, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20152, "tramo": null, "se_describe": true, "dias_vistos": 91, "variacion": -0.155, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18568, "tramo": [35, 59], "se_describe": true, "dias_vistos": 29, "variacion": -0.141, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20160, "tramo": null, "se_describe": false, "dias_vistos": 82, "variacion": 0.066, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20168, "tramo": null, "se_describe": false, "dias_vistos": 120, "variacion": -0.106, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20176, "tramo": null, "se_describe": false, "dias_vistos": 53, "variacion": -0.118, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20184, "tramo": null, "se_describe": true, "dias_vistos": 36, "variacion": 0.235, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18576, "tramo": [123, 147], "se_describe": true, "dias_vistos": 26, "variacion": -0.358, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18584, "tramo": [76, 123], "se_describe": true, "dias_vistos": 48, "variacion": -0.225, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20192, "tramo": null, "se_describe": false, "dias_vistos": 56, "variacion": -0.138, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18592, "tramo": [77, 83], "se_describe": false, "dias_vistos": 15, "variacion": -0.183, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18600, "tramo": [76, 96], "se_describe": true, "dias_vistos": 21, "variacion": -0.271, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20200, "tramo": null, "se_describe": false, "dias_vistos": 39, "variacion": 0.138, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20208, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": 0.208, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18608, "tramo": [39, 55], "se_describe": false, "dias_vistos": 18, "variacion": -0.124, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18616, "tramo": [56, 93], "se_describe": true, "dias_vistos": 37, "variacion": -0.175, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18624, "tramo": [79, 120], "se_describe": true, "dias_vistos": 42, "variacion": -0.215, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20216, "tramo": null, "se_describe": false, "dias_vistos": 147, "variacion": 0.207, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20224, "tramo": null, "se_describe": false, "dias_vistos": 22, "variacion": 0.131, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20232, "tramo": null, "se_describe": false, "dias_vistos": 46, "variacion": 0.094, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18632, "tramo": [73, 96], "se_describe": false, "dias_vistos": 17, "variacion": -0.171, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18640, "tramo": [106, 134], "se_describe": true, "dias_vistos": 29, "variacion": -0.359, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20240, "tramo": null, "se_describe": true, "dias_vistos": 49, "variacion": 0.129, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18648, "tramo": [51, 89], "se_describe": true, "dias_vistos": 39, "variacion": -0.216, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20248, "tramo": null, "se_describe": false, "dias_vistos": 22, "variacion": -0.154, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20256, "tramo": null, "se_describe": false, "dias_vistos": 37, "variacion": -0.116, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18664, "tramo": [120, 142], "se_describe": false, "dias_vistos": 23, "variacion": -0.171, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18656, "tramo": [139, 150], "se_describe": false, "dias_vistos": 14, "variacion": -0.209, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20264, "tramo": null, "se_describe": false, "dias_vistos": 75, "variacion": -0.093, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20272, "tramo": null, "se_describe": false, "dias_vistos": 34, "variacion": -0.098, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18680, "tramo": [120, 152], "se_describe": true, "dias_vistos": 33, "variacion": -0.389, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18672, "tramo": [76, 89], "se_describe": false, "dias_vistos": 14, "variacion": -0.179, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20280, "tramo": null, "se_describe": false, "dias_vistos": 147, "variacion": 0.165, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18688, "tramo": [32, 43], "se_describe": false, "dias_vistos": 14, "variacion": -0.339, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20288, "tramo": null, "se_describe": false, "dias_vistos": 56, "variacion": 0.018, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18696, "tramo": [126, 150], "se_describe": true, "dias_vistos": 27, "variacion": -0.276, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20296, "tramo": null, "se_describe": true, "dias_vistos": 73, "variacion": 0.152, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18704, "tramo": [36, 70], "se_describe": true, "dias_vistos": 35, "variacion": -0.317, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20312, "tramo": null, "se_describe": false, "dias_vistos": 16, "variacion": 0.146, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20304, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.206, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18720, "tramo": [86, 108], "se_describe": true, "dias_vistos": 33, "variacion": -0.309, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18712, "tramo": [105, 126], "se_describe": true, "dias_vistos": 22, "variacion": -0.379, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20320, "tramo": null, "se_describe": false, "dias_vistos": 35, "variacion": -0.109, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18728, "tramo": [111, 138], "se_describe": true, "dias_vistos": 28, "variacion": -0.368, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20328, "tramo": null, "se_describe": true, "dias_vistos": 99, "variacion": 0.202, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18736, "tramo": [30, 53], "se_describe": true, "dias_vistos": 24, "variacion": -0.402, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20336, "tramo": null, "se_describe": false, "dias_vistos": 49, "variacion": -0.123, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18744, "tramo": [32, 69], "se_describe": true, "dias_vistos": 38, "variacion": -0.379, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20344, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.179, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20352, "tramo": null, "se_describe": false, "dias_vistos": 30, "variacion": 0.181, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18760, "tramo": [116, 134], "se_describe": false, "dias_vistos": 19, "variacion": -0.281, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18752, "tramo": [116, 137], "se_describe": true, "dias_vistos": 22, "variacion": -0.415, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20360, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": 0.153, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20368, "tramo": null, "se_describe": true, "dias_vistos": 91, "variacion": -0.129, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18768, "tramo": [134, 140], "se_describe": false, "dias_vistos": 21, "variacion": -0.178, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18776, "tramo": [103, 127], "se_describe": true, "dias_vistos": 25, "variacion": -0.436, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20376, "tramo": null, "se_describe": false, "dias_vistos": 23, "variacion": 0.138, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18784, "tramo": [140, 152], "se_describe": false, "dias_vistos": 15, "variacion": -0.142, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20384, "tramo": null, "se_describe": false, "dias_vistos": 142, "variacion": -0.114, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18792, "tramo": [97, 131], "se_describe": true, "dias_vistos": 35, "variacion": -0.213, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20392, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.153, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18800, "tramo": [52, 84], "se_describe": true, "dias_vistos": 34, "variacion": -0.184, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20400, "tramo": null, "se_describe": false, "dias_vistos": 85, "variacion": -0.125, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18808, "tramo": [100, 106], "se_describe": false, "dias_vistos": 46, "variacion": -0.069, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18816, "tramo": [77, 110], "se_describe": true, "dias_vistos": 35, "variacion": -0.34, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20408, "tramo": null, "se_describe": false, "dias_vistos": 56, "variacion": -0.121, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20416, "tramo": null, "se_describe": false, "dias_vistos": 51, "variacion": -0.162, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18824, "tramo": [99, 107], "se_describe": false, "dias_vistos": 52, "variacion": -0.101, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20424, "tramo": null, "se_describe": true, "dias_vistos": 74, "variacion": 0.197, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18832, "tramo": [121, 142], "se_describe": false, "dias_vistos": 22, "variacion": -0.21, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20432, "tramo": null, "se_describe": false, "dias_vistos": 19, "variacion": 0.345, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20440, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": 0.142, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18840, "tramo": [82, 125], "se_describe": true, "dias_vistos": 44, "variacion": -0.348, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20448, "tramo": null, "se_describe": false, "dias_vistos": 15, "variacion": -0.231, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18848, "tramo": [117, 146], "se_describe": true, "dias_vistos": 30, "variacion": -0.376, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18856, "tramo": [93, 135], "se_describe": true, "dias_vistos": 43, "variacion": -0.203, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20456, "tramo": null, "se_describe": false, "dias_vistos": 41, "variacion": 0.125, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18864, "tramo": [82, 120], "se_describe": true, "dias_vistos": 35, "variacion": -0.248, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18872, "tramo": [55, 88], "se_describe": true, "dias_vistos": 35, "variacion": -0.198, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20472, "tramo": null, "se_describe": true, "dias_vistos": 29, "variacion": -0.197, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20464, "tramo": null, "se_describe": false, "dias_vistos": 39, "variacion": -0.147, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18880, "tramo": [77, 121], "se_describe": true, "dias_vistos": 45, "variacion": -0.338, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20480, "tramo": null, "se_describe": false, "dias_vistos": 90, "variacion": 0.153, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18888, "tramo": [57, 93], "se_describe": true, "dias_vistos": 37, "variacion": -0.328, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20488, "tramo": null, "se_describe": false, "dias_vistos": 36, "variacion": 0.165, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18896, "tramo": [75, 85], "se_describe": false, "dias_vistos": 14, "variacion": -0.209, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20496, "tramo": null, "se_describe": false, "dias_vistos": 31, "variacion": -0.194, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18904, "tramo": [102, 126], "se_describe": true, "dias_vistos": 25, "variacion": -0.346, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18912, "tramo": [52, 91], "se_describe": true, "dias_vistos": 40, "variacion": -0.307, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20504, "tramo": null, "se_describe": false, "dias_vistos": 31, "variacion": -0.155, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20512, "tramo": null, "se_describe": false, "dias_vistos": 168, "variacion": -0.174, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18920, "tramo": [102, 126], "se_describe": false, "dias_vistos": 26, "variacion": -0.196, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20528, "tramo": null, "se_describe": false, "dias_vistos": 55, "variacion": 0.161, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20520, "tramo": null, "se_describe": false, "dias_vistos": 31, "variacion": -0.182, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18936, "tramo": [130, 146], "se_describe": false, "dias_vistos": 18, "variacion": -0.336, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18928, "tramo": [39, 70], "se_describe": true, "dias_vistos": 32, "variacion": -0.291, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20536, "tramo": null, "se_describe": false, "dias_vistos": 29, "variacion": 0.094, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18944, "tramo": [46, 90], "se_describe": true, "dias_vistos": 67, "variacion": -0.154, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20544, "tramo": null, "se_describe": false, "dias_vistos": 39, "variacion": 0.127, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18952, "tramo": [87, 121], "se_describe": true, "dias_vistos": 35, "variacion": -0.205, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20552, "tramo": null, "se_describe": false, "dias_vistos": 168, "variacion": -0.103, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18960, "tramo": [60, 89], "se_describe": true, "dias_vistos": 33, "variacion": -0.337, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20560, "tramo": null, "se_describe": true, "dias_vistos": 113, "variacion": -0.179, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 18968, "tramo": [118, 132], "se_describe": false, "dias_vistos": 17, "variacion": -0.189, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20568, "tramo": null, "se_describe": false, "dias_vistos": 26, "variacion": -0.144, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18976, "tramo": [99, 107], "se_describe": false, "dias_vistos": 14, "variacion": -0.215, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20576, "tramo": null, "se_describe": false, "dias_vistos": 22, "variacion": 0.144, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20584, "tramo": null, "se_describe": false, "dias_vistos": 15, "variacion": 0.269, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18984, "tramo": [74, 108], "se_describe": false, "dias_vistos": 35, "variacion": -0.166, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 18992, "tramo": [73, 111], "se_describe": true, "dias_vistos": 39, "variacion": -0.301, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20592, "tramo": null, "se_describe": false, "dias_vistos": 39, "variacion": 0.157, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19000, "tramo": [47, 89], "se_describe": true, "dias_vistos": 43, "variacion": -0.246, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19008, "tramo": [98, 125], "se_describe": true, "dias_vistos": 28, "variacion": -0.23, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20608, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.213, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20600, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": -0.149, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19016, "tramo": [105, 118], "se_describe": false, "dias_vistos": 14, "variacion": -0.254, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19024, "tramo": [111, 138], "se_describe": true, "dias_vistos": 28, "variacion": -0.267, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20616, "tramo": null, "se_describe": false, "dias_vistos": 41, "variacion": -0.093, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20624, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": 0.202, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20632, "tramo": null, "se_describe": true, "dias_vistos": 119, "variacion": -0.201, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19032, "tramo": [100, 121], "se_describe": false, "dias_vistos": 22, "variacion": -0.278, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19040, "tramo": [52, 74], "se_describe": false, "dias_vistos": 24, "variacion": -0.165, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19048, "tramo": [58, 72], "se_describe": false, "dias_vistos": 16, "variacion": -0.225, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20640, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": 0.252, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20648, "tramo": null, "se_describe": false, "dias_vistos": 161, "variacion": -0.261, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20656, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": 0.171, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19056, "tramo": [51, 88], "se_describe": true, "dias_vistos": 38, "variacion": -0.25, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20664, "tramo": null, "se_describe": false, "dias_vistos": 42, "variacion": 0.18, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19064, "tramo": [130, 149], "se_describe": true, "dias_vistos": 58, "variacion": -0.226, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19072, "tramo": [59, 82], "se_describe": true, "dias_vistos": 25, "variacion": -0.238, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20672, "tramo": null, "se_describe": true, "dias_vistos": 42, "variacion": 0.258, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19080, "tramo": [107, 140], "se_describe": true, "dias_vistos": 35, "variacion": -0.283, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20680, "tramo": null, "se_describe": true, "dias_vistos": 89, "variacion": -0.078, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20688, "tramo": null, "se_describe": true, "dias_vistos": 90, "variacion": 0.188, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19088, "tramo": [50, 90], "se_describe": true, "dias_vistos": 41, "variacion": -0.25, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20696, "tramo": null, "se_describe": false, "dias_vistos": 42, "variacion": -0.066, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19096, "tramo": [40, 84], "se_describe": true, "dias_vistos": 45, "variacion": -0.277, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20704, "tramo": null, "se_describe": false, "dias_vistos": 36, "variacion": 0.066, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19104, "tramo": [78, 91], "se_describe": false, "dias_vistos": 15, "variacion": -0.338, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19112, "tramo": [133, 147], "se_describe": false, "dias_vistos": 15, "variacion": -0.365, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19120, "tramo": [121, 148], "se_describe": true, "dias_vistos": 49, "variacion": -0.254, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20720, "tramo": null, "se_describe": false, "dias_vistos": 49, "variacion": -0.13, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20712, "tramo": null, "se_describe": true, "dias_vistos": 74, "variacion": 0.248, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20728, "tramo": null, "se_describe": false, "dias_vistos": 76, "variacion": 0.204, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19128, "tramo": [44, 87], "se_describe": false, "dias_vistos": 44, "variacion": -0.184, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19136, "tramo": [71, 100], "se_describe": true, "dias_vistos": 29, "variacion": -0.197, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19144, "tramo": [108, 136], "se_describe": true, "dias_vistos": 27, "variacion": -0.271, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20736, "tramo": null, "se_describe": false, "dias_vistos": 70, "variacion": 0.101, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20744, "tramo": null, "se_describe": false, "dias_vistos": 28, "variacion": -0.09, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19152, "tramo": [98, 141], "se_describe": true, "dias_vistos": 45, "variacion": -0.35, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20752, "tramo": null, "se_describe": true, "dias_vistos": 49, "variacion": 0.183, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19160, "tramo": [82, 115], "se_describe": true, "dias_vistos": 34, "variacion": -0.416, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20768, "tramo": null, "se_describe": false, "dias_vistos": 75, "variacion": 0.133, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19168, "tramo": [38, 74], "se_describe": true, "dias_vistos": 37, "variacion": -0.299, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19176, "tramo": [77, 90], "se_describe": false, "dias_vistos": 14, "variacion": -0.313, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20760, "tramo": null, "se_describe": true, "dias_vistos": 163, "variacion": -0.29, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20776, "tramo": null, "se_describe": false, "dias_vistos": 40, "variacion": 0.131, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20784, "tramo": null, "se_describe": false, "dias_vistos": 78, "variacion": 0.101, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19184, "tramo": [73, 90], "se_describe": false, "dias_vistos": 18, "variacion": -0.279, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19192, "tramo": [80, 112], "se_describe": true, "dias_vistos": 33, "variacion": -0.368, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20792, "tramo": null, "se_describe": false, "dias_vistos": 132, "variacion": 0.182, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19200, "tramo": [103, 142], "se_describe": true, "dias_vistos": 40, "variacion": -0.197, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19208, "tramo": [75, 84], "se_describe": false, "dias_vistos": 14, "variacion": -0.117, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20808, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": 0.209, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20800, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": 0.252, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19216, "tramo": [87, 119], "se_describe": true, "dias_vistos": 46, "variacion": -0.354, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19224, "tramo": [36, 82], "se_describe": true, "dias_vistos": 42, "variacion": -0.163, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20816, "tramo": null, "se_describe": true, "dias_vistos": 28, "variacion": 0.224, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20824, "tramo": null, "se_describe": false, "dias_vistos": 22, "variacion": 0.13, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19232, "tramo": [101, 121], "se_describe": true, "dias_vistos": 21, "variacion": -0.262, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20832, "tramo": null, "se_describe": false, "dias_vistos": 91, "variacion": -0.122, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19240, "tramo": [50, 76], "se_describe": false, "dias_vistos": 25, "variacion": -0.163, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20848, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": -0.169, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20840, "tramo": null, "se_describe": false, "dias_vistos": 29, "variacion": 0.147, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19248, "tramo": [42, 73], "se_describe": true, "dias_vistos": 32, "variacion": -0.236, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19256, "tramo": [136, 147], "se_describe": false, "dias_vistos": 18, "variacion": -0.176, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20856, "tramo": null, "se_describe": false, "dias_vistos": 18, "variacion": 0.298, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19264, "tramo": [86, 108], "se_describe": true, "dias_vistos": 23, "variacion": -0.377, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20864, "tramo": null, "se_describe": true, "dias_vistos": 50, "variacion": 0.154, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19272, "tramo": [96, 113], "se_describe": false, "dias_vistos": 18, "variacion": -0.305, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20872, "tramo": null, "se_describe": false, "dias_vistos": 42, "variacion": -0.136, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19280, "tramo": [40, 61], "se_describe": false, "dias_vistos": 23, "variacion": -0.205, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20880, "tramo": null, "se_describe": false, "dias_vistos": 17, "variacion": 0.168, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19288, "tramo": [51, 90], "se_describe": true, "dias_vistos": 40, "variacion": -0.42, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19296, "tramo": [60, 102], "se_describe": true, "dias_vistos": 43, "variacion": -0.331, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20888, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": -0.212, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20896, "tramo": null, "se_describe": false, "dias_vistos": 27, "variacion": 0.14, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19304, "tramo": [52, 93], "se_describe": false, "dias_vistos": 81, "variacion": 0.118, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20904, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": -0.197, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19312, "tramo": [36, 46], "se_describe": false, "dias_vistos": 14, "variacion": -0.272, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20912, "tramo": null, "se_describe": false, "dias_vistos": 59, "variacion": 0.104, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19328, "tramo": [91, 125], "se_describe": true, "dias_vistos": 41, "variacion": -0.321, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20920, "tramo": null, "se_describe": false, "dias_vistos": 35, "variacion": -0.146, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19320, "tramo": [41, 61], "se_describe": true, "dias_vistos": 21, "variacion": -0.289, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19336, "tramo": [69, 89], "se_describe": false, "dias_vistos": 21, "variacion": -0.177, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20928, "tramo": null, "se_describe": true, "dias_vistos": 41, "variacion": 0.281, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20936, "tramo": null, "se_describe": true, "dias_vistos": 126, "variacion": 0.208, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19344, "tramo": [37, 65], "se_describe": true, "dias_vistos": 29, "variacion": -0.275, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20944, "tramo": null, "se_describe": false, "dias_vistos": 33, "variacion": -0.088, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19352, "tramo": [44, 80], "se_describe": true, "dias_vistos": 37, "variacion": -0.345, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20952, "tramo": null, "se_describe": true, "dias_vistos": 35, "variacion": 0.308, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20960, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": 0.222, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19360, "tramo": [94, 132], "se_describe": true, "dias_vistos": 39, "variacion": -0.27, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19368, "tramo": [59, 73], "se_describe": false, "dias_vistos": 15, "variacion": -0.29, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19376, "tramo": [75, 102], "se_describe": false, "dias_vistos": 28, "variacion": -0.226, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20968, "tramo": null, "se_describe": false, "dias_vistos": 42, "variacion": 0.126, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20976, "tramo": null, "se_describe": true, "dias_vistos": 50, "variacion": 0.31, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 20984, "tramo": null, "se_describe": false, "dias_vistos": 20, "variacion": 0.173, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19392, "tramo": [82, 107], "se_describe": true, "dias_vistos": 26, "variacion": -0.278, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 20992, "tramo": null, "se_describe": false, "dias_vistos": 15, "variacion": 0.16, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19384, "tramo": [120, 132], "se_describe": false, "dias_vistos": 14, "variacion": -0.274, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19400, "tramo": [77, 88], "se_describe": false, "dias_vistos": 20, "variacion": -0.243, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19408, "tramo": [40, 46], "se_describe": false, "dias_vistos": 18, "variacion": -0.098, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21000, "tramo": null, "se_describe": false, "dias_vistos": 53, "variacion": -0.098, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19416, "tramo": [99, 143], "se_describe": true, "dias_vistos": 45, "variacion": -0.278, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21008, "tramo": null, "se_describe": false, "dias_vistos": 81, "variacion": -0.106, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21016, "tramo": null, "se_describe": false, "dias_vistos": 16, "variacion": 0.137, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21024, "tramo": null, "se_describe": false, "dias_vistos": 30, "variacion": 0.12, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19424, "tramo": [69, 102], "se_describe": true, "dias_vistos": 34, "variacion": -0.348, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21032, "tramo": null, "se_describe": true, "dias_vistos": 30, "variacion": 0.126, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19432, "tramo": [107, 132], "se_describe": true, "dias_vistos": 26, "variacion": -0.306, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19440, "tramo": [47, 77], "se_describe": true, "dias_vistos": 31, "variacion": -0.326, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19448, "tramo": [53, 95], "se_describe": true, "dias_vistos": 42, "variacion": -0.231, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21040, "tramo": null, "se_describe": true, "dias_vistos": 160, "variacion": -0.205, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19456, "tramo": [41, 47], "se_describe": false, "dias_vistos": 45, "variacion": 0.092, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21056, "tramo": null, "se_describe": false, "dias_vistos": 21, "variacion": 0.213, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21048, "tramo": null, "se_describe": false, "dias_vistos": 23, "variacion": 0.116, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21064, "tramo": null, "se_describe": false, "dias_vistos": 41, "variacion": 0.072, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19472, "tramo": [114, 123], "se_describe": true, "dias_vistos": 74, "variacion": -0.098, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19464, "tramo": [32, 67], "se_describe": true, "dias_vistos": 36, "variacion": -0.349, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19480, "tramo": [51, 97], "se_describe": true, "dias_vistos": 47, "variacion": -0.323, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21080, "tramo": null, "se_describe": false, "dias_vistos": 41, "variacion": -0.056, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19488, "tramo": [139, 145], "se_describe": false, "dias_vistos": 14, "variacion": -0.167, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21088, "tramo": null, "se_describe": false, "dias_vistos": 31, "variacion": 0.185, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21072, "tramo": null, "se_describe": false, "dias_vistos": 18, "variacion": 0.158, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19496, "tramo": [126, 145], "se_describe": false, "dias_vistos": 27, "variacion": -0.191, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19504, "tramo": [89, 134], "se_describe": true, "dias_vistos": 46, "variacion": -0.239, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19512, "tramo": [75, 112], "se_describe": true, "dias_vistos": 38, "variacion": -0.213, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21096, "tramo": null, "se_describe": true, "dias_vistos": 62, "variacion": 0.229, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21112, "tramo": null, "se_describe": false, "dias_vistos": 55, "variacion": -0.154, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21104, "tramo": null, "se_describe": false, "dias_vistos": 27, "variacion": -0.129, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19520, "tramo": [109, 145], "se_describe": true, "dias_vistos": 66, "variacion": -0.218, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19528, "tramo": [115, 133], "se_describe": false, "dias_vistos": 19, "variacion": -0.255, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19536, "tramo": [82, 110], "se_describe": true, "dias_vistos": 34, "variacion": -0.314, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21120, "tramo": null, "se_describe": false, "dias_vistos": 36, "variacion": 0.135, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21128, "tramo": null, "se_describe": false, "dias_vistos": 44, "variacion": -0.142, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21136, "tramo": null, "se_describe": false, "dias_vistos": 25, "variacion": -0.104, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19544, "tramo": [85, 105], "se_describe": false, "dias_vistos": 22, "variacion": -0.155, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21144, "tramo": null, "se_describe": true, "dias_vistos": 56, "variacion": -0.179, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21152, "tramo": null, "se_describe": false, "dias_vistos": 15, "variacion": -0.307, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19552, "tramo": [40, 81], "se_describe": true, "dias_vistos": 43, "variacion": -0.304, "se_llama_cambio": true}
+{"clase": "cambio", "semilla": 19560, "tramo": [38, 79], "se_describe": false, "dias_vistos": 92, "variacion": 0.213, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19568, "tramo": [118, 138], "se_describe": true, "dias_vistos": 21, "variacion": -0.358, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21160, "tramo": null, "se_describe": false, "dias_vistos": 28, "variacion": 0.21, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19576, "tramo": [28, 60], "se_describe": true, "dias_vistos": 32, "variacion": -0.317, "se_llama_cambio": true}
+{"clase": "rachas", "semilla": 21176, "tramo": null, "se_describe": false, "dias_vistos": 35, "variacion": 0.148, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21168, "tramo": null, "se_describe": false, "dias_vistos": 33, "variacion": 0.135, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19584, "tramo": [47, 60], "se_describe": false, "dias_vistos": 14, "variacion": -0.184, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21184, "tramo": null, "se_describe": false, "dias_vistos": 14, "variacion": 0.179, "se_llama_cambio": false}
+{"clase": "cambio", "semilla": 19592, "tramo": [107, 113], "se_describe": false, "dias_vistos": 68, "variacion": 0.134, "se_llama_cambio": false}
+{"clase": "rachas", "semilla": 21192, "tramo": null, "se_describe": false, "dias_vistos": 87, "variacion": 0.107, "se_llama_cambio": false}
+{"cambio de 7 a 13 días": {"casos": 32, "se_describe": 3, "se_llama_cambio": 1}, "cambio de 14 a 20 días": {"casos": 24, "se_describe": 4, "se_llama_cambio": 1}, "cambio de 21 a 27 días": {"casos": 48, "se_describe": 37, "se_llama_cambio": 7}, "cambio de 28 a 34 días": {"casos": 33, "se_describe": 32, "se_llama_cambio": 31}, "cambio de 35 a 48 días": {"casos": 63, "se_describe": 58, "se_llama_cambio": 58}, "rachas": {"casos": 200, "se_describe": 47, "se_llama_cambio": 45}}
