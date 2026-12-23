@@ -146,7 +146,7 @@ La versión está congelada con estas fallas. Puedes examinarlas también; en la
 
 ## Cómo se corre
 
-Los tres archivos van en una carpeta, por ejemplo `C:\examen`. En PowerShell, con Python (probado con 3.13) y sin instalar nada:
+Los tres archivos van en una carpeta, por ejemplo `C:\examen`. En PowerShell, con Python (probado de 3.11 a 3.13) y sin instalar nada:
 
 ```powershell
 git clone https://github.com/yudocyudoc/buffalo-lab.git
