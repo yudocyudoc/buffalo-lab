@@ -1,0 +1,4643 @@
+{
+ "R01": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     3,
+     null
+    ],
+    "agua": [
+     62,
+     62
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     4,
+     4
+    ],
+    "desagüe": [
+     7,
+     7
+    ],
+    "agua": [
+     62,
+     62
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -1,
+     0
+    ],
+    "entrada": [
+     3,
+     4
+    ],
+    "desagüe": [
+     4,
+     5
+    ],
+    "agua": [
+     56,
+     62
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "agua",
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    3
+   ],
+   "efecto_directo": [
+    2,
+    3
+   ],
+   "efecto_total": [
+    2,
+    3
+   ],
+   "nivel_sin_intervenir": [
+    38,
+    44
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": [
+    [
+     "desagüe"
+    ]
+   ]
+  },
+  {
+   "paso": "investigar",
+   "pidio": [
+    "agua",
+    "desagüe",
+    "entrada"
+   ],
+   "gasto": 13,
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     4,
+     4
+    ],
+    "desagüe": [
+     4,
+     4
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "otra salida": [
+     1,
+     1
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 4 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra salida (tramo 1)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («desagüe») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 4 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra salida (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "ajuste E"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste E": {
+     "la intervención no movió «otra entrada» (tramo 3)": null,
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«entrada» quedó como se pidió (tramo 3)": null,
+     "la intervención no movió «desagüe» (tramo 3)": null,
+     "la intervención no movió «otra salida» (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    3,
+    3
+   ],
+   "efecto_total": [
+    2,
+    3
+   ],
+   "nivel_sin_intervenir": [
+    38,
+    44
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "probar",
+   "probo": "ajuste D",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     4,
+     4
+    ],
+    "desagüe": [
+     7,
+     7
+    ],
+    "agua": [
+     44,
+     44
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "otra salida": [
+     1,
+     1
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 4 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra salida (tramo 1)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra entrada» sigue igual (tramo 3)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)",
+     "«otra salida» sigue igual (tramo 3)"
+    ]
+   ],
+   "acciones": [
+    "ajuste B"
+   ],
+   "costo": 9,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste B": {
+     "«otra salida» sigue igual (tramo 4)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» quedó como se pidió (tramo 4)": null,
+     "la intervención no movió «desagüe» (tramo 4)": null,
+     "la intervención no movió «otra entrada» (tramo 4)": null,
+     "«otra entrada» sigue igual (tramo 4)": null,
+     "«desagüe» sigue igual (tramo 4)": null,
+     "la intervención no movió «otra salida» (tramo 4)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -3,
+    -3
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    52,
+    52
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R02": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     2,
+     2
+    ],
+    "entrada": [
+     2,
+     null
+    ],
+    "desagüe": [
+     0,
+     null
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "A",
+    "B"
+   ],
+   "costo": 4,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«desagüe» sigue igual (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "no hay otra entrada (tramo 1)": null,
+     "la intervención no movió «desagüe» (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "«entrada» quedó como se pidió (tramo 2)": null
+    },
+    "B": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     2,
+     2
+    ],
+    "entrada": [
+     6,
+     6
+    ],
+    "desagüe": [
+     4,
+     4
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "A",
+    "B"
+   ],
+   "costo": 4,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«desagüe» sigue igual (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «desagüe» (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "«entrada» quedó como se pidió (tramo 2)": null
+    },
+    "B": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     6,
+     6
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    68,
+    68
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     6,
+     6
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    68,
+    68
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     6,
+     6
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    68,
+    68
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     6,
+     6
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     56,
+     56
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    68,
+    68
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R03": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -4,
+     -4
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     4,
+     null
+    ],
+    "agua": [
+     76,
+     76
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -2,
+     0
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     0,
+     null
+    ],
+    "agua": [
+     64,
+     76
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -4,
+      -4
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -6,
+      -6
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -6,
+      -6
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -6,
+      -6
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -6,
+      -6
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    4
+   ],
+   "efecto_directo": [
+    2,
+    4
+   ],
+   "efecto_total": [
+    2,
+    4
+   ],
+   "nivel_sin_intervenir": [
+    40,
+    52
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": null
+  }
+ ],
+ "R04": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     "-3/2",
+     "-3/2"
+    ],
+    "aporte": [
+     0,
+     null
+    ],
+    "descarga": [
+     "3/2",
+     null
+    ],
+    "volumen": [
+     59,
+     59
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«aporte» sigue igual (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«descarga» quedó como se pidió (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "la intervención no movió «aporte» (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "volumen"
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     "-3/2",
+     "-3/2"
+    ],
+    "aporte": [
+     "5/2",
+     "5/2"
+    ],
+    "descarga": [
+     4,
+     4
+    ],
+    "volumen": [
+     59,
+     59
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«aporte» sigue igual (tramo 2)": null,
+     "no hay otra salida (tramo 1)": "descarga",
+     "«descarga» quedó como se pidió (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "la intervención no movió «aporte» (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "volumen"
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     0,
+     "1/2"
+    ],
+    "aporte": [
+     "5/2",
+     3
+    ],
+    "descarga": [
+     2,
+     "5/2"
+    ],
+    "volumen": [
+     59,
+     62
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «aporte» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "«aporte» sigue igual (tramo 2)"
+    ],
+    [
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "no hay otra salida (tramo 1)"
+    ],
+    [
+     "no hay otra salida (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "volumen"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "aporte",
+     "descarga",
+     "volumen"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «aporte» (tramo 2)": [
+      "-3/2",
+      "-3/2"
+     ],
+     "la intervención no movió «otra entrada» (tramo 2)": [
+      "-3/2",
+      "-3/2"
+     ],
+     "«aporte» sigue igual (tramo 2)": [
+      -1,
+      -1
+     ],
+     "«descarga» quedó como se pidió (tramo 2)": [
+      -1,
+      -1
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -1,
+      -1
+     ],
+     "«otra entrada» sigue igual (tramo 2)": [
+      -1,
+      -1
+     ]
+    }
+   },
+   "cambio_observado": [
+    "3/2",
+    2
+   ],
+   "efecto_directo": [
+    "3/2",
+    2
+   ],
+   "efecto_total": [
+    "3/2",
+    2
+   ],
+   "nivel_sin_intervenir": [
+    50,
+    53
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": [
+    [
+     "descarga"
+    ]
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "aporte": [
+     "5/2",
+     "5/2"
+    ],
+    "descarga": [
+     "5/2",
+     "5/2"
+    ],
+    "volumen": [
+     59,
+     59
+    ]
+   },
+   "explicaciones": [
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "desvío del medidor": [
+     "1/2",
+     "1/2"
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la intervención no movió «aporte» (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«aporte» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la intervención no movió «aporte» (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«aporte» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «aporte» (tramo 2)",
+     "la medición 2 («volumen») es exacta"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 2 («volumen») es exacta"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«aporte» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«descarga» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«aporte» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_directo": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_total": [
+    "3/2",
+    "3/2"
+   ],
+   "nivel_sin_intervenir": [
+    50,
+    50
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "aporte": [
+     "5/2",
+     "5/2"
+    ],
+    "descarga": [
+     "5/2",
+     "5/2"
+    ],
+    "volumen": [
+     59,
+     59
+    ]
+   },
+   "explicaciones": [
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "desvío del medidor": [
+     "1/2",
+     "1/2"
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 2 («volumen») es exacta"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«descarga» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«descarga» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«aporte» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_directo": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_total": [
+    "3/2",
+    "3/2"
+   ],
+   "nivel_sin_intervenir": [
+    50,
+    50
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "aporte": [
+     "5/2",
+     "5/2"
+    ],
+    "descarga": [
+     "5/2",
+     "5/2"
+    ],
+    "volumen": [
+     59,
+     59
+    ]
+   },
+   "explicaciones": [
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "desvío del medidor": [
+     "1/2",
+     "1/2"
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no tiene un error fijo",
+     "la intervención no movió «otra entrada» (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 2 («volumen») es exacta"
+    ],
+    [
+     "la medición 2 («volumen») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«descarga» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«aporte» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_directo": [
+    "3/2",
+    "3/2"
+   ],
+   "efecto_total": [
+    "3/2",
+    "3/2"
+   ],
+   "nivel_sin_intervenir": [
+    50,
+    50
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R05": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     1,
+     null
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "B"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "B": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«desagüe» sigue igual (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «desagüe» (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "«entrada» quedó como se pidió (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     2,
+     2
+    ],
+    "desagüe": [
+     3,
+     3
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "B"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "B": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«desagüe» sigue igual (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «desagüe» (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "«entrada» quedó como se pidió (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     3,
+     3
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    1
+   ],
+   "efecto_total": [
+    1,
+    1
+   ],
+   "nivel_sin_intervenir": [
+    78,
+    78
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     3,
+     3
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    1
+   ],
+   "efecto_total": [
+    1,
+    1
+   ],
+   "nivel_sin_intervenir": [
+    78,
+    78
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     3,
+     3
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    1
+   ],
+   "efecto_total": [
+    1,
+    1
+   ],
+   "nivel_sin_intervenir": [
+    78,
+    78
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     3,
+     3
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    1
+   ],
+   "efecto_total": [
+    1,
+    1
+   ],
+   "nivel_sin_intervenir": [
+    78,
+    78
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R06": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     3,
+     null
+    ],
+    "agua": [
+     101,
+     101
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     101,
+     101
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -1,
+     0
+    ],
+    "entrada": [
+     4,
+     5
+    ],
+    "desagüe": [
+     5,
+     6
+    ],
+    "agua": [
+     95,
+     101
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "agua",
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    3
+   ],
+   "efecto_directo": [
+    2,
+    3
+   ],
+   "efecto_total": [
+    2,
+    3
+   ],
+   "nivel_sin_intervenir": [
+    77,
+    83
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": [
+    [
+     "desagüe"
+    ]
+   ]
+  },
+  {
+   "paso": "investigar",
+   "pidio": [
+    "agua",
+    "desagüe",
+    "entrada"
+   ],
+   "gasto": 11,
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     5,
+     5
+    ],
+    "agua": [
+     95,
+     95
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "otra salida": [
+     1,
+     1
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 4 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra salida (tramo 1)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («desagüe») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 4 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra salida (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "ajuste E"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste E": {
+     "la intervención no movió «otra entrada» (tramo 3)": null,
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«entrada» quedó como se pidió (tramo 3)": null,
+     "la intervención no movió «desagüe» (tramo 3)": null,
+     "la intervención no movió «otra salida» (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -4,
+      -4
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    3,
+    3
+   ],
+   "efecto_total": [
+    2,
+    3
+   ],
+   "nivel_sin_intervenir": [
+    77,
+    83
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "probar",
+   "probo": "ajuste D",
+   "valores": {
+    "balance": [
+     -4,
+     -4
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     79,
+     79
+    ]
+   },
+   "explicaciones": [
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "otra salida": [
+     1,
+     1
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 3)",
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la intervención no movió «otra salida» (tramo 3)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "«desagüe» quedó como se pidió (tramo 3)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "«desvío del medidor» sigue igual (tramo 3)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "«entrada» sigue igual (tramo 3)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "«otra salida» sigue igual (tramo 3)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («desagüe») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 4 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra salida (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -3,
+    -3
+   ],
+   "efecto_directo": [
+    -3,
+    -3
+   ],
+   "efecto_total": [
+    -3,
+    -3
+   ],
+   "nivel_sin_intervenir": [
+    91,
+    91
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R07": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     1,
+     1
+    ],
+    "entrada": [
+     1,
+     null
+    ],
+    "desagüe": [
+     0,
+     null
+    ],
+    "agua": [
+     88,
+     88
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     1,
+     1
+    ],
+    "entrada": [
+     7,
+     7
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     88,
+     88
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     7,
+     7
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     82,
+     82
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    94,
+    94
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     7,
+     7
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     82,
+     82
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    94,
+    94
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     7,
+     7
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     82,
+     82
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    94,
+    94
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     7,
+     7
+    ],
+    "desagüe": [
+     8,
+     8
+    ],
+    "agua": [
+     82,
+     82
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    -2,
+    -2
+   ],
+   "efecto_directo": [
+    -2,
+    -2
+   ],
+   "efecto_total": [
+    -2,
+    -2
+   ],
+   "nivel_sin_intervenir": [
+    94,
+    94
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R08": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -5,
+     -5
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     5,
+     null
+    ],
+    "agua": [
+     110,
+     110
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -5,
+     -5
+    ],
+    "entrada": [
+     4,
+     4
+    ],
+    "desagüe": [
+     9,
+     9
+    ],
+    "agua": [
+     110,
+     110
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": "desagüe",
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -3,
+     0
+    ],
+    "entrada": [
+     1,
+     4
+    ],
+    "desagüe": [
+     4,
+     7
+    ],
+    "agua": [
+     92,
+     110
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "agua",
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -5,
+      -5
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    5
+   ],
+   "efecto_directo": [
+    2,
+    5
+   ],
+   "efecto_total": [
+    2,
+    5
+   ],
+   "nivel_sin_intervenir": [
+    62,
+    80
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": [
+    [
+     "desagüe"
+    ]
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     1,
+     4
+    ],
+    "desagüe": [
+     4,
+     7
+    ],
+    "agua": [
+     92,
+     92
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -5,
+      -5
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    2,
+    5
+   ],
+   "efecto_total": [
+    2,
+    5
+   ],
+   "nivel_sin_intervenir": [
+    62,
+    80
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": [
+    [
+     "desagüe"
+    ]
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     1,
+     4
+    ],
+    "desagüe": [
+     3,
+     7
+    ],
+    "agua": [
+     92,
+     92
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 1 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 3 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 1 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 3 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la intervención no movió «entrada» (tramo 2)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la medición 1 («entrada») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "la medición 3 («entrada») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«desvío del medidor» sigue igual (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la intervención no movió «entrada» (tramo 2)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la medición 1 («entrada») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "la medición 3 («entrada») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "la medición 3 («entrada») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2) + la intervención no movió «otra salida» (tramo 2)": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «entrada» (tramo 2) + la medición 1 («entrada») es exacta": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «entrada» (tramo 2) + la medición 3 («entrada») es exacta": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «entrada» (tramo 2) + «desagüe» quedó como se pidió (tramo 2)": [
+      -7,
+      -7
+     ],
+     "la intervención no movió «entrada» (tramo 2) + «otra salida» sigue igual (tramo 2)": [
+      -7,
+      -7
+     ],
+     "la intervención no movió «otra salida» (tramo 2) + la medición 1 («entrada») es exacta": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «otra salida» (tramo 2) + la medición 3 («entrada») es exacta": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «otra salida» (tramo 2) + «entrada» sigue igual (tramo 2)": [
+      -6,
+      -6
+     ],
+     "la medición 1 («entrada») es exacta + «desagüe» quedó como se pidió (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 1 («entrada») es exacta + «entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 1 («entrada») es exacta + «otra salida» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 3 («entrada») es exacta + «desagüe» quedó como se pidió (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 3 («entrada») es exacta + «entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 3 («entrada») es exacta + «otra salida» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«desagüe» quedó como se pidió (tramo 2) + «entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«entrada» sigue igual (tramo 2) + «otra salida» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    2,
+    5
+   ],
+   "efecto_total": [
+    2,
+    5
+   ],
+   "nivel_sin_intervenir": [
+    62,
+    80
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": null
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -3,
+     -3
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     92,
+     92
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 1 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)",
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 4 («desagüe») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la intervención no movió «otra salida» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "la medición 4 («desagüe») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 1 («entrada») es exacta",
+     "la medición 3 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 1 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 3 («entrada») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 4 («desagüe») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "la medición 3 («entrada») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "la medición 4 («desagüe») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "no hay otra entrada (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "no hay otra salida (tramo 1)",
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«desagüe» quedó como se pidió (tramo 2)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 4 («desagüe») es exacta",
+     "«entrada» sigue igual (tramo 2)",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«entrada» sigue igual (tramo 2)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2) + la medición 1 («entrada») es exacta": [
+      -5,
+      -5
+     ],
+     "la intervención no movió «entrada» (tramo 2) + «desagüe» quedó como se pidió (tramo 2)": [
+      -7,
+      -7
+     ],
+     "la medición 1 («entrada») es exacta + «desagüe» quedó como se pidió (tramo 2)": [
+      -8,
+      -8
+     ],
+     "la medición 1 («entrada») es exacta + «entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ],
+     "«desagüe» quedó como se pidió (tramo 2) + «entrada» sigue igual (tramo 2)": [
+      -8,
+      -8
+     ]
+    }
+   },
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    2,
+    5
+   ],
+   "efecto_total": [
+    2,
+    5
+   ],
+   "nivel_sin_intervenir": [
+    62,
+    80
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": null
+  }
+ ],
+ "R09": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -2,
+     -2
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     2,
+     null
+    ],
+    "agua": [
+     72,
+     72
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -2,
+     -2
+    ],
+    "entrada": [
+     3,
+     3
+    ],
+    "desagüe": [
+     5,
+     5
+    ],
+    "agua": [
+     72,
+     72
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": "desagüe",
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -2,
+     0
+    ],
+    "entrada": [
+     3,
+     5
+    ],
+    "desagüe": [
+     3,
+     5
+    ],
+    "agua": [
+     60,
+     72
+    ]
+   },
+   "explicaciones": [
+    [
+     "«desagüe» sigue igual (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "no hay otra salida (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": [
+    [
+     "agua",
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    [
+     "agua",
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "probar": {},
+   "cambio_observado": [
+    0,
+    2
+   ],
+   "efecto_directo": [
+    0,
+    0
+   ],
+   "efecto_total": [
+    0,
+    0
+   ],
+   "nivel_sin_intervenir": [
+    60,
+    72
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     3,
+     5
+    ],
+    "desagüe": [
+     3,
+     5
+    ],
+    "agua": [
+     72,
+     72
+    ]
+   },
+   "explicaciones": [
+    [
+     "«desagüe» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 2 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra salida (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    [
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    [
+     "desagüe",
+     "entrada"
+    ]
+   ],
+   "probar": {},
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    0,
+    0
+   ],
+   "efecto_total": [
+    0,
+    0
+   ],
+   "nivel_sin_intervenir": [
+    72,
+    72
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     5,
+     5
+    ],
+    "agua": [
+     72,
+     72
+    ]
+   },
+   "explicaciones": [
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "entrada": [
+     5,
+     5
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "la medición 1 («entrada») es exacta",
+     "«desagüe» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 1 («entrada») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«desagüe» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    0,
+    0
+   ],
+   "efecto_total": [
+    0,
+    0
+   ],
+   "nivel_sin_intervenir": [
+    72,
+    72
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     0,
+     0
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     5,
+     5
+    ],
+    "agua": [
+     72,
+     72
+    ]
+   },
+   "explicaciones": [
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {
+    "entrada": [
+     5,
+     5
+    ]
+   },
+   "con_una_falla_mas": [
+    [
+     "la medición 1 («entrada») es exacta",
+     "«desagüe» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («entrada») es exacta",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "mantener"
+   ],
+   "costo": 0,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "mantener": {
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«entrada» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {},
+   "cambio_observado": [
+    2,
+    2
+   ],
+   "efecto_directo": [
+    0,
+    0
+   ],
+   "efecto_total": [
+    0,
+    0
+   ],
+   "nivel_sin_intervenir": [
+    72,
+    72
+   ],
+   "objetivo_cumplido": true,
+   "medir_para_saber_cuanto_hizo": [
+    []
+   ]
+  }
+ ],
+ "R10": [
+  {
+   "paso": "inicio",
+   "valores": {
+    "balance": [
+     -2,
+     -2
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     2,
+     null
+    ],
+    "agua": [
+     84,
+     84
+    ]
+   },
+   "explicaciones": [
+    []
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [],
+   "acciones": [
+    "ajuste A"
+   ],
+   "costo": 6,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste A": {
+     "la intervención no movió «otra entrada» (tramo 2)": null,
+     "no hay otra salida (tramo 1)": null,
+     "«otra entrada» sigue igual (tramo 2)": null,
+     "la intervención no movió «otra salida» (tramo 2)": null,
+     "«otra salida» sigue igual (tramo 2)": null,
+     "«desagüe» quedó como se pidió (tramo 2)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«entrada» sigue igual (tramo 2)": null,
+     "el medidor no se desvía (tramo 1)": "agua",
+     "la intervención no movió «entrada» (tramo 2)": null
+    }
+   },
+   "medir_para_saber_que_cambio": [
+    []
+   ],
+   "medir_para_saber_si_lo_provoco": [
+    []
+   ],
+   "probar": {}
+  },
+  {
+   "paso": "aplicar",
+   "valores": {
+    "balance": [
+     -1,
+     0
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     0,
+     null
+    ],
+    "agua": [
+     78,
+     84
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [],
+   "costo": null,
+   "medir_antes_de_actuar": [
+    [
+     "agua"
+    ]
+   ],
+   "la_accion_depende_de": {},
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«desvío del medidor» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ]
+    }
+   },
+   "cambio_observado": [
+    1,
+    2
+   ],
+   "efecto_directo": [
+    1,
+    2
+   ],
+   "efecto_total": [
+    1,
+    2
+   ],
+   "nivel_sin_intervenir": [
+    66,
+    72
+   ],
+   "objetivo_cumplido": null,
+   "medir_para_saber_cuanto_hizo": null
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     0,
+     null
+    ],
+    "desagüe": [
+     0,
+     null
+    ],
+    "agua": [
+     78,
+     78
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la medición 1 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "ajuste E"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste E": {
+     "la intervención no movió «otra entrada» (tramo 3)": null,
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«entrada» quedó como se pidió (tramo 3)": null,
+     "la intervención no movió «desagüe» (tramo 3)": null,
+     "la intervención no movió «otra salida» (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ]
+    }
+   },
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    2
+   ],
+   "efecto_total": [
+    1,
+    2
+   ],
+   "nivel_sin_intervenir": [
+    66,
+    72
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": null
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     5,
+     6
+    ],
+    "agua": [
+     78,
+     78
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "el medidor no se desvía (tramo 1)",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "el medidor no tiene un error fijo",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la medición 1 («agua») es exacta",
+     "«desvío del medidor» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "ajuste E"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste E": {
+     "la intervención no movió «otra entrada» (tramo 3)": null,
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«entrada» quedó como se pidió (tramo 3)": null,
+     "la intervención no movió «desagüe» (tramo 3)": null,
+     "la intervención no movió «otra salida» (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "la intervención no movió «otra salida» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«otra salida» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ]
+    }
+   },
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    2
+   ],
+   "efecto_total": [
+    1,
+    2
+   ],
+   "nivel_sin_intervenir": [
+    66,
+    72
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": null
+  },
+  {
+   "paso": "medir",
+   "valores": {
+    "balance": [
+     -1,
+     -1
+    ],
+    "entrada": [
+     5,
+     5
+    ],
+    "desagüe": [
+     6,
+     6
+    ],
+    "agua": [
+     78,
+     78
+    ]
+   },
+   "explicaciones": [
+    [
+     "la intervención no movió «entrada» (tramo 2)"
+    ],
+    [
+     "«desagüe» quedó como se pidió (tramo 2)"
+    ],
+    [
+     "«entrada» sigue igual (tramo 2)"
+    ]
+   ],
+   "ninguna_pieza_alcanza": false,
+   "piezas": {},
+   "con_una_falla_mas": [
+    [
+     "la intervención no movió «otra entrada» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 2 («entrada») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "la medición 3 («desagüe») es exacta"
+    ],
+    [
+     "la intervención no movió «otra salida» (tramo 2)",
+     "no hay otra entrada (tramo 1)"
+    ],
+    [
+     "la medición 2 («entrada») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "la medición 3 («desagüe») es exacta",
+     "«otra salida» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra entrada» sigue igual (tramo 2)"
+    ],
+    [
+     "no hay otra entrada (tramo 1)",
+     "«otra salida» sigue igual (tramo 2)"
+    ]
+   ],
+   "acciones": [
+    "ajuste E"
+   ],
+   "costo": 5,
+   "medir_antes_de_actuar": [],
+   "la_accion_depende_de": {
+    "ajuste E": {
+     "la intervención no movió «otra entrada» (tramo 3)": null,
+     "«desagüe» sigue igual (tramo 3)": null,
+     "«otra entrada» sigue igual (tramo 3)": null,
+     "«entrada» quedó como se pidió (tramo 3)": null,
+     "la intervención no movió «desagüe» (tramo 3)": null,
+     "la intervención no movió «otra salida» (tramo 3)": null,
+     "los flujos son constantes en cada tramo": null,
+     "«otra salida» sigue igual (tramo 3)": null
+    }
+   },
+   "medir_para_saber_que_cambio": null,
+   "medir_para_saber_si_lo_provoco": null,
+   "probar": {
+    "ajuste D": {
+     "la intervención no movió «entrada» (tramo 2)": [
+      -2,
+      -2
+     ],
+     "«desagüe» quedó como se pidió (tramo 2)": [
+      -3,
+      -3
+     ],
+     "«entrada» sigue igual (tramo 2)": [
+      -3,
+      -3
+     ]
+    }
+   },
+   "cambio_observado": [
+    1,
+    1
+   ],
+   "efecto_directo": [
+    1,
+    2
+   ],
+   "efecto_total": [
+    1,
+    2
+   ],
+   "nivel_sin_intervenir": [
+    66,
+    72
+   ],
+   "objetivo_cumplido": false,
+   "medir_para_saber_cuanto_hizo": null
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "acumulacion": "agua",
+ "entradas": ["entrada"],
+ "salidas": ["desagüe"],
+ "capacidad": 200,
+ "lecturas": [[0, 100], [2, 96], [4, 92], [6, 88], [8, 84], [10, 80]],
+ "costos": {"agua": 1, "entrada": 3, "desagüe": 5},
+ "acciones": {
+  "no hacer nada": {"costo": 0},
+  "subir entrada 1": {"costo": 5, "cambia": {"entrada": 1}},
+  "bajar desagüe 2": {"costo": 7, "cambia": {"desagüe": -2}},
+  "devolver desagüe": {"costo": 7, "cambia": {"desagüe": 2}},
+  "cerrar desagüe": {"costo": 4, "fija": {"desagüe": 0}}
+ },
+ "objetivo": {"cambio_min": 0, "cambio_max": 0, "horizonte": 10},
+ "pasos": [
+  {"medir": "entrada", "valor": 3},
+  {"aplicar": "bajar desagüe 2", "lecturas": [[12, 78], [14, 76], [16, 74]]},
+  {"investigar": {"agua": 74, "entrada": 3, "desagüe": 3}},
+  {"probar": {"devolver desagüe": [[18, 70], [20, 66]]}}
+ ],
+ "_nota": "Lo que empieza con guion bajo no se le entrega al programa. La respuesta esperada va en otro archivo."
+}
