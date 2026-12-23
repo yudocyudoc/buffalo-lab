@@ -6,7 +6,7 @@
 """
 import sys
 
-from .cierre import afirmaciones, cierre
+from .cierre import afirmaciones, cierre, recomendacion
 from .mundo import Mundo
 from .nucleo import Accion, Investigacion, Objetivo, Sistema
 from .relato import contar as contar_historia
@@ -105,8 +105,11 @@ def contar(dominio="agua", fuga="provocada"):
           "", f"Se prefieren las explicaciones con menos fallas; eso es un supuesto. Con una falla más hay {len(i.alternativas())} que cuentan otros hechos.",
           "", f"Mediciones: ${n(sum(gasto.values()))} (" + ", ".join(f"{p}, ${n(c)}" for p, c in gasto.items()) + "). "
           "Para decidir qué hacer habría bastado $1.", "", "## Qué se sabe y por qué se para", "",
-          "| Afirmación | Estado | ¿Hace falta para actuar? | ¿Y para explicar? |", "|---|---|---|---|",
-          *("| " + " | ".join(a.values()) + " |" for a in afirmaciones(i, objetivo)), ""]
+          "| Afirmación | Estado | Qué la invalida | Consecuencia |", "|---|---|---|---|",
+          *map(fila, [*afirmaciones(i, objetivo), *filter(None, [recomendacion(i, objetivo)])]), "",
+          "Las fallas se cuentan sobre la explicación preferida, y la consecuencia es la de esas historias, las que piden menos.",
+          "", "- **Qué tan plausibles son esas fallas: desconocido.** Ningún dato dice qué tan seguido ocurren, ni si varias comparten una causa.",
+          "- **Cuánto costaría equivocarse: desconocido.** El caso trae el precio de medir y de actuar, no el de fallar.", ""]
     for para, c in cierre(i, objetivo).items():
         falta = c["pendiente"]
         o.append(f"- **Para {para}:** {', '.join(c['razones']) or 'todavía no se cierra'}."
@@ -120,6 +123,21 @@ def contar(dominio="agua", fuga="provocada"):
             b = c["busqueda"]
             o.append(f"  - Se buscó hasta con {b['hasta_fallas_mas']} falla más y se encontraron {b['encontradas']}. Con más fallas: {b['mas_alla']}.")
     return "\n".join(o) + "\n"
+
+
+def fila(a):
+    """Una afirmación con lo que la invalida y lo que cambiaría. De muchas historias se muestra una, o tres si es la acción:
+    están todas en las respuestas de `correr.py`."""
+    v, c = a["invalida"], a["consecuencia"]
+    fallas = {0: "ninguna falla más: ya es falsa si", 1: "1 falla más:"}.get(v["fallas_mas"], f"{v['fallas_mas']} fallas más:")
+    muestra = v["con"][:3 if "objetivo" in c else 1]
+    con = "; o bien, ".join(muestra) + (f" (y {quedan} {'forma' if quedan == 1 else 'formas'} más)" if (quedan := len(v["con"]) - len(muestra)) else "")
+    if (ya := v.get("fallas_mas_en_lo_ya_ocurrido")) is not None:
+        con += f". Solo con lo que ya ocurrió {'haría' if ya == 1 else 'harían'} falta {ya}"
+    cambia = c.get("objetivo") or {"no cambia": "cambia la explicación", "cambia": "cambian la explicación y la intervención",
+                                   "podría cambiar": "cambia la explicación y podría cambiar la intervención",
+                                   "sin decidir": "cambia la explicación; la intervención aún no se decide"}[c["intervencion"]]
+    return f"| {a['afirmacion']} | {a['estado'].split(';')[0]} | {fallas} {con} | {cambia} |"
 
 
 def siguiente_paso(i, objetivo, primera):

@@ -18,9 +18,8 @@ cuándo usarlo. Las reglas son las mismas para cualquier recipiente:
 """
 from copy import copy
 
-from .cierre import cierre
+from .cierre import cierre, recomendacion
 from .correr import abrir, legible, numero
-from .nucleo import CONSTANTES
 from .relato import contar
 
 LECTURAS = 2                                            # cuántas marcas se leen tras intervenir (regla 1)
@@ -196,22 +195,13 @@ class Direccion:
             razones = [r for r in cierres[p]["razones"] if not impedidas or r not in ("suficiencia", "robustez")]
             self.cierre[p] = {**cierres[p], "razones": list(dict.fromkeys([*razones, *(s["razon"] for s in impedidas)])), "sin_hacer": impedidas}
         if self.cierre["actuar"] and not i.sin_pieza():
-            self.cierre["actuar"]["la_tumbaria"] = self._la_tumbaria()
+            self.cierre["actuar"]["recomendacion"] = recomendacion(i, self.objetivo)     # y con cuántas fallas más caería
         nivel, balance = i.vale(i.sistema.acumulacion), i.vale("balance")
         cambiaria = [{"si": f"se pudiera {_orden(s['orden'])} (${s['costo']['dinero']})", "entonces": f"podría cambiar la respuesta de «{p}», pero {s['por']}"}
                      for p in self.preguntas for s in self.sin_hacer[p]]
         return self._orden({"cerrar": {p: c["razones"] for p, c in self.cierre.items() if c}}, "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
                            cambiaria or [{"si": "se midiera o se probara algo más", "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"}],
                            {"nivel": nivel, "balance": balance, "solucion_hoy": _decir(self._solucion(i)) if not i.sin_pieza() else "no se sabe"})
-
-    def _la_tumbaria(self):
-        """Con cuántas fallas más dejaría de estar asegurada la acción con que se cierra, y cuáles. Solo se busca con una."""
-        d = self.i.decidir(self.objetivo)
-        if not d.acciones:
-            return None
-        cuales = [s for s in self.i.de_que_depende(d.acciones[0], self.objetivo) if s != CONSTANTES]
-        cuales += [contar(self.i, o) for o, cumple in d.si_hay_otra_falla.items() if not cumple]
-        return {"accion": d.acciones[0], "fallas_mas": 1 if cuales else "más de 1, sin examinar", "depende_de": cuales, "ademas": CONSTANTES}
 
     def _orden(self, orden, pregunta, cambiaria, consecuencias, advertencia=None):
         return {"turno": len(self.turnos) + 1, "minuto": self.i.ahora, "orden": orden, "pregunta": pregunta, "cambiaria": cambiaria,

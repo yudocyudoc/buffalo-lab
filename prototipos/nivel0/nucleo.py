@@ -208,8 +208,7 @@ class Investigacion:
                 suponer(texto, q, nuevo, suma((1, nuevo), (-1, previo), (-1, movido)))
                 otro = {} if q == DESVIO or not accion.toca else {no_mueve: (q, k)}
                 self.origenes.update({texto: (q, k), **otro})
-                if k > 1:                                   # con una sola intervención no hay nada que se pueda tapar
-                    self.cero.update(dict.fromkeys({texto, *otro} & {texto, self._no_movio(q, k)}, suma((1, nuevo), (-1, previo))))
+                self.cero.update(dict.fromkeys({texto, *otro} & {texto, self._no_movio(q, k)}, suma((1, nuevo), (-1, previo))))
             if deshecha:                                    # la que solo deshace otra no cuenta como una más
                 deshechas[deshecha] = k
                 self.deshace_a[k] = deshecha
@@ -423,27 +422,39 @@ class Investigacion:
             for v in [*fisicas, "nivel", "error fijo"])
 
     def _sobra(self, explicacion):
-        """¿Retira algo que no hacía falta? Un cambio que otro tapa exactamente, donde no se ve ningún cambio; o un daño que
-        no volvió, cuando sí volvió."""
-        return any(self._rango(self.cero[s], self.supuestos - explicacion) == (0, 0) for s in explicacion if s in self.cero)
+        """El supuesto que retira sin que haga falta, o nada. Un cambio que otro tapa exactamente, donde no se ve ningún cambio; o
+        un daño que no volvió, cuando sí volvió."""
+        return next((s for s in sorted(explicacion) if s in self.cero and self._en_cero(s, self.supuestos - explicacion)), None)
+
+    def _en_cero(self, s, contexto):
+        return self._rango(self.cero[s], contexto) == (0, 0)
 
     def alternativas(self):
         """Las que cuentan otros hechos y también cuadran con una falla más. No se afirman, y descartarlas es un criterio."""
         return [o for o in self._mas_largas() if o not in self.explicaciones()]
 
-    def _formas(self, intocables):
-        """Se retira, por turnos, un supuesto de cada contradicción que quede. Primero salen las formas más cortas."""
+    def _formas(self, intocables, sigue=None):
+        """Se retira, por turnos, un supuesto de cada contradicción que quede. Primero salen las formas más cortas.
+
+        Con `sigue`, además, un supuesto de cada juego que baste para que eso siga siendo cierto: cómo dejaría de serlo. Ahí una
+        falla que hoy vale cero no cuenta, pero con otra que la tape puede dejar de valer cero: se sigue por ese lado."""
+        otra_cosa, sigue = sigue is not None, sigue or self._imposible
         nivel, conflictos, cuadran = {frozenset()}, set(), set()
         while nivel:
-            nuevas = {r for r in nivel if not self._imposible(self.supuestos - r)}
-            if con_sentido := [r for r in nuevas if not self._sobra(r)]:
+            nuevas = {r for r in nivel if not sigue(self.supuestos - r)}
+            sobra = {r: s for r in nuevas if (s := self._sobra(r))}
+            if con_sentido := [r for r in nuevas if r not in sobra]:
                 yield sorted(con_sentido, key=sorted)
+            if otra_cosa:
+                nuevas -= sobra.keys()
             cuadran |= nuevas
             siguiente = set()
             for retirados in nivel - nuevas:
                 uno = next((c for c in conflictos if not c & retirados), None)
-                if uno is None:
-                    uno = _reducir(self._imposible, self.supuestos - retirados)
+                if retirados in sobra:
+                    uno = _reducir(lambda c: self._en_cero(sobra[retirados], c), self.supuestos - retirados)
+                elif uno is None:
+                    uno = _reducir(sigue, self.supuestos - retirados)
                     conflictos.add(uno)
                 siguiente |= {retirados | {s} for s in uno - intocables}
             nivel = {s for s in siguiente if not any(c <= s for c in cuadran)}

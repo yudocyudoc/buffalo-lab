@@ -40,8 +40,8 @@ class DecideQueHacer(unittest.TestCase):
     def test_para_actuar_no_mide_si_nada_falla(self):                       # -3 + 3 = 0, entre lo que entre
         acta = self.revisar("nada falla", ["actuar"], [], [BAJAR], 5, {"actuar": "suficiencia"})
         self.assertIsNone(acta["cierre"]["explicar"])
-        tumba = acta["cierre"]["actuar"]["la_tumbaria"]                     # basta una: que un flujo cambie de aquí en adelante
-        self.assertEqual((tumba["accion"], tumba["fallas_mas"]), ("nada", 1))
+        r = acta["cierre"]["actuar"]["recomendacion"]                       # basta una: que un flujo cambie de aquí en adelante
+        self.assertEqual((r["afirmacion"], r["invalida"]["fallas_mas"]), ("«nada» cumple el objetivo", 1))
 
     def test_los_precios_cambian_el_orden(self):
         # Línea base con el drenaje (2). Marca 190 y 189 donde se esperaba 191. Drenaje (2): 4, como se pidió. Agua (4): 191. Es el
