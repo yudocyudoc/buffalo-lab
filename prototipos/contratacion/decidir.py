@@ -8,7 +8,7 @@ dentro de cada rival y se toma el rival peor: ninguno se ignora por ser poco fre
 """
 import numpy as np
 
-from .modelos import RIVALES
+from .modelos import RIVALES, cuesta
 
 DIAS_EN_JUEGO = 78          # tres meses de seis días; el dueño puede fijar otro plazo
 APRENDIZAJE = 18            # días hasta que alguien nuevo rinde como los demás; juicio
@@ -22,7 +22,10 @@ ERROR_FILA, ERROR_MODELO = 0.35, 0.25      # entre días, al contar la fila; del
 SE_VE_IRSE = (0.5, 1.0)     # de los que se van, cuántos alcanza a notar quien observa
 Z = 2.5                     # cuatro medidas a la vez: con 2.5 desviaciones, la verdad queda dentro cerca del 95 % de las veces
 MEDIDAS = ("tickets_pico", "se_van", "formados", "pendientes")
-CAMPO = dict(zip(MEDIDAS, ("pagan", "abandonan", "formados", "pendientes")))
+CAMPO = dict(zip(MEDIDAS, ("pagan", "abandonan", "formados", "pendientes_a_la_vista")))
+RUIDO = 1.25                # lo que varían los tickets de un día a otro, en veces la raíz de su media
+# qué se puede medir: qué enseña cada fuente, cuántos días tarda y cuántas personas observan
+FUENTES = {k: {"da": [k], "dias": DEMORA[k], "observadores": 1} for k in ("contar_fila", "contar_salidas", "cronometrar")}
 
 
 def plazo(negocio):
@@ -63,17 +66,23 @@ def mejor(J, g, permitidas, tolera, actual=0):
     return (actual if peor[actual] <= tolera else int(peor.argmin())), peor
 
 
-def diferencia(c, accion, n_con, n_sin):
+def diferencia(c, accion, n_con, n_sin, contados=None, registros=False):
     """Lo que mostraría la acción en cada candidato y su desviación típica: {medida: (diferencia, desviación)}.
 
     Es la única definición de ruido: con ella se planea la prueba, se fija la proyección y se compara el resultado.
+    `contados`: días con y sin el cambio en que alguien contó, si no son los mismos que los de los tickets.
+    `registros`: se compara con días de antes, no con días alternos, y la demanda pudo cambiar mientras tanto.
     """
     b, e, out = c.base, c.efecto(accion, True), {}
+    dias, ruido, cubre = (n_con, n_sin), c.negocio.get("ruido_tickets", RUIDO), c.negocio.get("cobertura_salidas", 1)
     for k, campo in CAMPO.items():
         x, y = b[campo], e[campo]
+        n_con, n_sin = dias if k == "tickets_pico" else contados or dias
+        if k == "se_van":
+            x, y = x * cubre, y * cubre
         d = y - x
         if k == "tickets_pico":
-            s = 1.25 * np.sqrt(x / n_sin + y / n_con)
+            s = np.hypot(ruido * np.sqrt(x / n_sin + y / n_con), c.negocio.get("cambio_de_demanda", 0) * x if registros else 0)
         elif k == "se_van":
             s = np.sqrt((x + 0.15) / n_sin + (y + 0.15) / n_con) + ERROR_MODELO * np.abs(d)
         else:
@@ -84,16 +93,20 @@ def diferencia(c, accion, n_con, n_sin):
 
 def _fuentes(c, negocio, a_probar):
     """Lo que mostraría cada fuente en cada candidato: columnas (valor, desviación), costo en pesos y días de demora."""
-    b, L, dia = c.base, lambda x: np.log(x + 0.5), negocio["costo_observar_dia"]
-    n, fila = 3, np.full(len(c), np.hypot(ERROR_FILA / np.sqrt(3), ERROR_MODELO))
+    fuentes = negocio.get("fuentes", FUENTES)
+    b, L, dia, out = c.base, lambda x: np.log(x + 0.5), negocio["costo_observar_dia"], {}
     ve = np.mean(SE_VE_IRSE)
-    van, mir = ve * b["abandonan"] * n, ve * b["no_entran"] * n
-    out = {
-        "contar_fila": [(L(b["formados"]), fila), (L(b["pendientes"]), fila)],
-        "contar_salidas": [(np.sqrt(v + 0.4), 0.5 + np.sqrt(v) * 0.5 * (ERROR_MODELO + 0.3)) for v in (van, mir)],
-        "cronometrar": [(np.log(c.p[k]), np.full(len(c), 0.1)) for k in ("cobro", "preparacion")],
-    }
-    out = {k: (cols, DEMORA[k] * dia, DEMORA[k], None) for k, cols in out.items()}
+    error = {"cobro": 0.1, "preparacion": 0.1, **{k: float(np.hypot(0.087, v)) for k, v in negocio.get("error_cronometro", {}).items()}}
+    for nombre, q in fuentes.items():
+        n = q["dias"]
+        fila = np.full(len(c), np.hypot(ERROR_FILA / np.sqrt(n), ERROR_MODELO))
+        van, mir = ve * b["abandonan"] * n * negocio.get("cobertura_salidas", 1), ve * b["no_entran"] * n
+        cols = {
+            "contar_fila": [(L(b["formados"]), fila), (L(b["pendientes_a_la_vista"]), fila)],
+            "contar_salidas": [(np.sqrt(v + 0.4), 0.5 + np.sqrt(v) * 0.5 * (ERROR_MODELO + 0.3)) for v in ((van,) if negocio.get("no_mide_desistir") else (van, mir))],
+            "cronometrar": [(np.log(c.p[k]), np.full(len(c), error[k])) for k in ("cobro", "preparacion")],
+        }
+        out[nombre] = [col for base in q["da"] for col in cols[base]], n * q["observadores"] * dia, n, None
     for a in a_probar:
         out["probar:" + a] = ([d for d in diferencia(c, a, DIAS_PRUEBA, DIAS_PRUEBA).values()], 2 * DIAS_PRUEBA * dia, 2 * DIAS_PRUEBA, a)
     return out
@@ -103,43 +116,70 @@ class _Camino:
     """Lo que daría aplicar una acción, seguirla con los tickets y corregir si no resulta, durante los días que queden.
 
     Actuar ya no es irrevocable: los tickets de los primeros días también enseñan, y no cuestan nada.
+    `contados`: si además alguien cuenta el pico, días con el cambio y días que ya se contaron sin él.
     """
 
-    def __init__(self, c, acciones, permitidas, turno, dias_registro):
+    def __init__(self, c, acciones, permitidas, turno, dias_registro, contados=None):
         self.c, self.acciones, self.permitidas, self.turno, self.n_sin = c, acciones, permitidas, turno, dias_registro
+        self.contados, self.medidas = contados, MEDIDAS if contados else ("tickets_pico",)
         self.r, self._hecho = c.rival(), {}
 
     def elige(self, ok, J, dias, actual=0):
         return mejor(J, grupos(self.r, ok), self.permitidas, ALCANZA * self.turno * dias, actual)[0]
 
-    def _tablas(self, a, dias):
-        if (a, dias) not in self._hecho:
-            c, accion, s = self.c, self.acciones[a], min(DIAS_SEGUIMIENTO, dias)
+    def _tablas(self, a, dias, seguir):
+        if (a, dias, seguir) not in self._hecho:
+            c, accion, s = self.c, self.acciones[a], min(DIAS_SEGUIMIENTO, dias, seguir)
             J = total(c, self.acciones, dias - s)
             novato = min(APRENDIZAJE, s) if accion.startswith("contratar") else 0
             if novato == APRENDIZAJE:
                 J[:, a] = c.valor(accion) * (dias - s)                       # ya aprendió
             J[:, np.arange(len(self.acciones)) != a] -= deshacer(accion, c.negocio)
             primeros = c.valor(accion, True) * novato + c.valor(accion) * (s - novato)
-            self._hecho[a, dias] = primeros, J, dias - s, diferencia(c, accion, s, self.n_sin)["tickets_pico"]
-        return self._hecho[a, dias]
+            dif = diferencia(c, accion, s, self.n_sin, self.contados, True)
+            self._hecho[a, dias, seguir] = primeros, J, dias - s, [dif[k] for k in self.medidas]
+        return self._hecho[a, dias, seguir]
 
-    def pesos(self, i, a, ok, dias, azar):
-        """Si la verdad fuera el candidato i y se empezara por la acción a."""
+    def pesos(self, i, a, ok, dias, azar, seguir=DIAS_SEGUIMIENTO):
+        """Si la verdad fuera el candidato i y se empezara por la acción a. `seguir`: días en que todavía se puede observar."""
         if a == 0:
             return 0.0
-        primeros, J, quedan, (d, s) = self._tablas(a, dias)
-        ok = ok & (np.abs(d - (d[i] + azar * s[i])) <= Z * s)
-        despues = self.elige(ok, J, quedan, a) if quedan and ok.any() else a
-        return primeros[i] + J[i, despues]
+        if seguir <= 0:
+            return total(self.c, [self.acciones[a]], dias)[i, 0]
+        primeros, J, quedan, ve = self._tablas(a, dias, seguir)
+        ok, azar = ok.copy(), np.atleast_1d(azar)
+        for (d, s), e in zip(ve, azar):
+            ok &= np.abs(d - (d[i] + e * s[i])) <= Z * s
+        if not quedan:
+            return primeros[i]
+        if ok.any():
+            return primeros[i] + J[i, self.elige(ok, J, quedan, a)]
+        # sin modelo que lo explique, el cambio se queda solo si los tickets de más lo pagan
+        mas = ve[0][0][i] + azar[0] * ve[0][1][i]
+        return primeros[i] + J[i, a if mas * np.mean(self.c.negocio["margen_ticket"]) > cuesta(self.acciones[a], self.c.negocio) else 0]
 
 
-def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40):
+def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40):
+    """Pesos que ahorra que alguien cuente el pico los primeros días después de aplicar un cambio, ya descontado su costo."""
+    solo, con = (_Camino(c, acciones, permitidas, c.negocio["costo_turno"], dias_registro, q) for q in (None, contados))
+    a, dif = acciones.index(accion), []
+    for m in grupos(solo.r, c.vivos):
+        i = rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False)
+        azar = rng.normal(size=(len(i), len(con.medidas)))
+        dif.append([np.mean([k.pesos(j, a, c.vivos, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
+    dif, ideal = np.array(dif), np.where(permitidas, total(c, acciones, H), -np.inf).max(1)
+    falta = np.array([ideal[m].mean() for m in grupos(solo.r, c.vivos)])[:, None] - dif
+    return float(min(falta[:, 0].max() - falta[:, 1].max(), falta[:, 0].mean() - falta[:, 1].mean())) - contados[0] * c.negocio["costo_observar_dia"]
+
+
+def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40, limites=None):
     """Actuar ya frente a investigar primero con cada fuente, en pesos de los H días que quedan.
 
     `vale` es el menor de dos ahorros, ya descontados la fuente, la demora y los días de prueba: en el rival peor y en el
     promedio de los rivales. Con el primero solo, se pagarían pruebas que casi siempre cuestan más de lo que evitan.
+    `limites`: {"dias", "avances", "fuentes"} que quedan para observar o aplicar, si el negocio los pone.
     """
+    dias_obs, avances = (limites["dias"], limites["avances"]) if limites else (10 ** 6, 10 ** 6)
     turno = negocio["costo_turno"]
     camino = _Camino(c, acciones, permitidas, turno, dias_registro)
     g, J = grupos(camino.r, c.vivos), total(c, acciones, H)
@@ -148,11 +188,14 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
     # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
     ve = [rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False) for m in g]
     azar = [rng.normal(size=len(i)) for i in ve]
-    ya = [np.mean([ideal[i] - camino.pesos(i, hoy, c.vivos, H, e) for i, e in zip(*q)]) for q in zip(ve, azar)]
+    ya = [np.mean([ideal[i] - camino.pesos(i, hoy, c.vivos, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)]
     filas = []
     for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in sorted(a_probar) if i]).items():
-        if nombre in usadas or demora >= H:
+        if nombre in usadas or demora >= H or demora > dias_obs or not avances:
             continue
+        if limites and (nombre not in limites["fuentes"] and not prueba or prueba and "probar" not in limites["fuentes"]):
+            continue
+        luego_dias = dias_obs - demora if avances > 1 else 0
         Jd = total(c, acciones, H - demora)
         durante = DIAS_PRUEBA * c.valor(prueba, True) if prueba else np.zeros(len(c))
         luego, elige = [], []
@@ -164,7 +207,7 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
                     ok &= np.abs(y - (y[i] + rng.normal(0, s[i]))) <= Z * s
                 a = camino.elige(ok, Jd, H - demora) if ok.any() else hoy
                 elige.append(a)
-                pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, ok if ok.any() else c.vivos, H - demora, e)))
+                pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, ok if ok.any() else c.vivos, H - demora, e, luego_dias)))
             luego.append(np.mean(pierde))
         elige = np.array(elige)
         filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * turno if prueba and prueba.startswith("contratar") else 0)),
@@ -172,7 +215,7 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
                       "ahorra_en_promedio": round(float(np.mean(ya) - np.mean(luego))),
                       "vale": round(float(min(max(ya) - max(luego), np.mean(ya) - np.mean(luego)))),
                       "cambia_la_decision": round(float((elige != hoy).mean()), 2),
-                      "si_sale": _si_sale(c, nombre, prueba, elige, np.concatenate(ve), acciones)})
+                      "si_sale": _si_sale(c, negocio, nombre, prueba, elige, np.concatenate(ve), acciones)})
     return sorted(filas, key=lambda f: -f["vale"])
 
 
@@ -185,15 +228,17 @@ def que_sigue(filas):
     return next((f for f in pagan if not f["fuente"].startswith("probar:")), pagan[0] if pagan else None)
 
 
-def _si_sale(c, nombre, prueba, elige, ve, acciones):
+def _si_sale(c, negocio, nombre, prueba, elige, ve, acciones):
     """Qué resultados típicos llevarían a cada acción."""
     b = c.base
-    que = {"contar_fila": (("grupos formados", b["formados"]), ("pedidos pendientes", b["pendientes"])),
-           "contar_salidas": (("se van de la fila por pico", b["abandonan"]), ("miran y no entran por pico", b["no_entran"])),
-           "cronometrar": (("minutos por cobro", c.p["cobro"]), ("minutos por pedido", c.p["preparacion"]))}.get(nombre)
-    if prueba:
+    cada = {"contar_fila": (("grupos formados", b["formados"]), ("pedidos pendientes", b["pendientes_a_la_vista"])),
+            "contar_salidas": (("se van de la fila por pico", b["abandonan"]), ("miran y no entran por pico", b["no_entran"])),
+            "cronometrar": (("minutos por cobro", c.p["cobro"]), ("minutos por pedido", c.p["preparacion"]))}
+    if not prueba:
+        que = tuple(x for base in negocio.get("fuentes", FUENTES)[nombre]["da"] for x in cada[base])
+    else:
         e = c.efecto(prueba, True)
-        que = tuple((t, e[k] - b[k]) for t, k in (("tickets de más en el pico", "pagan"), ("cambio en pedidos pendientes", "pendientes")))
+        que = tuple((t, e[k] - b[k]) for t, k in (("tickets de más en el pico", "pagan"), ("cambio en pedidos pendientes", "pendientes_a_la_vista")))
     out = {}
     for a in np.unique(elige):
         i = ve[elige == a]

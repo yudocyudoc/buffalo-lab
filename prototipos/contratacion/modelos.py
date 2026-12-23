@@ -26,8 +26,13 @@ CAE_SI = {
 
 
 def acciones(negocio):
-    """Personal por bloque de cada acción posible. Una acción que deja un puesto vacío no existe."""
+    """Personal por bloque de cada acción posible. Una acción que deja un puesto vacío no existe.
+
+    Si el negocio publica sus `opciones`, son esas y ninguna otra.
+    """
     base = {k: np.array(v, float) for k, v in negocio["personal"].items()}
+    if "opciones" in negocio:
+        return {"nada": base, **{a: {k: np.array(v, float) for k, v in q["personal"].items()} for a, q in negocio["opciones"].items()}}
     pico, B = np.array(negocio["pico"], bool), len(negocio["pico"])
     h = np.flatnonzero(pico)
     out = {"nada": dict(base)}
@@ -61,6 +66,8 @@ def cuesta(accion, negocio):
     """Costo diario para el dueño. Mover gente o turnos no cambia la nómina, pero no es gratis: hay que acordarlo."""
     if accion == "nada":
         return 0.0
+    if "opciones" in negocio:
+        return negocio["opciones"][accion]["costo"]
     return negocio["costo_turno"] * (1.0 if accion.startswith("contratar") else MOLESTIA)
 
 
@@ -77,25 +84,28 @@ def sortear(n, negocio, rng, centro=None):
             # la mitad con sitio para otra persona y la mitad sin él: es una pregunta de sí o no
             p[nombre] = centro[nombre][eleccion] if centro is not None else rng.choice([manos, manos + 1], n).astype(float)
             continue
+        minimo, maximo = negocio.get("rangos", {}).get(nombre, (q.minimo, q.maximo))
         f, g = (np.log, np.exp) if q.log else (np.asarray, np.asarray)
         if centro is None:
-            p[nombre] = g(rng.uniform(f(q.minimo), f(q.maximo), n))
+            p[nombre] = g(rng.uniform(f(minimo), f(maximo), n))
         else:
             v = f(centro[nombre])
             ancho = {r: 0.6 * v[k == r].std() + 1e-3 for r in np.unique(k)}
-            p[nombre] = np.clip(g(v[eleccion] + rng.normal(0, 1, n) * np.array([ancho[r] for r in k[eleccion]])), q.minimo, q.maximo)
+            p[nombre] = np.clip(g(v[eleccion] + rng.normal(0, 1, n) * np.array([ancho[r] for r in k[eleccion]])), minimo, maximo)
     p["pedidos_grupo"] = np.full(n, negocio["pedidos_grupo"])
     return p
 
 
-def _resume(s, pico):
+def _resume(s, pico, negocio):
     P = pico[None]
     f = {k: (s[k] * P).sum(1) for k in ("llegan", "no_entran", "abandonan", "pagan", "pedidos", "entregan")}
-    f.update({k: (s[k] * P).sum(1) / pico.sum() for k in ("formados", "pendientes", "uso_caja", "uso_barra")})
+    f.update({k: (s[k] * P).sum(1) / pico.sum() for k in ("formados", "pendientes", "en_cola", "uso_caja", "uso_barra")})
     f["tickets_dia"] = s["pagan"].sum(1)
     f["espera_fila"] = f["formados"] * pico.sum() * jo.BLOQUE / np.maximum(f["pagan"], 1e-6)
     f["espera_barra"] = f["pendientes"] * pico.sum() * jo.BLOQUE / np.maximum(f["entregan"], 1e-6)
     f["espera"] = f["espera_fila"] + f["espera_barra"]
+    # lo que cuenta quien mira la barra: todos los pedidos sin entregar o solo los que nadie ha empezado
+    f["pendientes_a_la_vista"] = f["en_cola"] if negocio.get("pendientes_sin_empezar") else f["pendientes"]
     return f
 
 
@@ -114,7 +124,7 @@ class Candidatos:
         manos = np.minimum(barra[None], p["puestos_barra"][:, None])
         ok = np.all(ritmo[None] * p["cobro"][:, None] < 1.03 * caja[None], 1)
         ok &= (ritmo * negocio["pedidos_grupo"])[self.pico].mean() * p["preparacion"] < 1.6 * manos[:, self.pico].mean(1)
-        i = np.flatnonzero(ok)[:n]
+        i = np.flatnonzero(ok if ok.any() else np.ones_like(ok))[:n]          # si nada pasa, que lo diga la comparación y no un error
         p = {k: v[i] for k, v in p.items()}
         self.llegadas, s = jo.llegadas_que_explican(p, y, negocio["personal"], negocio["lote"])
         entradas = registros.get("entradas")
@@ -124,7 +134,7 @@ class Candidatos:
             p["personas_grupo"] = entradas[valle].sum() / dentro[:, valle].sum(1)
             p["personas_pico"] = entradas[self.pico].sum() / dentro[:, self.pico].sum(1) / p["personas_grupo"]
         self.p = p
-        self.base = _resume(s, self.pico)
+        self.base = _resume(s, self.pico, negocio)
         self.base["ajuste"] = np.sqrt(((s["pagan"] - y[None]) ** 2).mean(1)) / y.mean()
         self.margen = rng.uniform(*negocio["margen_ticket"], len(i))
         self.distancia = np.zeros(len(i))
@@ -161,7 +171,7 @@ class Candidatos:
         clave = (accion, novato and accion.startswith("contratar"))
         if clave not in self._efecto:
             p = self.p if clave[1] else {**self.p, "ritmo_nuevo": np.ones(len(self))}
-            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"]), self.pico)
+            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"]), self.pico, self.negocio)
         return self._efecto[clave]
 
     def rival(self):

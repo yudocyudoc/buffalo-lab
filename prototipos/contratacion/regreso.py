@@ -53,7 +53,8 @@ def aparte(c, acciones, permitidas, dias=156, por_rival=30):
         T1, W1 = _curva(p, c.llegadas[i], c.personal[a], c)
         C, E = uno.copy(), antes.copy()
         for _ in range(dias):
-            C = C + (1 - C * np.exp(SENSIBILIDAD[1] * (E - antes) / 10)) / PERMANENCIA[0]
+            se_pierden = np.minimum(np.exp(SENSIBILIDAD[1] * (E - antes) / 10) / PERMANENCIA[0], 1)      # nadie se va dos veces
+            C = C + 1 / PERMANENCIA[0] - C * se_pierden
             E = E + (_lee(W1, C) - E) / RETARDO[0]
         ya[:, j] = (_lee(T1, uno) - hoy) * margen - cuesta(a, c.negocio)
         luego[:, j] = (_lee(T1, C) - hoy) * margen - cuesta(a, c.negocio)

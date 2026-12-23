@@ -2,11 +2,11 @@
 
 Lo que Buffalo necesita de un negocio, real o sintético, para investigar «¿me conviene contratar a otra persona en las horas pico?». Son datos fijos y cuatro operaciones. Es lo único que ve: nada de esto trae parámetros, causas ni resultados de un evaluador. `casos.NegocioSintetico` es una implementación de ejemplo.
 
-El mundo, sus parámetros y la evaluación son de quien lo construye. Aquí solo se acuerda qué se puede observar y qué se puede cambiar. **Todavía no hay adaptador para ningún otro mundo.**
+El mundo, sus parámetros y la evaluación son de quien lo construye. Aquí solo se acuerda qué se puede observar y qué se puede cambiar. El adaptador para SDSC está en [`sdsc/`](sdsc/README.md).
 
 ## Datos fijos: `negocio`
 
-El día se divide en cuartos de hora. Hoy son 32 (8 horas) y todas las listas tienen ese largo.
+El día se divide en cuartos de hora. Son 32 (8 horas) en los negocios propios y 52 (13 horas) en SDSC; todas las listas tienen el mismo largo.
 
 | Campo | Qué es |
 | --- | --- |
@@ -22,6 +22,22 @@ El día se divide en cuartos de hora. Hoy son 32 (8 horas) y todas las listas ti
 | `dias_en_juego` | Opcional. Días de trabajo sobre los que se hacen las cuentas; 78 si no se dice |
 | `costo_deshacer` | Opcional. Pesos de terminar una contratación que no resultó; 0 si no se dice. Con 0, contratar y corregir a las cuatro semanas sale barato y probar antes casi nunca se paga |
 
+Un negocio puede precisar más. Todo esto es opcional, y sin ello nada cambia:
+
+| Campo | Qué es |
+| --- | --- |
+| `opciones` | `{nombre: {"personal", "costo", "hace"}}`. Si está, se comparan esas y ninguna otra. Las contrataciones empiezan por `contratar` |
+| `fuentes` | `{nombre: {"da": [...], "dias", "observadores"}}`: mediciones que juntan varias de las de abajo |
+| `ruido_tickets` | Cuánto varían los tickets del pico entre días iguales, en veces la raíz de su media |
+| `cambio_de_demanda` | Parte de los tickets del pico que puede moverse por causas ajenas al comparar con registros |
+| `cobertura_salidas` | Qué parte del pico cubre el conteo de `se_van` |
+| `pendientes_sin_empezar` | Los pendientes no incluyen lo que ya se está preparando |
+| `no_mide_desistir` | Nadie cuenta a quienes miran y siguen. La investigación calcula desde cuántos cambiaría la decisión |
+| `contar_al_seguir` | Se puede contar el pico después de aplicar un cambio |
+| `rangos`, `error_cronometro` | Rangos de partida y error de los tiempos |
+
+Si el negocio tiene topes, `limites()` devuelve lo que queda: `{"dias", "avances", "fuentes"}`.
+
 ## `registros()`
 
 Lo que ya existe, sin costo ni demora. Al menos dos semanas de días comparables, todos con el `personal` de arriba.
@@ -30,7 +46,8 @@ Lo que ya existe, sin costo ni demora. Al menos dos semanas de días comparables
 | --- | --- | --- |
 | `tickets` | Días × cuartos de hora: tickets cobrados, por hora de pago | Indispensable. Un día con falla de registro se deja fuera completo |
 | `entradas` | Igual: personas que cruzan la puerta, con los errores del sensor | `None`. La investigación sigue sin ella |
-| `pedidos` | Una lista: cuántos pedidos lleva cada ticket | Indispensable |
+| `dia_semana` | Una lista: qué día es cada fila, de 0 a 6. Con ella cada día se compara con los del mismo día | Se compara con el promedio |
+| `pedidos` | Una lista: cuántos pedidos lleva cada ticket | Indispensable, salvo que `negocio` traiga `pedidos_grupo` y `lote` |
 
 ## `preguntar(clave)`
 

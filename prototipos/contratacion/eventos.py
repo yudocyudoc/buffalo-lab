@@ -68,7 +68,9 @@ def dia(m, llegan, personal, rng, cierre_extra=60):
             while barra and ocupa[quien] < hoy(quien, t) and ocupa["barra"] + ocupa["barra_nuevo"] < m["puestos_barra"]:
                 g = barra.popleft()
                 ocupa[quien] += 1
-                pon(t + _lognormal(rng, m["preparacion"], m["cv_preparacion"]) / ritmo, "listo", (g, quien))
+                acaba = t + _lognormal(rng, m["preparacion"], m["cv_preparacion"]) / ritmo
+                g.setdefault("preparaciones", []).append((t, acaba))
+                pon(acaba, "listo", (g, quien))
 
     while ev:
         t, _, tipo, dato = heapq.heappop(ev)

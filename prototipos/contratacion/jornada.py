@@ -90,7 +90,7 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT):
     nuevo, azar = p.get("ritmo_nuevo", np.ones(N)), p.get("azar", np.ones(N))
     G, Q = np.zeros(N), np.zeros(N)       # stocks: grupos en caja (formados y pagando) y pedidos en barra
     nombres = ("llegan", "no_entran", "abandonan", "pagan", "pedidos", "entregan", "formados", "pendientes",
-               "espera_fila", "espera_barra", "uso_caja", "uso_barra")
+               "en_cola", "espera_fila", "espera_barra", "uso_caja", "uso_barra")
     out = {k: np.zeros((N, B)) for k in nombres}
     traza = {"grupos": [], "pedidos": []} if serie else None
     tablas = {}
@@ -122,7 +122,7 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT):
             for k, v in (("llegan", llegan[:, j]), ("no_entran", no_entran), ("abandonan", abandonan), ("pagan", pagan),
                          ("pedidos", pedidos), ("entregan", entregan)):
                 out[k][:, j] += v * dt                                      # cantidades por bloque
-            for k, v in (("formados", formados), ("pendientes", Q), ("espera_fila", espera),
+            for k, v in (("formados", formados), ("pendientes", Q), ("en_cola", esperan), ("espera_fila", espera),
                          ("espera_barra", Q / np.maximum(entregan, 1e-9)), ("uso_caja", uc), ("uso_barra", ub)):
                 out[k][:, j] += v / pasos                                   # promedios del bloque
             G = G + dt * (llegan[:, j] - no_entran - abandonan - pagan)

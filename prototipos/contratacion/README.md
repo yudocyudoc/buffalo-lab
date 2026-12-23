@@ -151,6 +151,10 @@ Las semillas 700 a 747, con el plazo que fijaría el dueño:
 
 Con más plazo investiga más, como debe. Las 16 pruebas perdieron dinero también aquí. Con 48 negocios, la ventaja sobre la regla solo es clara a 26 días.
 
+### Si terminar una contratación cuesta
+
+Con 30 turnos de costo por deshacerla, en las semillas 500 a 547 (ya de desarrollo), hizo 10 pruebas en vez de 7. Pagó una de las 10. Frente a la regla sencilla ganó 4,428 pesos más por caso; sin ese costo, 4,614. Que contratar sea más difícil de deshacer hace que pruebe un poco más, pero no cambia el resultado de fondo.
+
 ### Coherencia
 
 - Ninguna explicación que cayó siguió en pie. En la versión anterior, en estos mismos negocios, 21 de 41.
@@ -167,6 +171,17 @@ Si la espera alejara clientes en el extremo más fuerte que se supuso, la decisi
 
 - **Dice dónde frena:** acierta en 84 %, y en 95 % si un puesto está claramente más cargado que el otro. Se sostiene con poca y mucha afluencia (81 % y 87 %).
 - **No dice cuánta gente se va.** Con la misma fila, de 4 a 8 esperando, se pierde entre el 2 % y el 26 %, según la paciencia. Hay que contar a los que se van.
+
+## En otro mundo: SDSC
+
+[`sdsc/`](sdsc/README.md) conecta esta investigación con las sesiones de SDSC, con sus topes de puntos, días y avances. Para eso el código cambió después de medir en `20b9257`:
+
+- Compara solo las opciones que publica el negocio, si las publica, y respeta los límites que ponga.
+- Descuenta los cambios de demanda ajenos a lo aplicado cuando el negocio los informa.
+- Al calcular lo que vale seguir un cambio, si ningún modelo explica lo ocurrido, supone que se queda solo si da dinero. Antes suponía que se quedaba siempre.
+- Si nadie contó a quienes miran y siguen de largo, calcula desde cuántos cambiaría la decisión (`puerta.py`).
+
+En 16 de los 96 negocios medidos (700 a 715), el código actual termina con la misma decisión y los mismos pesos que el congelado. No se volvió a medir con negocios nuevos.
 
 ## Límites
 
