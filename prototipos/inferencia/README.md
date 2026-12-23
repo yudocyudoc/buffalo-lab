@@ -49,10 +49,12 @@ python -m prototipos.inferencia.investigar carpeta_del_caso --inicio 2027-01-04 
 
 La carpeta trae `ventas.csv`, `respuestas.json` y `fuentes/*.csv`. El motor elige cada paso: preguntar, pedir una fuente o cerrar. Solo abre una fuente si decide pagarla.
 
+- **Cuenta rápida** (`cuenta.py`): antes de simular, dice qué serie cambió, cuándo y cuánto, y en qué punto del recorrido empieza. No atribuye causas. Va en el informe junto al resultado del motor, y avisa si no coinciden.
+- **Firme o posible:** una conclusión es firme solo si la fuente que la muestra directamente la confirma (tickets contra comandas, entradas, fila a igual afluencia) y no hay sospecha de un mecanismo ausente. Si no, sale como posible, con el motivo. El registro no depende de la sospecha, porque se cuenta compra por compra.
 - **Preguntas** (`cuestionario.py`): cerradas, sobre los puntos que recorre una compra (llegar, entrar, esperar, pedir, pagar, preparar, registrar), empezando por los que los datos no descartan. «Otro» se anota sin interpretar.
-- **Lo que alguien recuerda** (`diario.py`): se vuelve una hipótesis con fecha y solo se concluye si otra fuente la respalda.
+- **Lo que alguien recuerda** (`diario.py`): se vuelve una hipótesis con fecha y solo se concluye si otra fuente la respalda. Si dice que algo empezó y sigue, se compara con la cuenta y con la fecha que pide cada explicación en pie: respaldado, compatible, contradicho o no respaldado.
 - **Escala diaria:** lo que queda en pie por semanas se vuelve a probar día por día. Tickets y comandas son las mismas compras, y su variación compartida se descuenta una vez.
-- **Fila:** se compara a igual afluencia. Si no creció, debilita las explicaciones que exigen atender más lento.
+- **Fila:** se compara a igual afluencia. Si creció, no descarta nada. Si no creció, quita solo las explicaciones que exigen bastante más de lo que se tolera a la forma de la curva.
 - **Cierre:** cierra cuando lo que falta no cambia la conclusión, o dice qué sigue sin separarse.
 
 No lee la terminal ni el estado de cuenta. Las respuestas abiertas hay que pasarlas a las opciones cerradas a mano.
@@ -67,22 +69,33 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-Versión congelada en el commit `475024a`, huella `6a2df3e21fb6`.
+Versión congelada en el commit `d1ae7ea`, huella `ff29fa0d090c`.
 
-**Los cuatro casos del ensayo 02**, con las respuestas que ya había dado el encargado: concluye los cuatro sin ayuda, con 10 puntos y 6 preguntas. Es desarrollo, no validación: el motor se corrigió conociendo su verdad.
+**32 casos nuevos** de `casos_diarios.py` (9000–9031, con `--recuerdos`), medidos una sola vez y sin correcciones posteriores. Salida en `resultados/casos_diarios_9000_9031.jsonl`:
 
-**16 casos nuevos** de `casos_diarios.py` (200–215), medidos una sola vez y sin correcciones posteriores. Salida en `resultados/casos_diarios_200_215.jsonl`:
+| Qué pasaba | Acierta | Se abstiene | Afirma algo falso |
+| --- | --- | --- | --- |
+| Nada | 4 | 0 | 0 |
+| Falla de registro | 4 | 0 | 0 |
+| Problema de tarjetas de pocos días | 4 | 0 | 0 |
+| Espera que hace perder compras | 3 | 1 | 0 |
+| Nada, y un recuerdo falso | 1 | 2 | 1 |
+| Entra menos gente | 1 | 3 | 0 |
+| Clientes que se van por la espera | 0 | 4 | 0 |
+| Obra temporal | 0 | 4 | 0 |
+| **Total** | **17** | **14** | **1** |
 
-| Resultado | Casos | Cuáles |
-| --- | --- | --- |
-| Acierta y cierra | 7 | Los 2 sin cambios, los 2 de registro, los 2 de menos gente y 1 de clientes que se van por la espera |
-| Acierta en parte | 3 | Los 2 de tarjetas, donde además deja abierto un cambio que no hay en las piezas, y 1 de espera |
-| No concluye | 5 | Los 2 de recuerdo falso, los 2 de obra temporal y 1 de espera, donde dice que ninguna explicación encaja |
-| Afirma algo falso | 1 | Los clientes se iban por la espera y afirmó una baja propia de la demanda (206) |
+Acertar es afirmar en firme lo que pasaba y nada más; sin nada que encontrar, es decir que no hay señal. En 5 casos deja además una conclusión posible, y en 3 de ellos es falsa. Gasta 4.2 puntos y hace 1.7 preguntas por caso.
 
-Gasta 3.9 puntos y hace 1.5 preguntas por caso. El campo `acierta` de la salida cuenta 12 porque da por bueno no afirmar nada en los de recuerdo falso; la tabla es más estricta. No se comparó la fecha estimada con la verdadera.
+La **regla simple** de la revisión de arquitectura, sin motor y con todas las fuentes a la vista, acierta 23 de los mismos 32 y afirma algo falso en 5. Sus umbrales se fijaron después de leer el generador.
+
+**32 casos ya vistos** (200–215 y 7000–7015), usados para corregir: 15 aciertos, 17 abstenciones y 0 falsas.
+
+**Los cuatro casos del ensayo 02:** concluye los cuatro en firme, con 11 puntos y 6 preguntas. Es desarrollo, no validación.
 
 Los casos los escribió el mismo autor que el motor. Hace falta un mundo ajeno para validar.
+
+**Versión `475024a`**, 16 casos nuevos (200–215): 7 aciertos completos, 3 en parte, 5 sin concluir y 1 falsa. En otros 16 (7000–7015), corridos por la revisión, afirmó algo falso en 7.
 
 **Versión anterior** (commit `07f357e`, huella `cb7247048328`), 24 casos semanales de `casos_externos.py` (5000–5023): la combinación verdadera quedó entre las compatibles en 13 de 16; 0 falsas alarmas de mecanismo ausente y 3 sospechas; lo detectó en 4 de 8 cuando faltaba; 0 de 7 piezas afirmadas falsas. No se repitió con la versión actual.
 
@@ -94,7 +107,10 @@ Los demás archivos de `resultados/` son de la primera versión, que solo se pro
 - Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
 - Una pieza débil aparece como «no exigida», que no quiere decir ausente.
 - Un cambio que empieza y termina, como una obra, no tiene pieza: el motor lo sospecha y no lo nombra.
-- Puede tomar por baja de demanda a los clientes que se van por la espera.
+- Cuando entra menos gente casi nunca lo cierra (1 de 4), aunque la cuenta rápida ve la baja en las entradas en los 4: siguen en pie explicaciones que el motor no puede descartar.
+- No distingue a los clientes que se van por la espera de una baja propia de la demanda. Ahora se abstiene en vez de equivocarse.
+- Un recuerdo falso puede coincidir con una casualidad: en el 9020 las tarjetas bajaron 28 % dos días por azar y lo dio por bueno, aunque las ventas no bajaron.
+- La cuenta rápida también falla: en el 9012 vio una subida de 12 % que nadie puso, en el 9030 no vio nada y en el 9017 tomó dos semanas flojas de junio por el principio del cambio.
 - Una baja lenta por lluvia le parece un cambio del negocio. En los casos 203, 204, 211 y 212 las entradas bajaron de 4 a 9 % y la lluvia explica cerca de la mitad o más; gastó los puntos en otras fuentes y no llegó a pedir el contexto.
 - Un problema de pocos días se detecta si alguien lo recuerda o si se aparta mucho de lo normal; en ese caso solo queda anotado.
 - Con una conclusión en pie pide a veces cortes o sensor que el negocio no tiene: no sabe de antemano qué hay disponible.
@@ -110,4 +126,4 @@ Las piezas se eligieron desde la teoría y los documentos de este repositorio. N
 
 ## Congelar antes de una prueba
 
-Cada resultado lleva `ronda.huella_biblioteca`, el hash de las piezas, el motor, el cuestionario, la investigación y el catálogo. Para una prueba válida se anota antes de abrir los datos.
+Cada resultado lleva `ronda.huella_biblioteca`, el hash de las piezas, el motor, la cuenta, el cuestionario, la investigación y el catálogo. Para una prueba válida se anota antes de abrir los datos.
