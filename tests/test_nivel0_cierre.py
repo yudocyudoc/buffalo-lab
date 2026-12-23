@@ -10,7 +10,7 @@ from tests.test_nivel0 import CONSTANTE, QUE_NO_BAJE, despues_de_actuar, recipie
 from tests.test_nivel0_origen import QUIETO, caso
 from tests import test_nivel0_origen as origen
 
-MEDIDA = "comprobada midiendo"
+MEDIDA = "medida"
 
 
 def filas(i, objetivo):

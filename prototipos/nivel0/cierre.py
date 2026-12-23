@@ -1,9 +1,12 @@
-"""Qué se afirma del sistema, en qué se apoya, y por qué se deja de investigar.
+"""Qué se afirma del sistema, en qué se apoya, qué lo invalida, y por qué se deja de investigar.
 
 La tabla sale de los supuestos y mediciones que sostienen cada afirmación; nada se llena a mano. No hay porcentaje de
 confianza ni gobierna la investigación: para seguir se pregunta si algún resultado cambiaría la respuesta y vale lo que
-cuesta. Todo se mira con hasta una falla más que las explicaciones en pie, y supone flujos constantes, como todo el nivel 0.
-Ese límite se dice en la respuesta: no haber encontrado otra explicación no es lo mismo que no haberla buscado.
+cuesta. Las explicaciones se buscan con hasta una falla más que las que están en pie, y se suponen flujos constantes, como
+en todo el nivel 0. Ese límite se dice en la respuesta: no haber encontrado otra no es lo mismo que no haberla buscado.
+
+Tres preguntas distintas, que no se mezclan: cuántas fallas invalidan una afirmación (se cuenta), qué tan plausibles son
+(ningún dato lo dice) y qué pasa si nos equivocamos (se sabe qué cambiaría, no cuánto costaría).
 """
 from itertools import combinations
 
@@ -12,19 +15,24 @@ from .relato import contar
 
 SI, NO, AGUANTA, SIN_DECIDIR = "sí", "no", "aguanta una falla más", "todavía no se puede decidir"
 SE_TAPAN = "dos cambios a la vez en el mismo flujo que se taparan justo"
+# El caso trae el precio de medir y de actuar. No trae qué tan seguido falla cada cosa, si varias comparten una causa, ni
+# cuánto cuesta equivocarse. Contar fallas no contesta ninguna de las tres.
+PLAUSIBILIDAD, COSTO = "desconocida", "desconocido"
 
 
 def afirmaciones(i, objetivo):
-    """Una fila por afirmación: {afirmacion, estado, para_actuar, para_explicar}.
+    """Una fila por afirmación: {afirmacion, estado, para_actuar, para_explicar, invalida, consecuencia}.
 
     Hace falta para actuar si, siempre que fuera falsa, dejaría de estar asegurado que la acción elegida cumple (o que
-    ninguna cumple). Para explicar, si pudiera ser falsa: entonces habría pasado otra cosa."""
+    ninguna cumple). Para explicar, si pudiera ser falsa: entonces habría pasado otra cosa. Las dos, con hasta una falla más.
+    Qué la invalida se busca sin ese límite, y la consecuencia es la de esas historias, las que piden menos fallas."""
     if i.sin_pieza():
         return []
     en_pie, segura, filas = i.explicaciones(), _segura(i, objetivo), []
     # Una falla más es otra explicación, o cualquiera de las que están en pie con un supuesto menos.
     mundos = [*en_pie, *i.alternativas(), *(e | {s} for e in en_pie for s in sorted(i.supuestos - e - {CONSTANTES}))]
     decidido = all(map(segura, en_pie))
+    lo_demas = lambda sigue: _invalida(i, sigue, segura if decidido else None)
     for q, k in _cantidades(i):
         expresion, supone = i._cantidad(q, tramo=k)
         for valor in _valores(i, q, k):
@@ -32,12 +40,63 @@ def afirmaciones(i, objetivo):
             falsa = [w for w in mundos if not se_sigue(w)]
             filas.append({"afirmacion": _nombre(i, q, k, valor), "estado": _estado(i, q, k, se_sigue, en_pie),
                           "para_actuar": SIN_DECIDIR if not decidido else AGUANTA if not falsa else NO if any(map(segura, falsa)) else SI,
-                          "para_explicar": SI if falsa else AGUANTA})
+                          "para_explicar": SI if falsa else AGUANTA, **lo_demas(lambda c: se_sigue(i.supuestos - c))})
     for s in sorted({s for e in en_pie for s in e if s in i.origenes and not s.startswith("«")}):
         (q, k), donde = i.origenes[s], [e for e in en_pie if s in e]
         filas.append({"afirmacion": f"{_quien(i, k)} movió «{q}» (tramo {k + 1})", "estado": _cuantas(donde, en_pie) or "deducida",
-                      "para_actuar": NO if decidido else SIN_DECIDIR, "para_explicar": SI})
+                      "para_actuar": NO if decidido else SIN_DECIDIR, "para_explicar": SI,
+                      **lo_demas(lambda c: i._imposible(c | {s}))})
     return filas
+
+
+def _invalida(i, sigue, segura):
+    """Las historias con menos fallas en que deja de ser cierto, y si en ellas la acción elegida sigue asegurada."""
+    fallas, casos = _menos_fallas(i, sigue)
+    si = [segura(w) for w in casos] if segura else None
+    return {"invalida": {"fallas_mas": fallas, "con": _en_palabras(i, casos if fallas else (), casos), "plausibilidad": PLAUSIBILIDAD},
+            "consecuencia": {"explicacion": "cambia", "costo": COSTO,
+                             "intervencion": "sin decidir" if si is None else "no cambia" if all(si) else "podría cambiar" if any(si) else "cambia"}}
+
+
+def _menos_fallas(i, sigue, yo=None):
+    """(cuántas fallas más que la explicación preferida, en qué historias). Cero si ya es falso en una que está en pie.
+
+    `yo` es la investigación con una acción puesta: entonces también se cuentan las fallas que habría al aplicarla."""
+    yo, en_pie = yo or i, i.explicaciones()
+    if ya := [e for e in en_pie if not sigue(yo.supuestos - e)]:
+        return 0, ya
+    casos = next(yo._formas({CONSTANTES}, lambda c: i._imposible(c & i.supuestos) or sigue(c)), [])
+    return (len(casos[0]) - min(map(len, en_pie)) if casos else None), casos
+
+
+def _en_palabras(yo, sobre, casos):
+    """Solo lo que se agrega a una explicación en pie; si no se agrega a ninguna, la historia entera."""
+    textos = []
+    for w in casos:
+        base = max((e for e in yo.explicaciones() if e < w), key=len, default=None) if sobre else None
+        textos.append(contar(yo, w, w - base) if base is not None else ("otra historia: " if sobre else "") + contar(yo, w))
+    return sorted(dict.fromkeys(textos), key=lambda t: t.startswith("otra historia"))
+
+
+def recomendacion(i, objetivo):
+    """La fila de la acción elegida, o de que ninguna cumple. None si todavía no se puede afirmar ninguna de las dos.
+
+    Que una acción cumpla también se apoya en lo que pase al aplicarla. Por eso se cuenta aparte cuántas fallas harían falta
+    solo en lo que ya ocurrió."""
+    if i.sin_pieza() or not all(map(_segura(i, objetivo), i.explicaciones())):
+        return None
+    elegidas = i.decidir(objetivo).acciones[:1]
+    segura = _segura(i, objetivo)
+    ocurrido, casos = _menos_fallas(i, lambda c: segura(i.supuestos - c))
+    if not elegidas:
+        return {"afirmacion": "ninguna acción de la lista cumple el objetivo", "estado": "condicionada",
+                "invalida": {"fallas_mas": ocurrido, "con": _en_palabras(i, casos, casos), "plausibilidad": PLAUSIBILIDAD},
+                "consecuencia": {"objetivo": "alguna acción podría cumplirlo", "costo": COSTO}}
+    yo, condiciones = i._condiciones(elegidas[0], objetivo)
+    fallas, casos = _menos_fallas(i, lambda c: yo._cumple(condiciones, yo.supuestos - c) is True, yo)
+    return {"afirmacion": f"«{elegidas[0]}» cumple el objetivo", "estado": "condicionada",
+            "invalida": {"fallas_mas": fallas, "con": _en_palabras(yo, casos, casos), "fallas_mas_en_lo_ya_ocurrido": ocurrido, "plausibilidad": PLAUSIBILIDAD},
+            "consecuencia": {"objetivo": "podría no cumplirse", "costo": COSTO}}
 
 
 def _cantidades(i):
@@ -77,7 +136,7 @@ def _estado(i, q, k, se_sigue, en_pie):
         return parcial
     suyas = {f"la medición {n} («{q}») es exacta" for n, (que, j, _, _) in enumerate(i.medidas, 1) if (que, j) == (q, k)}
     if suyas and se_sigue(i.supuestos - suyas - {CONSTANTES}):
-        return "comprobada midiendo"
+        return "medida"
     depende = sorted({s for e in en_pie for s in i.supuestos - e - {CONSTANTES} if not se_sigue(e | {s})})
     return "deducida; " + (f"depende de: {'; '.join(depende)}" if depende else "se sostiene aunque falle cualquiera de sus supuestos")
 

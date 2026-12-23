@@ -174,7 +174,7 @@ class LaTablaCumpleSuLimite(unittest.TestCase):
         i = seguir(Investigacion(s, [(0, 100), (5, 90), (10, 80)]), "bajar", -1)
         i.medir("agua", 76), i.medir("entrada", 5)
         fila = next(a for a in afirmaciones(i, QUIETO) if a["afirmacion"] == "«entrada» es 5")
-        self.assertEqual((fila["estado"], fila["para_actuar"], fila["para_explicar"]), ("comprobada midiendo", "no", "sí"))
+        self.assertEqual((fila["estado"], fila["para_actuar"], fila["para_explicar"]), ("medida", "no", "sí"))
 
     def test_medida_antes_y_despues_aguanta_una(self):
         fila = next(a for a in afirmaciones(seguir(recipiente(), "bajar", 1, 5, 4), QUIETO) if a["afirmacion"] == "«entrada» es 5")

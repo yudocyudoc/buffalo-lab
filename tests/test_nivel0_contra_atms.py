@@ -61,7 +61,7 @@ class Comparacion(unittest.TestCase):
     def test_una_tabla_equivocada_se_detecta(self):
         i, buenas = recipiente({"entrada": 3}), contra_atms.afirmaciones
         self.assertEqual(comparar(i, NADA)["errores"], [])
-        for cambio, tipo in (({"estado": "comprobada midiendo"}, "midiendo"), ({"estado": "en 1 de 2 explicaciones"}, "donde"),
+        for cambio, tipo in (({"estado": "medida"}, "midiendo"), ({"estado": "en 1 de 2 explicaciones"}, "donde"),
                              ({"estado": "deducida; se sostiene aunque falle cualquiera de sus supuestos"}, "depende"),
                              ({"para_explicar": "aguanta una falla más"}, "en_limite"), ({"para_actuar": "todavía no se puede decidir"}, "decidido"),
                              ({"para_actuar": "no"}, "testigo")):

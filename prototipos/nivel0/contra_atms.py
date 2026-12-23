@@ -18,6 +18,7 @@ Deben coincidir (si no, uno de los dos está mal, `errores`):
   testigo    si la tabla dice «no hace falta para actuar», el ATMS halla un mundo donde es falsa y la acción cumple
   en_limite  lo que la tabla da por fuera de duda no cae con una sola falla más, que es el límite que declara
   listado    las explicaciones que lista son todas las formas mínimas de cuadrar, hasta una falla más
+  fallas     cuántas fallas más invalidan cada afirmación, y la acción con lo que ya ocurrió. No cuenta una falla que vale cero
 
 Puede perderse (no es un error, es lo que cuesta el límite, `perdidas`):
   explicar   la tabla dice «aguanta una falla más» y con dos fallas más o con más sí cae
@@ -39,7 +40,7 @@ import sys
 import time
 
 from ..atms import ATMS, Rule
-from .cierre import NO, SI, SIN_DECIDIR, AGUANTA, _cantidades, _valores, afirmaciones, cierre
+from .cierre import NO, SI, SIN_DECIDIR, AGUANTA, _cantidades, _valores, afirmaciones, cierre, recomendacion
 from .correr import abrir, legible, numero
 from .nucleo import CONSTANTES, Accion, Investigacion, Objetivo, Sistema, _minimos
 
@@ -116,6 +117,14 @@ class Referencia:
         n = menor_corte([*self.contradicciones, *self.etiqueta[clave]], self.quitables)
         return None if n is None else n - self.base
 
+    def fallas_con_efecto(self, clave):
+        """Lo mismo, sin contar las historias con una falla que vale cero: la intervención «movió» un flujo que no se movió."""
+        juntos = [*self.contradicciones, *self.etiqueta[clave]]
+        for n in range(menor_corte(juntos, self.quitables) or 0, len(self.quitables) + 1):
+            if any(not self.i._sobra(m.union(mas)) for m in cortes(juntos, self.quitables, tope=n)
+                   for mas in combinations(sorted(self.quitables - m), n - len(m))):
+                return n - self.base
+
     def fallas_y_la_accion_sigue(self, clave):
         """Lo mismo, pero con la acción todavía asegurada. None si nunca: entonces la afirmación hace falta para actuar."""
         juntos = [*self.contradicciones, *self.etiqueta[clave]]
@@ -126,7 +135,7 @@ class Referencia:
 # ---------- la comparación ----------
 def comparar(i, objetivo):
     antes = time.perf_counter()
-    filas, fin = afirmaciones(i, objetivo), cierre(i, objetivo)
+    filas, fin, final = afirmaciones(i, objetivo), cierre(i, objetivo), recomendacion(i, objetivo)
     rapida = time.perf_counter() - antes
     i._memoria = {k: v for k, v in i._memoria.items() if isinstance(k, str)}       # que el ATMS no aproveche lo ya calculado
     en_pie, listadas = i.explicaciones(), [*i.explicaciones(), *i.alternativas()]
@@ -156,7 +165,7 @@ def comparar(i, objetivo):
             _, q, k, _ = clave
             suyas = {f"la medición {n} («{q}») es exacta" for n, (que, j, _, _) in enumerate(i.medidas, 1) if (que, j) == (q, k)}
             midiendo = bool(suyas) and r.sostiene(clave, i.supuestos - suyas - {CONSTANTES})
-            if midiendo != (estado == "comprobada midiendo"):
+            if midiendo != (estado == "medida"):
                 error("midiendo", f"{texto}: tabla «{estado}», ATMS {midiendo}")
             criticos = sorted(frozenset().union(*(r.criticos(clave, e) for e in en_pie)))
             if not midiendo:
@@ -164,6 +173,8 @@ def comparar(i, objetivo):
                 if estado != debe:
                     error("depende", f"{texto}: tabla «{estado}», ATMS «{debe}»")
         cae = r.fallas_para_tumbar(clave)
+        if (cuenta := fila["invalida"]["fallas_mas"]) != (exacta := r.fallas_con_efecto(clave)):
+            error("fallas", f"{texto}: la tabla dice {cuenta} y el ATMS {exacta}")
         if dice is None and estado.endswith("cualquiera de sus supuestos"):
             juntas = min((n for n in (menor_corte([a for a in r.etiqueta[clave] if a <= r.puestos - e], r.quitables) for e in en_pie)
                           if n is not None), default=None)
@@ -187,6 +198,13 @@ def comparar(i, objetivo):
             elif actuar != exacta:
                 pierde("actuar", afirmacion=texto, tabla=actuar, atms=exacta, fallas_mas=sigue)
 
+    if (final is None) == decidido:
+        error("decidido", f"la recomendación es {final and final['afirmacion']} y en el ATMS decidido={decidido}")
+    elif final:
+        cuenta = final["invalida"].get("fallas_mas_en_lo_ya_ocurrido", final["invalida"]["fallas_mas"])
+        if cuenta != (exacta := r.fallas_con_efecto("accion")):
+            error("fallas", f"{final['afirmacion']}: la tabla dice {cuenta} y el ATMS {exacta}")
+        salida["fallas_reales_para_que_la_accion_no_este_asegurada"] = exacta
     cercanas = {m for m in r.minimas if len(m) <= r.base + 1 and not i._sobra(m)}
     if cercanas != set(listadas):
         error("listado", f"{len(cercanas)} en el ATMS y {len(listadas)} en la tabla")

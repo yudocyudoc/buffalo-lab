@@ -51,7 +51,7 @@ class ElVolumenMedido(Tabla):
         i.medir("agua", 74)
         fila = filas(i, CONSTANTE)["«agua» es 74"]
         self.assertEqual(fila["estado"], "medida")
-        self.revisar(fila, 1, ["otra historia: el medidor empezó a desviarse (tramo 2); la medición 2 («agua») está mal"], DECIDE)
+        self.revisar(fila, 1, ["otra historia: la medición 2 («agua») está mal; el medidor empezó a desviarse (tramo 2)"], DECIDE)
 
 
 class TodoSalioBien(Tabla):
@@ -65,18 +65,20 @@ class TodoSalioBien(Tabla):
         """La medición está mal y, además, algo entraba o salía sin declarar desde el principio: entonces el desagüe era otro,
         se bajó en 3 y quedó en otro. El balance no cambia, así que no hacer nada sirve igual."""
         self.revisar(self.t["«desagüe» es 4"], 2,
-                     [f"ya había «otra {q}» desde el principio; la medición 4 («desagüe») está mal" for q in ("entrada", "salida")], EXPLICA)
+                     [f"la medición 4 («desagüe») está mal; ya había «otra {q}» desde el principio" for q in ("entrada", "salida")], EXPLICA)
 
-    def test_el_volumen_necesita_dos_y_podria_cambiar_la_intervencion(self):
-        # La medición mal, y el medidor con error fijo o desviado. Con error fijo baja lo mismo, pero no se sabe cuánta agua
-        # hay: podría desbordarse. Con el medidor desviado tampoco se sabe si sube. En ninguna es seguro no hacer nada.
+    def test_el_volumen_necesita_dos_y_no_cambia_la_intervencion(self):
+        """La medición mal y el medidor con un error fijo. Sube 1 igual, y no puede desbordarse: cuando el medidor marcó 100
+        cabía en 300, así que hoy hay 284 como mucho, y en cinco minutos 289. Yo había puesto que cambiaba la intervención."""
         fila = self.t["«agua» es 84"]
-        self.assertEqual((fila["estado"], fila["invalida"]["fallas_mas"], fila["consecuencia"]), ("medida", 2, DECIDE))
+        self.assertEqual(fila["estado"], "medida")
+        self.revisar(fila, 2, ["el medidor tiene un error fijo; la medición 2 («agua») está mal"], EXPLICA)
 
     def test_el_balance_necesita_tres(self):
-        # El medidor desviado; el nivel medido mal, o un error fijo que lo tape; y un flujo mal medido o uno sin declarar.
+        # El medidor desviado; el nivel medido mal, o un error fijo que lo tape; y un flujo mal medido o uno sin declarar. Si
+        # es otra entrada, sube más y no hacer nada sirve igual; si es otra salida, no. Yo había puesto que cambiaba siempre.
         fila = self.t["el balance es 1"]
-        self.assertEqual((fila["invalida"]["fallas_mas"], fila["consecuencia"]), (3, DECIDE))
+        self.assertEqual((fila["invalida"]["fallas_mas"], fila["consecuencia"]), (3, PODRIA))
         self.assertEqual(self.t["«entrada» es 5"]["invalida"]["fallas_mas"], 3)
 
     def test_la_accion_es_condicionada_y_equivocarse_incumple_el_objetivo(self):
@@ -90,10 +92,14 @@ class TodoSalioBien(Tabla):
         self.assertEqual(fila["invalida"]["fallas_mas_en_lo_ya_ocurrido"], 3)
 
     def test_que_ninguna_accion_cumpla_tambien_es_una_afirmacion(self):
-        # Para que no suba ni baje habría que restar 1, y la lista solo suma o cambia 3. Lo tumba que el balance no sea +1.
+        """Para que no suba ni baje habría que restar 1, y la lista no lo ofrece. Yo había puesto tres fallas, que el balance no
+        sea +1. Bastan dos: la primera vez provocó algo y otro cambio lo tapó justo; repetirla podría volver a provocarlo. Ese
+        otro cambio pudo ser ajeno o también suyo."""
         fila = recomendacion(self.i, QUIETO)
         self.assertEqual((fila["afirmacion"], fila["estado"]), ("ninguna acción de la lista cumple el objetivo", "condicionada"))
-        self.revisar(fila, 3, None, {"objetivo": "alguna acción podría cumplirlo", "costo": "desconocido"})
+        self.revisar(fila, 2, [f"la intervención provocó «otra {a}» (tramo 2); «otra {b}» apareció por su cuenta (tramo 2)"
+                               for a, b in (("entrada", "salida"), ("salida", "entrada"))]
+                     + ["la intervención provocó «otra entrada» (tramo 2); la intervención provocó «otra salida» (tramo 2)"], {"objetivo": "alguna acción podría cumplirlo", "costo": "desconocido"})
 
 
 class ElAjusteNoSeNota(Tabla):
@@ -110,7 +116,7 @@ class ElAjusteNoSeNota(Tabla):
 
     def test_el_desague_necesita_una(self):
         # El desagüe sí bajó a 4, la medición está mal y salen 3 por otro lado: dos fallas en lugar de una.
-        self.revisar(self.t["«desagüe» es 7"], 1, [f"otra historia: {quien} (tramo 2); la medición 4 («desagüe») está mal"
+        self.revisar(self.t["«desagüe» es 7"], 1, [f"otra historia: la medición 4 («desagüe») está mal; {quien} (tramo 2)"
                                                  for quien in ("la intervención provocó «otra salida»", "«otra salida» apareció por su cuenta")], EXPLICA)
 
     def test_la_entrada_y_el_balance_necesitan_dos(self):
@@ -136,8 +142,9 @@ class LoQueNoSeSabe(Tabla):
         """Ningún caso trae qué tan seguido falla cada cosa, si varias comparten una causa, ni cuánto cuesta equivocarse."""
         for nombre in ("S02", "S06", "S07"):
             caso = json.loads((RESULTADOS / "casos-gpt-2" / "casos" / f"{nombre}.json").read_text(encoding="utf-8"))
-            tabla = correr.correr(caso)[-1]["afirmaciones"]
-            self.assertTrue(tabla)
+            final = correr.correr(caso)[-1]
+            tabla = [*final["afirmaciones"], *filter(None, [final["recomendacion"]])]
+            self.assertEqual((len(tabla) > 4, final["recomendacion"] is None), (True, nombre == "S02"))
             self.assertEqual({(a["invalida"]["plausibilidad"], a["consecuencia"]["costo"]) for a in tabla}, {("desconocida", "desconocido")}, nombre)
 
     def test_en_s02_la_coincidencia_ya_no_se_esconde_detras_de_aguanta_una_falla(self):

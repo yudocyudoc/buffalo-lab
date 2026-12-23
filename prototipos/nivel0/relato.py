@@ -6,10 +6,10 @@ FIJAS = {SIN_ERROR: "el medidor tiene un error fijo", CONSTANTES: "algún flujo 
          PRIMERO[DESVIO]: "el medidor se desvía desde el principio"}
 
 
-def contar(i, explicacion):
-    """Qué habría pasado y quién lo habría provocado, si esta explicación es la cierta."""
+def contar(i, explicacion, solo=None):
+    """Qué habría pasado y quién lo habría provocado, si esta explicación es la cierta. Con `solo`, esa parte de ella."""
     pasos, cuando = {}, lambda s: s[s.rindex("("):]
-    for s in sorted(explicacion, key=lambda s: (cuando(s) if "(tramo" in s else "", s)):
+    for s in sorted(explicacion if solo is None else solo, key=lambda s: (cuando(s) if "(tramo" in s else "", s)):
         if s in FIJAS:
             pasos[s] = [FIJAS[s]]
             continue
