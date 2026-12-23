@@ -6,7 +6,7 @@ El problema más pequeño en el que Buffalo puede hacer una investigación compl
 python -m prototipos.nivel0               # la investigación, contada en una página; la fuga la provoca la intervención
 python -m prototipos.nivel0 agua ajena    # la fuga iba a ocurrir de todos modos
 python -m prototipos.nivel0 cafeteria     # el mismo problema con otros nombres (o justicia)
-python -m unittest tests.test_nivel0 tests.test_nivel0_casos -v   # las pruebas; unos 20 segundos, sin instalar nada
+python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 135 pruebas; unos tres minutos, sin instalar nada
 ```
 
 ## Cómo trabaja
@@ -56,8 +56,10 @@ GPT preparó diez casos nuevos y los comparó con sus respuestas: 8 pasan y 2 so
 
 La causa era general: se quedaba con la explicación de menos fallas también cuando otra contaba exactamente los mismos hechos con otro origen. Ahora hay dos reglas distintas:
 
-- **Mismos hechos, distinto origen.** No se prefiere ninguna. Ninguna medición las separaría, así que todas quedan en pie, con el efecto que tendría la intervención en cada una y la acción más barata si fuera la cierta (`Decision.segun`).
+- **Mismos hechos, distinto origen.** Ninguna medición las separaría, así que quedan en pie, con el efecto que tendría la intervención en cada una y la acción más barata si fuera la cierta (`Decision.segun`). Solo repetir la intervención las distancia, y nunca del todo: al aplicarla la coincidencia no pide ninguna falla más, al revertirla pide una y al repetirla, dos. Desde dos (`COINCIDENCIAS`) deja de estar en pie y se declara: `coincidencias` dice cuántas fallas pide, y qué efecto y qué acción tendría. Dos es una elección, no un resultado. Estas historias se construyen directamente, sin límite de fallas.
 - **Hechos distintos.** Se prefieren las de menos fallas. Es un supuesto y se declara: `alternativas` da las que cuadran con una falla más, y `Decision.si_hay_otra_falla` dice si la acción elegida aguantaría.
+
+Que un flujo tocado no quede como se pidió tiene también dos historias: el ajuste falló, o funcionó y otro cambio lo movió. Son dos supuestos, porque el efecto de la intervención es distinto en cada una.
 
 Que lo provocado vuelva atrás al deshacer la intervención es ahora un supuesto que se puede retirar: un daño que no se revierte.
 
@@ -78,8 +80,11 @@ Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que e
 | límite económico | medir daría con algo más barato, pero cuesta más de lo que ahorra |
 | límite material | otro instrumento, o una medición hecha a tiempo, las habría separado |
 | insuficiencia estructural | ninguna pieza alcanza |
+| límite computacional | hay explicaciones con dos fallas más, o con más, que no se examinaron. Nunca es la única razón |
 
-`contra_atms.py` compara esa tabla con el ATMS completo en problemas pequeños; el programa no lo usa. Resultado, con dos cierres prematuros sin corregir: `resultados/contra-atms/informe.md`.
+Al cerrar la explicación dice además qué casualidades da por supuesto que no ocurrieron (`supone`), con cuántas fallas más, y hasta dónde buscó (`busqueda`). «Aguanta una falla más» es todo lo que la tabla puede decir de una afirmación: siempre hay un número de fallas que la tumba.
+
+`contra_atms.py` compara esa tabla con el ATMS completo en problemas pequeños; el programa no lo usa. Resultado antes de corregir S02 y S06: `resultados/contra-atms/informe.md`. Después: `resultados/contra-atms/despues-de-corregir.md`.
 
 Las pruebas (`tests/test_nivel0_cierre.py`) se escribieron antes. Dos respuestas mías se corrigieron al ver la salida: que la fuga de R01 no dependía de ningún supuesto, y que en R06 estaba asegurado que ninguna acción cumple.
 
@@ -100,8 +105,9 @@ No. «Otra entrada», «otra salida» y «desvío del medidor» están escritas 
 - El mundo es el que el núcleo supone. Que pase las pruebas no dice que sirva para un negocio, donde los flujos cambian con la hora y las mediciones fallan.
 - Solo encuentra causas que estén en su lista de moléculas. Si la causa es otra, la nombra con la pieza que más se le parece o dice que no cuadra.
 - Elige entre las acciones y mediciones que se le dan; no las inventa. Tampoco propone esperar y volver a medir, que a veces sería más barato.
-- Las historias con otro origen se buscan hasta con una falla más que la más corta. Repetir la intervención y ver volver la fuga deja fuera la coincidencia por ese límite, no porque sea imposible.
-- Una falla que otra tapa exactamente en el mismo flujo no se nombra: no hay ningún cambio que explicar.
+- Las explicaciones que cuentan otros hechos se buscan hasta con una falla más que la más corta. Si hay otras, lo dice, pero no las lista.
+- Que dos cambios a la vez en el mismo flujo se tapen justo no deja rastro. Después de cualquier intervención se declara como supuesto, sin nombrar cuáles.
+- Cuenta fallas como si cada una fuera independiente. Tres pueden venir de una sola causa común.
 - Cuando hay varias formas de explicar una contradicción, toma las que retiran menos supuestos. Es una preferencia, no una prueba: dos fallas a la vez pueden dar los mismos números que una.
 - Cambiar los nombres demuestra que el núcleo no los mira. No demuestra que una cafetería se comporte como un recipiente.
 - La referencia y el núcleo no comparten código, pero los escribió el mismo autor.

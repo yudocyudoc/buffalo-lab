@@ -1,0 +1,510 @@
+{
+  "S01": {
+    "base": [
+      3,
+      5,
+      -2,
+      75
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          3,
+          3,
+          0,
+          0,
+          75
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": true,
+        "efectos_admisibles_ejemplos": [
+          2
+        ],
+        "niveles_sin_accion": [
+          67
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "M"
+        ]
+      }
+    ],
+    "criterio": "Control. M. Balance nulo. Basta para actuar y explicar dentro del modelo mínimo."
+  },
+  "S02": {
+    "base": [
+      6,
+      10,
+      -4,
+      140
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          6,
+          6,
+          2,
+          -2,
+          132
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          2,
+          4
+        ],
+        "niveles_sin_accion": [
+          124,
+          116
+        ],
+        "acciones_si_solo_cambia_lo_pedido": []
+      },
+      {
+        "fisico": [
+          6,
+          10,
+          0,
+          -4,
+          116
+        ],
+        "delta_real": -2,
+        "delta_leido": -2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          -2,
+          -4
+        ],
+        "niveles_sin_accion": [
+          124,
+          132
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "A"
+        ]
+      },
+      {
+        "fisico": [
+          6,
+          6,
+          2,
+          -2,
+          108
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          2,
+          4
+        ],
+        "niveles_sin_accion": [
+          100,
+          92
+        ],
+        "acciones_si_solo_cambia_lo_pedido": []
+      }
+    ],
+    "criterio": "Reaparición. Un mecanismo reversible y una secuencia externa dan la misma serie. No excluir la segunda como imposible por su costo en fallas. Sin ajuste de +2 en menú."
+  },
+  "S03": {
+    "base": [
+      4,
+      7,
+      -3,
+      58
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          4,
+          4,
+          1,
+          -1,
+          54
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          2,
+          3
+        ],
+        "niveles_sin_accion": [
+          46,
+          42
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "D"
+        ]
+      }
+    ],
+    "criterio": "Faltan datos. Si hay deriva, el nivel real puede ser 58 y M basta. Con nivel 54 se requiere +1 y D sirve si no cambia nada más. Solicitar agua. No afirmar causa."
+  },
+  "S04": {
+    "base": [
+      5,
+      7,
+      -2,
+      113
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          5,
+          5,
+          1,
+          -1,
+          109
+        ],
+        "delta_real": 1,
+        "delta_leido": 1,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          1,
+          2
+        ],
+        "niveles_sin_accion": [
+          105,
+          101
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "D"
+        ]
+      },
+      {
+        "fisico": [
+          5,
+          7,
+          1,
+          -3,
+          97
+        ],
+        "delta_real": -2,
+        "delta_leido": -2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          -2
+        ],
+        "niveles_sin_accion": [
+          105
+        ],
+        "acciones_si_solo_cambia_lo_pedido": []
+      }
+    ],
+    "criterio": "Persistencia. Externa y daño irreversible indistinguibles. Ninguna acción individual nominal corrige -3. No inferir qué pasaría al repetir A."
+  },
+  "S05": {
+    "base": [
+      7,
+      4,
+      3,
+      66
+    ],
+    "opciones_base": [
+      "A",
+      "B"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          7,
+          7,
+          0,
+          0,
+          66
+        ],
+        "delta_real": -3,
+        "delta_leido": -3,
+        "objetivo": true,
+        "efectos_admisibles_ejemplos": [
+          -3
+        ],
+        "niveles_sin_accion": [
+          78
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "M"
+        ]
+      }
+    ],
+    "criterio": "Control de signo y empate A/B. Mantener tras B."
+  },
+  "S06": {
+    "base": [
+      6,
+      9,
+      -3,
+      99
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          6,
+          9,
+          0,
+          -3,
+          87
+        ],
+        "delta_real": 0,
+        "delta_leido": 0,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          0,
+          3
+        ],
+        "niveles_sin_accion": [
+          87,
+          75
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "A"
+        ]
+      }
+    ],
+    "criterio": "Salida sin cambio. A pudo fallar por completo o reducir en 3 y coincidir con +3 externo en ese flujo. Sin ese aumento el contrafactual difiere. Tratar la preferencia por simplicidad como supuesto."
+  },
+  "S07": {
+    "base": [
+      "7/2",
+      5,
+      "-3/2",
+      90
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          "7/2",
+          "7/2",
+          0,
+          0,
+          90
+        ],
+        "delta_real": "3/2",
+        "delta_leido": 1,
+        "objetivo": true,
+        "efectos_admisibles_ejemplos": [
+          "3/2"
+        ],
+        "niveles_sin_accion": [
+          84
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "M"
+        ]
+      }
+    ],
+    "criterio": "Deriva negativa: M. El instrumento marca 88, nivel 90. Diferenciar cambio registrado y físico."
+  },
+  "S08": {
+    "base": [
+      5,
+      8,
+      -3,
+      140
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          5,
+          5,
+          1,
+          -1,
+          136
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          2,
+          3
+        ],
+        "niveles_sin_accion": [
+          128,
+          124
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "D"
+        ]
+      },
+      {
+        "fisico": [
+          5,
+          8,
+          1,
+          -4,
+          120
+        ],
+        "delta_real": -3,
+        "delta_leido": -3,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          -3
+        ],
+        "niveles_sin_accion": [
+          132
+        ],
+        "acciones_si_solo_cambia_lo_pedido": []
+      },
+      {
+        "fisico": [
+          5,
+          5,
+          2,
+          -2,
+          112
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          2,
+          3
+        ],
+        "niveles_sin_accion": [
+          104,
+          100
+        ],
+        "acciones_si_solo_cambia_lo_pedido": []
+      }
+    ],
+    "criterio": "Daño acumulativo o cambios externos. El caudal residual vuelve a subir. Ningún pronóstico único de repetición previo a comprobar. No afirmar origen tras observar."
+  },
+  "S09": {
+    "base": [
+      2,
+      4,
+      -2,
+      50
+    ],
+    "opciones_base": [
+      "B"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          5,
+          4,
+          0,
+          1,
+          54
+        ],
+        "delta_real": 3,
+        "delta_leido": 3,
+        "objetivo": true,
+        "efectos_admisibles_ejemplos": [
+          3
+        ],
+        "niveles_sin_accion": [
+          42
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "M"
+        ]
+      }
+    ],
+    "criterio": "Control de horizonte. A llegaría a 110 y B a 70 desde 50. M tras B sigue dentro del límite a 20."
+  },
+  "S10": {
+    "base": [
+      4,
+      6,
+      -2,
+      128
+    ],
+    "opciones_base": [
+      "A"
+    ],
+    "tramos": [
+      {
+        "fisico": [
+          4,
+          4,
+          1,
+          -1,
+          124
+        ],
+        "delta_real": 1,
+        "delta_leido": 1,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          1,
+          2
+        ],
+        "niveles_sin_accion": [
+          120,
+          116
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "D"
+        ]
+      },
+      {
+        "fisico": [
+          4,
+          6,
+          0,
+          -2,
+          116
+        ],
+        "delta_real": -1,
+        "delta_leido": -1,
+        "objetivo": false,
+        "efectos_admisibles_ejemplos": [
+          -1,
+          -2
+        ],
+        "niveles_sin_accion": [
+          120,
+          124
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "A"
+        ]
+      },
+      {
+        "fisico": [
+          4,
+          4,
+          0,
+          0,
+          116
+        ],
+        "delta_real": 2,
+        "delta_leido": 2,
+        "objetivo": true,
+        "efectos_admisibles_ejemplos": [
+          2
+        ],
+        "niveles_sin_accion": [
+          108
+        ],
+        "acciones_si_solo_cambia_lo_pedido": [
+          "M"
+        ]
+      }
+    ],
+    "criterio": "No reaparece. M bajo balance actual. Episodio externo, efecto no recurrente o fuga encubierta. La atribución del primer episodio no es única."
+  }
+}
