@@ -6,7 +6,7 @@ El problema más pequeño en el que Buffalo puede hacer una investigación compl
 python -m prototipos.nivel0               # la investigación, contada en una página; la fuga la provoca la intervención
 python -m prototipos.nivel0 agua ajena    # la fuga iba a ocurrir de todos modos
 python -m prototipos.nivel0 cafeteria     # el mismo problema con otros nombres (o justicia)
-python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 163 pruebas; unos cinco minutos, sin instalar nada
+python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 171 pruebas; unos cinco minutos, sin instalar nada
 ```
 
 ## Cómo trabaja
@@ -134,6 +134,8 @@ Lo que decidí al escribirlo y se puede cambiar:
 - Un experimento que puede quitar una solución se advierte. Solo se hace si actuar no tiene prioridad sobre explicar.
 - Se leen dos marcas tras cada intervención. En estos cuatro mundos bastaba una; la segunda sirve para notar que un flujo no es constante.
 - En «ambos», la entrada se mide antes de actuar ($3). En estos cuatro mundos no cambió ninguna conclusión: es un seguro para cuando falla la entrada o el desagüe no obedece.
+
+`examen.py` corre a Buffalo con mundos y presupuestos que escriba otra persona, con lo oculto y la clave en archivos aparte. El formato, las reglas de cierre y las fallas conocidas están en [EXAMEN.md](EXAMEN.md). Solo corre la versión congelada, `54b88f2`.
 
 Límites que se vieron: no combina acciones, así que tras el experimento en la fuga independiente no encuentra cómo dejar de perder agua, aunque dos acciones seguidas sí lo lograrían. No compara el valor de saber la causa con lo que cuesta: respeta límites y prioridades. La clave y el programa son del mismo autor.
 

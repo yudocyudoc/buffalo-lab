@@ -55,8 +55,8 @@ def _efectos(c):
     return ". ".join(partes)
 
 
-def escribir(corridas, version):
-    lineas = ["# Doce investigaciones: cuatro mundos por tres propósitos", "", f"Versión: {version}. Buffalo recibe solo el encargo y lo que pide. «Pasa» compara con `esperado.json`, escrito antes que quien dirige.", "",
+def escribir(corridas, version, titulo="Doce investigaciones: cuatro mundos por tres propósitos", nota="«Pasa» compara con `esperado.json`, escrito antes que quien dirige."):
+    lineas = [f"# {titulo}", "", f"Versión: {version}. Buffalo recibe solo el encargo y lo que pide. {nota}", "",
               "| Mundo | Propósito | Midió | Aplicó | Gastó | Cerró por | Pasa |", "|---|---|---|---|---|---|---|"]
     for c in corridas:
         hizo = lambda que: ", ".join(o[que] for o in c["pedidas"] if que in o) or "nada"
