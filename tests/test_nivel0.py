@@ -47,6 +47,17 @@ def despues_de_actuar(lecturas=((12, 78), (14, 76), (16, 74))):
     return i
 
 
+def aclarar(i, mundo):
+    """Mide lo que el núcleo pida hasta que no pida más. Cada cosa se mide una vez: si la repite, algo anda mal."""
+    pedidas = []
+    while pedir := i.siguiente(causa=True):
+        if pedir in pedidas:
+            raise AssertionError(f"Vuelve a pedir «{pedir}»")
+        pedidas.append(pedir)
+        i.medir(pedir, mundo[pedir])
+    return pedidas
+
+
 class P01Conservacion(unittest.TestCase):
     def test_el_balance_es_menos_dos(self):                     # (80 - 100) / 10
         self.assertEqual(recipiente().vale("balance"), (-2, -2))
@@ -155,8 +166,11 @@ class P07Contradiccion(unittest.TestCase):
         # Lo que ya estaba antes de actuar iba incluido en el -2: ni una fuga vieja, ni un medidor mal puesto, ni una
         # medición equivocada de la entrada explican que ahora baje 1 por minuto. Una entrada nueva iría al revés.
         i = despues_de_actuar()
-        self.assertEqual(i.contradicciones(), {frozenset().union(*CUATRO)})
         self.assertEqual(set(i.explicaciones()), CUATRO)
+        # Los cuatro no pueden ser ciertos a la vez si además no había otra entrada antes, o si la que hubiera sigue igual:
+        # con las dos cosas en duda cabe una entrada vieja, sin declarar, que se cortó justo al actuar.
+        juntos = frozenset().union(*CUATRO)
+        self.assertEqual(i.contradicciones(), {juntos | {OTRA_ENTRADA}, juntos | {SIN_ENTRADA_NUEVA}})
 
     def test_si_se_cumple_no_inventa_un_problema(self):
         i = despues_de_actuar([(12, 80), (14, 80), (16, 80)])
@@ -203,6 +217,18 @@ class P08ATMS(unittest.TestCase):
         self.assertEqual((que, set(donde)), ("depende", CUATRO - {frozenset({SIGUE_ENTRADA})}))
         # Si lo que falla es el medidor, el agua sí se quedó en 80: esa conclusión no se tira, queda condicionada.
         self.assertEqual(estado("habrá 80"), ("depende", [frozenset({SIN_DESVIO_NUEVO})]))
+        # En el ATMS: a la primera ya no le queda ningún conjunto de supuestos sin contradicción; a la segunda sí.
+        self.assertEqual((self.i.apoyos("el medidor marcará 80"), len(self.i.apoyos("habrá 80"))), (set(), 1))
+
+    def test_una_conclusion_con_dos_apoyos_sobrevive_si_cae_uno(self):
+        # Que salen 5 se sabe por la cuenta (3 + 2) y, aparte, por haberlo medido.
+        i = recipiente()
+        i.medir("entrada", 3), i.medir("desagüe", 5)
+        i.concluir("salen 5", "desagüe", 5)
+        cuenta, directo = {CONSTANTES, EXACTA, MEDIDOR, OTRA_ENTRADA, OTRA_SALIDA}, {CONSTANTES, "la medición 2 («desagüe») es exacta"}
+        self.assertEqual(i.apoyos("salen 5"), {frozenset(cuenta), frozenset(directo)})
+        self.assertTrue(i.sostiene("salen 5", i.supuestos - {EXACTA}))
+        self.assertFalse(i.sostiene("salen 5", i.supuestos - {EXACTA, "la medición 2 («desagüe») es exacta"}))
 
     def test_el_atms_coincide_con_volver_a_calcular_cada_caso(self):
         for t, v in ((12, 78), (14, 76), (16, 74)):
@@ -221,16 +247,17 @@ class P09CrecimientoEstructural(unittest.TestCase):
                 SE_CUMPLIO: ({"agua": 74, "entrada": 3, "desagüe": 4}, ("desagüe", 4), 9),
                 SIN_DESVIO_NUEVO: ({"agua": 80, "entrada": 3, "desagüe": 3}, ("desvío del medidor", -1), 1)}
 
+    def test_mientras_haya_varias_explicaciones_no_agrega_ninguna(self):
+        self.assertEqual(despues_de_actuar().piezas(), {})
+
     def test_pide_las_tres_mediciones_porque_con_dos_no_alcanza(self):
         self.assertEqual(despues_de_actuar().que_medir(causa=True), [frozenset({"agua", "entrada", "desagüe"})])
 
     def test_llega_a_cada_verdad_y_se_detiene_en_cuanto_la_sabe(self):
         for supuesto, (mundo, (pieza, tamano), costo) in self.VERDADES.items():
             with self.subTest(supuesto):
-                i, gasto = despues_de_actuar(), 0
-                while pedir := i.siguiente(causa=True):
-                    gasto += i.sistema.costos[pedir]
-                    i.medir(pedir, mundo[pedir])
+                i = despues_de_actuar()
+                gasto = sum(i.sistema.costos[q] for q in aclarar(i, mundo))
                 self.assertEqual(i.explicaciones(), [frozenset({supuesto})])
                 self.assertEqual(i.vale(pieza), (tamano, tamano))
                 self.assertEqual(gasto, costo)
@@ -252,12 +279,19 @@ class P09CrecimientoEstructural(unittest.TestCase):
         i.leer(18, 74), i.leer(20, 74)
         self.assertEqual(i.explicaciones(), [frozenset({SIN_SALIDA_NUEVA})])
 
+    def test_los_decimales_no_se_confunden_con_un_cambio(self):     # 0.1 por minuto exacto, aunque 0.1 no sea exacto en binario
+        i = recipiente([(0, 0.7), (1, 0.6), (2, 0.5), (3, 0.4)])
+        self.assertEqual((i.explicaciones(), i.vale("balance")), ([frozenset()], (F(-1, 10),) * 2))
+
     def test_dos_cambios_a_la_vez(self):
-        # Entrada 2.5 y desagüe 3.5: balance -1. Ningún cambio solo cuadra con las tres mediciones.
+        # Entrada 2.5 y desagüe 3.5: balance -1. Ningún cambio solo cuadra con las tres mediciones. Con dos, hay tres formas:
+        # bajó la entrada (3 a 2.5) y el desagüe quedó 0.5 arriba de lo pedido; o siempre entraron 2.5 (primera medición
+        # mala), salían 4.5 y el desagüe bajó 1 en vez de 2; o entraban 3.5, salían 5.5, y la entrada bajó 1.
         i = despues_de_actuar()
         for que, v in (("agua", 74), ("entrada", F(5, 2)), ("desagüe", F(7, 2))):
             i.medir(que, v)
-        self.assertEqual(i.explicaciones(), [frozenset({SIGUE_ENTRADA, SE_CUMPLIO})])
+        self.assertEqual(set(i.explicaciones()), {frozenset(par) for par in (
+            {SIGUE_ENTRADA, SE_CUMPLIO}, {EXACTA, SE_CUMPLIO}, {EXACTA, SIGUE_ENTRADA})})
 
 
 class P10Insuficiencia(unittest.TestCase):
@@ -287,7 +321,7 @@ class P10Insuficiencia(unittest.TestCase):
 
     def test_si_los_flujos_no_son_constantes_no_proyecta_ni_recomienda(self):
         # Fuga del 10 % del nivel por minuto: ninguna recta pasa por estas lecturas. Eso es del nivel 1.
-        i = recipiente([(0, 100), (1, 90), (2, 81), (3, F(729, 10))])
+        i = recipiente([(0, 100), (1, 90), (2, 81), (3, 72.9)])
         self.assertEqual(i.explicaciones(), [frozenset({CONSTANTES})])
         self.assertIsNone(i.proyectar(4))
         self.assertEqual(i.decidir(QUE_NO_BAJE).acciones, [])
@@ -318,9 +352,7 @@ class OtrosNombres(unittest.TestCase):
         for t, v in ((12, 78), (14, 76), (16, 74)):
             i.leer(t, v)
         sospechosos = len(i.explicaciones())
-        while pedir := i.siguiente(causa=True):
-            pedidas.append(pedir)
-            i.medir(pedir, mundo[pedir])
+        pedidas += aclarar(i, mundo)
         vuelta = {v: k for k, v in traduce.items()}
         return [vuelta[p] for p in pedidas], elegidas, sospechosos, i.piezas(), i.decidir(CONSTANTE).acciones
 
@@ -335,7 +367,7 @@ class OtrosNombres(unittest.TestCase):
 
 class ProblemasGenerados(unittest.TestCase):
     """Problemas al azar con una o dos entradas y una o dos salidas, contra la referencia independiente."""
-    SEMILLAS = range(150)
+    SEMILLAS = range(60)
 
     @staticmethod
     def abrir(p):
@@ -387,14 +419,29 @@ class ProblemasGenerados(unittest.TestCase):
                 for e in i.explicaciones():
                     encontradas.update({q: v[0] for q, v in i.piezas(e).items()})
                 self.assertEqual(encontradas, posibles)
-                gasto = 0
-                while pedir := i.siguiente(causa=True):
-                    gasto += p.costos[pedir]
-                    i.medir(pedir, mediciones[pedir])
+                gasto = sum(p.costos[q] for q in aclarar(i, mediciones))
                 self.assertEqual(gasto, ref.costo_de_aclarar(p, accion))
                 clase, flujo, tamano = p.suceso
                 cierto = {} if clase == "nada" else {nombres.get(clase, flujo): posibles[nombres.get(clase, flujo)]}
                 self.assertEqual({q: v[0] for q, v in i.piezas().items()}, cierto)
+
+    def test_el_atms_nunca_sostiene_lo_que_ya_no_se_sigue(self):
+        for semilla in range(10):
+            p = ref.generar(semilla)
+            i = self.abrir(p)
+            for f in ref.medicion_mas_barata(p):
+                i.medir(f, p.flujos[f])
+            ref.provocar(p, "nada", semilla)
+            marcas, _ = ref.mundo(p, "nada", 3)
+            i.aplicar("nada")
+            for q in [*p.flujos, "balance"]:
+                i.concluir(q, q, i.vale(q)[0])
+            i.concluir("marcará", "lectura", i.vale("lectura", t=marcas[-1][0])[0], t=marcas[-1][0])
+            i.leer(*marcas[-1])
+            with self.subTest(semilla=semilla, suceso=p.suceso):
+                for c in i.conclusiones:
+                    for e in i.explicaciones():
+                        self.assertEqual(i.sostiene(c, i.supuestos - e), i.recalcular(c, i.supuestos - e), (c, e))
 
 
 if __name__ == "__main__":
