@@ -1,0 +1,210 @@
+{
+ "holgado": {
+  "eventos": {
+   "pagan": 114.02,
+   "se_pierden": 1.94,
+   "formados": 0.64,
+   "pendientes": 1.14
+  },
+  "con_azar": {
+   "pagan": 115.17,
+   "se_pierden": 1.08,
+   "formados": 0.71,
+   "pendientes": 1.21
+  },
+  "medio_azar": {
+   "pagan": 115.84,
+   "se_pierden": 0.41,
+   "formados": 0.37,
+   "pendientes": 1.06
+  },
+  "sin_azar": {
+   "pagan": 116.18,
+   "se_pierden": 0.07,
+   "formados": 0.0,
+   "pendientes": 0.9
+  }
+ },
+ "caja casi al límite": {
+  "eventos": {
+   "pagan": 107.85,
+   "se_pierden": 8.07,
+   "formados": 1.53,
+   "pendientes": 0.99
+  },
+  "con_azar": {
+   "pagan": 107.4,
+   "se_pierden": 8.85,
+   "formados": 2.15,
+   "pendientes": 1.07
+  },
+  "medio_azar": {
+   "pagan": 111.28,
+   "se_pierden": 4.97,
+   "formados": 1.55,
+   "pendientes": 1.0
+  },
+  "sin_azar": {
+   "pagan": 116.18,
+   "se_pierden": 0.07,
+   "formados": 0.0,
+   "pendientes": 0.9
+  }
+ },
+ "caja rebasada": {
+  "eventos": {
+   "pagan": 91.91,
+   "se_pierden": 23.96,
+   "formados": 2.79,
+   "pendientes": 0.79
+  },
+  "con_azar": {
+   "pagan": 87.07,
+   "se_pierden": 29.08,
+   "formados": 3.53,
+   "pendientes": 0.79
+  },
+  "medio_azar": {
+   "pagan": 91.4,
+   "se_pierden": 24.84,
+   "formados": 3.22,
+   "pendientes": 0.78
+  },
+  "sin_azar": {
+   "pagan": 98.07,
+   "se_pierden": 18.18,
+   "formados": 2.58,
+   "pendientes": 0.76
+  }
+ },
+ "caja rebasada, nadie mira antes": {
+  "eventos": {
+   "pagan": 92.25,
+   "se_pierden": 23.63,
+   "formados": 3.19,
+   "pendientes": 0.78
+  },
+  "con_azar": {
+   "pagan": 86.95,
+   "se_pierden": 29.22,
+   "formados": 3.55,
+   "pendientes": 0.79
+  },
+  "medio_azar": {
+   "pagan": 91.44,
+   "se_pierden": 24.8,
+   "formados": 3.3,
+   "pendientes": 0.78
+  },
+  "sin_azar": {
+   "pagan": 98.14,
+   "se_pierden": 18.11,
+   "formados": 2.73,
+   "pendientes": 0.76
+  }
+ },
+ "caja rebasada, gente paciente": {
+  "eventos": {
+   "pagan": 109.85,
+   "se_pierden": 4.98,
+   "formados": 5.27,
+   "pendientes": 0.96
+  },
+  "con_azar": {
+   "pagan": 108.9,
+   "se_pierden": 5.75,
+   "formados": 6.84,
+   "pendientes": 1.07
+  },
+  "medio_azar": {
+   "pagan": 111.79,
+   "se_pierden": 4.09,
+   "formados": 5.65,
+   "pendientes": 0.99
+  },
+  "sin_azar": {
+   "pagan": 114.76,
+   "se_pierden": 1.49,
+   "formados": 3.1,
+   "pendientes": 0.89
+  }
+ },
+ "dos cajas casi al límite": {
+  "eventos": {
+   "pagan": 110.11,
+   "se_pierden": 5.79,
+   "formados": 1.19,
+   "pendientes": 1.06
+  },
+  "con_azar": {
+   "pagan": 110.53,
+   "se_pierden": 5.72,
+   "formados": 1.71,
+   "pendientes": 1.12
+  },
+  "medio_azar": {
+   "pagan": 113.49,
+   "se_pierden": 2.76,
+   "formados": 1.13,
+   "pendientes": 1.03
+  },
+  "sin_azar": {
+   "pagan": 116.18,
+   "se_pierden": 0.07,
+   "formados": 0.0,
+   "pendientes": 0.9
+  }
+ },
+ "barra rebasada": {
+  "eventos": {
+   "pagan": 92.09,
+   "se_pierden": 23.9,
+   "formados": 0.3,
+   "pendientes": 7.39
+  },
+  "con_azar": {
+   "pagan": 86.96,
+   "se_pierden": 29.3,
+   "formados": 0.26,
+   "pendientes": 8.58
+  },
+  "medio_azar": {
+   "pagan": 90.09,
+   "se_pierden": 26.16,
+   "formados": 0.15,
+   "pendientes": 7.89
+  },
+  "sin_azar": {
+   "pagan": 95.71,
+   "se_pierden": 20.54,
+   "formados": 0.0,
+   "pendientes": 6.61
+  }
+ },
+ "barra rebasada, gente impaciente": {
+  "eventos": {
+   "pagan": 85.92,
+   "se_pierden": 30.04,
+   "formados": 0.24,
+   "pendientes": 4.67
+  },
+  "con_azar": {
+   "pagan": 79.53,
+   "se_pierden": 36.72,
+   "formados": 0.2,
+   "pendientes": 5.12
+  },
+  "medio_azar": {
+   "pagan": 83.81,
+   "se_pierden": 32.44,
+   "formados": 0.11,
+   "pendientes": 4.62
+  },
+  "sin_azar": {
+   "pagan": 92.85,
+   "se_pierden": 23.4,
+   "formados": 0.0,
+   "pendientes": 3.62
+  }
+ }
+}
