@@ -41,7 +41,7 @@ def recomendar(fuentes, opciones, preguntas, en_pie, nombrar=" + ".join, medidos
             motivos.append("ninguna explicación encaja; muestra algo que aún no se ha medido: " + ", ".join(nuevos))
         if externo:
             motivos.append("dice si la baja viene de menos paso por la calle o de que entra menos gente de la que pasa")
-        out.append({"fuente": nombre, "costo": f.get("costo", 0), "valor": round(valor, 2), "motivos": motivos,
+        out.append({"fuente": nombre, "costo": f.get("costo", 0), "valor": round(valor, 2), "motivos": motivos, "separa_todo": pares >= 1,
                     **({"plan": f["plan"]} if "plan" in f else {}), "orienta_pero_no_descarta": fiable < 1})
     utiles = [o for o in out if o["valor"] > 0]
     medio = sum(o["costo"] for o in out) / max(len(out), 1) or 1

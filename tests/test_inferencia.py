@@ -216,9 +216,20 @@ class Cuenta(unittest.TestCase):
         self.assertTrue(ct.observa("registro", c, False)[0])
         self.assertFalse(ct.observa("demanda", c, False)[0])
 
-    def test_una_baja_como_la_de_la_lluvia_pide_el_clima(self):
-        c = {"entradas": {"hay": True, "cambio": -0.1}}
-        self.assertEqual([ct.entra_menos_gente(c, q)[0] for q in (False, True)], [False, True])
+    def test_una_racha_no_es_un_cambio(self):
+        """Se observa igual, pero solo se llama cambio si dura, no depende de una semana y no la explica la lluvia."""
+        def ve(f, clima=True):
+            t = dias_de(150, np.random.default_rng(2), f)
+            q = ct.cambio(*ct._limpia({"entradas": t}, "entradas", (), None))
+            self.assertTrue(q["hay"])
+            return ct.cambio_de_comportamiento("entradas", q, clima)[0]
+        self.assertTrue(ve(lambda d: 0.7 if d >= 97 else 1))
+        self.assertTrue(ve(lambda d: 0.7 if 70 <= d < 105 else 1))
+        self.assertFalse(ve(lambda d: 0.7 if 70 <= d < 91 else 1))
+        self.assertEqual([ve(lambda d: 0.9 if d >= 97 else 1, q) for q in (False, True)], [False, True])
+        una = {"cambio": -0.15, "sin_su_peor_semana": -0.03, "dias": 40}
+        self.assertFalse(ct.cambio_de_comportamiento("entradas", una, True)[0])
+        self.assertTrue(ct.cambio_de_comportamiento("registrado", {"cambio": -0.2, "dias": 15}, True)[0])
 
     def test_recuerdo_de_algo_que_sigue(self):
         ent = dias_de(150, np.random.default_rng(4), lambda d: 0.7 if d >= 97 else 1)
@@ -286,24 +297,40 @@ class Investigacion(unittest.TestCase):
         q = r["lo_que_recuerda_el_encargado"][0]
         self.assertEqual((q["estado"], q["explicaciones_con_esa_fecha"][0]), ("compatible", ["cambio_entorno"]))
 
-    def test_afirma_el_hecho_y_deja_abierta_la_causa(self):
+    def test_tres_niveles(self):
+        """Lo observado, el cambio y la causa se informan aparte; medir hoy no explica una baja pasada."""
         t = dias_de(150, np.random.default_rng(7), lambda d: 0.7 if d >= 97 else 1)
         ent = np.random.default_rng(8).binomial(np.array(t, int), 0.99) + 5.0
         r = self.correr(t, {"sensor_entrada": {"entradas": ent.tolist()}})
-        q = r["conclusiones"][0]
-        self.assertEqual((r["estado"], q["familia"], q["certeza"]), ("concluye el hecho, no la causa", "entradas", "firme"))
-        self.assertTrue(q["tamano"]["min"] <= 0.3 <= q["tamano"]["max"] and q["causas_posibles"] and q["que_las_separaria"])
-        self.assertEqual(len(r["conclusiones"]), 1)
+        self.assertEqual(r["estado"], "hay un cambio, sin causa conocida")
+        self.assertTrue(any("las entradas: -3" in q or "las entradas: -2" in q for q in r["observado"]))
+        self.assertIn(("entradas", "firme"), [(c["serie"], c["certeza"]) for c in r["cambios_de_comportamiento"]])
+        self.assertFalse([c for c in r["conclusiones"] if c["certeza"] == "firme"])
+        self.assertTrue(r["causas_posibles_de_que_entre_menos_gente"])
+        calle = next(q for q in r["que_medir"] if "calle" in q["dato"])
+        self.assertEqual((calle["si_ya_existe_el_historial"], calle["si_se_empieza_hoy"]), (inv.REDUCE, inv.LINEA_BASE))
+        self.assertTrue(all(b["para"] for b in r["bitacora"] if b["accion"] == "pedir"))
 
-    def test_no_afirma_que_entra_menos_gente_si_algo_en_pie_no_lo_necesita(self):
-        """Una racha floja puede parecer una baja: si una explicación en pie prescinde de ella, no es firme."""
-        t = dias_de(150, np.random.default_rng(7), lambda d: 0.7 if d >= 97 else 1)
-        caso = inv.Caso("x", "2027-01-04", {"tickets": t, "entradas": t})
-        self.assertEqual(caso._hecho(caso.cuenta(), [("cambio_entorno",)])["certeza"], "firme")
-        self.assertEqual(caso._hecho(caso.cuenta(), [("cambio_entorno",), ("falla_registro",)])["certeza"], "posible")
-        sube = dias_de(150, np.random.default_rng(7), lambda d: 1.3 if d >= 97 else 1)
-        caso = inv.Caso("x", "2027-01-04", {"tickets": sube, "entradas": sube})
-        self.assertIsNone(caso._hecho(caso.cuenta(), [("cambio_entorno",)]))
+    def test_racha_y_explicaciones_que_no_la_necesitan(self):
+        def cambios(f, vivas):
+            t = dias_de(150, np.random.default_rng(2), f)
+            caso = inv.Caso("x", "2027-01-04", {"tickets": t, "entradas": t})
+            return {c["serie"]: c["certeza"] for c in caso._cambios(caso.cuenta(), vivas)}["entradas"]
+        self.assertEqual(cambios(lambda d: 0.7 if d >= 97 else 1, [("cambio_entorno",)]), "firme")
+        self.assertEqual(cambios(lambda d: 0.7 if d >= 97 else 1, [("cambio_entorno",), ("falla_registro",)]), "posible")
+        self.assertEqual(cambios(lambda d: 0.7 if 70 <= d < 91 else 1, [("cambio_entorno",)]), "sin evidencia suficiente")
+
+    def test_la_cuenta_cierra_una_pregunta_descriptiva(self):
+        """Sin motor, y pagando solo la fuente que describe lo que se pregunta."""
+        rng = np.random.default_rng(5)
+        com = np.array(dias_de(110, rng))
+        caja = np.array([rng.binomial(int(c), 0.75 if t >= 90 else 1) for t, c in enumerate(com)], float)
+        caso = inv.Caso("x", "2027-01-04", {"tickets": caja.tolist()})
+        caso.inferencia = None  # si alguien lo llamara, fallaría
+        r = inv.describir(caso, {"comandas": {"comandas": com.tolist()}}.get, "registrado")
+        self.assertEqual((r["estado"], r["puntos_gastados"], len(r["observado"])), ("descrito", 2, 1))
+        self.assertTrue(r["lo_que_falta_en_caja"]["folios_sin_registrar"] > 0 and r["queda_abierto"])
+        self.assertIn("falta la fuente", inv.describir(inv.Caso("x", "2027-01-04", {"tickets": caja.tolist()}), {}.get, "entradas")["estado"])
 
     def test_recuerdo_se_contrasta_antes_de_concluir(self):
         rng = np.random.default_rng(6)

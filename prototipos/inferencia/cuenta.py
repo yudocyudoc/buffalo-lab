@@ -8,6 +8,7 @@ import numpy as np
 
 from . import diario as di
 
+DIAS_DE_CAMBIO = 28       # juicio de partida: una racha más corta no se distingue de una fluctuación habitual
 P_AZAR = 0.01             # probabilidad de ver un salto así barajando semanas
 MINIMO = 0.05             # por debajo no se informa: la deriva admitida (3 %) más el error de estimarla
 FILA_MINIMO = 0.12        # lo que se tolera a la forma de la curva de espera
@@ -95,11 +96,15 @@ def cambio(num, den, semilla=0, vueltas=999):
                np.concatenate([go[q] for q in rng.integers(0, len(go), len(go))])) for _ in range(300)]
     lo, hi = np.percentile(r, [2.5, 97.5])
     c = float(razon(dentro, ~dentro))
+    # el cambio que queda al quitar la semana que más lo sostiene: una sola semana mala no es otro comportamiento
+    queda = min((razon(np.concatenate(gi[:q] + gi[q + 1:]), np.concatenate(go)) * np.sign(c) for q in range(len(gi))), default=0) \
+        if len(gi) > 1 else 0
     # lo que esta serie habría dejado ver, partida por la mitad
     ruido = float(np.sqrt(np.average((zs[util][1:] - zs[util][:-1]) ** 2) / 2))
     return {"hay": bool(p <= P_AZAR and abs(c) >= MINIMO and lo * hi > 0), "cambio": round(c, 3), "entre": [round(float(lo), 3), round(float(hi), 3)],
             "desde": int(a), "desde_entre": [int(cerca[:, 0].min()), int(cerca[:, 0].max())],
             "hasta": None if forma == "sigue" else int(b - 1), "azar": round(float(p), 3),
+            "dias": int(b - a), "sin_su_peor_semana": round(float(queda * np.sign(c)), 3),
             "se_habria_visto": round(max(MINIMO, 3.5 * ruido * 2 / np.sqrt(util.sum())), 3)}
 
 
@@ -139,6 +144,7 @@ def punto_de_partida(c):
 
 
 CLIMA = 0.15       # juicio de partida: por debajo, y sin el dato de lluvia, el clima podría bastar
+SIN_CLIMA = "es del tamaño que puede causar la lluvia, y no se miró el clima"
 SERIE_DE = {"gente_que_llega": "entradas", "gente_que_entra": "entradas", "registro_en_caja": "registrado", "ventas": "comandas",
             "espera": "fila", "pago_con_tarjeta": "tarjeta", "pago_en_efectivo": "efectivo"}
 
@@ -167,13 +173,19 @@ def observa(familia, c, con_clima):
     return False, "ninguna fuente lo muestra directamente"
 
 
-def entra_menos_gente(c, con_clima):
-    """El hecho, sin su causa: ¿las entradas bajan más de lo que hace el azar o la lluvia? Devuelve (sí o no, por qué no)."""
-    q = c.get("entradas")
-    if not q or not q["hay"] or q["cambio"] > 0:
-        return False, None
-    if abs(q["cambio"]) < CLIMA and not con_clima:
-        return False, "la baja de las entradas es del tamaño que puede causar la lluvia, y no se miró el clima"
+def cambio_de_comportamiento(serie, q, con_clima):
+    """Lo que varió, ¿es otro comportamiento o una racha? Devuelve (sí o no, por qué no)."""
+    if serie == "registrado":  # se cuenta compra por compra: no tiene una fluctuación habitual con la que confundirse
+        return True, None
+    if serie == "fila":
+        return False, "la fila a igual afluencia es una pista por comprobar, no una prueba"
+    if serie in ("tickets", "comandas", "entradas") and abs(q["cambio"]) < CLIMA and not con_clima:
+        return False, SIN_CLIMA
+    if q["sin_su_peor_semana"] * np.sign(q["cambio"]) < MINIMO:
+        return False, "casi toda la variación viene de una sola semana"
+    if q["dias"] < DIAS_DE_CAMBIO:
+        return False, (f"dura {q['dias']} días, y con menos de {DIAS_DE_CAMBIO} no hay evidencia suficiente para distinguir una "
+                       "fluctuación habitual de un cambio en el comportamiento del negocio")
     return True, None
 
 

@@ -14,7 +14,8 @@ from itertools import combinations
 from pathlib import Path
 
 from . import cuestionario as cu, diario as di
-from .cuenta import CLIMA, cuenta_rapida, contrastar_permanente, entra_menos_gente, observa, punto_de_partida
+from .cuenta import (CLIMA, DIAS_DE_CAMBIO, SIN_CLIMA, cambio_de_comportamiento, contrastar_permanente, cuenta_rapida, observa,
+                     punto_de_partida)
 from .fuentes import recomendar
 from .inferencia import huella_biblioteca, inferir
 from .turno import CATALOGO, ticket_medio
@@ -34,6 +35,9 @@ BAJAN_LAS_ENTRADAS = {
     "espera_aleja": "clientes que dejan de volver por la espera",
     "comodin_perdida": "clientes que dejan de volver por una razón desconocida",
     "precio_con_retardo": "clientes que reaccionan al precio"}
+# Para qué sirve un dato que se pide
+RESUELVE, REDUCE = "resuelve la duda actual", "reduce la duda actual, sin resolverla"
+FUTURA, LINEA_BASE = "sirve para una investigación futura", "establece una línea base para reconocer el próximo cambio"
 FUENTE_DEL_RECUERDO = {"gente_que_llega": "sensor_entrada", "gente_que_entra": "sensor_entrada", "espera": "sensor_entrada",
                        "registro_en_caja": "comandas", "ventas": "comandas", "pago_con_tarjeta": "desglose_cobros",
                        "pago_en_efectivo": "desglose_cobros"}
@@ -184,8 +188,10 @@ class Caso:
                 "motivo": "las fuentes con historial no separan estas dos posibilidades"}}
         return {"accion": "cerrar", "informe": self.informe(r, vivas, hip, notas, premisas)}
 
-    def _pedir(self, f, motivo):
-        return {"accion": "pedir", "fuente": f, "costo": self.catalogo[f]["costo"], "motivo": motivo}
+    def _pedir(self, f, motivo, para=REDUCE):
+        if self.catalogo[f].get("periodo") == "futuro":
+            para = LINEA_BASE
+        return {"accion": "pedir", "fuente": f, "costo": self.catalogo[f]["costo"], "motivo": motivo, "para": para}
 
     def _mejor_fuente(self, r, vivas):
         from .inferencia import _nombre
@@ -210,7 +216,9 @@ class Caso:
         orden = recomendar(catalogo, ops, [], list(rep.values()), nombre,
                            set(medidos(self.series)))
         util = [o for o in orden["orden"] if o["costo"] > 0 and any("separa" in m or "ninguna explicación" in m for m in o["motivos"])]
-        return self._pedir(util[0]["fuente"], util[0]["motivos"][0]) if util else None
+        if not util:
+            return None
+        return self._pedir(util[0]["fuente"], util[0]["motivos"][0], RESUELVE if util[0]["separa_todo"] else REDUCE)
 
     def _sin_medir(self):
         falta = {"visitas", "compras"} - set(medidos(self.series))
@@ -237,8 +245,8 @@ class Caso:
         comunes = frozenset.intersection(*familias) if familias else frozenset()
         concl, no_sabe, condicion, raros, recuerdos = [], [], [], [], []
         cuenta = self.cuenta()
-        hecho = self._hecho(cuenta, vivas)
-        concl += [hecho] if hecho else []
+        cambios = self._cambios(cuenta, vivas)
+        baja = any(c["serie"] == "entradas" and c["cambio"] < 0 and c["certeza"] != "sin evidencia suficiente" for c in cambios)
         for f in sorted(comunes):
             visto, falta = observa(f, cuenta, "lluvia" in self.series)
             # una sospecha dice que puede faltar un mecanismo; no toca lo que se midió compra por compra
@@ -262,9 +270,6 @@ class Caso:
                     if at and cuenta.get("fila", {}).get("descarta_que_creciera"):
                         c["sobre_la_espera"] = ("a igual afluencia la fila no creció: los datos debilitan las explicaciones por espera, "
                                                 "sin descartarlas del todo")
-                if hecho:  # ya está dicho como hecho, con sus causas: aquí solo se añade lo que aporta el motor
-                    hecho.update({k: c[k] for k in ("donde_empieza", "sobre_la_espera") if k in c})
-                    hecho["segun_el_motor"] = {k: c[k] for k in ("desde", "tamano") if k in c}
                 no_sabe.append("si pasa menos gente, si entran menos de los que pasan (por algo externo o interno) u otra razón: todas "
                                "las fuentes con historial quedan después del punto donde esas causas se juntan")
             if f == "registro" and d:
@@ -272,8 +277,7 @@ class Caso:
                 if "diferencia_caja" not in self.series:
                     no_sabe.append("si lo que no se registró se cobró")
                 no_sabe.append("si falla el sistema o si alguien no registra")
-            if not (f == "demanda" and hecho):
-                concl.append(c)
+            concl.append(c)
         for h, c in hip:
             if not h["dias"]:
                 q = {k: c[k] for k in ("estado", "motivo", "explicaciones_con_esa_fecha") if k in c}
@@ -307,44 +311,93 @@ class Caso:
         firmes = [c for c in concl if c["certeza"] == "firme"]
         if r["veredicto"] == "biblioteca_insuficiente":
             estado = "no concluye la causa: ninguna explicación de la biblioteca reproduce los datos"
-        elif firmes and all(c["familia"] == "entradas" for c in firmes):
-            estado = "concluye el hecho, no la causa"
         elif firmes:
             estado = "concluye" if len(familias) <= 1 and len(firmes) == len(concl) else "concluye en parte"
+        elif any(c["certeza"] == "firme" for c in cambios):
+            estado = "hay un cambio, sin causa conocida"
         elif concl:
-            estado = "solo una conclusión posible"
+            estado = "solo una explicación posible"
+        elif cambios:
+            estado = "hay una variación, sin evidencia suficiente de un cambio"
         elif r["veredicto"] == "nucleo_basta":
             estado = "sin señal"
         else:
             estado = "cierra sin distinguir"
         medio = ticket_medio(self.series["tickets"], self.series["importe"]) if "importe" in self.series else None
-        return {"caso": self.nombre, "estado": estado, "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura, "conclusiones": concl,
+        return {"caso": self.nombre, "estado": estado, "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura,
+                "observado": self._observado(cuenta), "cambios_de_comportamiento": cambios, "conclusiones": concl,
+                "causas_posibles_de_que_entre_menos_gente": self._causas(vivas) if baja else [],
+                "que_medir": self._por_medir(cambios, vivas, *({c["familia"] for c in concl if c["certeza"] == q} for q in ("firme", "posible"))),
                 "lo_que_recuerda_el_encargado": recuerdos, "no_se_puede_saber": no_sabe,
                 "condicionada_a": condicion, "anotado_sin_interpretar": notas, "dias_raros_sin_explicar": raros, "explicaciones_en_pie": [list(e) for e in vivas],
                 "veredicto_del_motor": r["veredicto"], "sospecha": bool(r["sospecha"]), "ticket_medio": medio,
                 "descartadas_por_la_fila": len(r["descartadas_por_la_fila"]), "atencion": self._r[2]["atencion"],
                 "lluvia": clima and {"por_10_mm": round(clima["por_10_mm"], 3), "z": round(clima["z"], 1)}}
 
-    def _hecho(self, cuenta, vivas):
-        """Que entra menos gente se ve en la puerta; por qué, no. Se afirma si la cuenta lo ve y toda explicación en pie lo necesita."""
-        visto, falta = entra_menos_gente(cuenta, "lluvia" in self.series)
-        if not visto and not falta:
-            return None
-        if visto and not (vivas and all(set(e) & set(BAJAN_LAS_ENTRADAS) for e in vivas)):
-            visto, falta = False, "la cuenta ve la baja, pero hay explicaciones en pie que no la necesitan: puede ser una racha"
-        q = cuenta["entradas"]
-        causas = {BAJAN_LAS_ENTRADAS[p]: None for e in vivas for p in e if p in BAJAN_LAS_ENTRADAS}
-        separa = ["contar a la gente que pasa por la calle: separa que pasen menos de que entren menos de los que pasan",
-                  "contar a los clientes que regresan: separa a los que dejan de volver de los que nunca llegan"]
-        if "precio" not in self.series:
-            causas["clientes que reaccionan al precio (sin evaluar: no se conocen los precios)"] = None
-            separa.append("la fecha de los cambios de precio: si no hubo ninguno, se descarta esa causa")
-        return {"que": "entra menos gente", "familia": "entradas", "certeza": "firme" if visto else "posible",
-                **({} if visto else {"por_que_no_es_firme": falta}),
-                "desde": {"mejor": self.fecha(q["desde"]), "entre": [self.fecha(d) for d in q["desde_entre"]]},
-                "hasta": None if q["hasta"] is None else self.fecha(q["hasta"]),
-                "tamano": {"mejor": -q["cambio"], "min": -q["entre"][1], "max": -q["entre"][0]},
-                "causas_posibles": list(causas), "que_las_separaria": separa}
+    def _causas(self, vivas):
+        causas = list(dict.fromkeys(BAJAN_LAS_ENTRADAS[p] for e in vivas for p in e if p in BAJAN_LAS_ENTRADAS))
+        return causas + ([] if "precio" in self.series else ["clientes que reaccionan al precio (sin evaluar: no se conocen los precios)"])
+
+    def _observado(self, cuenta):
+        """Primer nivel: lo que dicen los registros, en el periodo donde más se aparta. No dice si es un cambio ni por qué."""
+        descuento = "sin contar el efecto del día de la semana" + (" ni el de la lluvia" if "lluvia" in self.series else "")
+        out = []
+        for s, q in cuenta.items():
+            if q["hay"]:
+                cuando = f"Desde el {self.fecha(q['desde'])}" if q["hasta"] is None else \
+                    f"Del {self.fecha(q['desde'])} al {self.fecha(q['hasta'])}"
+                out.append(f"{cuando}, {q['que']}: {q['cambio']:+.0%} frente al resto del periodo"
+                           + (f", {descuento}" if s in ("tickets", "comandas", "entradas") else ""))
+        return out
+
+    def _cambios(self, cuenta, vivas=None):
+        """Segundo nivel: ¿lo observado es otro comportamiento o una racha habitual? Sin `vivas` no se consultó al motor."""
+        out = []
+        for s, q in cuenta.items():
+            if not q["hay"]:
+                continue
+            si, falta = cambio_de_comportamiento(s, q, "lluvia" in self.series)
+            veredicto = "firme" if si else "sin evidencia suficiente"
+            if si and s == "entradas" and q["cambio"] < 0 and vivas is not None and not (
+                    vivas and all(set(e) & set(BAJAN_LAS_ENTRADAS) for e in vivas)):
+                veredicto, falta = "posible", "hay explicaciones en pie que no lo necesitan"
+            out.append({"serie": s, "que": q["que"], "cambio": q["cambio"], "entre": q["entre"], "certeza": veredicto,
+                        **({"por_que_no_es_firme": falta} if falta else {}),
+                        "desde": self.fecha(q["desde"]), "hasta": None if q["hasta"] is None else self.fecha(q["hasta"])})
+        return out
+
+    def _por_medir(self, cambios, vivas=(), firmes=frozenset(), posibles=frozenset(), causas=True):
+        """Qué registrar y para qué serviría. Medir hoy no reconstruye el pasado: solo un historial previo habla de él."""
+        out = []
+
+        def falta(dato, historial, hoy, motivo):
+            out.append({"dato": dato, "si_ya_existe_el_historial": historial, "si_se_empieza_hoy": hoy, "motivo": motivo})
+        entradas = causas and next((c for c in cambios if c["serie"] == "entradas" and c["cambio"] < 0), None)
+        if any(c.get("por_que_no_es_firme") == SIN_CLIMA for c in cambios):
+            falta("la lluvia de cada día", RESUELVE, FUTURA, "dice si la variación es la que causa el clima; suele haber registros públicos")
+        sigue = [c["que"] for c in cambios if c["certeza"] == "sin evidencia suficiente" and c["por_que_no_es_firme"] != SIN_CLIMA and c["hasta"] is None
+                 and c["serie"] in ("tickets", "comandas", "entradas")]
+        if sigue:
+            falta("seguir registrando " + ", ".join(sigue), None, RESUELVE,
+                  f"con {DIAS_DE_CAMBIO} días o más se podrá decir si es un cambio o una racha")
+        if entradas and entradas["certeza"] != "sin evidencia suficiente":
+            falta("la gente que pasa por la calle", REDUCE, LINEA_BASE,
+                  "separa que pasen menos de que entren menos de los que pasan, pero solo si se contó antes y después de la baja")
+            if any(set(e) & {"espera_aleja", "comodin_perdida"} for e in vivas):
+                falta("los clientes que regresan", REDUCE, LINEA_BASE,
+                      "separa a los que dejan de volver de los que nunca llegan, pero solo si ya se llevaba la cuenta antes de la baja")
+            if "precio" not in self.series:
+                falta("las fechas y montos de los cambios de precio", REDUCE, FUTURA,
+                      "si no hubo ninguno se descarta esa causa; si hubo uno por esas fechas no basta para separarla. Un precio que "
+                      "sube y vuelve, registrado antes, durante y después, sí ayudaría")
+        if "registro" in firmes | posibles:
+            if "diferencia_caja" not in self.series:
+                falta("los cortes de caja", REDUCE, LINEA_BASE, "si sobra efectivo desde esa fecha, lo que no se registró se cobró")
+            falta("quién cobra y en qué caja, venta por venta", REDUCE, FUTURA, "separa una falla del sistema de alguien que no registra")
+        if "espera" in posibles or any(FAMILIA[p] == "espera" for e in vivas for p in e):
+            falta("el tiempo entre pedir y recibir", REDUCE, LINEA_BASE,
+                  "dice si se atiende más lento con la misma gente, pero solo comparado con el de antes")
+        return out
 
     def _desacuerdo(self, c, veredicto, comunes):
         """La cuenta y el motor se leen juntos: donde no dicen lo mismo, se avisa y no se elige."""
@@ -410,6 +463,30 @@ class Caso:
         self.series.update(series)
 
 
+# Qué fuente hace falta para describir cada serie; los tickets siempre están
+FUENTE_DE_SERIE = {"comandas": "comandas", "registrado": "comandas", "entradas": "sensor_entrada", "conversion": "sensor_entrada",
+                   "tarjeta": "desglose_cobros", "efectivo": "desglose_cobros"}
+
+
+def describir(caso, entregar, sobre="tickets"):
+    """Una pregunta de cuánto y cuándo la cierra la cuenta. Por qué ocurrió queda abierto, y eso lo investiga el motor."""
+    if sobre != "tickets" and sobre not in FUENTE_DE_SERIE:
+        raise ValueError(f"No sé describir «{sobre}»; puedo: tickets, {', '.join(FUENTE_DE_SERIE)}")
+    ini, f = caso.presupuesto, FUENTE_DE_SERIE.get(sobre)
+    if f and caso.puede(f):
+        caso.recibir_fuente(caso._pedir(f, "sin ella no se puede describir lo que se pregunta", RESUELVE), entregar(f))
+    todas = caso.cuenta()
+    c = {k: q for k, q in todas.items() if k == sobre}
+    cambios = caso._cambios(c)
+    out = {"caso": caso.nombre, "pregunta": "describir", "sobre": sobre, "observado": caso._observado(c), "cambios_de_comportamiento": cambios,
+           "estado": "descrito" if c else "no se puede describir: falta la fuente", "cuenta_rapida": caso._cuenta_con_fechas(c),
+           "que_medir": caso._por_medir(cambios, causas=False),
+           "queda_abierto": "por qué ocurrió" if any(q["hay"] for q in c.values()) else None}
+    if sobre == "registrado" and c and c[sobre]["hay"] and c[sobre]["cambio"] < 0:
+        out["lo_que_falta_en_caja"] = caso._dinero(c[sobre]["desde"])
+    return {**out, "puntos_gastados": ini - caso.presupuesto, "bitacora": caso.bitacora}
+
+
 def medidos(series):
     return [o for o, s in (("visitas", "entradas"), ("compras", "comandas"), ("ventas_registradas", "tickets")) if s in series]
 
@@ -457,8 +534,13 @@ def main():
     a.add_argument("carpeta")
     a.add_argument("--inicio", required=True)
     a.add_argument("--salida")
+    a.add_argument("--pregunta", choices=("explicar", "describir"), default="explicar",
+                   help="describir: cuánto y cuándo, lo cierra la cuenta; explicar: por qué, entra el motor aunque la cuenta ya vea un hecho")
+    a.add_argument("--sobre", default="tickets", help="con describir: tickets, " + ", ".join(FUENTE_DE_SERIE))
     o = a.parse_args()
-    texto = json.dumps(investigar(*desde_carpeta(o.carpeta, o.inicio)), ensure_ascii=False, indent=1)
+    caso, responder, entregar = desde_carpeta(o.carpeta, o.inicio)
+    r = describir(caso, entregar, o.sobre) if o.pregunta == "describir" else investigar(caso, responder, entregar)
+    texto = json.dumps(r, ensure_ascii=False, indent=1)
     if o.salida:
         Path(o.salida).write_text(texto, encoding="utf-8")
     print(texto)

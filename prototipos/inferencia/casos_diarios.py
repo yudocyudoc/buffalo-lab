@@ -17,19 +17,24 @@ from .casos_externos import generar  # noqa: E402
 from .diario import TOPE_CARGA  # noqa: E402
 
 INICIO = "2027-01-04"
-# qué pasa de verdad y qué familia de conclusión le corresponde
+# qué pasa de verdad y qué causa le corresponde
 TIPOS = {
     "nada": ((), None, set()),
     "registro": (("falla_registro",), None, {"registro"}),
-    "menos_gente": (("cambio_entorno",), None, {"entradas"}),
+    "menos_gente": (("cambio_entorno",), None, {"demanda"}),
     "tarjeta": ((), None, {"incidente"}),
     "recuerdo_falso": ((), None, set()),
     "espera": (("abandono_en_fila", "desgaste_equipo"), None, {"espera"}),
     "clientes_que_se_van": (("espera_aleja", "desgaste_equipo"), None, {"espera"}),
-    "obra": ((), "obra_temporal", {"entradas"}),
+    "obra": ((), "obra_temporal", {"demanda"}),
 }
-# lo que también es cierto en cada caso, aunque no sea toda la explicación
-TAMBIEN = {"menos_gente": {"demanda"}, "obra": {"demanda"}, "clientes_que_se_van": {"entradas"}}
+# dónde cambia de verdad el comportamiento: el punto donde empieza y, después, lo que cambia como consecuencia
+CAMBIA = {"registro": ("registrado", {"tickets", "conversion"}), "menos_gente": ("entradas", {"tickets", "comandas", "fila"}),
+          "espera": ("conversion", {"tickets", "comandas", "fila"}), "obra": ("entradas", {"tickets", "comandas", "fila"}),
+          "clientes_que_se_van": ("entradas", {"tickets", "comandas", "fila"})}
+RAZON = {"registrado": ("tickets", "comandas"), "conversion": ("comandas", "entradas"), "tarjeta": ("cobros_tarjeta", "tickets"),
+         "efectivo": ("cobros_efectivo", "tickets")}
+MARGEN = 0.05  # lo que se admite entre lo informado y los registros crudos: el informe descuenta día de la semana y lluvia
 
 
 def _fecha(d):
@@ -108,25 +113,67 @@ def sortear(semilla, dias=182, recuerdos=False):
     return ventas, fuentes, tramos, {"tipo": tipo, "familias": familias, "incidente": incidente}
 
 
+def _crudo(s, c, datos):
+    """La variación que hay en los registros sin tratar, en el periodo que dice el informe."""
+    num, den = RAZON.get(s, (s, None))
+    if s == "conversion" and "comandas" not in datos:
+        num = "tickets"
+    dia = lambda f: (np.datetime64(f) - np.datetime64(INICIO)).astype(int)
+    x = np.array(datos[num], float)
+    y = np.array(datos[den], float) if den else np.ones(len(x))
+    m = np.zeros(len(x), bool)
+    m[dia(c["desde"]):(len(x) if c["hasta"] is None else dia(c["hasta"]) + 1)] = True
+    return x[m].sum() / y[m].sum() / (x[~m].sum() / y[~m].sum()) - 1
+
+
+def calificar(cambios, conclusiones, causas, tipo, familias, datos):
+    """Tres notas que no se suman: describir lo observado, reconocer un cambio e identificar la causa."""
+    origen, consecuencias = CAMBIA.get(tipo, (None, set()))
+    visibles = [c for c in cambios if c["serie"] != "fila"]  # la fila a igual afluencia no tiene un equivalente crudo
+    bien = [abs(_crudo(c["serie"], c, datos) - c["cambio"]) <= MARGEN for c in visibles]
+    firmes = {c["serie"] for c in cambios if c["certeza"] == "firme"}
+    if firmes - {origen} - consecuencias:
+        cambio = "falso"
+    elif origen is None:
+        cambio = "calla bien"
+    else:
+        cambio = "detectado" if origen in firmes else "no detectado"
+    si, quiza = ({c["familia"] for c in conclusiones if c["certeza"] == q} for q in ("firme", "posible"))
+    if causas:
+        quiza |= {"demanda"} | ({"espera"} if any("por la espera" in c for c in causas) else set())
+    if si - familias:
+        causa = "falsa"
+    elif not familias:
+        causa = "calla bien" if not quiza else "solo posibles, y no hay ninguna"
+    elif familias <= si:
+        causa = "identificada"
+    else:
+        causa = "entre las posibles" if familias & quiza else "no la nombra"
+    return {"descripcion": [int(sum(bien)), len(bien)], "cambio": cambio, "causa": causa}
+
+
 def probar(semilla, recuerdos=False):
     from .investigar import Caso, investigar
     ventas, fuentes, tramos, verdad = sortear(semilla, recuerdos=recuerdos)
-    r = investigar(Caso(str(semilla), INICIO, ventas), lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
-    firmes, posibles = ({c["familia"] for c in r["conclusiones"] if c["certeza"] == q} for q in ("firme", "posible"))
-    cierto = verdad["familias"] | TAMBIEN.get(verdad["tipo"], set())
-    falsas = firmes - cierto
-    # sin nada que encontrar, acierta quien dice que no hay señal, no quien se queda sin distinguir
-    acierta = not falsas and verdad["familias"] <= firmes and (bool(firmes) or r["estado"] == "sin señal")
-    cr = r["cuenta_rapida"]
-    return {"semilla": semilla, **{k: sorted(v) if isinstance(v, set) else v for k, v in verdad.items()}, "estado": r["estado"],
-            "firmes": sorted(firmes), "posibles": sorted(posibles), "falsas": sorted(falsas),
-            "posibles_falsas": sorted(posibles - cierto), "acierta": acierta,
-            "en_parte": bool(firmes) and not acierta and not falsas,
-            "cuenta": [[c["que"], c["cambio"], c["desde"], c["hasta"]] for c in cr["cambios"]], "cuenta_empieza_en": cr["donde_empieza"],
-            "puntos": r["puntos_gastados"], "preguntas": r["preguntas"], "fuentes": r["fuentes"], "sospecha": r["sospecha"],
-            "en_pie": r["explicaciones_en_pie"][:4], "por_que_no": [c.get("por_que_no_es_firme") for c in r["conclusiones"]],
-            "fechas": [(c["familia"], c.get("desde"), c.get("hasta")) for c in r["conclusiones"]],
+    caso = Caso(str(semilla), INICIO, ventas)
+    r = investigar(caso, lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
+    nota = calificar(r["cambios_de_comportamiento"], r["conclusiones"], r["causas_posibles_de_que_entre_menos_gente"], verdad["tipo"],
+                     verdad["familias"], caso.series)
+    return {"semilla": semilla, **{k: sorted(v) if isinstance(v, set) else v for k, v in verdad.items()}, "estado": r["estado"], **nota,
+            "observado": r["observado"], "cambios": [[c["serie"], c["certeza"], c["cambio"], c["desde"], c["hasta"]]
+                                                     for c in r["cambios_de_comportamiento"]],
+            "causas": [[c["familia"], c["certeza"], c.get("desde"), c.get("por_que_no_es_firme")] for c in r["conclusiones"]],
+            "que_medir": [q["dato"] for q in r["que_medir"]], "puntos": r["puntos_gastados"], "preguntas": r["preguntas"],
+            "fuentes": r["fuentes"], "sospecha": r["sospecha"], "en_pie": r["explicaciones_en_pie"][:4],
             "recuerdos": [(q["desde"], q["estado"]) for q in r["lo_que_recuerda_el_encargado"]], "raros": len(r["dias_raros_sin_explicar"])}
+
+
+def resumen(todos):
+    """No incluye elegir evidencia ni recomendar intervenciones: todavía no hay con qué calificarlas."""
+    from collections import Counter
+    return {"casos": len(todos), "descripcion": {"variaciones_informadas": sum(r["descripcion"][1] for r in todos),
+                                                 "coinciden_con_los_registros": sum(r["descripcion"][0] for r in todos)},
+            **{k: dict(Counter(r[k] for r in todos).most_common()) for k in ("cambio", "causa")}}
 
 
 def main():
@@ -137,10 +184,7 @@ def main():
         for r in p.imap_unordered(partial(probar, recuerdos="--recuerdos" in sys.argv), range(a, b)):
             todos.append(r)
             print(json.dumps(r, ensure_ascii=False), flush=True)
-    falsas, bien = sum(bool(r["falsas"]) for r in todos), sum(r["acierta"] for r in todos)
-    print(json.dumps({"casos": len(todos), "aciertan": bien, "afirman_algo_falso": falsas,
-                      "aciertan_solo_en_parte": sum(r["en_parte"] for r in todos),
-                      "se_abstienen": sum(not (r["acierta"] or r["falsas"] or r["en_parte"]) for r in todos)}))
+    print(json.dumps(resumen(todos), ensure_ascii=False))
 
 
 if __name__ == "__main__":

@@ -47,11 +47,23 @@ Además, un aviso de sospecha cuando hacen falta tres piezas o más a la vez, po
 python -m prototipos.inferencia.investigar carpeta_del_caso --inicio 2027-01-04 --salida informe.json
 ```
 
+Eso responde por qué pasó algo, y el motor entra aunque la cuenta ya vea un hecho. Si la pregunta es cuánto y cuándo, la cierra la cuenta, sin motor:
+
+```powershell
+python -m prototipos.inferencia.investigar carpeta_del_caso --inicio 2027-01-04 --pregunta describir --sobre registrado
+```
+
+Proyectar una intervención, como contratar, todavía no se puede.
+
 La carpeta trae `ventas.csv`, `respuestas.json` y `fuentes/*.csv`. El motor elige cada paso: preguntar, pedir una fuente o cerrar. Solo abre una fuente si decide pagarla.
 
 - **Cuenta rápida** (`cuenta.py`): antes de simular, dice qué serie cambió, cuándo y cuánto, y en qué punto del recorrido empieza. No atribuye causas. Va en el informe junto al resultado del motor, y avisa si no coinciden.
 - **Firme o posible:** una conclusión es firme solo si la fuente que la muestra directamente la confirma (tickets contra comandas, entradas, fila a igual afluencia) y no hay sospecha de un mecanismo ausente. Si no, sale como posible, con el motivo. El registro no depende de la sospecha, porque se cuenta compra por compra.
-- **El hecho y su causa:** que entra menos gente se afirma en firme si la cuenta lo ve en las entradas y todas las explicaciones en pie lo necesitan. Las causas van aparte, como posibles, con el dato que las separaría. El estado dice entonces «concluye el hecho, no la causa».
+- **Tres niveles que no se mezclan:**
+  - `observado`: lo que dicen los registros. «Del 24 de mayo al 12 de junio, las entradas: -15 % frente al resto del periodo».
+  - `cambios_de_comportamiento`: si eso es otro comportamiento o una racha. Es firme si dura 28 días o más, no depende de una sola semana, no es del tamaño que causa la lluvia sin haberla mirado y, en las entradas, todas las explicaciones en pie lo necesitan. Si no, dice «sin evidencia suficiente» y por qué.
+  - `conclusiones` y `causas_posibles_de_que_entre_menos_gente`: la explicación.
+- **Para qué sirve cada dato:** `que_medir` dice por separado qué aporta si ya existe el historial y qué aporta si se empieza a medir hoy: resolver la duda, reducirla, una investigación futura o una línea base. Contar hoy a la gente que pasa no explica una baja de hace tres meses.
 - **Preguntas** (`cuestionario.py`): cerradas, sobre los puntos que recorre una compra (llegar, entrar, esperar, pedir, pagar, preparar, registrar), empezando por los que los datos no descartan. «Otro» se anota sin interpretar.
 - **Lo que alguien recuerda** (`diario.py`): se vuelve una hipótesis con fecha y solo se concluye si otra fuente la respalda. Si dice que algo empezó y sigue, se compara con la cuenta y con la fecha que pide cada explicación en pie: respaldado, compatible, contradicho o no respaldado.
 - **Escala diaria:** lo que queda en pie por semanas se vuelve a probar día por día. Tickets y comandas son las mismas compras, y su variación compartida se descuenta una vez.
@@ -70,18 +82,25 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 
 ## Resultados
 
-### Versión actual: el hecho en firme y la causa como posible
+### Versión actual: tres notas que no se suman
 
-Comprobada en los 64 casos ya vistos (200–215, 7000–7015 y 9000–9031). Es desarrollo: **no se ha medido con casos nuevos**. Solo cambia el informe, no las preguntas ni las fuentes que pide. Los 26 casos donde puede cambiar están en `resultados/casos_diarios_hecho_y_causa.jsonl`.
+Calificada en los 64 casos ya vistos (200–215, 7000–7015 y 9000–9031), con la misma vara para las tres versiones. Es desarrollo: **no se ha medido con casos nuevos**. Las cifras de aciertos que se publicaron antes usaban otra vara y no se comparan con estas.
 
-| | Acierta | Solo en parte | Se abstiene | Afirma algo falso |
-| --- | --- | --- | --- | --- |
-| Versión `d1ae7ea` | 32 | 0 | 31 | 1 |
-| Versión actual | 44 | 7 | 10 | 3 |
+| | `d1ae7ea` | `4c6b7f7` | Actual |
+| --- | --- | --- | --- |
+| **Describir:** variaciones informadas que coinciden con los registros | 107 de 107 | 107 de 107 | 107 de 107 |
+| **Reconocer un cambio,** de 40 casos que lo tienen | 15 | 34 | 39 |
+| Llama cambio a algo que no lo es, en los 64 | 0 | 2 | 0 |
+| **Identificar la causa,** de 48 casos que la tienen | 23 | 20 | 20 |
+| La causa verdadera queda entre las posibles | 5 | 25 | 25 |
+| Afirma una causa falsa, en los 64 | 1 | 1 | 1 |
 
-Parte de la mejora viene de cómo se cuenta: en «entra menos gente» y «obra temporal» basta con acertar el hecho. «Solo en parte» son los clientes que se van por la espera: el hecho es cierto y falta la causa. Las dos falsas nuevas (204 y 9017) son bajas de tres semanas que sí están en los datos, pero que nadie provocó.
+- La identificación de la causa **no ha mejorado**. Baja de 23 a 20 porque ya no afirma como causa que «entra menos gente».
+- Los 28 días se fijaron después de ver las dos rachas (204 y 9017) y ninguna obra simulada dura menos de 25. El cero de falsos cambios está favorecido por eso.
+- La nota de descripción compara lo informado con los registros crudos, con 5 puntos de margen. Es fácil de cumplir: detecta errores de cálculo, no dice si se describió lo que importaba.
+- Todavía no se califican la elección de evidencia ni la recomendación de intervenciones.
 
-En los cuatro casos del ensayo 02, los dos donde entra menos gente pasan a concluir el hecho y no la causa; los otros dos quedan igual.
+En 38 de los casos no se volvió a correr el motor: ahí no bajan las entradas, sus pasos y conclusiones no cambian, y los cambios los da la cuenta. En 6 de ellos se comprobó contra la corrida completa. Detalle en `resultados/tres_notas_64_casos.jsonl`.
 
 ### Versión medida `d1ae7ea`
 
@@ -139,7 +158,8 @@ La traducción de cada pieza a moléculas de Hines está en [este documento](htt
 - Con espera entre los datos las tolerancias son amplias, porque la forma real de la curva no se conoce. Un refuerzo pequeño de personal pasa inadvertido.
 - Una pieza débil aparece como «no exigida», que no quiere decir ausente.
 - Un cambio que empieza y termina, como una obra, no tiene pieza: el motor lo sospecha y no lo nombra.
-- Afirma que entra menos gente, pero no por qué. Una racha floja de unas tres semanas puede parecerle un cambio (casos 204 y 9017).
+- Reconoce que entra menos gente, pero no por qué. Un cambio real de menos de 28 días queda como racha.
+- La fila a igual afluencia es una pista por comprobar con distintas afluencias, horarios, productividad y errores. No basta para llamar cambio a nada, pero la conclusión sobre la espera todavía se apoya en ella.
 - No distingue a los clientes que se van por la espera de una baja propia de la demanda. Ahora se abstiene en vez de equivocarse.
 - Un recuerdo falso puede coincidir con una casualidad: en el 9020 las tarjetas bajaron 28 % dos días por azar y lo dio por bueno, aunque las ventas no bajaron.
 - La cuenta rápida también falla: en el 9012 vio una subida de 12 % que nadie puso, en el 9030 no vio nada y en el 9017 tomó tres semanas flojas de junio por el principio del cambio.
