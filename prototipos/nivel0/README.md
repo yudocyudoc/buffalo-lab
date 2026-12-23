@@ -3,9 +3,10 @@
 El problema más pequeño en el que Buffalo puede hacer una investigación completa y nosotros saber, sin usar Buffalo, si la hizo bien: una acumulación, flujos constantes y mediciones exactas.
 
 ```powershell
-python -m prototipos.nivel0               # la investigación, contada en una página
+python -m prototipos.nivel0               # la investigación, contada en una página; la fuga la provoca la intervención
+python -m prototipos.nivel0 agua ajena    # la fuga iba a ocurrir de todos modos
 python -m prototipos.nivel0 cafeteria     # el mismo problema con otros nombres (o justicia)
-python -m unittest tests.test_nivel0 -v   # las pruebas; unos 15 segundos, sin instalar nada
+python -m unittest tests.test_nivel0 tests.test_nivel0_casos -v   # las pruebas; unos 20 segundos, sin instalar nada
 ```
 
 ## Cómo trabaja
@@ -17,7 +18,7 @@ python -m unittest tests.test_nivel0 -v   # las pruebas; unos 15 segundos, sin i
 | `../atms.py` | El ATMS de IGC (`16b1c04`), sin cambios: en qué supuestos se apoya cada conclusión y cuáles no pueden ir juntos |
 | `mundo.py` | El recipiente del ejemplo. El núcleo no lo lee |
 
-El modelo mínimo tiene todos los supuestos puestos. Una **molécula** es lo que queda suelto al retirar uno: una salida que nadie declaró, un flujo que cambió solo, una acción que no quedó como se pidió, un medidor que se desvía, una medición equivocada. No hay reglas escritas a mano que digan qué causa corresponde a qué síntoma.
+El modelo mínimo tiene todos los supuestos puestos. Una **molécula** es lo que queda suelto al retirar uno: una salida que nadie declaró, un flujo que cambió solo o que la intervención movió, una acción que no quedó como se pidió, un medidor que se desvía, una medición equivocada. No hay reglas escritas a mano que digan qué causa corresponde a qué síntoma.
 
 El método no es nuevo: es el diagnóstico con ATMS de de Kleer y Williams, [*Diagnosing multiple faults*](https://www.fs.isy.liu.se/Edu/Courses/DocDiagnos/CourseMaterial/deKleer_Williams_1987.pdf) (1987).
 
@@ -30,10 +31,43 @@ Dos respuestas hechas a mano estaban incompletas y se corrigieron después de ve
 - P07: la contradicción también exige suponer que no había una entrada sin declarar que se cortó al actuar.
 - P09: con dos cambios a la vez hay tres parejas que cuadran, no una.
 
+## Los casos A a J
+
+`tests/test_nivel0_casos.py` cambia las condiciones del mismo recipiente. Se resolvieron a mano y se corrieron primero con el núcleo sin tocar: [resultados/primera-corrida-casos.txt](resultados/primera-corrida-casos.txt) (14 comprobaciones pasaron, 4 fallaron y 14 pedían algo que no sabía hacer). Después se amplió el núcleo.
+
+| Pregunta | Operación |
+| --- | --- |
+| ¿Qué ocurrió? | `cambio_observado` |
+| ¿Por qué pudo ocurrir? | `explicaciones`, `alternativas`, `sin_pieza` |
+| ¿Qué hizo directamente la intervención? | `efecto()` |
+| ¿Qué pudo provocar? | `efecto(total=True)`, `sin_intervenir`, `beneficio` |
+| ¿Se logró el objetivo? | `se_cumplio` |
+| ¿Qué falta para saberlo? | `que_medir`, `esperado`, `que_probar`, `de_que_depende` |
+
+Regla: el cambio observado no se atribuye a la intervención. Lo que cambió a la vez en otro lado pudo provocarlo ella o no, y las dos posibilidades quedan en pie hasta que un experimento las separe.
+
+Una respuesta hecha a mano de E era falsa y se corrigió: la entrada vieja que se corta ya no cuadra cuando el desagüe se mide en 3. En las diez pruebas anteriores cambiaron las respuestas donde ahora importa si la intervención provocó el cambio; la más seria es que cerrar el desagüe después de la contradicción ya no se da por seguro, porque puede agrandar la fuga.
+
+Pasar estos casos después de corregir no mide generalización: sus respuestas ya se conocían. La primera corrida es la línea base y no se modifica.
+
+## Casos en archivo
+
+```powershell
+python -m prototipos.nivel0.correr carpeta-con-casos respuestas.json
+```
+
+Lee todos los `.json` de la carpeta y anota lo que Buffalo responde tras cada paso. El formato está en [ejemplos/fuga.json](ejemplos/fuga.json) y se explica al principio de `correr.py`. La respuesta esperada va en otro archivo, fuera del repositorio.
+
+## ¿Deduce estructura?
+
+No. «Otra entrada», «otra salida» y «desvío del medidor» están escritas en `nucleo.py` desde el principio, en cero. Buffalo elige cuál activar y calcula su tamaño. Con flujos constantes esas dos salidas y entradas alcanzan para cualquier flujo que falte, porque son lo que le sobra o le falta al balance; no dicen qué es ni dónde está. Cuando ningún flujo constante cuadra (P10 y J), reconoce que sus piezas no alcanzan, pero no propone una nueva.
+
 ## Lo que esto no demuestra
 
 - El mundo es el que el núcleo supone. Que pase las pruebas no dice que sirva para un negocio, donde los flujos cambian con la hora y las mediciones fallan.
 - Solo encuentra causas que estén en su lista de moléculas. Si la causa es otra, la nombra con la pieza que más se le parece o dice que no cuadra.
+- Elige entre las acciones y mediciones que se le dan; no las inventa. Tampoco propone esperar y volver a medir, que a veces sería más barato.
+- Que la fuga desaparezca al deshacer la intervención apunta a que ella la provocó, pero pudo terminar sola justo entonces.
 - Cuando hay varias formas de explicar una contradicción, toma las que retiran menos supuestos. Es una preferencia, no una prueba: dos fallas a la vez pueden dar los mismos números que una.
 - Cambiar los nombres demuestra que el núcleo no los mira. No demuestra que una cafetería se comporte como un recipiente.
 - La referencia y el núcleo no comparten código, pero los escribió el mismo autor.

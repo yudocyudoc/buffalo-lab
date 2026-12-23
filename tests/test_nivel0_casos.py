@@ -3,29 +3,24 @@
 Las respuestas se hicieron a mano antes de correrlos; la cuenta va al lado. El recipiente es el de `test_nivel0`:
 de 100 a 80 litros en diez minutos, y salvo que se diga otra cosa entran 3 y salen 5.
 """
-import re
+import json
+from pathlib import Path
 import unittest
 from fractions import Fraction as F
 
+from prototipos.nivel0 import correr
 from prototipos.nivel0.nucleo import Accion, Investigacion, Objetivo, Sistema
 
-from tests.test_nivel0 import (AGUA, CONSTANTE, CONSTANTES, CUATRO, EXACTA, LECTURAS, MEDIDOR, OTRA_ENTRADA, OTRA_SALIDA, QUE_NO_BAJE,
-                               SE_CUMPLIO, SIGUE_ENTRADA, SIN_DESVIO_NUEVO, SIN_ENTRADA_NUEVA, SIN_SALIDA_NUEVA, despues_de_actuar,
-                               recipiente)
+from tests.test_nivel0 import (AGUA, CONSTANTE, CONSTANTES, CUATRO, EXACTA, LECTURAS, MEDIDOR, NO_MOVIO_ENTRADA,
+                               NO_MOVIO_OTRA_ENTRADA, NO_MOVIO_OTRA_SALIDA, OTRA_SALIDA, QUE_NO_BAJE,
+                               SE_CUMPLIO, SIGUE_ENTRADA, SIN_DESVIO_NUEVO, SIN_ENTRADA_NUEVA, SIN_SALIDA_NUEVA, cambios,
+                               despues_de_actuar, recipiente)
 
 SIN_ERROR = "el medidor no tiene un error fijo"
-# Lo que cambió junto con la intervención pudo cambiar solo, o porque la intervención lo movió mientras dure.
-NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_ENTRADA, NO_MOVIO_OTRA_SALIDA = (
-    f"la intervención no movió «{q}» (tramo 2)" for q in ("entrada", "otra entrada", "otra salida"))
 
 
 def solo(*supuestos):
     return frozenset(supuestos)
-
-
-def cambios(i):
-    """Qué cambió en cada explicación, sin entrar en si lo provocó la intervención."""
-    return {frozenset(re.sub(r"^la intervención no movió («.*»)", r"\1 sigue igual", s) for s in e) for e in i.explicaciones()}
 
 
 def investigar(i, mundo, tope=9):
@@ -101,7 +96,7 @@ class C_ElMedidorSeDesvia(unittest.TestCase):
     def test_al_comprobarlo_no_interviene(self):
         i = self.desde_el_principio()
         i.medir("agua", 100)                                        # marca 80 y hay 100
-        self.assertEqual(cambios(i), {solo(MEDIDOR), solo(SIN_ERROR), solo("la medición 2 («agua») es exacta")})
+        self.assertEqual(cambios(i.explicaciones()), {solo(MEDIDOR), solo(SIN_ERROR), solo("la medición 2 («agua») es exacta")})
         d = i.decidir(CONSTANTE)                                    # si se desvía, salen 5; si no, salen 7
         self.assertEqual((d.acciones, d.medir), ([], [solo("desagüe")]))
         i.medir("desagüe", 5)
@@ -128,7 +123,7 @@ class E_FallanDosCosasALaVez(unittest.TestCase):
     MUNDO = {"agua": 74, "entrada": 4, "desagüe": 3}
 
     def test_antes_de_medir_ninguna_de_sus_explicaciones_es_la_cierta(self):
-        self.assertEqual(cambios(despues_de_actuar()), CUATRO)
+        self.assertEqual(cambios(despues_de_actuar().explicaciones()), CUATRO)
 
     def test_al_medir_la_entrada_pasa_a_parejas(self):
         # Llama e1, e2 a las dos mediciones de la entrada (3 y 4). Balance -1 y desagüe esperado = entrada de antes. Cuadran:
@@ -137,7 +132,7 @@ class E_FallanDosCosasALaVez(unittest.TestCase):
         i = despues_de_actuar()
         i.medir("agua", 74), i.medir("entrada", 4)
         e1, e2 = EXACTA, "la medición 3 («entrada») es exacta"
-        self.assertEqual(cambios(i), {
+        self.assertEqual(cambios(i.explicaciones()), {
             solo(SIGUE_ENTRADA, SE_CUMPLIO), solo(SIGUE_ENTRADA, SIN_SALIDA_NUEVA), solo(e1, SE_CUMPLIO), solo(e1, SIN_SALIDA_NUEVA),
             solo(e1, SIGUE_ENTRADA), solo(e2, SIGUE_ENTRADA), solo(e2, SE_CUMPLIO), solo(e2, SIN_SALIDA_NUEVA)})
 
@@ -153,14 +148,15 @@ class E_FallanDosCosasALaVez(unittest.TestCase):
         i = despues_de_actuar([(12, 80), (14, 80), (16, 80)])
         self.assertEqual(i.explicaciones(), [frozenset()])
         i.medir("agua", 74)
-        self.assertEqual(cambios(i), {solo(MEDIDOR), solo(SIN_ERROR), solo("la medición 2 («agua») es exacta")})
+        self.assertEqual(cambios(i.explicaciones()), {solo(MEDIDOR), solo(SIN_ERROR), solo("la medición 2 («agua») es exacta")})
         self.assertIn(solo(SIN_SALIDA_NUEVA, SIN_DESVIO_NUEVO), i.alternativas())   # al menos, no la esconde
 
     def test_con_una_explicacion_unica_dice_que_otras_cuadrarian_con_una_falla_mas(self):
         i = despues_de_actuar()
         investigar(i, {"agua": 74, "entrada": 3, "desagüe": 3})
-        self.assertEqual(cambios(i), {solo(SIN_SALIDA_NUEVA)})
-        self.assertIn(solo(OTRA_ENTRADA, SIN_ENTRADA_NUEVA), i.alternativas())      # entraba 1 sin declarar y se cortó
+        self.assertEqual(cambios(i.explicaciones()), {solo(SIN_SALIDA_NUEVA)})
+        # Ya se iba 1 por otro lado desde antes: del desagüe salían 4, se pidió que bajara a 2 y quedó en 3.
+        self.assertIn(solo(OTRA_SALIDA, SE_CUMPLIO), i.alternativas())
 
 
 class F_SinMedicionesAdicionales(unittest.TestCase):
@@ -172,11 +168,10 @@ class F_SinMedicionesAdicionales(unittest.TestCase):
         i.aplicar("desagüe -2")
         for t, v in ((12, 78), (14, 76), (16, 74)):
             i.leer(t, v)
-        self.assertEqual(cambios(i), CUATRO)
+        self.assertEqual(cambios(i.explicaciones()), CUATRO)
         self.assertIsNone(i.que_medir(causa=True))
         self.assertIsNone(i.siguiente(causa=True))
-        # Si bajar el desagüe fue lo que abrió la fuga, cerrarlo del todo puede agrandarla: no hay con qué asegurar que sirva.
-        # Subir la entrada en 1 sí evita que baje, sea cual sea la explicación.
+        # Cerrar no es seguro: si hay fuga y no entra nada, sigue bajando. Subir la entrada en 1 sirve en todas.
         self.assertEqual([i.decidir(o).acciones for o in (CONSTANTE, QUE_NO_BAJE)], [[], ["entrada +1"]])
 
 
@@ -197,7 +192,7 @@ class G_OtrosNombresYUnidades(unittest.TestCase):
         i.aplicar("desagüe -2")
         for m, l in ((12, 78), (14, 76), (16, 74)):
             i.leer(t(m), v * l)
-        self.assertEqual(len(cambios(i)), 4)
+        self.assertEqual(len(cambios(i.explicaciones())), 4)
         self.assertEqual(investigar(i, {"x": 74 * v, "p": 3 * f, "q": 3 * f}), ["x", "p", "q"])
         self.assertEqual(i.piezas(), {"otra salida": (f, f)})
         self.assertEqual(i.decidir(Objetivo(0, 0, 600)).acciones, ["entrada +1"])
@@ -225,7 +220,7 @@ class H_CapacidadDeCienLitros(unittest.TestCase):
         # Caso C: marca 80 y hay 100. Con un error fijo de 20 habría empezado en 120, y no caben.
         i = recipiente(capacidad=100)
         i.medir("agua", 100)
-        self.assertEqual(cambios(i), {solo(MEDIDOR), solo("la medición 1 («agua») es exacta")})
+        self.assertEqual(cambios(i.explicaciones()), {solo(MEDIDOR), solo("la medición 1 («agua») es exacta")})
 
 
 class I_AlgoMasCambiaALaVez(unittest.TestCase):
@@ -277,8 +272,22 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
         i.leer(18, 70), i.leer(20, 66)
         self.assertEqual(i.explicaciones(), [solo(NO_MOVIO_OTRA_SALIDA)])
         self.assertEqual(i.efecto(total=True, tramo=2), (1, 1))
+        # Devolverlo también tuvo un rebote: soltó 2 por el desagüe pero cerró la fuga de 1. Sin devolverlo habría 74 - 4 = 70.
+        self.assertEqual((i.efecto(), i.efecto(total=True), i.sin_intervenir()), ((-2, -2), (-1, -1), (70, 70)))
         # Que empezara y terminara sola justo en esos dos momentos también cuadra: pide una coincidencia más.
         self.assertIn(solo(SIN_SALIDA_NUEVA, "«otra salida» sigue igual (tramo 3)"), i.alternativas())
+
+    def test_despues_no_vuelve_a_proponer_lo_que_ya_provoco_la_fuga(self):
+        # Otra vez entran 3 y salen 5. Bajar 2 el desagüe volvería a abrir la fuga: 3 - 3 - 1 = -1. Cerrarlo del todo, no se
+        # sabe cuánto abriría. Queda subir la entrada en 2.
+        i = self.con_fuga()
+        self.assertEqual(i.vale("balance", accion="desagüe +2"), (-3, -2))
+        i.aplicar("desagüe +2")
+        i.leer(18, 70), i.leer(20, 66)
+        self.assertEqual(i.vale("balance", accion="desagüe -2"), (-1, -1))
+        for objetivo in (CONSTANTE, QUE_NO_BAJE):
+            d = i.decidir(objetivo)
+            self.assertEqual((d.acciones, d.costo), (["entrada +2"], 10))
 
     def test_si_la_fuga_sigue_no_decide(self):                              # iba a ocurrir, o es un daño que ya no se revierte
         i = self.con_fuga()
@@ -297,6 +306,13 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
         self.assertEqual((i.cambio_observado(), i.efecto(), i.efecto(total=True)), ((3, 3), (2, 2), (2, 3)))
         # Acción de $7, 6 minutos, a $0.50 el litro: 12 litros propios dejan -1; con los 18 observados parecería ganar 2.
         self.assertEqual(i.beneficio(F(1, 2)), (-1, 2))                     # con lo que se sabe no se puede decir si convino
+
+    def test_no_hacer_nada_no_tiene_efecto(self):                           # aparece la fuga y no se tocó nada: -3
+        i = recipiente()
+        i.medir("entrada", 3)
+        i.aplicar("mantener")
+        i.leer(12, 74), i.leer(14, 68)
+        self.assertEqual((i.cambio_observado(), i.efecto(total=True)), ((-1, 0), (0, 0)))   # 0 si falla el medidor
 
     def test_cerrar_vale_lo_que_salia(self):
         i = recipiente()
@@ -339,6 +355,17 @@ class CadaPreguntaTieneSuPrecio(unittest.TestCase):
             i.leer(t, v)
         self.assertIsNone(i.que_medir(causa=True))
         self.assertEqual(i.decidir(CONSTANTE).medir, [solo("agua")])
+
+
+class CasosEnArchivo(unittest.TestCase):
+    def test_el_ejemplo_llega_a_lo_mismo_que_el_caso_i(self):
+        caso = json.loads((Path(correr.__file__).parent / "ejemplos" / "fuga.json").read_text(encoding="utf-8"))
+        inicio, _, actuo, midio, probo = correr.correr(caso)
+        self.assertEqual((inicio["valores"]["balance"], inicio["acciones"]), ([-2, -2], ["bajar desagüe 2"]))
+        self.assertEqual((actuo["objetivo_cumplido"], actuo["medir_antes_de_actuar"]), (None, [["agua"]]))
+        self.assertEqual((midio["pidio"], midio["gasto"], midio["efecto_total"]), (["agua", "entrada", "desagüe"], 9, [1, 2]))
+        self.assertEqual((probo["probo"], probo["efecto_directo"][0]), ("devolver desagüe", -2))
+        self.assertEqual(probo["explicaciones"], [[NO_MOVIO_OTRA_SALIDA]])
 
 
 if __name__ == "__main__":

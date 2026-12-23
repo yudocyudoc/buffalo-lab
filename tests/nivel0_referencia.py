@@ -138,6 +138,22 @@ def explicaciones_posibles(p, nombre_accion):
     return posibles
 
 
+def atribucion(p, nombre_accion):
+    """(efecto directo, efecto total, cambio observado) del balance, cada uno de menor a mayor.
+
+    La acción pidió mover el balance m; además cambió d por algo que nadie declaró. Se observa m + d. Si d ocurrió en el
+    mismo flujo que se tocó, no se sabe si fue parte de la acción; si ocurrió en otro lado, el directo es m y el total, m
+    o m + d según si la acción lo provocó. El desvío del medidor no mueve el agua: d = 0. Una acción que no mueve nada no
+    tiene efecto."""
+    clase, flujo, tamano = p.suceso
+    m = balance(con_accion(p.flujos, p.acciones[nombre_accion]), p.entradas) - balance(p.flujos, p.entradas)
+    d = {"nada": 0, "medidor": 0, "otra_entrada": tamano, "otra_salida": -tamano,
+         "flujo": tamano if flujo in p.entradas else -tamano}[clase]
+    tocados = {f for f, c in p.acciones[nombre_accion][1].items() if c}
+    juntos = (min(m, m + d), max(m, m + d)) if tocados else (0, 0)
+    return juntos if flujo in tocados else (m, m), juntos, (m + d, m + d)
+
+
 def costo_de_aclarar(p, nombre_accion):
     """Cada sospechoso medible se confirma o se descarta con su propia medición, de la más barata a la más cara, y se
     para al dar con el culpable. La entrada o salida no declarada no se mide: se llega a ella descartando todo lo demás."""

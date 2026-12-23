@@ -3,6 +3,7 @@
 Las respuestas de la primera mitad se hicieron a mano y están escritas como números, con su cuenta al lado. Las de la
 segunda mitad salen de `nivel0_referencia`, que no usa el programa examinado.
 """
+import re
 import unittest
 from fractions import Fraction as F
 
@@ -31,6 +32,14 @@ SIN_SALIDA_NUEVA = "«otra salida» sigue igual (tramo 2)"
 SIN_DESVIO_NUEVO = "«desvío del medidor» sigue igual (tramo 2)"
 SIN_ENTRADA_NUEVA = "«otra entrada» sigue igual (tramo 2)"
 CUATRO = {frozenset({s}) for s in (SIGUE_ENTRADA, SE_CUMPLIO, SIN_SALIDA_NUEVA, SIN_DESVIO_NUEVO)}
+# Lo que cambió junto con la intervención pudo cambiar solo, o porque ella lo movió.
+NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_ENTRADA, NO_MOVIO_OTRA_SALIDA = (
+    f"la intervención no movió «{q}» (tramo 2)" for q in ("entrada", "otra entrada", "otra salida"))
+
+
+def cambios(explicaciones):
+    """Qué cambió en cada explicación, sin entrar en si lo provocó la intervención."""
+    return {frozenset(re.sub(r"^la intervención no movió («.*»)", r"\1 sigue igual", s) for s in e) for e in explicaciones}
 
 
 def recipiente(lecturas=LECTURAS, **cambios):
@@ -166,11 +175,11 @@ class P07Contradiccion(unittest.TestCase):
         # Lo que ya estaba antes de actuar iba incluido en el -2: ni una fuga vieja, ni un medidor mal puesto, ni una
         # medición equivocada de la entrada explican que ahora baje 1 por minuto. Una entrada nueva iría al revés.
         i = despues_de_actuar()
-        self.assertEqual(set(i.explicaciones()), CUATRO)
-        # Los cuatro no pueden ser ciertos a la vez si además no había otra entrada antes, o si la que hubiera sigue igual:
-        # con las dos cosas en duda cabe una entrada vieja, sin declarar, que se cortó justo al actuar.
-        juntos = frozenset().union(*CUATRO)
-        self.assertEqual(i.contradicciones(), {juntos | {OTRA_ENTRADA}, juntos | {SIN_ENTRADA_NUEVA}})
+        self.assertEqual(cambios(i.explicaciones()), CUATRO)
+        # No pueden ser todos ciertos a la vez si además no había otra entrada antes, o si la que hubiera sigue igual: con
+        # las dos cosas en duda cabe una entrada vieja, sin declarar, que se cortó justo al actuar.
+        juntos = frozenset().union(*CUATRO) | {NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_SALIDA}
+        self.assertEqual(i.contradicciones(), {juntos | {OTRA_ENTRADA}, juntos | {SIN_ENTRADA_NUEVA, NO_MOVIO_OTRA_ENTRADA}})
 
     def test_si_se_cumple_no_inventa_un_problema(self):
         i = despues_de_actuar([(12, 80), (14, 80), (16, 80)])
@@ -179,7 +188,7 @@ class P07Contradiccion(unittest.TestCase):
 
     def test_si_sube_en_vez_de_bajar_cambian_los_sospechosos(self):
         i = despues_de_actuar([(12, 82), (14, 84)])
-        self.assertEqual(set(i.explicaciones()), CUATRO - {frozenset({SIN_SALIDA_NUEVA})} | {frozenset({SIN_ENTRADA_NUEVA})})
+        self.assertEqual(cambios(i.explicaciones()), CUATRO - {frozenset({SIN_SALIDA_NUEVA})} | {frozenset({SIN_ENTRADA_NUEVA})})
 
     def test_si_la_accion_fija_un_valor_lo_viejo_tambien_cuenta(self):
         # Se cierra el desagüe esperando +3 y solo sube 2. Como «cerrar» quita todo lo que salía por ahí, ahora sí importa
@@ -188,7 +197,7 @@ class P07Contradiccion(unittest.TestCase):
         i.medir("entrada", 3)
         i.aplicar("cerrar desagüe")
         i.leer(12, 84), i.leer(14, 88)
-        self.assertEqual(set(i.explicaciones()), CUATRO | {frozenset({s}) for s in (EXACTA, OTRA_SALIDA, MEDIDOR)})
+        self.assertEqual(cambios(i.explicaciones()), CUATRO | {frozenset({s}) for s in (EXACTA, OTRA_SALIDA, MEDIDOR)})
 
 
 class P08ATMS(unittest.TestCase):
@@ -214,7 +223,7 @@ class P08ATMS(unittest.TestCase):
         self.assertEqual(estado("el medidor marcará 80")[0], "retirada")
         # Siguen entrando 3, salvo que lo que cambió sea la entrada.
         que, donde = estado("entran 3")
-        self.assertEqual((que, set(donde)), ("depende", CUATRO - {frozenset({SIGUE_ENTRADA})}))
+        self.assertEqual((que, cambios(donde)), ("depende", CUATRO - {frozenset({SIGUE_ENTRADA})}))
         # Si lo que falla es el medidor, el agua sí se quedó en 80: esa conclusión no se tira, queda condicionada.
         self.assertEqual(estado("habrá 80"), ("depende", [frozenset({SIN_DESVIO_NUEVO})]))
         # En el ATMS: a la primera ya no le queda ningún conjunto de supuestos sin contradicción; a la segunda sí.
@@ -258,7 +267,7 @@ class P09CrecimientoEstructural(unittest.TestCase):
             with self.subTest(supuesto):
                 i = despues_de_actuar()
                 gasto = sum(i.sistema.costos[q] for q in aclarar(i, mundo))
-                self.assertEqual(i.explicaciones(), [frozenset({supuesto})])
+                self.assertEqual(cambios(i.explicaciones()), {frozenset({supuesto})})
                 self.assertEqual(i.vale(pieza), (tamano, tamano))
                 self.assertEqual(gasto, costo)
 
@@ -277,7 +286,7 @@ class P09CrecimientoEstructural(unittest.TestCase):
         self.assertEqual((d.acciones, d.costo), (["entrada +1"], 5))
         i.aplicar("entrada +1")
         i.leer(18, 74), i.leer(20, 74)
-        self.assertEqual(i.explicaciones(), [frozenset({SIN_SALIDA_NUEVA})])
+        self.assertEqual(cambios(i.explicaciones()), {frozenset({SIN_SALIDA_NUEVA})})
 
     def test_los_decimales_no_se_confunden_con_un_cambio(self):     # 0.1 por minuto exacto, aunque 0.1 no sea exacto en binario
         i = recipiente([(0, 0.7), (1, 0.6), (2, 0.5), (3, 0.4)])
@@ -290,7 +299,7 @@ class P09CrecimientoEstructural(unittest.TestCase):
         i = despues_de_actuar()
         for que, v in (("agua", 74), ("entrada", F(5, 2)), ("desagüe", F(7, 2))):
             i.medir(que, v)
-        self.assertEqual(set(i.explicaciones()), {frozenset(par) for par in (
+        self.assertEqual(cambios(i.explicaciones()), {frozenset(par) for par in (
             {SIGUE_ENTRADA, SE_CUMPLIO}, {EXACTA, SE_CUMPLIO}, {EXACTA, SIGUE_ENTRADA})})
 
 
@@ -305,18 +314,19 @@ class P10Insuficiencia(unittest.TestCase):
         i.sistema.costos = {"agua": 1}
         self.assertIsNone(i.que_medir(causa=True))
         i.medir("agua", 74)
-        self.assertEqual(set(i.explicaciones()), CUATRO - {frozenset({SIN_DESVIO_NUEVO})})
+        self.assertEqual(cambios(i.explicaciones()), CUATRO - {frozenset({SIN_DESVIO_NUEVO})})
 
     def test_no_hace_falta_la_causa_si_todas_llevan_a_la_misma_accion(self):
-        # Cerrado el desagüe no baja con ninguna de las cuatro.
+        # Con la entrada 1 arriba no baja con ninguna. Cerrar cuesta menos, pero no es seguro: si bajar el desagüe fue lo que
+        # abrió la fuga, cerrarlo del todo puede agrandarla.
         i = despues_de_actuar()
-        self.assertEqual(i.decidir(QUE_NO_BAJE).acciones, ["cerrar desagüe"])
+        self.assertEqual(i.decidir(QUE_NO_BAJE).acciones, ["entrada +1"])
         # Para dejarlo constante falta un dato, el de 1: si el medidor falla no hay que hacer nada; si no, con cualquiera
         # de las otras tres causas faltan 1 por minuto y se arregla igual. Conocer la causa costaría 9.
         d = i.decidir(CONSTANTE)
         self.assertEqual((d.acciones, d.medir), ([], [frozenset({"agua"})]))
         i.medir("agua", 74)
-        self.assertEqual(len(i.explicaciones()), 3)
+        self.assertEqual(len(cambios(i.explicaciones())), 3)
         self.assertEqual(i.decidir(CONSTANTE).acciones, ["entrada +1"])
 
     def test_si_los_flujos_no_son_constantes_no_proyecta_ni_recomienda(self):
@@ -351,7 +361,7 @@ class OtrosNombres(unittest.TestCase):
         i.aplicar("desagüe -2")
         for t, v in ((12, 78), (14, 76), (16, 74)):
             i.leer(t, v)
-        sospechosos = len(i.explicaciones())
+        sospechosos = len(cambios(i.explicaciones()))
         pedidas += aclarar(i, mundo)
         vuelta = {v: k for k, v in traduce.items()}
         return [vuelta[p] for p in pedidas], elegidas, sospechosos, i.piezas(), i.decidir(CONSTANTE).acciones
@@ -424,6 +434,7 @@ class ProblemasGenerados(unittest.TestCase):
                 clase, flujo, tamano = p.suceso
                 cierto = {} if clase == "nada" else {nombres.get(clase, flujo): posibles[nombres.get(clase, flujo)]}
                 self.assertEqual({q: v[0] for q, v in i.piezas().items()}, cierto)
+                self.assertEqual((i.efecto(), i.efecto(total=True), i.cambio_observado()), ref.atribucion(p, accion))
 
     def test_el_atms_nunca_sostiene_lo_que_ya_no_se_sigue(self):
         for semilla in range(10):

@@ -3,11 +3,12 @@ from fractions import Fraction
 
 
 class Mundo:
-    def __init__(self, acumulacion, entradas, salidas, nivel, flujos, al_actuar=None):
-        """`al_actuar`: lo que ocurre sin que nadie lo sepa cuando se interviene, como cambio de litros por minuto."""
+    def __init__(self, acumulacion, entradas, salidas, nivel, flujos, al_actuar=0, provocado=False):
+        """`al_actuar`: lo que ocurre sin que nadie lo sepa en la primera intervención, como cambio de litros por minuto.
+        `provocado`: lo causó ella y termina al deshacerla; si no, iba a ocurrir de todos modos y sigue."""
         self.acumulacion, self.entradas, self.salidas = acumulacion, entradas, salidas
-        self.nivel, self.flujos, self.al_actuar = Fraction(nivel), dict(flujos), al_actuar or 0
-        self.t, self.oculto = 0, 0
+        self.nivel, self.flujos, self.al_actuar = Fraction(nivel), dict(flujos), al_actuar
+        self.t, self.oculto, self.provocado, self.primera = 0, 0, provocado, None
 
     def pasar(self, minutos):
         """Avanza de minuto en minuto y devuelve la lectura."""
@@ -19,7 +20,10 @@ class Mundo:
     def intervenir(self, accion):
         for f in self.flujos:
             self.flujos[f] = accion.fija.get(f, self.flujos[f] + accion.cambia.get(f, 0))
-        self.oculto, self.al_actuar = self.oculto + self.al_actuar, 0
+        if self.primera is None:
+            self.primera, self.oculto = accion, self.al_actuar
+        elif self.provocado and accion.deshace(self.primera):
+            self.oculto = 0
 
     def medir(self, que):
         return self.nivel if que == self.acumulacion else self.flujos[que]
