@@ -1,0 +1,9854 @@
+{
+ "R01, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.01970797000001312,
+   "atms": 0.010776683000017329
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R01, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.015061101000014787,
+   "atms": 0.01681036799999447
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R01, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.1634980470000187,
+   "atms": 0.3412536720000503
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R02, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.010841868999989401,
+   "atms": 0.008761075999984769
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R02, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.012785904999986997,
+   "atms": 0.014193939999984195
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R02, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03546701499999472,
+   "atms": 0.11149566799997501
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R02, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 56",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 56",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.0396715769999787,
+   "atms": 0.2973231209999767
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R02, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 56",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 56",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.04137545400004683,
+   "atms": 0.6309556240000234
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R02, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 56",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 56",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.04634960099997443,
+   "atms": 5.890065264999976
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "R03, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.01724265100000366,
+   "atms": 0.011351294999997208
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R03, paso 1": {
+  "supuestos": 13,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.14228526100004046,
+   "atms": 0.24925263699998368
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R04, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02531459800002267,
+   "atms": 0.015087531999995463
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R04, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.026556757999969705,
+   "atms": 0.019767623000007006
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R04, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.3792014160000008,
+   "atms": 1.2630572920000418
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R04, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«aporte» es 5/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«descarga» es 5/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«volumen» es 59",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es 1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 6
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4087821229999804,
+   "atms": 0.8205927079999924
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R04, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«descarga» es 5/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«volumen» es 59",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«aporte» es 5/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«aporte» es 5/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es 1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 18
+    },
+    "la_accion_no_asegurada": 18
+   }
+  ],
+  "segundos": {
+   "rapida": 0.17639390699997648,
+   "atms": 2.949400584999978
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R04, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«volumen» es 59",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«aporte» es 5/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«aporte» es 5/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«descarga» es 5/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«descarga» es 5/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es 1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 18,
+     "3": 49,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 67
+   }
+  ],
+  "segundos": {
+   "rapida": 0.15130398899998454,
+   "atms": 14.676332175000027
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R05, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.012912343000039073,
+   "atms": 0.009217250999995485
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R05, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.012839968999969642,
+   "atms": 0.017480758000033347
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R05, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.04861202400002185,
+   "atms": 0.11977503900004649
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R05, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 84",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 84",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.0417726000000016,
+   "atms": 0.30969121700002233
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R05, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 84",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 84",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.043567078000023685,
+   "atms": 0.6449590229999558
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R05, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 84",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 84",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.04212799199996198,
+   "atms": 5.875352496000005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "R06, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.016362539999988712,
+   "atms": 0.010914399000000685
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R06, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.01519443200004389,
+   "atms": 0.017128486999979486
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R06, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.12802784699999847,
+   "atms": 0.414148076999993
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R07, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.027167896000037217,
+   "atms": 0.023327820000019983
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R07, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03154306099997939,
+   "atms": 0.030972146000010525
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R07, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.12292484699997885,
+   "atms": 0.6089796750000005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R07, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 82",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 82",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1360428899999988,
+   "atms": 2.436700299999984
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R07, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 82",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 82",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.13870053899995582,
+   "atms": 3.4406797940000047
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R07, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 82",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 82",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.09858061699998188,
+   "atms": 18.376095266999982
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R08, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.017484517000013966,
+   "atms": 0.010086765999972158
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R08, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.01491247699999576,
+   "atms": 0.013980811999999787
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R08, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.13143171500001927,
+   "atms": 0.6146795779999934
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R08, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2009165310000185,
+   "atms": 1.731291720999991
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R08, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6029485760000171,
+   "atms": 6.375206868000021
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R08, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 92",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 74,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6023370359999944,
+   "atms": 18.77661345499996
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R09, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.016773156999988714,
+   "atms": 0.010965356999975029
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R09, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.0138569000000075,
+   "atms": 0.01237587199995005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R09, paso 2": {
+  "supuestos": 11,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.06140943700000889,
+   "atms": 0.19718794900001058
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R09, paso 3": {
+  "supuestos": 12,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 72",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.09352866199998289,
+   "atms": 0.46066165100000944
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R09, paso 4": {
+  "supuestos": 13,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 72",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 72",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8
+    },
+    "la_accion_no_asegurada": 6
+   }
+  ],
+  "segundos": {
+   "rapida": 0.056011389999980565,
+   "atms": 0.8313744679999786
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R09, paso 5": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 72",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 72",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 18,
+     "4": 1
+    },
+    "la_accion_no_asegurada": 17
+   }
+  ],
+  "segundos": {
+   "rapida": 0.04771834400003172,
+   "atms": 3.8624564739999983
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "R10, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.033590349999997215,
+   "atms": 0.0202561049999872
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R10, paso 1": {
+  "supuestos": 13,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.25448568600000954,
+   "atms": 0.43516336799996225
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "R10, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 78",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3081213560000151,
+   "atms": 0.8766255690000548
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R10, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 8,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 5: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 5: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 78",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22298490299999685,
+   "atms": 0.6806695249999848
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "R10, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 78",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 78",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 17
+    },
+    "la_accion_no_asegurada": 15
+   }
+  ],
+  "segundos": {
+   "rapida": 0.13507485100001304,
+   "atms": 3.4363811490000558
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "S01, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02880790500000785,
+   "atms": 0.019366963999971176
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S01, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.037780288000021756,
+   "atms": 0.026536742000018876
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S01, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.10652903200002584,
+   "atms": 0.21483326800000668
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S01, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 75",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 75",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.10514327599997841,
+   "atms": 0.5112938200000485
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "S01, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 75",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 75",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1148532319999731,
+   "atms": 1.6061955529999636
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "S01, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 75",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 75",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.12157196099997236,
+   "atms": 8.24847988800002
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "S02, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.027113149000001613,
+   "atms": 0.017354209000018272
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S02, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.0326735410000083,
+   "atms": 0.024087595000025885
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S02, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.28939056299998356,
+   "atms": 0.738516011999991
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S02, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4598576849999745,
+   "atms": 2.19613680599997
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S02, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.370891357000005,
+   "atms": 6.430046349999998
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S02, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 14,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3005170879999923,
+   "atms": 17.989446584000007
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S03, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.029237870000031307,
+   "atms": 0.01814742699997396
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S03, paso 1": {
+  "supuestos": 13,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.28994778399999177,
+   "atms": 0.4448585170000001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S04, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.027229271000010158,
+   "atms": 0.01836051300000463
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S04, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.029051591999973425,
+   "atms": 0.031393258999969476
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S04, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.248129892999998,
+   "atms": 0.533313899999996
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S04, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 109",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3359933159999855,
+   "atms": 1.1266237199999978
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S04, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 109",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 15,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 13
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2852186410000286,
+   "atms": 4.238456398999972
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S04, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 109",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 16,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 16
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2504700160000084,
+   "atms": 8.855516607000027
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S05, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.023522479999996904,
+   "atms": 0.015638453000008212
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S05, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.023332532999972955,
+   "atms": 0.02268054299997857
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S05, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.09544584399998257,
+   "atms": 0.23432612999999947
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S05, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 66",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 66",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.08992739400002847,
+   "atms": 0.5110794590000296
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "S05, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 66",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 66",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.09434505300004048,
+   "atms": 2.4058705879999707
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "S05, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 66",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 66",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.10504778400002124,
+   "atms": 6.27016683100004
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "S06, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02667868600002521,
+   "atms": 0.017676016999985222
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S06, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03481311199999482,
+   "atms": 0.027590333999967243
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S06, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.22987925500001438,
+   "atms": 0.4989500159999807
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S06, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 87",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3445123889999877,
+   "atms": 1.153171102999977
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S06, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 87",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3358863559999463,
+   "atms": 4.071515251999983
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S06, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 87",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 87",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 20,
+     "3": 9
+    },
+    "la_accion_no_asegurada": 24
+   }
+  ],
+  "segundos": {
+   "rapida": 0.23215735999997378,
+   "atms": 20.39212993800004
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S07, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02788831800000935,
+   "atms": 0.018479205999994974
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S07, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03412382599998409,
+   "atms": 0.024914516999956504
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S07, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.2856094750000011,
+   "atms": 0.7689435730000014
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S07, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 7/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 7/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 90",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 6
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3114752649999559,
+   "atms": 1.0784697680000477
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S07, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 7/2: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 90",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 18
+    },
+    "la_accion_no_asegurada": 18
+   }
+  ],
+  "segundos": {
+   "rapida": 0.23713724100002764,
+   "atms": 4.168019773000026
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S07, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 90",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 18,
+     "3": 49,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 67
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1826598509999826,
+   "atms": 16.120704250000017
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S08, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02557231899999124,
+   "atms": 0.018149678000042968
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S08, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03145552600000201,
+   "atms": 0.024680845999967005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S08, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.2681766400000356,
+   "atms": 0.5486414310000214
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S08, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 136",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3593229769999766,
+   "atms": 1.1749122960000022
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S08, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 136",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.33451799300001994,
+   "atms": 3.9294439969999644
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S08, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 136",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 14,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 16
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2691679879999924,
+   "atms": 11.333307136999963
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.025604107000049225,
+   "atms": 0.01604059999999663
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.028207703000020956,
+   "atms": 0.02163450599994121
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1924742050000532,
+   "atms": 0.7940071699999862
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 54",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 54",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.21523615399996743,
+   "atms": 2.0137600799999973
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 54",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 54",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22642453899993598,
+   "atms": 4.283826125000019
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S09, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 54",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 54",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.25196595299996716,
+   "atms": 15.611204223999948
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S10, inicio": {
+  "supuestos": 5,
+  "afirmaciones": 2,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.02596785200000795,
+   "atms": 0.017551539999999477
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S10, paso 1": {
+  "supuestos": 6,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.03318891999992957,
+   "atms": 0.024726242999918213
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S10, paso 2": {
+  "supuestos": 14,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.27347710499998357,
+   "atms": 0.5661764459999858
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "S10, paso 3": {
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 124",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3771105359999183,
+   "atms": 1.1930697799999734
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S10, paso 4": {
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 124",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.34342864999996436,
+   "atms": 3.9176923499999248
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "S10, paso 5": {
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 124",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 14,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 16
+   }
+  ],
+  "segundos": {
+   "rapida": 0.27230367300001035,
+   "atms": 11.278927768000017
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60000": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el ajuste queda corto",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 34,
+     "3": 128,
+     "4": 34
+    },
+    "la_accion_no_asegurada": 93
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6397506690000228,
+   "atms": 69.23807174199999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60001": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 6,
+     "4": 12
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3289444959999628,
+   "atms": 43.12354122300002
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60002": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 16,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 1.057617700000037,
+   "atms": 6.0388245399999505
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60003": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 5: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 6: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 86",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 17,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 19
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1557817550000209,
+   "atms": 4.147289848000014
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60004": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 28",
+    "fallas_a_la_vez": 2,
+    "apoyos": 12
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 28",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 28",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 11",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 11",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.24924114400005237,
+   "atms": 5.815771629000096
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60005": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 109",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 48,
+     "3": 32
+    },
+    "la_accion_no_asegurada": 56
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4451578000000609,
+   "atms": 18.105435358000022
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60006": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 115",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 115",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.17050416600000062,
+   "atms": 9.629710030999945
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60007": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 2
+    },
+    "la_accion_no_asegurada": 1
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2953059710000616,
+   "atms": 2.3763240339999356
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60008": {
+  "fallas_puestas": [
+   "una medición mal"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 142",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 142",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 8,
+     "4": 8
+    },
+    "la_accion_no_asegurada": 11
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1998170020000316,
+   "atms": 37.18723772999999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60009": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 11,
+     "3": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.19449468899995281,
+   "atms": 4.123674633000064
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60010": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.17070376399999532,
+   "atms": 1.9024237500000254
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60011": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 17,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.3103667579999865,
+   "atms": 18.018335531999924
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60012": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 18,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 3.7899380000000065,
+   "atms": 19.905734323999923
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60013": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el ajuste queda corto",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 25
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.8189285070000096,
+   "atms": 14.23511909399997
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60014": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4081788290000077,
+   "atms": 2.342319292999946
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60015": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.3188597769999433,
+   "atms": 2.384656499000016
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60016": {
+  "fallas_puestas": [
+   "otra entrada desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 78",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 78",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   }
+  ],
+  "segundos": {
+   "rapida": 0.20712150299993937,
+   "atms": 1.2770325010000079
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60017": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 96",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9
+    },
+    "la_accion_no_asegurada": 6
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6282023400000298,
+   "atms": 14.738899912000079
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60018": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 96",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 14,
+     "3": 47,
+     "4": 14
+    },
+    "la_accion_no_asegurada": 61
+   }
+  ],
+  "segundos": {
+   "rapida": 0.11378771700003654,
+   "atms": 7.309075388999986
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60019": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 136",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.35765401000003294,
+   "atms": 3.738905425999974
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60020": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -6",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.24786236900001768,
+   "atms": 1.1683218790000183
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60021": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 109",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 109",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4
+    },
+    "la_accion_no_asegurada": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.18767938300004516,
+   "atms": 3.0513146570000345
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60022": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 15/2: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.8277822939999169,
+   "atms": 4.395811840999954
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60023": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia la entrada"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 10,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.36827995800001645,
+   "atms": 26.702258615999995
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60024": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia el desagüe"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 17
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.407010688000014,
+   "atms": 19.05270073300005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60025": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 4: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 4: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3303847790000418,
+   "atms": 7.214232673000083
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60026": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 11,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 20,
+     "3": 8
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.972925991000011,
+   "atms": 12.656126866000022
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60027": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 19,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 111",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 13
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6,
+     "3": 9,
+     "4": 22
+    },
+    "la_accion_no_asegurada": 22
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2632567239999162,
+   "atms": 80.07278605800002
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60028": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2822051470000133,
+   "atms": 18.422389276000104
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60029": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 19,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 26,
+     "3": 94,
+     "4": 129,
+     "5": 18
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.8870663920000652,
+   "atms": 321.2756058199999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60030": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 58",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 58",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.15256505500019557,
+   "atms": 0.8317347649999647
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60031": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "una medición mal"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 19,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 1.2331668179999724,
+   "atms": 3.83673017000001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60032": {
+  "fallas_puestas": [
+   "aparece otra entrada"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 9
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5270118989999446,
+   "atms": 11.904386839999916
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60033": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 56",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 56",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -2",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 3,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 10
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3072954239999035,
+   "atms": 10.67938809799989
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60034": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 88",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 88",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_a_la_vez": 2,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 9",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9,
+     "3": 32,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 10
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2862694829998418,
+   "atms": 27.415748732999873
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60035": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 116",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 116",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 19
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 21
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.43204732699996384,
+   "atms": 17.99734907800007
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60036": {
+  "fallas_puestas": [
+   "aparece otra entrada"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 106",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 6,
+     "4": 12
+    },
+    "la_accion_no_asegurada": 14
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5191835539999374,
+   "atms": 28.95035053799984
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60037": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 33,
+     "3": 49,
+     "4": 2
+    },
+    "la_accion_no_asegurada": 40
+   }
+  ],
+  "segundos": {
+   "rapida": 0.7287433159999637,
+   "atms": 182.1228822149999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60038": {
+  "fallas_puestas": [],
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5611351390000436,
+   "atms": 1.5549746530000448
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60039": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 5
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.46954480099998364,
+   "atms": 13.545268855000131
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60040": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "una medición mal"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 44",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 72,
+     "3": 29
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.5634445910000068,
+   "atms": 100.06671389600001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60041": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 92",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 92",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.24893443800010573,
+   "atms": 2.0472633700001097
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60042": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 120",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 120",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 120",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1309485169999789,
+   "atms": 0.6332636600000114
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60043": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 82",
+    "fallas_a_la_vez": 2,
+    "apoyos": 22
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 82",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 82",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -2",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.17279343799987146,
+   "atms": 13.730188400000088
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60044": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 84",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 84",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12,
+     "3": 50,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 60
+   }
+  ],
+  "segundos": {
+   "rapida": 0.11516957300000286,
+   "atms": 13.63741304899986
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60045": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 176",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2746860449999531,
+   "atms": 15.605798838000055
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60046": {
+  "fallas_puestas": [
+   "otra entrada desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 7,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 3: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.16197364100003142,
+   "atms": 1.5407492289998572
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60047": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9,
+     "3": 6,
+     "4": 16
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3711697319999985,
+   "atms": 85.12478397299992
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60048": {
+  "fallas_puestas": [
+   "cambia la entrada"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 138",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9,
+     "3": 8,
+     "4": 22,
+     "5": 6
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.20513893399993322,
+   "atms": 35.17124678999994
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60049": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 14,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 28
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.2527864890000728,
+   "atms": 11.45897747999993
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60050": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8
+    },
+    "la_accion_no_asegurada": 5
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22620136799991997,
+   "atms": 4.5620728819999385
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60051": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el ajuste queda corto",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 84",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 84",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 62,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 60
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6631683309999516,
+   "atms": 8.427233870999999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60052": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 55",
+    "fallas_a_la_vez": 2,
+    "apoyos": 22
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 55",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 55",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 10",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 10",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.279637675999993,
+   "atms": 11.076607063999973
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60053": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "el medidor empieza a desviarse",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 18,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 48,
+     "3": 24
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6213243959998636,
+   "atms": 21.721242167000128
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60054": {
+  "fallas_puestas": [],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 159",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 159",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 6",
+    "fallas_a_la_vez": 3,
+    "apoyos": 23
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 6",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.30092359999980545,
+   "atms": 31.962775591999844
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60055": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 86",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1/2",
+    "fallas_a_la_vez": 3,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4,
+     "3": 15
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.38036463699995693,
+   "atms": 16.500873289000083
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60056": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia el desagüe"
+  ],
+  "supuestos": 19,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 30,
+     "3": 35,
+     "4": 61
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5676229830000921,
+   "atms": 142.37483520399996
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60057": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 139",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 139",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 3,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.28824685600011435,
+   "atms": 11.366034945000138
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60058": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 7: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 7: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 5: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 114",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 6
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3244042259998423,
+   "atms": 1.1116892600002757
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60059": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 85",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 85",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 5
+    },
+    "la_accion_no_asegurada": 1
+   }
+  ],
+  "segundos": {
+   "rapida": 0.19633059499983574,
+   "atms": 3.354205381999691
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60060": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 55",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 55",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -4",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.264823602999968,
+   "atms": 4.54445052899996
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60061": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 5,
+     "3": 17
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.21327971200003049,
+   "atms": 28.612991104999992
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60062": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes",
+   "otra salida desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 3,
+     "3": 5,
+     "4": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.12419840799998383,
+   "atms": 3.6873825310000257
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60063": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 57,
+     "3": 58,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5171981379999693,
+   "atms": 64.31759085499999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60064": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 85",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 85",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 13,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 12
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1902046899999732,
+   "atms": 8.427650698999969
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60065": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 74",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 74",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.10132571399992685,
+   "atms": 2.4221291000000065
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "azar 60066": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 68,
+     "3": 24
+    },
+    "la_accion_no_asegurada": 43
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1885335390001046,
+   "atms": 7.610081637999997
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60067": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 101",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 21
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 6",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desvío del medidor» es -2",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 5,
+     "3": 26,
+     "4": 34,
+     "5": 4
+    },
+    "la_accion_no_asegurada": 39
+   }
+  ],
+  "segundos": {
+   "rapida": 0.12973182799998995,
+   "atms": 26.15372784500005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60068": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.6378834079999933,
+   "atms": 5.935825990000012
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60069": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 11,
+     "3": 25,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 13
+   }
+  ],
+  "segundos": {
+   "rapida": 0.12370654100004685,
+   "atms": 23.150932716999932
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60070": {
+  "fallas_puestas": [],
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2143270560000019,
+   "atms": 0.5751568930000985
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60071": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 89",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 89",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2602816859999848,
+   "atms": 3.398521198000026
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60072": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 7/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.0440036709999276,
+   "atms": 13.221147310000106
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60073": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 16,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.9513331040000139,
+   "atms": 5.7219842660000495
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60074": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.36639852600001177,
+   "atms": 8.891723866000007
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60075": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 49",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 49",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -6",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -6",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4167337310000221,
+   "atms": 3.7492691109999896
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60076": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 95",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 95",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3/2",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 3/2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3/2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.18169285699991633,
+   "atms": 8.909692206000045
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60077": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3430476190000036,
+   "atms": 1.2007254329998887
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60078": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 81",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 81",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 11,
+     "3": 8,
+     "4": 26,
+     "5": 6
+    },
+    "la_accion_no_asegurada": 13
+   }
+  ],
+  "segundos": {
+   "rapida": 0.15487735900001098,
+   "atms": 34.344814883000026
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60079": {
+  "fallas_puestas": [
+   "cambia la entrada"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 5: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 5: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 71",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 3
+    },
+    "la_accion_no_asegurada": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2978907159999835,
+   "atms": 2.302458422000086
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60080": {
+  "fallas_puestas": [
+   "aparece otra entrada"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12,
+     "3": 8
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1747929910000039,
+   "atms": 8.577879475000032
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60081": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3662752470000896,
+   "atms": 6.062347350999971
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60082": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "otra salida desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 31,
+     "3": 49,
+     "4": 2
+    },
+    "la_accion_no_asegurada": 45
+   }
+  ],
+  "segundos": {
+   "rapida": 0.30265898100003596,
+   "atms": 14.617239378000022
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60083": {
+  "fallas_puestas": [],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 117",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 117",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 23
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 33
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.12470362799990653,
+   "atms": 12.975714065000034
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "azar 60084": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 6,
+     "4": 12
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3532959409999421,
+   "atms": 40.69744553400005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60085": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 11,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 19/2: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.42262011899993013,
+   "atms": 1.8891434030000482
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60086": {
+  "fallas_puestas": [],
+  "supuestos": 14,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.09790027700000792,
+   "atms": 0.21178740200002721
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60087": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7
+    },
+    "la_accion_no_asegurada": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6876460910000333,
+   "atms": 12.018267111
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60088": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 13,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.43238331100008054,
+   "atms": 0.7719118689999505
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60089": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "medidor con error fijo"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 13,
+     "3": 2
+    },
+    "la_accion_no_asegurada": 8
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2758724949999305,
+   "atms": 9.489616368000043
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60090": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el medidor empieza a desviarse",
+   "otra salida desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 22,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 1.8121540399999958,
+   "atms": 21.033852856999943
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60091": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 76,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 37
+   }
+  ],
+  "segundos": {
+   "rapida": 1.8266716129999168,
+   "atms": 49.595791512000005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60092": {
+  "fallas_puestas": [
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 115",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 11
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8,
+     "3": 16
+    },
+    "la_accion_no_asegurada": 14
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2624624310000172,
+   "atms": 12.558329430999947
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60093": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 109",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 14,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 18
+   }
+  ],
+  "segundos": {
+   "rapida": 0.37578473100006704,
+   "atms": 10.30584787700002
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60094": {
+  "fallas_puestas": [
+   "cambia la entrada"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 110",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 10",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 24,
+     "4": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2423788160000413,
+   "atms": 12.498885439999981
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60095": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia la entrada"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 6,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«agua» es 78: tabla para actuar «sí»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2619199260000187,
+   "atms": 1.0068719649999593
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60096": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 111",
+    "fallas_a_la_vez": 2,
+    "apoyos": 12
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 12,
+     "4": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2614199079999935,
+   "atms": 8.876761145000046
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60097": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 11,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6197341460000416,
+   "atms": 8.356074082999953
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60098": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 152",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 152",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 10",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 10",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 10",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.48562906200004363,
+   "atms": 18.285639351999976
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60099": {
+  "fallas_puestas": [
+   "cambia la entrada"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 105",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 105",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 12,
+     "3": 27,
+     "4": 4
+    },
+    "la_accion_no_asegurada": 27
+   }
+  ],
+  "segundos": {
+   "rapida": 0.15670050200003516,
+   "atms": 7.188008068000045
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60100": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 14,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 1.1636527819999856,
+   "atms": 7.351078988999916
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60101": {
+  "fallas_puestas": [
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 117",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 117",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 9,
+     "4": 4
+    },
+    "la_accion_no_asegurada": 15
+   }
+  ],
+  "segundos": {
+   "rapida": 0.27095071600001575,
+   "atms": 21.628765369000007
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60102": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia la entrada",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 21,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 6: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.8338828729999932,
+   "atms": 1.7359848019999617
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60103": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el ajuste queda corto",
+   "medidor con error fijo"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 41,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 4.868004399999904,
+   "atms": 15.16870266800015
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60104": {
+  "fallas_puestas": [],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 89",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 89",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 23
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 33
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.16827294499989875,
+   "atms": 61.358735256000045
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60105": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia la entrada",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 118",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 118",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 6,
+     "4": 30
+    },
+    "la_accion_no_asegurada": 30
+   }
+  ],
+  "segundos": {
+   "rapida": 0.17318755300016164,
+   "atms": 35.051466278000134
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "azar 60106": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 11,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 11: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.2759632430002057,
+   "atms": 1.2452481979998993
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60107": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 126",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 126",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10
+    },
+    "la_accion_no_asegurada": 8
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2623580229999334,
+   "atms": 2.770971545000066
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60108": {
+  "fallas_puestas": [],
+  "supuestos": 19,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 170",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 170",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 7",
+    "fallas_a_la_vez": 3,
+    "apoyos": 47
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 10",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 10",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.47574534499995025,
+   "atms": 108.30845871800011
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60109": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia el desagüe"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6656090390001737,
+   "atms": 6.726239158999988
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60110": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 11
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5659905330001038,
+   "atms": 32.63114388300005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60111": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "medidor que se desvía desde antes",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 106,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 3.1873114859999987,
+   "atms": 145.07901667399983
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60112": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 20
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.931073680000054,
+   "atms": 9.285247071999947
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60113": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "medidor que se desvía desde antes",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 2.384843755999782,
+   "atms": 13.804869099999905
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60114": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 5
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 11,
+     "3": 25,
+     "4": 6
+    },
+    "la_accion_no_asegurada": 13
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4367938339999,
+   "atms": 35.80766935199995
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60115": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 91",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 91",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 91",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.7382235430000037,
+   "atms": 9.0817315769998
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60116": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.5581734100001086,
+   "atms": 3.9019897250000213
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60117": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "otra entrada desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 16,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 3.0571888489998855,
+   "atms": 9.832987496999976
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60118": {
+  "fallas_puestas": [
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 105",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 105",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6297978449999846,
+   "atms": 22.805144734000123
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60119": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6916360149998582,
+   "atms": 28.846681507999847
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60120": {
+  "fallas_puestas": [
+   "otra entrada desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 133",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 133",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.23281219499995132,
+   "atms": 3.0387880929999938
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60121": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 11,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.32829560900006527,
+   "atms": 2.9766848389999723
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60122": {
+  "fallas_puestas": [
+   "cambia el desagüe"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 106",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 3,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 11",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 24,
+     "4": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1831654970000045,
+   "atms": 16.753505754999992
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60123": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 104",
+    "fallas_a_la_vez": 2,
+    "apoyos": 9
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 104",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 104",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.16813951199992516,
+   "atms": 1.1121931000000131
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60124": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia la entrada",
+   "medidor con error fijo"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 24,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 1.1435409509999772,
+   "atms": 2.972168393000061
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60125": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 36",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 36",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -8",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -8",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 9",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.25818813200010027,
+   "atms": 19.58791552999992
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60126": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 103",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 103",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 3,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 9",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 9",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_a_la_vez": 2,
+    "apoyos": 16
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.265548403999901,
+   "atms": 9.115262687999916
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60127": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 64",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 37,
+     "3": 6
+    },
+    "la_accion_no_asegurada": 38
+   }
+  ],
+  "segundos": {
+   "rapida": 1.2972124789999953,
+   "atms": 9.104498248000027
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60128": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 18,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.3601859500000728,
+   "atms": 6.795301096000003
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60129": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 72",
+    "fallas_a_la_vez": 2,
+    "apoyos": 22
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 72",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 72",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.15441495699997176,
+   "atms": 11.866999368999927
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60130": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 3/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3371876420000035,
+   "atms": 24.236501572000066
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60131": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 140",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 130,
+     "3": 42
+    },
+    "la_accion_no_asegurada": 161
+   }
+  ],
+  "segundos": {
+   "rapida": 0.24266983100005746,
+   "atms": 12.258207152999944
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60132": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "cambia la entrada"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.242428732999997,
+   "atms": 1.782517310000003
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60133": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 99,
+     "3": 30
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5088866380000354,
+   "atms": 26.674406094000005
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60134": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia el desagüe"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 13,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.0422878829999718,
+   "atms": 19.298836843999993
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60135": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "medidor que se desvía desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.18630683499998213,
+   "atms": 2.3413196220000145
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60136": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.20655033900004582,
+   "atms": 1.402190260999987
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60137": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 8,
+     "3": 22,
+     "4": 20,
+     "5": 2
+    },
+    "la_accion_no_asegurada": 39
+   }
+  ],
+  "segundos": {
+   "rapida": 0.11216337300004398,
+   "atms": 19.58952135300001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60138": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.07775220700000318,
+   "atms": 0.9046497969999336
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60139": {
+  "fallas_puestas": [
+   "cambia la entrada"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 52",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 52",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4,
+     "3": 19
+    },
+    "la_accion_no_asegurada": 21
+   }
+  ],
+  "segundos": {
+   "rapida": 0.2691477109999596,
+   "atms": 7.711820912000007
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60140": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "aparece otra salida",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 21,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.7149736559999837,
+   "atms": 3.841551617999926
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60141": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 91",
+    "fallas_a_la_vez": 2,
+    "apoyos": 20
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 91",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 91",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -2",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 2",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 11
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.23520741400000134,
+   "atms": 19.782278832000088
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 2
+ },
+ "azar 60142": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 13,
+     "3": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1663681219999944,
+   "atms": 5.239770198999963
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60143": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 58,
+     "3": 22
+    },
+    "la_accion_no_asegurada": 52
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4272468020000133,
+   "atms": 10.942513431000066
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60144": {
+  "fallas_puestas": [],
+  "supuestos": 17,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 128",
+    "fallas_a_la_vez": 2,
+    "apoyos": 22
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 128",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 128",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 4",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.28906834199995046,
+   "atms": 9.583496417999982
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60145": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "otra entrada desde antes",
+   "otra salida desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 1",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 1",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 6",
+    "fallas_a_la_vez": 2,
+    "apoyos": 13
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 7,
+     "3": 14,
+     "4": 27,
+     "5": 2
+    },
+    "la_accion_no_asegurada": 18
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1237065469999834,
+   "atms": 97.19453797200003
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60146": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 86",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 8",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 8",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 8",
+    "fallas_a_la_vez": 2,
+    "apoyos": 21
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 8",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 18
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 5,
+     "3": 26,
+     "4": 34,
+     "5": 4
+    },
+    "la_accion_no_asegurada": 51
+   }
+  ],
+  "segundos": {
+   "rapida": 0.28683631899991724,
+   "atms": 31.152457306000088
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60147": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "medidor con error fijo",
+   "otra salida desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.3325229089999766,
+   "atms": 2.7187034180000182
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60148": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia la entrada",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 21,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.6788845869999705,
+   "atms": 3.4698915409999245
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60149": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "medidor que se desvía desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 35,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 7.204235264999966,
+   "atms": 10.611720797999965
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60150": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia el desagüe",
+   "medidor con error fijo"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.10708031999990908,
+   "atms": 0.36323277400003917
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60151": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "medidor que se desvía desde antes",
+   "una medición mal"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 26,
+  "errores": [],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 2.0702556070000355,
+   "atms": 4.510277629000029
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60152": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia la entrada",
+   "una medición mal"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 6,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 61",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 61",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -3",
+    "fallas_a_la_vez": 3,
+    "apoyos": 8
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -3",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4,
+     "3": 10
+    },
+    "la_accion_no_asegurada": 12
+   }
+  ],
+  "segundos": {
+   "rapida": 0.23032545400008075,
+   "atms": 6.597013685000093
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60153": {
+  "fallas_puestas": [
+   "otra salida desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 49",
+    "fallas_a_la_vez": 2,
+    "apoyos": 15
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 49",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 10
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -4",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 9,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 7
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1969180520000009,
+   "atms": 33.87425578299997
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60154": {
+  "fallas_puestas": [],
+  "supuestos": 15,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 125",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 125",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 125",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 2",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 2",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22627280000006067,
+   "atms": 1.2555838060000042
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60155": {
+  "fallas_puestas": [
+   "el ajuste queda corto"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 9/2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 10,
+     "3": 13
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.3566190710000683,
+   "atms": 30.720704968000064
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60156": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "otra salida desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 14
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.031034279000096,
+   "atms": 19.445191457999954
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60157": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 15,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 58,
+     "3": 8
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 1.2834780000000592,
+   "atms": 34.56467399600001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60158": {
+  "fallas_puestas": [
+   "aparece otra entrada"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 8,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 3: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6611142260001088,
+   "atms": 3.3439802760001385
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60159": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 7,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 6",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 6
+    },
+    "la_accion_no_asegurada": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.21660459600002469,
+   "atms": 6.176493898999979
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60160": {
+  "fallas_puestas": [
+   "medidor con error fijo",
+   "una medición mal"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 32,
+     "3": 57
+    },
+    "la_accion_no_asegurada": 45
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22632322000004024,
+   "atms": 32.18305029699991
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60161": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "el medidor empieza a desviarse"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 20,
+     "3": 14
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6644707340001332,
+   "atms": 86.5957538109999
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60162": {
+  "fallas_puestas": [],
+  "supuestos": 18,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 91",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 91",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 3,
+    "apoyos": 41
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 0",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 0",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 7",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 7",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1434049800000139,
+   "atms": 45.010793740999816
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "azar 60163": {
+  "fallas_puestas": [
+   "aparece otra salida"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 8,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 3: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 3
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5459999219999645,
+   "atms": 5.770343228999991
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60164": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -2",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 3",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 3",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4,
+     "3": 8
+    },
+    "la_accion_no_asegurada": 4
+   }
+  ],
+  "segundos": {
+   "rapida": 0.21334198099998503,
+   "atms": 26.593134381000027
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60165": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "cambia la entrada"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 12,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 108",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 1.9166922370000066,
+   "atms": 8.262232657999903
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60166": {
+  "fallas_puestas": [],
+  "supuestos": 16,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 7
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 9",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4106521389999216,
+   "atms": 6.4202127290000135
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60167": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "cambia el desagüe",
+   "cambia la entrada"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 98",
+    "tabla": "sí",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 3
+    },
+    "la_accion_no_asegurada": 2
+   }
+  ],
+  "segundos": {
+   "rapida": 0.56391123100002,
+   "atms": 4.382915118000028
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60168": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "una medición mal"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 14,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 22
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 2.215884583999923,
+   "atms": 17.932964999999967
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60169": {
+  "fallas_puestas": [
+   "medidor con error fijo"
+  ],
+  "supuestos": 19,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 5",
+    "fallas_a_la_vez": 3,
+    "apoyos": 14
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es 5",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 2
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 11",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 11",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 6",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 6",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 4,
+     "3": 14,
+     "4": 24,
+     "5": 18
+    },
+    "la_accion_no_asegurada": 23
+   }
+  ],
+  "segundos": {
+   "rapida": 0.13268600500009597,
+   "atms": 325.7982142239998
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60170": {
+  "fallas_puestas": [
+   "medidor que se desvía desde antes",
+   "otra salida desde antes"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 7,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 10: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 10: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 2
+    },
+    "la_accion_no_asegurada": 1
+   }
+  ],
+  "segundos": {
+   "rapida": 0.24217169899998225,
+   "atms": 1.8759827169999426
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60171": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "el ajuste queda corto",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 9,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 62,
+     "3": 38
+    },
+    "la_accion_no_asegurada": 44
+   }
+  ],
+  "segundos": {
+   "rapida": 0.4359676789999867,
+   "atms": 61.94460251600003
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60172": {
+  "fallas_puestas": [
+   "aparece otra entrada",
+   "cambia la entrada"
+  ],
+  "supuestos": 15,
+  "afirmaciones": 11,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«desagüe» es 8: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [],
+  "segundos": {
+   "rapida": 0.3645295379999425,
+   "atms": 1.675138464000156
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60173": {
+  "fallas_puestas": [
+   "el medidor empieza a desviarse",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 16,
+  "afirmaciones": 5,
+  "errores": [
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 7: tabla «no está en duda» (comprobada midiendo); en el ATMS cae con 1 falla(s) más"
+   },
+   {
+    "tipo": "en_limite",
+    "detalle": "«entrada» es 7: tabla para actuar «no está en duda»; en el ATMS puede ser falsa y la acción cumplir con 1 falla(s) más"
+   }
+  ],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 0",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desvío del medidor» es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 3
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 16
+    },
+    "la_accion_no_asegurada": 12
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6725520390000383,
+   "atms": 2.2682349260001047
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60174": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "otra entrada desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 11,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 18,
+     "3": 8
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.6338468719998218,
+   "atms": 18.948848363000025
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60175": {
+  "fallas_puestas": [
+   "aparece otra salida",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 8,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -5",
+    "fallas_a_la_vez": 2,
+    "apoyos": 5
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 41,
+     "3": 4
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.7108143909999853,
+   "atms": 25.13080842100021
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60176": {
+  "fallas_puestas": [
+   "cambia el desagüe",
+   "una medición mal"
+  ],
+  "supuestos": 18,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "«agua» es 85",
+    "fallas_a_la_vez": 2,
+    "apoyos": 12
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -4",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«entrada» es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 6
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 34,
+     "3": 106,
+     "4": 18
+    },
+    "la_accion_no_asegurada": 8
+   }
+  ],
+  "segundos": {
+   "rapida": 0.5185878570000568,
+   "atms": 171.4019173050001
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ },
+ "azar 60177": {
+  "fallas_puestas": [],
+  "supuestos": 19,
+  "afirmaciones": 4,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "explicar",
+    "afirmacion": "«agua» es 98",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«agua» es 98",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es -1",
+    "fallas_a_la_vez": 3,
+    "apoyos": 47
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "el balance es -1",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "el balance es -1",
+    "tabla": "no está en duda",
+    "atms": "sí",
+    "fallas_mas": null
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«entrada» es 4",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«entrada» es 4",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "explicar",
+    "afirmacion": "«desagüe» es 5",
+    "fallas_mas": 3
+   },
+   {
+    "tipo": "actuar",
+    "afirmacion": "«desagüe» es 5",
+    "tabla": "no está en duda",
+    "atms": "no",
+    "fallas_mas": 3
+   }
+  ],
+  "segundos": {
+   "rapida": 0.1084349289999409,
+   "atms": 116.47127077500022
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 3
+ },
+ "azar 60178": {
+  "fallas_puestas": [
+   "el ajuste queda corto",
+   "el medidor empieza a desviarse",
+   "medidor que se desvía desde antes"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 10,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 49,
+     "3": 2
+    },
+    "la_accion_no_asegurada": 0
+   }
+  ],
+  "segundos": {
+   "rapida": 0.8633898190000764,
+   "atms": 16.65600673500012
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": null
+ },
+ "azar 60179": {
+  "fallas_puestas": [
+   "cambia la entrada",
+   "medidor con error fijo"
+  ],
+  "supuestos": 17,
+  "afirmaciones": 5,
+  "errores": [],
+  "perdidas": [
+   {
+    "tipo": "resiste",
+    "afirmacion": "el balance es 1",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "resiste",
+    "afirmacion": "«desagüe» es 9",
+    "fallas_a_la_vez": 2,
+    "apoyos": 4
+   },
+   {
+    "tipo": "ocultas",
+    "por_fallas_mas": {
+     "2": 67,
+     "3": 16
+    },
+    "la_accion_no_asegurada": 66
+   }
+  ],
+  "segundos": {
+   "rapida": 0.22598669500030155,
+   "atms": 10.369505419000234
+  },
+  "fallas_para_que_la_accion_no_este_asegurada": 1
+ }
+}

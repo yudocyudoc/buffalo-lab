@@ -1,0 +1,414 @@
+{
+ "S02, paso 6": {
+  "intervenciones": 2,
+  "listadas": 3,
+  "con_una_mas": 7,
+  "con_dos_mas": 40,
+  "gemelas": [],
+  "accion": [
+   "B"
+  ],
+  "medir": [],
+  "segun": [
+   [
+    "B"
+   ],
+   [
+    "A"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "efecto_total": [
+   -4,
+   -2
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [
+     "suficiencia",
+     "robustez"
+    ],
+    "pendiente": null
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": {
+     "probar": [
+      "A"
+     ],
+     "costo": 4
+    }
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 13
+ },
+ "S02, paso 7": {
+  "intervenciones": 3,
+  "listadas": 1,
+  "con_una_mas": 1,
+  "con_dos_mas": 60,
+  "gemelas": [
+   {
+    "historia": "«otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3); repetir la intervención no movió «otra salida» lo mismo (tramo 4)",
+    "accion": [],
+    "efecto_total": [
+     2,
+     2
+    ]
+   },
+   {
+    "historia": "«otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3) y apareció por su cuenta (tramo 4)",
+    "accion": [],
+    "efecto_total": [
+     4,
+     4
+    ]
+   },
+   {
+    "historia": "«otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3); repetir la intervención no movió «otra salida» lo mismo (tramo 4)",
+    "accion": [],
+    "efecto_total": [
+     2,
+     2
+    ]
+   },
+   {
+    "historia": "«otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3) y apareció por su cuenta (tramo 4)",
+    "accion": [],
+    "efecto_total": [
+     4,
+     4
+    ]
+   }
+  ],
+  "accion": [],
+  "medir": [],
+  "segun": [
+   []
+  ],
+  "efecto_total": [
+   2,
+   2
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": null,
+    "podrian_cumplir": [
+     "A"
+    ]
+   },
+   "explicar": {
+    "razones": [
+     "suficiencia"
+    ],
+    "pendiente": null
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 0
+ },
+ "S04, paso 6": {
+  "intervenciones": 2,
+  "listadas": 2,
+  "con_una_mas": 9,
+  "con_dos_mas": 22,
+  "gemelas": [],
+  "accion": [],
+  "medir": [],
+  "segun": [
+   [],
+   []
+  ],
+  "efecto_total": [
+   -2,
+   -2
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": null,
+    "podrian_cumplir": [
+     "A"
+    ]
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": null
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 0
+ },
+ "S08, paso 6": {
+  "intervenciones": 2,
+  "listadas": 2,
+  "con_una_mas": 9,
+  "con_dos_mas": 17,
+  "gemelas": [],
+  "accion": [],
+  "medir": [],
+  "segun": [
+   [],
+   []
+  ],
+  "efecto_total": [
+   -3,
+   -3
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": null,
+    "podrian_cumplir": [
+     "A"
+    ]
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": null
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 0
+ },
+ "S08, paso 7": {
+  "intervenciones": 3,
+  "listadas": 12,
+  "con_una_mas": 38,
+  "con_dos_mas": 160,
+  "gemelas": [
+   {
+    "historia": "la intervención movió «entrada» (tramo 2), que volvió atrás al deshacerla (tramo 3) y cambió por su cuenta (tramo 2); la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3); repetir la intervención no movió «entrada» lo mismo (tramo 4)",
+    "accion": [],
+    "efecto_total": [
+     2,
+     2
+    ]
+   }
+  ],
+  "accion": [],
+  "medir": [
+   [
+    "agua"
+   ]
+  ],
+  "segun": [
+   [],
+   [],
+   [
+    "D"
+   ],
+   [],
+   [],
+   [],
+   [],
+   [],
+   [
+    "D"
+   ],
+   [],
+   [],
+   []
+  ],
+  "efecto_total": [
+   2,
+   3
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [],
+    "pendiente": {
+     "medir": [
+      "agua"
+     ],
+     "costo": 2
+    }
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad",
+     "límite material"
+    ],
+    "pendiente": {
+     "medir": [
+      "agua",
+      "desagüe",
+      "entrada"
+     ],
+     "costo": 9
+    }
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 0
+ },
+ "S10, paso 6": {
+  "intervenciones": 2,
+  "listadas": 3,
+  "con_una_mas": 7,
+  "con_dos_mas": 40,
+  "gemelas": [],
+  "accion": [
+   "B"
+  ],
+  "medir": [],
+  "segun": [
+   [
+    "B"
+   ],
+   [
+    "A"
+   ],
+   [
+    "A"
+   ]
+  ],
+  "efecto_total": [
+   -2,
+   -1
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [
+     "suficiencia",
+     "robustez"
+    ],
+    "pendiente": null
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad"
+    ],
+    "pendiente": {
+     "probar": [
+      "A"
+     ],
+     "costo": 4
+    }
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 13
+ },
+ "S10, paso 7": {
+  "intervenciones": 3,
+  "listadas": 16,
+  "con_una_mas": 38,
+  "con_dos_mas": 117,
+  "gemelas": [
+   {
+    "historia": "la intervención movió «entrada» (tramo 2), que volvió atrás al deshacerla (tramo 3) y cambió por su cuenta (tramo 2); «otra salida» apareció por su cuenta (tramo 2); repetir la intervención no movió «entrada» lo mismo (tramo 4)",
+    "accion": [
+     "M"
+    ],
+    "efecto_total": [
+     2,
+     2
+    ]
+   }
+  ],
+  "accion": [],
+  "medir": [
+   [
+    "agua"
+   ]
+  ],
+  "segun": [
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "D"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "D"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ],
+   [
+    "M"
+   ]
+  ],
+  "efecto_total": [
+   1,
+   2
+  ],
+  "cierre": {
+   "actuar": {
+    "razones": [],
+    "pendiente": {
+     "medir": [
+      "agua"
+     ],
+     "costo": 2
+    }
+   },
+   "explicar": {
+    "razones": [
+     "indistinguibilidad",
+     "límite material"
+    ],
+    "pendiente": {
+     "medir": [
+      "agua",
+      "desagüe",
+      "entrada"
+     ],
+     "costo": 9
+    }
+   }
+  },
+  "la_accion_falla_en_gemelas": 0,
+  "la_accion_falla_en_las_demas": 0
+ }
+}
