@@ -222,7 +222,7 @@ class Investigacion:
             if a.startswith("contratar"):
                 tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre(c.valor(a, True), m) for m in g}
         return {"conclusion": "cambiar" if i else "sin_cambio_provisional", "accion": self.acciones[i], "alcanza_para_decidir": False,
-                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy}
+                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy, "perderia_hoy": round(float(peor[self.acciones.index(hoy)])) if hoy else None}
 
     def cierra(self):
         """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener».
@@ -249,6 +249,8 @@ class Investigacion:
         if cambio["fuera_de_lo_habitual"]:
             depende.append({"de": "cambio_entorno", "resultado": revision.NO_SE_PUDO, "por_que": "los registros muestran que el pico está cambiando por su cuenta, y la cuenta supone que sigue como hoy"})
         d["depende_de"] = depende
+        if d["hoy_dirian"] and not depende:       # nada de lo que falta por ver cambiaría la decisión: esperar no serviría
+            d.update(accion=hoy, conclusion="sin_cambio_provisional" if hoy == "nada" else "cambiar", podria_perder=d["perderia_hoy"], sostiene_hasta_revisar=False, hoy_dirian=None)
         # lo que se examina: lo recomendado o, si es no cambiar nada, lo que convendría si alguna de esas cosas fuera cierta
         mira = d["accion"] if d["accion"] != "nada" else next((q["convendria"] for q in depende if q.get("convendria") not in (None, "nada")), None)
         if mira and mira != "nada":

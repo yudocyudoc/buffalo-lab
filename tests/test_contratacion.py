@@ -317,6 +317,19 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             x.agenda = [("contratar_barra", 36)]
             self.assertFalse(x._espera_revision(caro), "ya llegó el día")
 
+    def test_no_se_espera_a_la_revision_si_nada_podria_cambiar_la_decision(self):
+        x = self.x
+        self.decide(0.0)
+        for cambia, accion in ((True, "contratar_barra"), (False, "nada")):
+            fila = {"pieza": "espera_aleja", "trato": revision.DENTRO, "por_que": "prueba", "resultado": revision.CAMBIA if cambia else revision.NO_CAMBIA, "convendria": "contratar_barra", "desde": {"valor": 1}}
+            with mock.patch.multiple(x, puesto="contratar_barra", agenda=[("contratar_barra", 20)], acordado={"accion": "contratar_barra", "dia": 36, "tickets_de_mas_por_dia": 3.0}, visto={"pendientes": -0.4}), \
+                    mock.patch.object(revision, "piezas", lambda *_: [fila]), mock.patch.object(investigar.Investigacion, "tolera", -1.0), mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
+                    mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+                x.decision = x.recomienda()
+                self.assertTrue(x.decision["sostiene_hasta_revisar"])
+                x.cierra()
+            self.assertEqual(x.decision["accion"], accion)
+
     def test_solo_la_revision_puede_cerrar_en_firme(self):
         self.x.decision = self.x.recomienda()
         self.assertNotIn(self.x.decision["conclusion"], ("nada_compensa", "conviene_mantener"))
