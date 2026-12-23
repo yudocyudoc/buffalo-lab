@@ -1,6 +1,6 @@
 """Corre el ciclo en casos sintéticos y lo compara con la verdad y con reglas sencillas, todo en pesos del mismo plazo.
 
-    python -m prototipos.contratacion.medir 700 748 salida.jsonl [días en juego]
+    python -m prototipos.contratacion.medir 700 748 salida.jsonl [días en juego] [turnos que cuesta deshacer una contratación]
 
 Cada estrategia paga lo que observa, lo que prueba, los días que tarda y las semanas de aprendizaje de alguien nuevo. Quedarse sin
 modelo, o sin evidencia para decidir, no cuenta como acierto ni como recomendación de no hacer nada: va aparte.
@@ -64,10 +64,10 @@ def verdad(caso):
     return v, pesos, sirve
 
 
-def uno(semilla, plazo=decidir.DIAS_EN_JUEGO):
+def uno(semilla, plazo=decidir.DIAS_EN_JUEGO, turnos_deshacer=0):
     caso = casos.NegocioSintetico(semilla)
     n = caso.negocio
-    n["dias_en_juego"] = plazo
+    n["dias_en_juego"], n["costo_deshacer"] = plazo, turnos_deshacer * n["costo_turno"]
     v, pesos, sirve = verdad(caso)
     frena = que_frena({"perdida": v["nada"]["perdida"], "mundo": caso._verdad}, n)
     x, recorrido = investigar.hasta_proyectar(caso, semilla), []
@@ -88,7 +88,9 @@ def uno(semilla, plazo=decidir.DIAS_EN_JUEGO):
                           "observado": c["observado"], "supuesto_retirado": any(d["paso"] == "supuesto_retirado" for d in x.diario)})
     final = x.decision
     antes_de_aplicar = next((q["antes"] for q in recorrido if not q["prueba"]), [final["conclusion"], final["accion"]])
-    gasto, sigue = sum(g["pesos"] for g in x.gastos), final["accion"] or final.get("dejar_puesto") or "nada"
+    sigue = final["accion"] or final.get("dejar_puesto") or "nada"
+    puestos = [q["accion"] for q in recorrido if not q["prueba"]]
+    gasto = sum(g["pesos"] for g in x.gastos) + sum(decidir.deshacer(a, n) for a, b in zip(puestos, [*puestos[1:], sigue]) if a != b)
     otra = {"no_hacer_nada": "nada", "lo_que_pide_el_dueno": "contratar_caja", "regla_sencilla": regla_sencilla(casos.NegocioSintetico(semilla), modelos.acciones(n)),
             "buffalo_sin_investigar": primera["accion"] or "nada"}
     paga = {"regla_sencilla": (3 * n["costo_observar_dia"], [("nada", 3)])}
@@ -164,9 +166,9 @@ def resumen(R):
 
 
 if __name__ == "__main__":
-    a, b, plazo = int(sys.argv[1]), int(sys.argv[2]), int(sys.argv[4]) if len(sys.argv) > 4 else decidir.DIAS_EN_JUEGO
+    a, b, extra = int(sys.argv[1]), int(sys.argv[2]), [int(v) for v in sys.argv[4:6]]
     with Pool(4) as pool:
-        R = pool.starmap(uno, [(s, plazo) for s in range(a, b)], chunksize=1)
+        R = pool.starmap(uno, [(s, *extra) for s in range(a, b)], chunksize=1)
     if len(sys.argv) > 3:
         with open(sys.argv[3], "w", encoding="utf-8") as f:
             f.writelines(json.dumps(r, ensure_ascii=False) + "\n" for r in R)

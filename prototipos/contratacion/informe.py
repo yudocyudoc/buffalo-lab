@@ -124,7 +124,8 @@ def escribe(diario, plan, por_aplicar):
     if por_aplicar:
         q = plan["como"]
         L += [f"## Qué se espera, fijado antes de {'probar' if prueba else 'aplicarlo'}", "",
-              f"{HACER[q['accion']].capitalize()}, {q['dias']} días{', un día sí y otro no' if q['alternar'] else ' seguidos, comparados con los registros de antes'}.", "",
+              f"{HACER[q['accion']].capitalize()}, {q['dias']} días{', un día sí y otro no' if q['alternar'] else ' seguidos, comparados con los registros de antes'}." +
+              (f" La cuenta supone que terminar esa contratación, si no resulta, cuesta {q.get('costo_deshacer', 0):,.0f} pesos." if q["accion"].startswith("contratar") and not prueba else ""), "",
               "| Diferencia con el cambio | " + " | ".join(plan["se_espera"]) + " |", "| --- |" + " --- |" * len(plan["se_espera"])]
         medidas = next(iter(plan["se_espera"].values()))["bandas"]
         L += [f"| {MIDE[k].capitalize()} | " + " | ".join(_a(v["bandas"][k]) for v in plan["se_espera"].values()) + " |" for k in medidas] + [""]

@@ -58,7 +58,7 @@ Aun en ese extremo, la decisión sería la misma.
 
 ## Qué se espera, fijado antes de aplicarlo
 
-Contratar a otra persona para barra, 24 días seguidos, comparados con los registros de antes.
+Contratar a otra persona para barra, 24 días seguidos, comparados con los registros de antes. La cuenta supone que terminar esa contratación, si no resulta, cuesta 0 pesos.
 
 | Diferencia con el cambio | barra | equipo | sin_perdida |
 | --- | --- | --- | --- |

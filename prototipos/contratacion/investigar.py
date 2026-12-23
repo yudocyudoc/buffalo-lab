@@ -151,6 +151,7 @@ class Investigacion:
         self.permitidas = np.array([a not in fuera for a in self.acciones])
         H, r = self.quedan_dias, c.rival()
         g, J = decidir.grupos(r, c.vivos), decidir.total(c, self.acciones, H)
+        J[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, n)
         i, peor = decidir.mejor(J, g, self.permitidas, self.tolera, self.acciones.index(self.puesto))
         if i:
             que = "cambiar"
@@ -256,6 +257,8 @@ class Investigacion:
         if self.plan:
             plan["como"] = {**self.plan, "por_que": "probar antes vale más de lo que cuesta" if self.prueba else
                             "probar antes cuesta más de lo que evitaría perder según estos modelos; se aplica y se compara con los registros"}
+            if decidir.deshacer(self.plan["accion"], n):
+                plan["como"]["costo_deshacer"] = decidir.deshacer(self.plan["accion"], n)
             plan["se_espera"] = self._esperado()
         if d["accion"] is not None:
             plan["clientes_que_regresan"] = self.regreso = regreso.aparte(c, self.acciones, self.permitidas)

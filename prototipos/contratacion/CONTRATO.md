@@ -20,6 +20,7 @@ El día se divide en cuartos de hora. Hoy son 32 (8 horas) y todas las listas ti
 | `margen_ticket` | `[bajo, alto]`: pesos que deja un ticket después de insumos |
 | `espera_extra_aceptable` | Minutos que el dueño acepta que empeore la espera completa |
 | `dias_en_juego` | Opcional. Días de trabajo sobre los que se hacen las cuentas; 78 si no se dice |
+| `costo_deshacer` | Opcional. Pesos de terminar una contratación que no resultó; 0 si no se dice. Con 0, contratar y corregir a las cuatro semanas sale barato y probar antes casi nunca se paga |
 
 ## `registros()`
 

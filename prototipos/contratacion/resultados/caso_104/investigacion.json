@@ -665,5 +665,194 @@
  {
   "paso": "proyeccion_fijada",
   "huella": "d6122671d77b859de7163065ee066454ebee6c9f3c350ee34b0a97185aa1cbc8"
+ },
+ {
+  "paso": "comparacion",
+  "huella": "d6122671d77b859de7163065ee066454ebee6c9f3c350ee34b0a97185aa1cbc8",
+  "accion": "contratar_barra",
+  "era_prueba": false,
+  "observado": {
+   "tickets_pico": 0.403
+  },
+  "dias": 24,
+  "proyectado": {
+   "barra": {
+    "tickets_pico": [
+     0.0,
+     25.9
+    ]
+   },
+   "equipo": {
+    "tickets_pico": [
+     -6.0,
+     5.7
+    ]
+   },
+   "sin_perdida": {
+    "tickets_pico": [
+     -4.3,
+     5.7
+    ]
+   }
+  },
+  "por_rival": {
+   "barra": {
+    "versiones_que_encajan": 0.329,
+    "deberian_ser_al_menos": 0.257,
+    "queda": "se sostiene"
+   },
+   "equipo": {
+    "versiones_que_encajan": 1.0,
+    "deberian_ser_al_menos": 1.0,
+    "queda": "se sostiene"
+   },
+   "sin_perdida": {
+    "versiones_que_encajan": 1.0,
+    "deberian_ser_al_menos": 1.0,
+    "queda": "se sostiene"
+   }
+  },
+  "sorprende_a_todas": false
+ },
+ {
+  "paso": "revision",
+  "rivales": {
+   "barra": {
+    "dice": "Se van clientes por la espera y lo que frena es la preparación, por falta de manos.",
+    "cae_si": "con otra persona en barra, los pedidos pendientes no bajan; o casi no hay pedidos pendientes en el pico",
+    "se_pierden_por_dia": [
+     2.6,
+     10.2
+    ]
+   },
+   "equipo": {
+    "dice": "Se van clientes por la espera y lo que frena es la preparación, por el equipo o el espacio: otra persona no cabe.",
+    "cae_si": "dos personas preparan a la vez sin estorbarse y salen más pedidos",
+    "se_pierden_por_dia": [
+     2.8,
+     60.8
+    ]
+   },
+   "sin_perdida": {
+    "dice": "Hay fila, pero casi nadie se va por ella. Si en el pico hay menos tickets por persona, es por grupos más grandes o por gente que no compra por otra razón.",
+    "cae_si": "se cuentan grupos que se van de la fila o de la puerta en más de 3 de cada 100",
+    "se_pierden_por_dia": [
+     0.1,
+     2.0
+    ]
+   }
+  },
+  "descartados": {
+   "caja": "no cuadra con cronometrar 40 cobros y 40 preparaciones"
+  },
+  "decision": {
+   "conclusion": "nada_compensa",
+   "accion": "nada",
+   "alcanza_para_decidir": true,
+   "podria_perder": 2031,
+   "plazo_dias": 53,
+   "tabla": {
+    "nada": {
+     "pesos_por_dia": {
+      "barra": [
+       0,
+       0,
+       0
+      ],
+      "equipo": [
+       0,
+       0,
+       0
+      ],
+      "sin_perdida": [
+       0,
+       0,
+       0
+      ]
+     },
+     "pesos_en_el_plazo": [
+      0,
+      0
+     ],
+     "cambio_en_espera_min": 0.0,
+     "vetada": false
+    },
+    "mover_a_caja": {
+     "pesos_por_dia": {
+      "barra": [
+       -1950,
+       -1626,
+       -351
+      ],
+      "equipo": [
+       -2138,
+       -1440,
+       -366
+      ],
+      "sin_perdida": [
+       -1623,
+       -798,
+       -40
+      ]
+     },
+     "pesos_en_el_plazo": [
+      -108787,
+      -2144
+     ],
+     "cambio_en_espera_min": 28.5,
+     "vetada": true
+    },
+    "contratar_caja": {
+     "pesos_por_dia": {
+      "barra": [
+       -407,
+       -405,
+       -402
+      ],
+      "equipo": [
+       -407,
+       -405,
+       -397
+      ],
+      "sin_perdida": [
+       -408,
+       -407,
+       -405
+      ]
+     },
+     "pesos_en_el_plazo": [
+      -21614,
+      -21196
+     ],
+     "cambio_en_espera_min": -0.1,
+     "vetada": false
+    },
+    "contratar_barra": {
+     "pesos_por_dia": {
+      "barra": [
+       -272,
+       -111,
+       169
+      ],
+      "equipo": [
+       -408,
+       -408,
+       -408
+      ],
+      "sin_perdida": [
+       -408,
+       -408,
+       -301
+      ]
+     },
+     "pesos_en_el_plazo": [
+      -21624,
+      -1334
+     ],
+     "cambio_en_espera_min": 0.0,
+     "vetada": false
+    }
+   }
+  }
  }
 ]

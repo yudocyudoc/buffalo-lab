@@ -108,6 +108,11 @@ class Decidir(unittest.TestCase):
         self.assertEqual(medir.neto(pesos, [("nada", 3)], "horario_caja", 450, 10), 7 * 80 - 450)
         self.assertEqual(medir.neto(pesos, [("nada", 6), ("contratar_caja", 6)], "contratar_caja", 0, 40), 18 * -50 + 16 * 100)
 
+    def test_solo_cuesta_deshacer_una_contratacion(self):
+        n = {"costo_deshacer": 900}
+        self.assertEqual([decidir.deshacer(a, n) for a in ("nada", "horario_caja", "contratar_caja")], [0, 0, 900])
+        self.assertEqual(decidir.deshacer("contratar_caja", {}), 0)
+
     def test_no_tener_modelo_no_es_acertar_ni_dejar_todo_igual(self):
         r = {"plazo": 78, "aceptables": ["nada"], "neto": {"78": {"lo_mejor": 0}}, "pesos": {"nada": 0}, "costo_turno": 300}
         self.assertEqual(medir.nota(r, "sin_modelo", None), "sin_modelo")

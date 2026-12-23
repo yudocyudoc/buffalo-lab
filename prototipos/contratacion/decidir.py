@@ -29,6 +29,11 @@ def plazo(negocio):
     return negocio.get("dias_en_juego", DIAS_EN_JUEGO)
 
 
+def deshacer(accion, negocio):
+    """Pesos de terminar una contratación ya hecha. Cambiar de puesto o de turno se deshace sin pagar."""
+    return negocio.get("costo_deshacer", 0) if accion.startswith("contratar") else 0
+
+
 def total(c, acciones, dias):
     """Pesos en el plazo por acción: (candidatos, acciones)."""
     novato = min(APRENDIZAJE, dias)
@@ -114,6 +119,7 @@ class _Camino:
             novato = min(APRENDIZAJE, s) if accion.startswith("contratar") else 0
             if novato == APRENDIZAJE:
                 J[:, a] = c.valor(accion) * (dias - s)                       # ya aprendió
+            J[:, np.arange(len(self.acciones)) != a] -= deshacer(accion, c.negocio)
             primeros = c.valor(accion, True) * novato + c.valor(accion) * (s - novato)
             self._hecho[a, dias] = primeros, J, dias - s, diferencia(c, accion, s, self.n_sin)["tickets_pico"]
         return self._hecho[a, dias]
