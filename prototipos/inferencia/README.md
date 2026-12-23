@@ -107,6 +107,52 @@ Con dos series diarias (tickets e importe) dice qué explicaciones caben, qué p
 - **Esto solo vale para una pregunta:** ¿cambió respecto a su fluctuación habitual? Con menos de 20 semanas no la responde, porque unas semanas malas lo engañarían hasta en 1 de cada 7 negocios. No es un requisito para usar Buffalo: el motor, los registros, los problemas de pocos días y las causas se investigan igual, y otra pregunta, como si la caja se satura, puede avanzar con observaciones de unos días.
 - Con 26 alcanza para una caída brusca y grande para ese negocio. Para una baja lenta hace falta un año o más, y con rachas largas puede no bastar con dos.
 
+### Señales que conviene investigar, `afee6d2`
+
+600 negocios nuevos (50000–54792), una sola vez, con el criterio en `resultados/protocolo_senales.md`. Todos los mínimos se cumplieron.
+
+| | Buffalo | Solo si afirma un cambio | Regla sencilla: 10 % menos en 4 semanas |
+| --- | --- | --- | --- |
+| Investiga sin que nada cambiara, de 300 | 38 | 3 | 44 |
+| Lo que cuestan esas falsas | $101,400 | $13,500 | $206,900 |
+| Investiga bajas en curso, de 148 | 133 | 53 | 137 |
+| Investiga bajas que ya terminaron, de 152 | 13 | 0 | 13 |
+| Pesos netos por negocio | 17,730 | 7,802 | 17,634 |
+| Pesos netos por negocio, si solo 1 de cada 10 tuviera un cambio | 3,276 | 1,524 | 2,975 |
+
+- De las 95 bajas en curso que el detector no afirma, la señal rescata 80.
+- Contra la regla sencilla la ventaja es chica: empatan en esta mezcla de casos. Buffalo gana unos $300 por negocio cuando los cambios son raros, porque sus falsas cuestan la mitad: descarta las que saldrían más caras de averiguar que lo que está en juego.
+- Si averiguar evitara solo la cuarta parte de la pérdida, el orden es el mismo: 8,195, 3,625 y 8,003.
+
+### Medición de `f01af5b`
+
+Una sola vez, con semillas nuevas y el criterio en `resultados/protocolo_fluctuacion.md`.
+
+**La cuenta, en 400 negocios** (32000–35192), desde casi quietos hasta con rachas intensas y largas:
+
+| | Regla de 28 días | Fluctuación propia |
+| --- | --- | --- |
+| Nada cambia y lo llama cambio, de 200 | 33 | **7** |
+| Hay un cambio y lo reconoce, de 200 | **140** | 65 |
+
+De los otros 135 cambios reales: en 87 dice que falta historia, en 40 no ve nada, en 7 dice que cabe en su fluctuación habitual y en 1 (32448) señaló otra cosa, una subida de 15 % en otras fechas que era una racha. En negocios que se mueven menos de 5 % reconoce 37 de 53, contra 40 de la regla anterior.
+
+**32 investigaciones completas** (30000–30031, con `--recuerdos`):
+
+| Nota | Resultado |
+| --- | --- |
+| Describir: variaciones informadas que coinciden con los registros | 61 de 61 |
+| Reconocer un cambio que existe | 15 de 20 firmes; en 4 pide más historia y en 1 llama cambio, además, a otra serie |
+| Llamar cambio a algo que no lo es, donde nada dura | **2 de 12; el criterio admitía 1** |
+| La causa | 8 identificadas, 14 entre las posibles, 2 solo como lo más cercano, 0 falsas |
+| La espera entre las causas, en clientes que se van por ella | 4 de 4 |
+
+Los falsos: dos semanas malas seguidas por casualidad (30016), un problema de tarjetas de pocos días que tomó por un cambio de dos semanas en la forma de pago (30027) y, en un caso de falla de registro bien identificado, una baja de 7 % en las compras que no existe (30017).
+
+**16 investigaciones completas en negocios con fluctuación propia** (36000–36120): en los 8 donde nada cambia no llama cambio a nada. De los 8 cambios reales reconoce 2, en 4 pide más historia y 2 no los detecta. Ninguna causa falsa en firme.
+
+Resultados en `resultados/fluctuacion_*.jsonl`, `resultados/medicion_f01af5b_30000_30031.jsonl` y `resultados/senales_50000.jsonl`.
+
 ### Medición de `51a0a98`
 
 Una sola vez, con semillas nuevas y sin ajustar nada después. El protocolo se subió antes de correr, en `7c0f825`.
