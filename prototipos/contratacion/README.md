@@ -1,6 +1,8 @@
 # Prototipo: ¿me conviene contratar para las horas pico?
 
-Primera investigación de Buffalo de principio a fin: pregunta del dueño, cuenta rápida, modelos rivales, dato que cambiaría la decisión, proyección fijada, aplicación, comparación y revisión. Sin modelo de lenguaje. No usa ni modifica el motor de `prototipos/inferencia/`.
+Primera investigación de Buffalo de principio a fin: pregunta del dueño, cuenta rápida, modelos rivales, dato que cambiaría la decisión, proyección fijada, aplicación, comparación y revisión. Sin modelo de lenguaje. Usa las piezas de la biblioteca de `prototipos/inferencia/` sin modificarlas.
+
+> **La decisión cambió después de medir.** Las cifras de «Medición» y el caso 104 son de `20b9257`, que no contaba a los clientes que vuelven al decidir. La versión actual sí los cuenta y todavía no tiene una medición propia.
 
 ```powershell
 python -m pip install numpy
@@ -29,7 +31,7 @@ flowchart LR
 - **Hay fila aunque en promedio sobre capacidad**, porque la gente llega de forma irregular. La salida de cada stock se satura con lo acumulado. La idea es de [Wang, Tipper y Banerjee (1996)](https://ieeexplore.ieee.org/abstract/document/497901/) y la curva, de [Sakasegawa (1977)](https://link.springer.com/article/10.1007/BF02532775).
 - **Quien mira la fila y no entra no deja registro.** Quien entra y se cansa deja una entrada sin ticket.
 - **Las llegadas no se conocen.** Para cada explicación se calcula cuántas harían falta para producir los tickets observados.
-- **Mediano plazo aparte** (`regreso.py`): espera percibida y clientes activos, por días. No se ha medido y se informa como hipótesis, entre dos extremos.
+- **Los clientes que vuelven entran en la decisión** (`clientes.py`): la espera del día alimenta las piezas `espera_aleja` y `recomendacion` de la biblioteca, con sus ecuaciones y sus rangos. Cada modelo supone una reacción distinta, incluida la de que nadie cambie sus visitas.
 
 ### Comprobación
 
@@ -63,11 +65,16 @@ python -m prototipos.contratacion.modelica.comparar ruta\a\omc.exe salida.json
 | Seguir o parar | Cuánto vale cada medición y cada prueba, frente a actuar ya | `decidir.py` |
 | Proyección | Se escribe con su huella antes de aplicar nada. `--aplicar` se niega a seguir si cambió | `investigar.py` |
 | Comparación y revisión | Qué explicación se sostiene, cuál se corrige y cuál cae. Si lo ocurrido lleva a otro cambio, ese también se proyecta y se sigue | `investigar.py` |
-| Clientes que regresan | Hipótesis aparte: cuánto cambiaría la cuenta y si cambiaría la decisión. Nunca entra en la recomendación | `regreso.py` |
+| Clientes que vuelven | Pesos de cada opción en todo el plazo, con los que vuelven o dejan de volver por la espera | `clientes.py` |
+| Revisión obligatoria | Antes de cerrar enciende cada pieza de la biblioteca en su rango y vuelve a decidir | `revision.py` |
 
 ### Cómo decide
 
 Todo se cuenta en pesos sobre un mismo plazo, 78 días de trabajo si el dueño no dice otro. Para cada opción calcula cuánto se dejaría de ganar si la verdad fuera otra, y se queda con la que menos pierde en el peor rival. Un rival no pesa menos por aparecer en pocos candidatos. Si seguir como se opera ahora pierde menos de una cuarta parte del turno por día, no se cambia nada. No son probabilidades.
+
+**Por etapas.** Un cambio se aplica con un día de revisión y un corte de tickets, elegidos para perder lo menos posible en el rival peor. Antes de ese día no se quita por falta de ventas, salvo que alguien haya contado y la espera no bajara, o que quitarlo ya no pueda costar más de lo tolerado. Quitarlo ese día es prudencia: no prueba que nadie fuera a volver.
+
+**Nada queda fuera en silencio.** `revision.TRATO` dice qué se hace con cada pieza. Si encender una cambia la decisión, si no se pudo evaluar o si falta en esa lista, no pueden salir en firme `nada_compensa` ni `conviene_mantener`: sale `falta_evidencia`, con `depende_de`. Lo mismo pasa con quienes miran y siguen de largo y con una demanda que se mueve por su cuenta.
 
 La conclusión es una de cinco:
 
@@ -163,7 +170,7 @@ Con 30 turnos de costo por deshacerla, en las semillas 500 a 547 (ya de desarrol
 
 ### Clientes que regresan
 
-Si la espera alejara clientes en el extremo más fuerte que se supuso, la decisión sería otra en 23 de 96. Es una hipótesis sin medir y no entra en ninguna cifra de arriba.
+En esa versión, si la espera alejara clientes en el extremo más fuerte que se supuso, la decisión sería otra en 23 de 96, y no se usaba para decidir. Ese era el error que se corrigió después.
 
 ## Qué dice contar la fila
 
@@ -189,7 +196,7 @@ En 16 de los 96 negocios medidos (700 a 715), el código actual termina con la m
 - **Contratar se trata como algo que se puede deshacer** a las cuatro semanas, sin costo si no se dice otro.
 - **El caso 708 se quedó sin modelo** porque el rango de partida no admite preparar un pedido en menos de 0.4 minutos, y ahí eran 0.35. No se corrigió después de medir.
 - **Los tickets apenas ven efectos pequeños.** En el caso 104, 24 días distinguían unos 6 tickets diarios, y contratar se paga con 6 a 8.
-- **Nada de esto muestra si los clientes regresan más.** Eso se mira a los 3 y 6 meses, con una línea base tomada antes.
+- **Cuánto aleja la espera no se ha medido en ningún negocio real.** Se recorre un rango amplio, y a menudo ni 78 días de tickets lo separan con claridad.
 - **Los rangos de partida y los umbrales son juicio**, no medición.
-- **Fuera del modelo:** mesas, inventario, recomendación entre clientes, quien cobra y prepara a la vez, y la compra de equipo como opción.
+- **Fuera del modelo:** mesas, inventario, quien cobra y prepara a la vez, y la compra de equipo como opción.
 - **La demanda del pico se toma como fija** en lo inmediato y a corto plazo.

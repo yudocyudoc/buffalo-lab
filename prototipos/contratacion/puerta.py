@@ -30,10 +30,10 @@ def _decide(c, J, vivos, permitidas, tolera, actual):
     return decidir.mejor(J, g, permitidas, tolera, actual)[0]
 
 
-def sensibilidad(c, acciones, permitidas, H, tolera, puesto, n_con, n_sin):
+def sensibilidad(c, acciones, permitidas, H, tolera, puesto, n_con, n_sin, puestas=None):
     """Tabla por tramos, umbral si lo hay y qué lo comprobaría. `n_con`, `n_sin`: días para compararlo en las ventas."""
     n, m, entre = c.negocio, c.base["no_entran"], lambda x, k=1: [round(float(q), k) for q in np.percentile(x, [5, 95])]
-    J, actual = decidir.total(c, acciones, H), acciones.index(puesto)
+    J, actual = decidir.vale(c, acciones, H, puestas), acciones.index(puesto)
     J[:, [a != puesto for a in acciones]] -= decidir.deshacer(puesto, n)
     decidida = decidir.mejor(J, decidir.grupos(c.rival(), c.vivos), permitidas, tolera, actual)[0]
     vivos = np.flatnonzero(c.vivos)

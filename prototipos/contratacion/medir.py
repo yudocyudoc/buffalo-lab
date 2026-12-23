@@ -14,7 +14,7 @@ import numpy as np
 from . import casos, decidir, investigar, modelos
 
 PLAZOS = (26, 78, 156)      # un mes, tres meses y medio año de trabajo
-DECIDE = ("cambiar", "conviene_mantener", "nada_compensa")
+DECIDE = ("cambiar", "conviene_mantener", "nada_compensa", "sin_cambio_provisional")
 
 
 def que_frena(v, negocio):
@@ -103,7 +103,7 @@ def uno(semilla, plazo=decidir.DIAS_EN_JUEGO, turnos_deshacer=0):
         "primera": [primera["conclusion"], primera["accion"]], "propone": antes_de_aplicar, "final": [final["conclusion"], final["accion"]], "sigue": sigue,
         "alcanza": final["alcanza_para_decidir"], "rivales": x.en_pie(), "no_cuadra": final.get("no_cuadra"), "recorrido": recorrido,
         "gastos": x.gastos, "agenda": x.agenda, "esperaba_ganar": [d["opciones"][0]["vale"] if not d["sigue"] else next(o["vale"] for o in d["opciones"] if o["fuente"] == d["sigue"]) for d in valor if d["opciones"]],
-        "regreso_cambiaria": x.regreso and x.regreso["cambiaria_la_decision"],
+        "depende_de": [q["de"] for q in final.get("depende_de", [])],
         "neto": {str(H): {"lo_mejor": max(neto(pesos, [], a, 0, H) for a in sirve), "buffalo": neto(pesos, x.agenda, sigue, gasto, H),
                           **{k: neto(pesos, paga.get(k, (0, []))[1], a, paga.get(k, (0, []))[0], H) for k, a in otra.items()}} for H in sorted({*PLAZOS, plazo})},
         "otras": otra, "testimonio_falso": caso._cabe != "no sé" and (caso._cabe == "sí") != (caso._verdad["puestos_barra"] > max(n["personal"]["barra"])),
@@ -160,7 +160,7 @@ def resumen(R):
                           "al_comparar_las_falsas_caen": [sum(not s for f, k, s in sigue if k != f), sum(k != f for f, k, s in sigue)]},
         "describir": {"entradas_contra_tickets_se_equivoca_en_mas_de_5_grupos": sum(abs(r["faltan_segun_entradas"] - r["se_pierden_por_dia"]) > 5 for r in R),
                       "ve_un_cambio_que_no_hay": sum(r["ve_un_cambio_que_no_hay"] for r in R)},
-        "clientes_que_regresan_cambiarian_la_decision": sum(bool(r["regreso_cambiaria"]) for r in R),
+        "depende_de": cuenta([q for r in R for q in r["depende_de"]]),
         "firmes_y_malas": [r["semilla"] for r in R if r["alcanza"] and nota(r, *r["final"]) == "mala"],
     }
 

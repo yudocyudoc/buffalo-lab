@@ -56,7 +56,8 @@ Si se corta, se repite la misma orden con la misma carpeta y sigue donde iba. Co
   - Se repite la decisión suponiendo que ninguno de ellos comprara.
   - Se dice qué conteo en la puerta lo pondría a un lado u otro del umbral y cuántos pesos valdría, y desde cuántos tickets se vería en las ventas.
   - Si no hay modelo o faltan datos del dueño, dice qué falta.
-- **Conclusión.** `cambiar`, `conviene_mantener`, `nada_compensa`, `falta_evidencia` o `sin_modelo`. Las dos últimas no llevan opción.
+- **Conclusión.** `cambiar`, `conviene_mantener`, `nada_compensa`, `falta_evidencia` o `sin_modelo`. Las dos últimas no llevan opción. La entrega dice además `depende_de` (piezas y avisos que cambiarían la decisión), `piezas_revisadas`, `haria_falta`, `lo_distinguiria` y `etapas`.
+- **Banco.** `banco.py` sortea negocios en SDSC, corre Buffalo por HTTP y calcula lo que de verdad habría dado cada opción. Semillas pares para ajustar, impares para medir.
 
 ## La regla sencilla
 
@@ -66,7 +67,7 @@ Usa los mismos datos, opciones y topes, y no simula.
 2. Refuerza el puesto que más acumula. Si es la barra y el dueño dice que no cabe otra persona, mantiene.
 3. Elige la opción publicada que cubre más horas del pico en ese puesto. A igual cobertura: mover un turno, luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar por las horas que cuesten menos.
 4. La aplica dos semanas seguidas y cuenta el pico (3 puntos).
-5. La deja si los tickets de más pagan su costo y la espera no crece más de lo que acepta el dueño. Si no, mantiene.
+5. La deja si los tickets de más pagan su costo y la espera no crece más de lo que acepta el dueño. Si no, mantiene. Si no lo pagan pero la espera bajó, mantiene con `falta_evidencia`: dos semanas no descartan a los clientes que tardan en volver.
 
 Usa el mismo costo que Buffalo: por horas al elegir y el de la nómina al decidir. Cuenta solo tickets presenciales, con la misma corrección por cambios de demanda. La espera suma la fila entre los tickets presenciales y los pendientes entre todos.
 

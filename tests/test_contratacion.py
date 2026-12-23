@@ -1,9 +1,11 @@
 import json
 import unittest
+from unittest import mock
 
 try:
     import numpy as np
-    from prototipos.contratacion import casos, cuenta, decidir, eventos, informe, investigar, jornada, medir, modelos
+    from prototipos.contratacion import casos, clientes, cuenta, decidir, eventos, informe, investigar, jornada, medir, modelos, revision
+    from prototipos.inferencia import piezas
 except ImportError:
     np = None
 
@@ -219,6 +221,104 @@ class Ciclo(unittest.TestCase):
             informe.escribe(x.diario, x.proyeccion, bool(x.plan))
         self.assertIsNone(x.plan)
         self.assertIn("cambio_no_aceptado", [d["paso"] for d in x.diario])
+
+
+@unittest.skipIf(np is None, "requiere numpy")
+class ElBucleEntraEnLaDecision(unittest.TestCase):
+    """El error de 1e3a194: Buffalo calculaba que los clientes que vuelven podían invertir la decisión y no lo usaba para decidir."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.x = x = investigar.Investigacion(casos.NegocioSintetico(1), 1)
+        x.empezar()
+        c, a = x.c, "contratar_barra"
+        # negocios donde contratar baja la espera pero, con los clientes de hoy, no paga; y donde la espera sí aleja a la gente
+        inmediato, baja = c.valor(a), np.log(c.efecto(a)["minutos"] / c.base["minutos"])
+        cls.cuales = np.flatnonzero((c.rival() == "barra") & (inmediato < -0.35 * x.negocio["costo_turno"]) & (baja < -0.15))
+        assert len(cls.cuales) >= 5, "el negocio de la prueba ya no sirve: hay que elegir otro"
+        c.quedan(cls.cuales)
+        c.distancia = np.zeros(len(c))
+        x.acciones = ["nada", a]
+
+    def decide(self, sensibilidad):
+        c = self.x.c
+        c.reaccion = {**c.reaccion, clientes.SENSIBLE: np.full(len(c), sensibilidad), clientes.TASA: np.zeros(len(c)), "permanencia": np.full(len(c), 80.0), "esp_retardo": np.full(len(c), 10.0)}
+        c._olvida()
+        self.x.decision = self.x.recomienda()
+        self.x.cierra()
+        return self.x.decision
+
+    def test_la_decision_cambia_si_la_espera_aleja_a_los_clientes(self):
+        self.assertEqual(self.decide(0.0)["accion"], "nada")
+        self.assertEqual(self.decide(4.0)["accion"], "contratar_barra")
+
+    def test_si_alguien_desconecta_el_bucle_esta_prueba_se_entera(self):
+        """Comprueba la prueba anterior: con el bucle desconectado, la decisión ya no depende de los clientes."""
+        apagada = lambda c, a, dias, reaccion=None, encendidas=None, sigue=clientes.trayectoria: sigue(c, a, dias, {clientes.SENSIBLE: np.zeros(len(c))})
+        with mock.patch.object(clientes, "trayectoria", apagada):
+            self.assertEqual(self.decide(4.0)["accion"], "nada")
+
+    def test_no_se_dice_en_firme_que_nada_compensa_si_una_pieza_lo_cambiaria(self):
+        d = self.decide(0.0)
+        self.assertEqual(d["conclusion"], "falta_evidencia")
+        self.assertFalse(d["alcanza_para_decidir"])
+        q = next(q for q in d["depende_de"] if q["de"] == "espera_aleja")
+        self.assertEqual((q["resultado"], q["convendria"]), (revision.CAMBIA, "contratar_barra"))
+        self.assertGreater(q["desde"]["tickets_de_mas_al_final"], 0)
+        texto = informe._respuesta(d, None, {**informe.HACER, **self.x.diario[0]["opciones"]})
+        self.assertIn("cuánto aleja la espera", texto)
+
+    def test_ninguna_pieza_se_queda_fuera_en_silencio(self):
+        self.assertEqual({q["pieza"] for q in self.decide(0.0)["piezas"]}, set(piezas.NOMBRES))
+        self.assertTrue(all(q["por_que"] and q["resultado"] for q in self.x.decision["piezas"]))
+        iguales = lambda c, p, acciones, *resto: ((0, [0, 0]), [(e, (0, [0, 0])) for e in revision.ESCALERA])
+        with mock.patch.object(revision, "_prueba", iguales):
+            self.assertEqual(self.decide(0.0)["conclusion"], "nada_compensa")
+            # una pieza de la biblioteca que nadie ha revisado para esta pregunta
+            with mock.patch.dict(revision.TRATO):
+                del revision.TRATO["fatiga"]
+                d = self.decide(0.0)
+        self.assertEqual((d["conclusion"], d["depende_de"][0]["resultado"]), ("falta_evidencia", revision.NO_SE_PUDO))
+
+    def test_una_pieza_que_falla_al_encenderse_tambien_bloquea(self):
+        with mock.patch.object(revision, "_prueba", side_effect=ValueError("sin datos")):
+            d = self.decide(0.0)
+        self.assertEqual(d["conclusion"], "falta_evidencia")
+        self.assertIn(revision.NO_SE_PUDO, [q["resultado"] for q in d["depende_de"]])
+
+    def test_lo_que_se_deja_fuera_de_verdad_no_lo_mueve_la_espera(self):
+        """Con una sola de esas piezas encendida, bajar la espera no cambia a los clientes, al personal ni las visitas."""
+        for p in piezas.BIBLIOTECA:
+            if revision.TRATO[p.nombre][0] != revision.NO_LA_MUEVE:
+                continue
+            X = np.array([[q.neutro for q in piezas.PARAMETROS]])
+            for q in p.parametros:
+                X[0, piezas.INDICE[q.nombre]] = 0.7 * q.maximo if not q.fraccion else 5
+            con, sin = (piezas.simular(X, {}, 60, lambda t, x, m=m: {"espera": m}) for m in (0.6, 1.0))
+            for k in ("visitas", "compras", "personal", "clientes_activos"):
+                np.testing.assert_allclose(con[k], sin[k], err_msg=p.nombre)
+
+    def test_sin_cambio_el_negocio_sigue_como_en_los_registros(self):
+        c = self.x.c
+        q = clientes.trayectoria(c, "nada", 78)
+        np.testing.assert_allclose(q["clientes"], 1, atol=1e-6)
+        np.testing.assert_allclose(q["tickets_dia"][:, -1], c.base["tickets_dia"], rtol=1e-6)
+
+    def test_unas_semanas_sin_ventas_de_mas_no_adelantan_la_revision_acordada(self):
+        x, caro = self.x, np.array([1e6, 0.0])            # quitarlo podría costar mucho
+        with mock.patch.multiple(x, puesto="contratar_barra", agenda=[("contratar_barra", 20)], acordado={"accion": "contratar_barra", "dia": 36, "tickets_de_mas_por_dia": 3.0},
+                                 visto={"tickets_pico": -2.0, "pendientes": -0.4}):
+            self.assertTrue(x._espera_revision(caro))
+            self.assertFalse(x._espera_revision(np.zeros(2)), "quitarlo ya no cuesta nada")
+            x.visto["pendientes"] = 0.1
+            self.assertFalse(x._espera_revision(caro), "la espera no bajó: no hay clientes que esperar")
+            x.visto["pendientes"] = -0.4
+            x.agenda = [("contratar_barra", 36)]
+            self.assertFalse(x._espera_revision(caro), "ya llegó el día")
+
+    def test_solo_la_revision_puede_cerrar_en_firme(self):
+        self.x.decision = self.x.recomienda()
+        self.assertNotIn(self.x.decision["conclusion"], ("nada_compensa", "conviene_mantener"))
 
 
 if __name__ == "__main__":

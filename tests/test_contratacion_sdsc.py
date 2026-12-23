@@ -332,6 +332,19 @@ class Regla(unittest.TestCase):
         for formados, pendientes, cabe, espera in ((0.4, 0.3, "sí", None), (1, 1.9, "sí", 1), (5, 0, "sí", 2), (0.5, 4, "sí", 3), (1.5, 4, "sí", 1), (0.5, 4, "no", None)):
             self.assertEqual(regla.elige(self.caso(cabe), formados, pendientes)[0], espera)
 
+    def test_dos_semanas_no_descartan_a_los_clientes_que_tardan_en_volver(self):
+        """Sin ventas de más: si la espera bajó queda abierto; si no bajó, no compensa."""
+        for despues, espera in ((0.5, "falta_evidencia"), (4.0, "nada_compensa")):
+            caso = self.caso()
+            caso.negocio.update(pico=[True], bloque_minutos=60, margen_ticket=[50, 50], espera_extra_aceptable=2, opciones={i: {"costo": 200} for i in range(4)})
+            dias = [{"dia_semana": 0, "tickets_pico": 50, "remotos_pico": 0, "formados": 0.5, "pendientes": despues} for _ in range(12)]
+            caso.remotos_pico = 0
+            caso.registros = lambda: {"dia_semana": np.zeros(6, int), "tickets": np.full((6, 1), 50.0)}
+            caso.observar = lambda *_: {"contar_fila": [{"formados": 0.5, "pendientes": 4.0}] * 3}
+            caso.limites = lambda: {"dias": 25, "avances": 3, "fuentes": ["contar"]}
+            caso.probar = lambda *_, **__: dias
+            self.assertEqual(regla.investigar(caso)[0], espera)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ La proporción de candidatos que apoya algo no es una probabilidad: depende de l
 """
 import numpy as np
 
+from . import clientes
 from . import jornada as jo
 
 MOLESTIA = 0.1            # lo que cuesta cambiar un puesto o un turno, como parte del costo de contratar; juicio, el dueño puede fijarlo
@@ -104,6 +105,8 @@ def _resume(s, pico, negocio):
     f["espera_fila"] = f["formados"] * pico.sum() * jo.BLOQUE / np.maximum(f["pagan"], 1e-6)
     f["espera_barra"] = f["pendientes"] * pico.sum() * jo.BLOQUE / np.maximum(f["entregan"], 1e-6)
     f["espera"] = f["espera_fila"] + f["espera_barra"]
+    # lo que vive un cliente en todo el día, de llegar a recibir: es lo que recuerda al decidir si vuelve
+    f["minutos"] = jo.BLOQUE * ((s["formados"] + s["en_caja"]).sum(1) / np.maximum(s["pagan"].sum(1), 1e-6) + s["pendientes"].sum(1) / np.maximum(s["entregan"].sum(1), 1e-6))
     # lo que cuenta quien mira la barra: todos los pedidos sin entregar o solo los que nadie ha empezado
     f["pendientes_a_la_vista"] = f["en_cola"] if negocio.get("pendientes_sin_empezar") else f["pendientes"]
     return f
@@ -138,10 +141,18 @@ class Candidatos:
         self.base["ajuste"] = np.sqrt(((s["pagan"] - y[None]) ** 2).mean(1)) / y.mean()
         self.margen = rng.uniform(*negocio["margen_ticket"], len(i))
         self.distancia = np.zeros(len(i))
-        self._efecto = {}
+        self.reaccion = clientes.sortear(len(i), rng)
+        self._olvida()
 
     def __len__(self):
         return len(self.margen)
+
+    def _olvida(self):
+        """Borra lo simulado por acción; se vuelve a calcular cuando haga falta."""
+        self._efecto, self._curva, self._pesos, self._de_mas, self._en_pico = {}, {}, {}, {}, {}
+
+    def resume(self, s):
+        return _resume(s, self.pico, self.negocio)
 
     @property
     def vivos(self):
@@ -151,14 +162,17 @@ class Candidatos:
         """Conserva solo algunos candidatos."""
         self.p = {k: v[cuales] for k, v in self.p.items()}
         self.base = {k: v[cuales] for k, v in self.base.items()}
-        self._efecto = {a: {k: v[cuales] for k, v in e.items()} for a, e in self._efecto.items()}
+        self.reaccion = {k: v[cuales] for k, v in self.reaccion.items()}
+        self._efecto, self._curva = ({a: {k: v[cuales] for k, v in e.items()} for a, e in x.items()} for x in (self._efecto, self._curva))
+        self._pesos, self._de_mas, self._en_pico = ({a: v[cuales] for a, v in x.items()} for x in (self._pesos, self._de_mas, self._en_pico))
         self.llegadas, self.margen, self.distancia = self.llegadas[cuales], self.margen[cuales], self.distancia[cuales]
         return self
 
     def suma(self, otro):
         """Junta dos poblaciones; lo simulado por acción se vuelve a calcular cuando haga falta."""
         une = lambda a, b: {k: np.concatenate([a[k], b[k]]) for k in a}
-        self.p, self.base, self._efecto = une(self.p, otro.p), une(self.base, otro.base), {}
+        self.p, self.base, self.reaccion = une(self.p, otro.p), une(self.base, otro.base), une(self.reaccion, otro.reaccion)
+        self._olvida()
         self.llegadas = np.concatenate([self.llegadas, otro.llegadas])
         self.margen = np.concatenate([self.margen, otro.margen])
         self.distancia = np.concatenate([self.distancia, otro.distancia])
@@ -171,7 +185,7 @@ class Candidatos:
         clave = (accion, novato and accion.startswith("contratar"))
         if clave not in self._efecto:
             p = self.p if clave[1] else {**self.p, "ritmo_nuevo": np.ones(len(self))}
-            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"], remotos=self.remotos), self.pico, self.negocio)
+            self._efecto[clave] = self.resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"], remotos=self.remotos))
         return self._efecto[clave]
 
     def rival(self):
@@ -183,7 +197,7 @@ class Candidatos:
                         np.where(~en_barra, "caja", np.where(cabe, "barra", "equipo")))
 
     def valor(self, accion, novato=False):
-        """Pesos por día frente a no hacer nada, con la demanda de hoy. No cuenta clientes que regresen más."""
+        """Pesos por día frente a no hacer nada con los clientes de hoy. Lo que se decide usa `decidir.total`, que cuenta a los que vuelven."""
         mas = self.efecto(accion, novato)["tickets_dia"] - self.base["tickets_dia"]
         return mas * self.margen - cuesta(accion, self.negocio)
 

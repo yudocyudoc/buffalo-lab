@@ -39,7 +39,10 @@ def _buffalo(caso, carpeta, fija):
         k += 1
     d, q = x.decision, next((p for p in reversed(x.diario) if p["paso"] == "quienes_miran"), None)
     hacer = {**informe.HACER, **x.diario[0]["opciones"]}
+    # de qué depende la conclusión viaja con ella, no solo en el informe
+    revisadas = [{k: v for k, v in p.items() if k != "que_es"} for p in d.get("piezas", [])]
     return d["conclusion"], d["accion"] if d["conclusion"] == "cambiar" else None, x.diario, {
+        "depende_de": d.get("depende_de", []), "piezas_revisadas": revisadas, **{k: d[k] for k in ("haria_falta", "lo_distinguiria", "etapas") if d.get(k)},
         "alcanza_para_decidir": d["alcanza_para_decidir"], "explicaciones_en_pie": x.en_pie(), "dejar_puesto_mientras_se_revisa": caso.publicadas.get(d.get("dejar_puesto")),
         "pesos_de_observar": sum(g["pesos"] for g in x.gastos), "evidencia": _evidencia(x.diario),
         "sensibilidad_miran": q and {"en_palabras": "\n".join(informe.quienes_miran(q, hacer)), **{k: v for k, v in q.items() if k != "paso"}}}

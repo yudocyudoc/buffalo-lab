@@ -8,6 +8,7 @@ Tiene los mismos datos, opciones y topes. Lo que hace, siempre igual:
    luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar por las horas que cuesten menos.
 4. La aplica dos semanas seguidas y vuelve a contar las dos (3 puntos).
 5. La deja si los tickets de más en el pico pagan su costo y la espera no crece más de lo que acepta el dueño. Si no, mantiene.
+   Si no lo pagan pero la espera bajó, mantiene sin darlo por cerrado: dos semanas no descartan a clientes que tardan meses en volver.
 
 Los tickets de caja se comparan con los registros del mismo día de la semana. La espera se estima con lo acumulado entre lo que sale
 (Little): la fila entre los tickets de caja y los pendientes entre todos, con los pedidos por app. El costo es el que da el adaptador
@@ -68,4 +69,7 @@ def investigar(caso, al_proyectar=lambda p: None):
     pasos.append({"paso": "aplicar", "accion": a, "dias": len(y), "tickets_de_mas": mas, "pesos_por_dia": gana, "espera_extra_min": crece})
     if gana > 0 and crece <= n["espera_extra_aceptable"]:
         return "cambiar", a, pasos
+    if crece < 0:
+        pasos[-1]["queda_abierto"] = "la espera bajó y dos semanas no descartan a los clientes que tardan en volver"
+        return "falta_evidencia", None, pasos
     return "nada_compensa", None, pasos

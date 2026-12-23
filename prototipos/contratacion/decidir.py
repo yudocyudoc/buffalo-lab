@@ -1,17 +1,21 @@
 """Qué conviene con los modelos que siguen en pie, y si vale la pena seguir investigando.
 
-Todo se cuenta en pesos sobre un mismo plazo (`dias_en_juego`): lo que da la acción, el sueldo, las semanas de aprendizaje de
-alguien nuevo, lo que cuesta observar o probar y lo que se deja de ganar mientras se investiga.
+Todo se cuenta en pesos sobre un mismo plazo (`dias_en_juego`): lo que da la acción, los clientes que vuelven o dejan de volver por
+la espera (`clientes.py`), el sueldo, las semanas de aprendizaje de alguien nuevo, lo que cuesta observar o probar y lo que se deja
+de ganar mientras se investiga. Un cambio se aplica por etapas: hay un día para revisarlo y quitarlo si no resulta.
 
 El arrepentimiento es lo que se dejaría de ganar en ese plazo frente a haber sabido la verdad desde el primer día. Se promedia
 dentro de cada rival y se toma el rival peor: ninguno se ignora por ser poco frecuente. No son probabilidades.
 """
 import numpy as np
 
+from . import clientes
+from .clientes import APRENDIZAJE
 from .modelos import RIVALES, cuesta
 
 DIAS_EN_JUEGO = 78          # tres meses de seis días; el dueño puede fijar otro plazo
-APRENDIZAJE = 18            # días hasta que alguien nuevo rinde como los demás; juicio
+VENTANA = 24                # al revisar un cambio puesto se miran los tickets de los últimos 24 días
+UMBRALES = (0.0, 0.25, 0.5, 0.75, 1.0)      # dónde cortar al revisar, como parte de los tickets que pagan el cambio
 ALCANZA = 0.25              # cambiar algo tiene que dejar, en algún rival, más de esta parte del turno por día
 MINIMO_POR_RIVAL = 0.01     # un rival sigue en pie si conserva al menos esta parte de los candidatos en pie
 DIAS_PRUEBA = 6             # de cada tipo, con y sin
@@ -37,11 +41,55 @@ def deshacer(accion, negocio):
     return negocio.get("costo_deshacer", 0) if accion.startswith("contratar") else 0
 
 
-def total(c, acciones, dias):
-    """Pesos en el plazo por acción: (candidatos, acciones)."""
-    novato = min(APRENDIZAJE, dias)
-    return np.column_stack([c.valor(a) * (dias - novato) + c.valor(a, True) * novato if a.startswith("contratar") else c.valor(a) * dias
-                            for a in acciones])
+def total(c, acciones, dias, puestas=None):
+    """Pesos en los próximos `dias` por acción, dejándola puesta: (modelos, acciones). Cuenta a los clientes que vuelven o dejan de volver.
+
+    `puestas`: {acción: días que ya lleva}. Lo que ya estaba puesto sigue donde iba; lo demás empieza con los clientes de hoy.
+    """
+    out = []
+    for a in acciones:
+        ya = (puestas or {}).get(a, 0)
+        x = clientes.acumulado(c, a, max(plazo(c.negocio), ya + dias), cuesta(a, c.negocio))
+        out.append(x[:, ya + dias] - x[:, ya])
+    return np.column_stack(out)
+
+
+def ruido_diario(c, dias):
+    """Desviación del promedio de tickets del día en `dias` días, frente a los registros de antes."""
+    y, n = c.base["tickets_dia"], c.negocio
+    return np.hypot(n.get("ruido_tickets", RUIDO) * np.sqrt(y / dias + y / n.get("dias_de_registro", 36)), n.get("cambio_de_demanda", 0) * y)
+
+
+def _sigue(x, corte, ruido):
+    """Probabilidad de que lo observado pase el corte (normal, aproximada con la logística)."""
+    return 1 / (1 + np.exp(np.clip(-1.702 * (x - corte) / ruido, -50, 50)))
+
+
+def por_etapas(c, accion, dias, puestas=None):
+    """Pesos de aplicar, revisar un día y quitar el cambio si los tickets no crecieron lo suficiente. Devuelve (modelos,) y el plan.
+
+    El día y el corte son los que menos dejan perder en el rival peor. Sin días para revisar, es dejarlo puesto.
+    """
+    J, costo, ya = total(c, [accion], dias, puestas)[:, 0], cuesta(accion, c.negocio), (puestas or {}).get(accion, 0)
+    if accion == "nada" or dias < 2 * VENTANA:
+        return J, None
+    pesos = clientes.acumulado(c, accion, max(plazo(c.negocio), ya + dias), costo)
+    mas, ruido, g = clientes.de_mas(c, accion, max(plazo(c.negocio), ya + dias), costo), ruido_diario(c, VENTANA), grupos(c.rival(), c.vivos)
+    paga, mejor_, plan = costo / np.mean(c.negocio["margen_ticket"]), None, None
+    for R in range(VENTANA, dias - 11, 12):
+        lleva, visto = pesos[:, ya + R] - pesos[:, ya], mas[:, ya + R - VENTANA:ya + R].mean(1)
+        for u in UMBRALES if paga else (0.0,):
+            p = _sigue(visto, u * paga, ruido)
+            V = p * J + (1 - p) * (lleva - deshacer(accion, c.negocio))
+            pierde = max((np.maximum(J, 0) - V)[m].mean() for m in g) if g else 0
+            if mejor_ is None or pierde < mejor_:
+                mejor_, plan = pierde, (V, {"dia": R, "tickets_de_mas_por_dia": round(float(u * paga), 1)})
+    return plan
+
+
+def vale(c, acciones, dias, puestas=None):
+    """Pesos de cada acción aplicada por etapas: (modelos, acciones)."""
+    return np.column_stack([por_etapas(c, a, dias, puestas)[0] for a in acciones])
 
 
 def grupos(r, vivos):
@@ -80,6 +128,8 @@ def diferencia(c, accion, n_con, n_sin, contados=None, registros=False):
         n_con, n_sin = dias if k == "tickets_pico" else contados or dias
         if k == "se_van":
             x, y = x * cubre, y * cubre
+        if k == "tickets_pico" and registros:
+            y = x + clientes.de_mas_en_pico(c, accion, n_con).mean(1)       # días seguidos: ya puede haber vuelto alguien
         d = y - x
         if k == "tickets_pico":
             s = np.hypot(ruido * np.sqrt(x / n_sin + y / n_con), c.negocio.get("cambio_de_demanda", 0) * x if registros else 0)
@@ -127,15 +177,17 @@ class _Camino:
     def elige(self, ok, J, dias, actual=0):
         return mejor(J, grupos(self.r, ok), self.permitidas, ALCANZA * self.turno * dias, actual)[0]
 
+    def _solo(self, a, dias):
+        if (a, dias) not in self._hecho:
+            self._hecho[a, dias] = por_etapas(self.c, self.acciones[a], dias)[0]
+        return self._hecho[a, dias]
+
     def _tablas(self, a, dias, seguir):
         if (a, dias, seguir) not in self._hecho:
             c, accion, s = self.c, self.acciones[a], min(DIAS_SEGUIMIENTO, dias, seguir)
-            J = total(c, self.acciones, dias - s)
-            novato = min(APRENDIZAJE, s) if accion.startswith("contratar") else 0
-            if novato == APRENDIZAJE:
-                J[:, a] = c.valor(accion) * (dias - s)                       # ya aprendió
+            J = vale(c, self.acciones, dias - s, {accion: s})
             J[:, np.arange(len(self.acciones)) != a] -= deshacer(accion, c.negocio)
-            primeros = c.valor(accion, True) * novato + c.valor(accion) * (s - novato)
+            primeros = total(c, [accion], s)[:, 0]
             dif = diferencia(c, accion, s, self.n_sin, self.contados, True)
             self._hecho[a, dias, seguir] = primeros, J, dias - s, [dif[k] for k in self.medidas]
         return self._hecho[a, dias, seguir]
@@ -145,7 +197,7 @@ class _Camino:
         if a == 0:
             return 0.0
         if seguir <= 0:
-            return total(self.c, [self.acciones[a]], dias)[i, 0]
+            return self._solo(a, dias)[i]
         primeros, J, quedan, ve = self._tablas(a, dias, seguir)
         ok, azar = ok.copy(), np.atleast_1d(azar)
         for (d, s), e in zip(ve, azar):
@@ -167,7 +219,7 @@ def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, cont
         i = rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False)
         azar = rng.normal(size=(len(i), len(con.medidas)))
         dif.append([np.mean([k.pesos(j, a, c.vivos, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
-    dif, ideal = np.array(dif), np.where(permitidas, total(c, acciones, H), -np.inf).max(1)
+    dif, ideal = np.array(dif), np.where(permitidas, vale(c, acciones, H), -np.inf).max(1)
     falta = np.array([ideal[m].mean() for m in grupos(solo.r, c.vivos)])[:, None] - dif
     return float(min(falta[:, 0].max() - falta[:, 1].max(), falta[:, 0].mean() - falta[:, 1].mean())) - contados[0] * c.negocio["costo_observar_dia"]
 
@@ -182,7 +234,7 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
     dias_obs, avances = (limites["dias"], limites["avances"]) if limites else (10 ** 6, 10 ** 6)
     turno = negocio["costo_turno"]
     camino = _Camino(c, acciones, permitidas, turno, dias_registro)
-    g, J = grupos(camino.r, c.vivos), total(c, acciones, H)
+    g, J = grupos(camino.r, c.vivos), vale(c, acciones, H)
     hoy, ideal = camino.elige(c.vivos, J, H), np.where(permitidas, J, -np.inf).max(1)
     a_probar = {hoy} | {int(np.where(permitidas, J[m].mean(0), -np.inf).argmax()) for m in g}
     # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
@@ -196,7 +248,7 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
         if limites and (nombre not in limites["fuentes"] and not prueba or prueba and "probar" not in limites["fuentes"]):
             continue
         luego_dias = dias_obs - demora if avances > 1 else 0
-        Jd = total(c, acciones, H - demora)
+        Jd = vale(c, acciones, H - demora)
         durante = DIAS_PRUEBA * c.valor(prueba, True) if prueba else np.zeros(len(c))
         luego, elige = [], []
         for q in zip(ve, azar):

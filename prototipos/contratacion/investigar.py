@@ -15,7 +15,7 @@ from typing import Callable
 
 import numpy as np
 
-from . import cuenta, decidir, informe, puerta, regreso
+from . import clientes, cuenta, decidir, informe, puerta, revision
 from .modelos import CAE_SI, RIVALES, Candidatos, cuesta
 
 CANDIDATOS = 1000
@@ -23,6 +23,7 @@ MINIMO_EN_PIE = 150
 BUSQUEDAS = 5                # veces que busca alrededor de lo que mejor encaja antes de decir que nada encaja
 MINIMO_SEGUIMIENTO = 6       # con menos días, los tickets no enseñan nada y el cambio solo se recomienda
 DIAS_CONTAR = 6              # días de conteo después de aplicar, si pagan lo que cuestan
+DIAS_COMPROBAR = 3           # los que hacen falta, aunque no lo paguen, para ver si la espera bajó
 FUENTES = {
     "contar_fila": "contar cada 5 minutos, tres picos, los grupos formados y los pedidos pendientes",
     "contar_salidas": "contar en tres picos los grupos que dejan la fila y los que miran desde la puerta y siguen de largo",
@@ -61,9 +62,10 @@ class Investigacion:
         self.caso, self.rng = caso, np.random.default_rng([31, semilla])
         self.negocio = dict(caso.negocio)
         self.diario, self.evidencias, self.supuestos, self.descartados, self.gastos = [], [], [], {}, []
-        self.regreso, self.puesto = None, "nada"          # puesto: cómo se opera ahora
+        self.puesto = "nada"                               # cómo se opera ahora
         self.contado = {}                                 # lo contado en el pico con la operación de siempre
         self.usadas, self.agenda = [], []          # agenda: (cómo se operó, días), en orden
+        self.acordado, self.visto = None, {}       # revisión que se fijó al aplicar un cambio, y lo que se vio con él puesto
 
     def anota(self, paso, **que):
         self.diario.append({"paso": paso, **_limpio(que)})
@@ -85,7 +87,7 @@ class Investigacion:
             self.cuenta["pedidos_por_app_en_pico"] = n["remotos_pico"]
         self.anota("cuenta_rapida", **self.cuenta)
         self.medias = {k: r[k].mean(0) for k in ("tickets", "entradas") if r.get(k) is not None}
-        self.dias_de_registro = len(r["tickets"])
+        self.dias_de_registro = n["dias_de_registro"] = len(r["tickets"])
         # qué se espera de cada día de la semana en el pico, si se sabe qué día es cada registro
         en_pico, dia = r["tickets"][:, np.array(n["pico"], bool)].sum(1), r.get("dia_semana")
         self.de_ese_dia = {} if dia is None else {int(k): float(en_pico[dia == k].mean()) for k in np.unique(dia)}
@@ -136,6 +138,16 @@ class Investigacion:
         return max(decidir.plazo(self.negocio) - sum(d for _, d in self.agenda), 1)
 
     @property
+    def puestas(self):
+        """Días que lleva seguidos la opción puesta: quienes vuelven por ella ya empezaron a volver."""
+        dias = 0
+        for a, d in reversed(self.agenda):
+            if a != self.puesto:
+                break
+            dias += d
+        return {} if self.puesto == "nada" else {self.puesto: dias}
+
+    @property
     def tolera(self):
         return decidir.ALCANZA * self.negocio["costo_turno"] * self.quedan_dias
 
@@ -159,8 +171,29 @@ class Investigacion:
                     "miran_y_siguen_por_dia": [round(float(q), 1) for q in np.percentile(c.base["no_entran"][c.vivos & (r == k)], [5, 95])],
                     "se_pierden_por_dia": [round(float(q), 1) for q in np.percentile(pierde[c.vivos & (r == k)], [5, 95])]} for k in self.en_pie()}
 
+    def _espera_revision(self, peor):
+        """¿Toca respetar la revisión acordada antes de quitar lo que está puesto?
+
+        Pocas semanas sin tickets de más no descartan a los clientes que tardan meses en volver. Antes del día acordado solo se quita
+        si alguien contó y la espera no bajó, o si quitarlo ya no puede costar más de lo que se tolera.
+        """
+        s = self.acordado
+        if not s or s["accion"] != self.puesto or self.puestas.get(self.puesto, 0) >= s["dia"] or peor[self.acciones.index("nada")] <= self.tolera:
+            return False
+        bajo = [v for k, v in self.visto.items() if k != "tickets_pico"]
+        return not bajo or min(bajo) < 0
+
+    def _conviene(self, J):
+        """La regla con que se decide, sobre cualquier cuenta de pesos (modelos, acciones)."""
+        J = J.copy()
+        J[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
+        return decidir.mejor(J, decidir.grupos(self.c.rival(), self.c.vivos), self.permitidas, self.tolera, self.acciones.index(self.puesto))
+
     def recomienda(self):
-        """Una conclusión y, si la hay, una acción. Quedarse sin modelo no es recomendar que todo siga igual."""
+        """Una conclusión y, si la hay, una acción. Quedarse sin modelo no es recomendar que todo siga igual.
+
+        Aquí solo sale una conclusión provisional si es no cambiar nada. `cierra` es quien puede hacerla firme.
+        """
         c, n = self.c, self.negocio
         if not self.hay_modelo:
             i = int(np.argmin(self.cerca.distancia))
@@ -169,28 +202,66 @@ class Investigacion:
                     "no_cuadra": [k for k, v in aparta.items() if v > 1], "tabla": {}}
         fuera = decidir.vetadas(c, self.acciones, n["espera_extra_aceptable"])
         self.permitidas = np.array([a not in fuera for a in self.acciones])
-        H, r = self.quedan_dias, c.rival()
-        g, J = decidir.grupos(r, c.vivos), decidir.total(c, self.acciones, H)
-        J[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, n)
-        i, peor = decidir.mejor(J, g, self.permitidas, self.tolera, self.acciones.index(self.puesto))
-        if i:
-            que = "cambiar"
-        elif peor[0] > self.tolera:
-            que = "falta_evidencia"
-        else:
-            que = "conviene_mantener" if self.en_pie() == ["sin_perdida"] else "nada_compensa"
-        tabla = {}
+        H, r, puestas = self.quedan_dias, c.rival(), self.puestas
+        g, J = decidir.grupos(r, c.vivos), decidir.vale(c, self.acciones, H, puestas)
+        i, peor = self._conviene(J)
+        sostiene = self.acciones[i] == "nada" and self._espera_revision(peor)
+        if sostiene:
+            i = self.acciones.index(self.puesto)
+        tabla, entre = {}, lambda x, m: [round(float(q)) for q in np.percentile(x[m], [5, 50, 95])]
         for j, a in enumerate(self.acciones):
             dia = c.valor(a)
-            tabla[a] = {"pesos_por_dia": {str(r[m][0]): [round(float(q)) for q in np.percentile(dia[m], [5, 50, 95])] for m in g},
+            tabla[a] = {"pesos_por_dia": {str(r[m][0]): entre(dia, m) for m in g},
                         "pesos_en_el_plazo": [round(float(q)) for q in np.percentile(J[c.vivos, j], [5, 95])],
                         "cambio_en_espera_min": round(float(np.median((c.efecto(a)["espera"] - c.base["espera"])[c.vivos])), 1),
                         "vetada": a in fuera}
+            if a != "nada":
+                mas = clientes.acumulado(c, a, decidir.plazo(n), cuesta(a, n))
+                tabla[a]["pesos_por_dia_al_final_del_plazo"] = {str(r[m][0]): entre(mas[:, decidir.plazo(n)] - mas[:, decidir.plazo(n) - 1], m) for m in g}
             if a.startswith("contratar"):
-                al_empezar = c.valor(a, True)
-                tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): [round(float(q)) for q in np.percentile(al_empezar[m], [5, 50, 95])] for m in g}
-        return {"conclusion": que, "accion": self.acciones[i], "alcanza_para_decidir": bool(peor[i] <= self.tolera),
-                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla}
+                tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre(c.valor(a, True), m) for m in g}
+        return {"conclusion": "cambiar" if i else "sin_cambio_provisional", "accion": self.acciones[i], "alcanza_para_decidir": False,
+                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene}
+
+    def cierra(self):
+        """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener».
+
+        Junta todo lo que Buffalo sabe que podría invertir la decisión: las piezas de la biblioteca, quienes miran y siguen de largo y un
+        cambio de la demanda en los registros. Si algo la cambia o no se pudo evaluar, la conclusión lo dice.
+        """
+        d = self.decision
+        if not self.hay_modelo:
+            self.quienes_miran()
+            return
+        c, H, puestas, i = self.c, self.quedan_dias, self.puestas, self.acciones.index("nada" if d["sostiene_hasta_revisar"] else d["accion"])
+        hoy = self.acciones[i]                     # lo que dicen los modelos; difiere de la acción si se está esperando la revisión acordada
+        d["piezas"] = revision.piezas(c, self.acciones, H, puestas, self._conviene, i, self.tolera)
+        depende = [{"de": q["pieza"], "resultado": q["resultado"], "convendria": q.get("convendria"), "desde": q.get("desde"), "por_que": q["por_que"]} for q in d["piezas"] if q["resultado"] != revision.NO_CAMBIA]
+        self.quienes_miran()
+        q = self.diario[-1] if self.diario[-1]["paso"] == "quienes_miran" else None
+        if q and q.get("insumos_que_faltan"):
+            depende.append({"de": "quienes_miran", "resultado": revision.NO_SE_PUDO, "por_que": "; ".join(q["insumos_que_faltan"])})
+        elif q and (q["cambia"] or q["si_ninguno_comprara"] != hoy):
+            otra = next((x for u in q["umbrales"] for x in (u["por_debajo"], u["por_encima"]) if x != hoy), q["si_ninguno_comprara"])
+            depende.append({"de": "quienes_miran", "resultado": revision.CAMBIA, "convendria": otra, "por_que": "nadie contó a quienes miran la fila y siguen de largo"})
+        cambio = self.cuenta["pico_segunda_mitad_contra_primera"]
+        if cambio["fuera_de_lo_habitual"]:
+            depende.append({"de": "cambio_entorno", "resultado": revision.NO_SE_PUDO, "por_que": "los registros muestran que el pico está cambiando por su cuenta, y la cuenta supone que sigue como hoy"})
+        d["depende_de"] = depende
+        # lo que se examina: lo recomendado o, si es no cambiar nada, lo que convendría si alguna de esas cosas fuera cierta
+        mira = d["accion"] if d["accion"] != "nada" else next((q["convendria"] for q in depende if q.get("convendria") not in (None, "nada")), None)
+        if mira and mira != "nada":
+            d["haria_falta"] = revision.que_haria_falta(c, mira, H, puestas)
+            d["lo_distinguiria"] = revision.que_lo_distinguiria(c, mira, H, puestas)
+            lleva = puestas.get(mira, 0)
+            vigente = self.acordado and self.acordado["accion"] == mira and lleva < self.acordado["dia"]
+            etapas = self.acordado if vigente else decidir.por_etapas(c, mira, H, puestas)[1]
+            d["etapas"] = etapas and {**etapas, "lleva": lleva, "faltan": etapas["dia"] - lleva if vigente else etapas["dia"]}
+        firme = d["podria_perder"] <= self.tolera
+        d["alcanza_para_decidir"] = bool(firme and not depende)
+        if d["conclusion"] == "sin_cambio_provisional":
+            d["conclusion"] = "falta_evidencia" if depende or not firme else "conviene_mantener" if self.en_pie() == ["sin_perdida"] else "nada_compensa"
+        self.anota("cierre", rivales=self.estado(), descartados=self.descartados, decision=d)
 
     def quienes_miran(self):
         """Si nadie contó a los que miran y siguen de largo, desde cuántos cambiaría la decisión. Queda escrito antes de avanzar."""
@@ -198,7 +269,7 @@ class Investigacion:
         if not n.get("no_mide_desistir"):
             return
         if self.hay_modelo:
-            q = puerta.sensibilidad(self.c, self.acciones, self.permitidas, self.quedan_dias, self.tolera, self.puesto, min(decidir.DIAS_SEGUIMIENTO, self.quedan_dias), self.dias_de_registro)
+            q = puerta.sensibilidad(self.c, self.acciones, self.permitidas, self.quedan_dias, self.tolera, self.puesto, min(decidir.DIAS_SEGUIMIENTO, self.quedan_dias), self.dias_de_registro, self.puestas)
         else:
             q = {"insumos_que_faltan": ["un modelo que reproduzca lo medido; no cuadra: " + "; ".join(self.decision["no_cuadra"])], "tramos": [],
                  "tickets_por_dia_para_pagar_un_turno": self.cuenta["ventas_por_recuperar"]}
@@ -209,12 +280,16 @@ class Investigacion:
     def _pregunta_util(self):
         """¿Cambiaría la decisión saber si cabe otra persona en la barra? Solo entonces se pregunta."""
         c, cabe = self.c, self.c.p["puestos_barra"] > max(self.negocio["personal"]["barra"])
-        J, r = decidir.total(c, self.acciones, self.quedan_dias), c.rival()
+        J, r = decidir.vale(c, self.acciones, self.quedan_dias), c.rival()
         partes = [decidir.grupos(r, c.vivos & m) for m in (cabe, ~cabe) if (c.vivos & m).any()]
         return len({decidir.mejor(J, g, self.permitidas, self.tolera)[0] for g in partes}) > 1
 
     def buscar_evidencia(self):
         """Sigue mientras alguna fuente valga más de lo que cuesta, contando la demora. Se detiene ante una prueba, que hay que proyectar."""
+        self._busca()
+        self.cierra()
+
+    def _busca(self):
         self.prueba = None
         while True:
             d = self.decision = self.recomienda()
@@ -298,8 +373,7 @@ class Investigacion:
     def proyectar(self):
         """Fija lo que se espera antes de cambiar nada: con prueba, si paga su costo; si no, se aplica y se sigue."""
         d, c, n = self.decision, self.c, self.negocio
-        self.quienes_miran()
-        plan = {"conclusion": d["conclusion"], "accion": d["accion"], "supuestos": self.supuestos}
+        plan = {"conclusion": d["conclusion"], "accion": d["accion"], "supuestos": self.supuestos, "depende_de": d.get("depende_de", []), "piezas": d.get("piezas", [])}
         self.plan = None
         if d["accion"] is None:
             plan["antes_de_decidir"] = "revisar las mediciones que no cuadran o ampliar los modelos"
@@ -317,22 +391,27 @@ class Investigacion:
             if decidir.deshacer(self.plan["accion"], n):
                 plan["como"]["costo_deshacer"] = decidir.deshacer(self.plan["accion"], n)
             plan["se_espera"] = self._esperado()
-        if d["accion"] is not None:
-            plan["clientes_que_regresan"] = self.regreso = regreso.aparte(c, self.acciones, self.permitidas)
+        plan.update({k: d[k] for k in ("haria_falta", "lo_distinguiria", "etapas") if d.get(k)})
         plan["revisar_en"] = {"efecto_inmediato": "al terminar esos días" if self.plan else "si cambian la demanda, los precios o el personal",
-                              "clientes_que_vuelven": "a los 3 y a los 6 meses, con una línea base tomada hoy"}
+                              "clientes_que_vuelven": f"a los {d['etapas']['faltan']} días de trabajo más con el cambio puesto" if d.get("etapas") and d["etapas"]["lleva"] else f"a los {d['etapas']['dia']} días de trabajo con el cambio puesto, con los tickets de los últimos {decidir.VENTANA}" if d.get("etapas") else "a los 3 y a los 6 meses, con una línea base tomada hoy"}
+        if self.plan and not self.plan["alternar"]:
+            self.acordado = {"accion": d["accion"], **{k: d["etapas"][k] for k in ("dia", "tickets_de_mas_por_dia")}} if d.get("etapas") else None
         self.proyeccion = _limpio(plan)
         self.anota("proyeccion_fijada", huella=huella(self.proyeccion))
 
     def _cuantos_contar(self, accion):
-        """Días en que alguien cuenta el pico después de aplicar. 0 si no paga lo que cuesta o si nadie lo contó antes."""
+        """Días en que alguien cuenta el pico después de aplicar. 0 si nadie lo contó antes.
+
+        Si el cambio se justifica por los clientes que volverían, se cuenta aunque sea poco: si la espera no baja, no hay por qué esperarlos.
+        """
         lim, dias = self.limites, min(DIAS_CONTAR, self.n_con)
         if not self.negocio.get("contar_al_seguir") or "formados" not in self.contado or lim and "contar" not in lim["fuentes"]:
             return False
         vale = decidir.valor_de_contar(self.c, self.quedan_dias, accion, self.acciones, self.permitidas, self.rng, self.n_sin,
                                        (dias, self.contado["dias"]), self.n_con)
+        dias = dias if vale > 0 else min(DIAS_COMPROBAR, dias) if any(q["de"] in clientes.USADAS for q in self.decision.get("depende_de", [])) else 0
         self.anota("contar_al_seguir", dias=dias, vale=vale)
-        return dias if vale > 0 else False
+        return dias or False
 
     def _medidas(self):
         return decidir.MEDIDAS if self.plan["contar"] else ("tickets_pico",)
@@ -392,6 +471,7 @@ class Investigacion:
         medidas = [k for k in self._medidas() if hay(k) and (self.plan["alternar"] or k == "tickets_pico" or k in self.contado)]
         antes = {**self.contado, "tickets_pico": siempre}
         visto = {k: float(media(True, k) - (media(False, k) if self.plan["alternar"] else antes[k])) for k in medidas}
+        self.visto = {} if self.plan["alternar"] else visto
         z, r = self._apartan(visto, medidas), self.c.rival()
         por_rival = {}
         for k, q in self.proyeccion["se_espera"].items():
@@ -425,6 +505,8 @@ class Investigacion:
         if not self.prueba:
             self.puesto = self.plan["accion"]
         self.decision = self.recomienda()
+        if not self.prueba:
+            self.cierra()
         if not self.hay_modelo and not self.plan["alternar"]:
             # sin modelo que lo explique, lo observado basta para no deshacer un cambio que está dando dinero
             da = visto["tickets_pico"] * float(np.mean(self.negocio["margen_ticket"])) - cuesta(self.plan["accion"], self.negocio)
@@ -448,7 +530,6 @@ class Investigacion:
         elif self.decision["accion"] not in (None, "nada", self.puesto) and self.quedan_dias > (MINIMO_SEGUIMIENTO if self.limites else decidir.DIAS_SEGUIMIENTO):
             self.proyectar()
         else:
-            self.quienes_miran()
             self.proyeccion = {}
 
 
