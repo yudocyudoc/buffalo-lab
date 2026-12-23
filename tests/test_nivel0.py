@@ -37,9 +37,9 @@ def recipiente(lecturas=LECTURAS, **cambios):
     return Investigacion(Sistema(**{**AGUA, **cambios}), lecturas)
 
 
-def despues_de_actuar(lecturas=((12, 78), (14, 76), (16, 74))):
+def despues_de_actuar(lecturas=((12, 78), (14, 76), (16, 74)), **cambios):
     """Entran 3 (medido); se pide bajar el desagüe en 2; llegan estas lecturas."""
-    i = recipiente()
+    i = recipiente(**cambios)
     i.medir("entrada", 3)
     i.aplicar("desagüe -2")
     for t, v in lecturas:

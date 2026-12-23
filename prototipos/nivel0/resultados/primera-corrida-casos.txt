@@ -1,0 +1,76 @@
+Primera corrida de los casos A a J con el núcleo del commit 7f79ea4, sin tocarlo (2026-12-23).
+«NO TIENE LA OPERACIÓN»: la prueba pide algo que ese núcleo no sabía hacer.
+
+A_MedirLaSalidaEsMasBarato
+  pasa                   cambia_el_orden_y_llega_a_lo_mismo
+
+B_NoSePuedeTocarElDesague
+  pasa                   encuentra_otra_intervencion
+
+C_ElMedidorSeDesvia
+  pasa                   al_comprobarlo_no_interviene
+  NO TIENE LA OPERACIÓN  antes_de_actuar_dice_de_que_depende_y_cuanto_cuesta_comprobarlo
+      'Investigacion' object has no attribute 'de_que_depende'
+  pasa                   desde_el_principio_las_lecturas_solas_no_lo_delatan
+  pasa                   si_empieza_al_intervenir_no_toca_nada_mas
+  FALLA                  sin_haber_medido_la_entrada_hacen_falta_las_dos_juntas
+      Lists differ: [] != [frozenset({'desagüe', 'entrada'})]
+
+CadaPreguntaTieneSuPrecio
+  NO TIENE LA OPERACIÓN  dice_para_que_sirve_cada_medicion
+      'Investigacion' object has no attribute 'esperado'
+  pasa                   la_medicion_de_antes_no_se_puede_recuperar
+  NO TIENE LA OPERACIÓN  tres_preguntas_tres_precios
+      Investigacion.que_medir() got an unexpected keyword argument 'efecto'
+
+D_LaIntervencionSeHizoAMedias
+  pasa                   identifica_el_incumplimiento
+
+E_FallanDosCosasALaVez
+  pasa                   al_medir_la_entrada_pasa_a_parejas
+  pasa                   antes_de_medir_ninguna_de_sus_explicaciones_es_la_cierta
+  NO TIENE LA OPERACIÓN  con_una_explicacion_unica_dice_que_otras_cuadrarian_con_una_falla_mas
+      'Investigacion' object has no attribute 'alternativas'
+  NO TIENE LA OPERACIÓN  dos_fallas_que_se_tapan
+      'Investigacion' object has no attribute 'alternativas'
+  FALLA                  sigue_midiendo_aunque_no_pueda_garantizar_que_lo_aclare
+      Lists differ: ['agua', 'entrada'] != ['agua', 'entrada', 'entrada', 'desagüe']
+
+F_SinMedicionesAdicionales
+  pasa                   separa_lo_decidible_de_lo_que_no_se_puede_saber
+
+G_OtrosNombresYUnidades
+  pasa                   en_mililitros_y_segundos_con_el_reloj_corrido
+
+H_CapacidadDeCienLitros
+  pasa                   descarta_lo_que_se_derrama_dentro_del_horizonte
+  NO TIENE LA OPERACIÓN  la_capacidad_es_del_recipiente_y_no_del_objetivo
+      Sistema.__init__() got an unexpected keyword argument 'capacidad'
+  pasa                   sin_saber_cuanto_entra_no_se_arriesga
+  NO TIENE LA OPERACIÓN  tambien_sirve_para_inferir
+      Sistema.__init__() got an unexpected keyword argument 'capacidad'
+
+I_AlgoMasCambiaALaVez
+  NO TIENE LA OPERACIÓN  cerrar_vale_lo_que_salia
+      'Investigacion' object has no attribute 'cambio_observado'
+  FALLA                  deja_en_pie_las_dos_variantes
+      Items in the second set but not the first:
+  NO TIENE LA OPERACIÓN  medir_mas_no_las_separa_y_dice_que_experimento_si
+      Investigacion.que_medir() got an unexpected keyword argument 'origen'
+  NO TIENE LA OPERACIÓN  mientras_no_se_sepa_si_falla_el_medidor_no_dice_si_se_cumplio
+      'Investigacion' object has no attribute 'se_cumplio'
+  NO TIENE LA OPERACIÓN  separa_cambio_observado_efecto_y_objetivo
+      'Investigacion' object has no attribute 'cambio_observado'
+  FALLA                  si_la_fuga_desaparece_apunta_a_la_intervencion
+      Lists differ: [frozenset({'«desagüe» quedó como se pidió (tramo 3)',[404 chars])'})] != [frozenset({'la intervención no movió «otra salida» (tramo 2)'})]
+  NO TIENE LA OPERACIÓN  si_la_fuga_sigue_no_decide
+      'Investigacion' object has no attribute 'efecto'
+  NO TIENE LA OPERACIÓN  si_ninguna_accion_disponible_las_separa_lo_dice
+      'Investigacion' object has no attribute 'que_probar'
+  NO TIENE LA OPERACIÓN  una_ayuda_ajena_no_se_cobra_como_propia
+      'Investigacion' object has no attribute 'efecto'
+
+J_NingunaPiezaAlcanza
+  pasa                   despues_de_intervenir_reconoce_que_no_tiene_con_que_explicarlo
+
+Pasan: 14. Fallan: 4. Sin la operación: 14.
