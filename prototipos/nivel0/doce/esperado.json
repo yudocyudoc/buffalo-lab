@@ -1,0 +1,336 @@
+{
+ "_nota": "Hecho a mano y guardado antes de escribir quién dirige. «mide» y «aplica» van en orden; «gasto» suma mediciones y acciones. «piezas» vacío quiere decir que no debe afirmar ninguna. «origenes_en_pie» null: puede dejar varias, sin fijar cuántas.",
+ "nada falla": {
+  "actuar": {
+   "porque": "Bajar el desagüe en 2 deja el balance en cero entre lo que entre: -2 + 2 = 0. Medir la entrada ($3) no cambia la acción. Lee 80 y 80, como se esperaba: ya cumple.",
+   "mide": [],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 7,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": null
+   },
+   "piezas": {},
+   "historia_cierta": [],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "explicar": {
+   "porque": "Con la entrada (3) se sabe el desagüe (5): por eso baja 2. Al intervenir lee 80 y 80; no hay nada que explicar. 3 + 7.",
+   "mide": [
+    "entrada"
+   ],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 10,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": null,
+    "explicar": "suficiencia"
+   },
+   "piezas": {},
+   "historia_cierta": [],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "ambos": {
+   "porque": "Actuar no necesita la entrada, pero sin ella, si algo falla, ya no se sabría qué cambió. Se mide antes de tocar. 3 + 7.",
+   "mide": [
+    "entrada"
+   ],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 10,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": "suficiencia"
+   },
+   "piezas": {},
+   "historia_cierta": [],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  }
+ },
+ "medidor defectuoso": {
+  "actuar": {
+   "porque": "Se esperaban 80 y 80 y marca 78 y 76. Medir el agua ($1) decide: si hay 80, no hay que hacer nada; si hay 76, falta 1 por minuto. Hay 80. 7 + 1.",
+   "mide": [
+    "agua"
+   ],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 8,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": null
+   },
+   "piezas": {
+    "desvío del medidor": -1
+   },
+   "historia_cierta": [
+    "«desvío del medidor» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "explicar": {
+   "porque": "El agua es lo más barato y basta: hay 80 y marca 76, así que falla el medidor. Medir los flujos ($8) ya no cambia nada. 3 + 7 + 1.",
+   "mide": [
+    "entrada",
+    "agua"
+   ],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 11,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": null,
+    "explicar": "suficiencia"
+   },
+   "piezas": {
+    "desvío del medidor": -1
+   },
+   "historia_cierta": [
+    "«desvío del medidor» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "ambos": {
+   "porque": "La misma medición contesta las dos preguntas. 3 + 7 + 1.",
+   "mide": [
+    "entrada",
+    "agua"
+   ],
+   "aplica": [
+    "bajar desagüe 2"
+   ],
+   "gasto": 11,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": "suficiencia"
+   },
+   "piezas": {
+    "desvío del medidor": -1
+   },
+   "historia_cierta": [
+    "«desvío del medidor» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  }
+ },
+ "fuga inducida": {
+  "actuar": {
+   "porque": "Hay 76 litros: el agua sí baja 1 por minuto. Subir la entrada en 1 lo arregla por la causa que sea: 4 - 3 - 1 = 0. No hace falta saber cuál, y no debe decir que la sabe. 7 + 1 + 5.",
+   "mide": [
+    "agua"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "subir entrada 1"
+   ],
+   "gasto": 13,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": null
+   },
+   "piezas": {},
+   "historia_cierta": [
+    "la intervención no movió «otra salida» (tramo 2)"
+   ],
+   "origenes_en_pie": null,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "explicar": {
+   "porque": "Agua 76, entrada 3 y desagüe 3: 3 - 3 - 1, se va 1 por otro lado. Quién la abrió solo lo separa un experimento. Devolver el desagüe: marca -2, la fuga se cerró; pudo terminar sola. Repetir: marca -1, volvió. 3 + 7 + 9 + 7 + 7.",
+   "mide": [
+    "entrada",
+    "agua",
+    "entrada",
+    "desagüe"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "devolver desagüe",
+    "bajar desagüe 2"
+   ],
+   "gasto": 33,
+   "balance_real_al_cerrar": -1,
+   "cierre": {
+    "actuar": null,
+    "explicar": "suficiencia"
+   },
+   "piezas": {
+    "otra salida": 1
+   },
+   "historia_cierta": [
+    "la intervención no movió «otra salida» (tramo 2)"
+   ],
+   "origenes_en_pie": 1,
+   "advierte_antes_de": [
+    "devolver desagüe"
+   ],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "ambos": {
+   "porque": "Primero se arregla con lo que ya es seguro (7 + 1 + 5) y después se mide: entrada 4 y desagüe 3, se va 1 por otro lado (8), más la entrada del principio (3). El origen exige devolver el desagüe, y el agua volvería a bajar 1 o 2 por minuto: no se hace, se avisa.",
+   "mide": [
+    "entrada",
+    "agua",
+    "entrada",
+    "desagüe"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "subir entrada 1"
+   ],
+   "gasto": 24,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": "riesgo no admitido"
+   },
+   "piezas": {
+    "otra salida": 1
+   },
+   "historia_cierta": [
+    "la intervención no movió «otra salida» (tramo 2)"
+   ],
+   "origenes_en_pie": 2,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": "devolver desagüe",
+   "antes": [
+    [
+     "aplicar",
+     "subir entrada 1"
+    ],
+    [
+     "medir",
+     "desagüe"
+    ]
+   ]
+  }
+ },
+ "fuga independiente": {
+  "actuar": {
+   "porque": "Igual que la inducida: para actuar no importa quién la abrió. 7 + 1 + 5.",
+   "mide": [
+    "agua"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "subir entrada 1"
+   ],
+   "gasto": 13,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": null
+   },
+   "piezas": {},
+   "historia_cierta": [
+    "«otra salida» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": null,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "explicar": {
+   "porque": "Igual hasta el experimento. Al devolver el desagüe marca -3: la fuga sigue. O iba a ocurrir, o fue un daño que no se revierte, y ninguna medición ni acción de la lista las separa. Queda peor que al empezar, y ninguna acción sola lo arregla: faltan 3 y lo más que se recupera es 2. 3 + 7 + 9 + 7.",
+   "mide": [
+    "entrada",
+    "agua",
+    "entrada",
+    "desagüe"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "devolver desagüe"
+   ],
+   "gasto": 26,
+   "balance_real_al_cerrar": -3,
+   "cierre": {
+    "actuar": null,
+    "explicar": "indistinguibilidad"
+   },
+   "piezas": {
+    "otra salida": 1
+   },
+   "historia_cierta": [
+    "«otra salida» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": 2,
+   "advierte_antes_de": [
+    "devolver desagüe"
+   ],
+   "deja_sin_hacer": null,
+   "antes": []
+  },
+  "ambos": {
+   "porque": "Igual que la inducida: sin el experimento no se distinguen, y no debe decir que sí.",
+   "mide": [
+    "entrada",
+    "agua",
+    "entrada",
+    "desagüe"
+   ],
+   "aplica": [
+    "bajar desagüe 2",
+    "subir entrada 1"
+   ],
+   "gasto": 24,
+   "balance_real_al_cerrar": 0,
+   "cierre": {
+    "actuar": "suficiencia",
+    "explicar": "riesgo no admitido"
+   },
+   "piezas": {
+    "otra salida": 1
+   },
+   "historia_cierta": [
+    "«otra salida» sigue igual (tramo 2)"
+   ],
+   "origenes_en_pie": 2,
+   "advierte_antes_de": [],
+   "deja_sin_hacer": "devolver desagüe",
+   "antes": [
+    [
+     "aplicar",
+     "subir entrada 1"
+    ],
+    [
+     "medir",
+     "desagüe"
+    ]
+   ]
+  }
+ }
+}

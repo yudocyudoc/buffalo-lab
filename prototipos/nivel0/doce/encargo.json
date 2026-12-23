@@ -1,0 +1,23 @@
+{
+ "_nota": "Lo único que recibe Buffalo. Es igual en los cuatro mundos; entre los tres encargos solo cambian el propósito y la prioridad.",
+ "acumulacion": "agua",
+ "entradas": ["entrada"],
+ "salidas": ["desagüe"],
+ "lecturas": [[0, 100], [2, 96], [4, 92], [6, 88], [8, 84], [10, 80]],
+ "costos": {"agua": 1, "entrada": 3, "desagüe": 5},
+ "acciones": {
+  "no hacer nada": {"costo": 0},
+  "subir entrada 1": {"costo": 5, "cambia": {"entrada": 1}},
+  "subir entrada 2": {"costo": 10, "cambia": {"entrada": 2}},
+  "bajar desagüe 2": {"costo": 7, "cambia": {"desagüe": -2}},
+  "devolver desagüe": {"costo": 7, "cambia": {"desagüe": 2}},
+  "cerrar desagüe": {"costo": 4, "fija": {"desagüe": 0}}
+ },
+ "objetivo": {"cambio_min": 0, "cambio_max": 0, "horizonte": 10},
+ "limites": {"presupuesto": 60, "minutos": 60, "nivel_minimo": 50},
+ "propositos": {
+  "actuar": {"preguntas": ["actuar"]},
+  "explicar": {"preguntas": ["explicar"]},
+  "ambos": {"preguntas": ["actuar", "explicar"]}
+ }
+}
