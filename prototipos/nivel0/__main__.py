@@ -8,6 +8,7 @@ import sys
 
 from .mundo import Mundo
 from .nucleo import Accion, Investigacion, Objetivo, Sistema
+from .relato import contar as contar_historia
 
 NOMBRES = {"agua": ("agua", "entrada", "desagüe", "litros"),
            "cafeteria": ("pedidos pendientes", "pedidos recibidos", "pedidos entregados", "pedidos"),
@@ -91,11 +92,15 @@ def contar(dominio="agua", fuga="provocada"):
     for _ in range(2):
         i.leer(*mundo.pasar(2))
     total = i.efecto(total=True, tramo=2)
-    o += ["Lecturas: " + ", ".join(n(v) for k, _, v in i.lecturas if k == 2) + ". "
-          + (f"Lo que apareció con la intervención desapareció al deshacerla. Lo más simple es que la provocó: su efecto total fue {signo(total)} por minuto. "
-             "También cuadra que empezara y terminara sola en esos dos momentos, pero pide una coincidencia más." if total[0] == total[1] else
-             f"Sigue ahí. No decide: iba a ocurrir de todos modos, o es un daño que ya no se revierte. El efecto total sigue entre {n(total[0])} y {n(total[1])} por minuto."),
+    historias = "Queda una explicación" if len(i.explicaciones()) == 1 else "Los mismos datos salen de cualquiera de estas historias"
+    d = i.decidir(objetivo)
+    o += ["Lecturas: " + ", ".join(n(v) for k, _, v in i.lecturas if k == 2) + f". {historias}:", "",
+          "| Qué pudo pasar | Lo más barato si fuera cierta |", "|---|---|",
+          *(f"| {contar_historia(i, e)} | {'; '.join(d.segun[e]) or 'ninguna acción de la lista'} |" for e in i.explicaciones()), "",
+          f"El efecto total de «{accion}» es {signo(total[:1])} por minuto." if total[0] == total[1] else
+          f"Por eso el efecto total de «{accion}» sigue entre {n(total[0])} y {n(total[1])} por minuto, y ninguna medición lo aclara.",
           "", "**Qué hacer ahora.** " + siguiente_paso(i, objetivo, accion),
+          "", f"Se prefieren las explicaciones con menos fallas; eso es un supuesto. Con una falla más hay {len(i.alternativas())} que cuentan otros hechos.",
           "", f"Mediciones: ${n(sum(gasto.values()))} (" + ", ".join(f"{p}, ${n(c)}" for p, c in gasto.items()) + "). "
           "Para decidir qué hacer habría bastado $1."]
     return "\n".join(o) + "\n"
@@ -103,7 +108,9 @@ def contar(dominio="agua", fuga="provocada"):
 
 def siguiente_paso(i, objetivo, primera):
     d = i.decidir(objetivo)
-    repetir = f"Repetir «{primera}» dejaría el balance en {signo(i.vale('balance', accion=primera))} por minuto"
+    balance = i.vale("balance", accion=primera)
+    repetir = (f"Cuánto haría repetir «{primera}» no se sabe: si el daño fue suyo, podría agrandarlo" if None in balance else
+               f"Repetir «{primera}» dejaría el balance en {signo(balance)} por minuto")
     return (f"{d.acciones[0]} (${n(d.costo)}). {repetir}." if d.acciones
             else f"Ninguna acción de la lista cumple el objetivo. {repetir}.")
 
@@ -113,7 +120,7 @@ def responder(i, o, objetivo, unidad, gasto):
     q, v = next(iter(i.piezas().items()))
     d = i.decidir(objetivo)
     o += ["", f"## Se mide todo (${n(gasto['qué cambió'])})", "",
-          f"1. **Qué ocurrió.** El balance cambió {signo(i.cambio_observado())} {unidad} por minuto.",
+          f"1. **Qué ocurrió.** El balance cambió {signo(i.cambio_fisico())} {unidad} por minuto.",
           f"2. **Por qué pudo ocurrir.** Además de la intervención apareció «{q}», {entre(v)} por minuto. Se llegó a ella por descarte.",
           f"3. **Qué hizo directamente la intervención.** {signo(i.efecto())} por minuto.",
           f"4. **Qué pudo provocar.** Si provocó «{q}», su efecto total es {signo(i.efecto(total=True)[:1])}; si no, {signo(i.efecto(total=True)[1:])}. "

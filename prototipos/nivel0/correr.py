@@ -17,8 +17,9 @@ from pathlib import Path
 import sys
 
 from .nucleo import Accion, Investigacion, Objetivo, Sistema
+from .relato import contar
 
-SIN_INTERVENCION = ("cambio_observado", "efecto_directo", "efecto_total", "nivel_sin_intervenir", "objetivo_cumplido")
+SIN_INTERVENCION = ("cambio_registrado", "cambio_fisico", "efecto_directo", "efecto_total", "nivel_sin_intervenir", "objetivo_cumplido")
 
 
 def numero(x):
@@ -51,15 +52,20 @@ def abrir(caso):
 def responder(i, objetivo):
     d, intervino = i.decidir(objetivo), len(i.tramos) > 1
     r = {"valores": {q: i.vale(q) for q in ["balance", *i.sistema.flujos, i.sistema.acumulacion]},
-         "explicaciones": i.explicaciones(), "ninguna_pieza_alcanza": bool(i.sin_pieza()), "piezas": i.piezas(),
-         "con_una_falla_mas": i.alternativas(),
+         "explicaciones": i.explicaciones(), "en_palabras": [contar(i, e) for e in i.explicaciones()],
+         "mejor_accion_si_fuera_cierta": [d.segun[e] for e in i.explicaciones()], "ninguna_pieza_alcanza": bool(i.sin_pieza()), "piezas": i.piezas(),
+         # Se prefieren las de menos fallas. Estas cuentan otros hechos con una más: aquí se dice si la acción aguantaría.
+         "con_una_falla_mas": [{"supuestos": a, "en_palabras": contar(i, a), **({"la_accion_cumpliria": d.si_hay_otra_falla[a]} if d.acciones else {})}
+                               for a in i.alternativas()],
          "acciones": d.acciones, "costo": d.costo, "medir_antes_de_actuar": d.medir,
          "la_accion_depende_de": {a: i.de_que_depende(a, objetivo) for a in d.acciones},
          "medir_para_saber_que_cambio": i.que_medir(causa=True), "medir_para_saber_si_lo_provoco": i.que_medir(origen=True),
          "probar": i.que_probar()}
     if intervino:
-        r.update(zip(SIN_INTERVENCION, (i.cambio_observado(), i.efecto(), i.efecto(total=True), i.sin_intervenir(), i.se_cumplio(objetivo))))
+        r.update(zip(SIN_INTERVENCION, (i.cambio_registrado(), i.cambio_fisico(), i.efecto(), i.efecto(total=True), i.sin_intervenir(), i.se_cumplio(objetivo))))
         r["medir_para_saber_cuanto_hizo"] = i.que_medir(efecto=True)
+        r["efecto_de_cada_intervencion"] = [{"accion": next(n for n, a in i.sistema.acciones.items() if a is accion), "directo": i.efecto(tramo=k),
+                                             "total": i.efecto(total=True, tramo=k)} for k, (_, accion) in enumerate(i.tramos[1:], 2)]
     return r
 
 

@@ -76,6 +76,8 @@ class Decision:
     acciones: list                                  # las más baratas que cumplen en todas las explicaciones en pie
     costo: Fraction | None
     medir: list                                     # mediciones que podrían llevar a algo más barato aun pagándolas
+    segun: dict                                     # {explicación: las más baratas si se supiera que esa es la cierta}
+    si_hay_otra_falla: dict                         # {alternativa: ¿cumpliría también la acción elegida?}
 
 
 def _reducir(cumple, supuestos):
@@ -158,6 +160,9 @@ class Investigacion:
 
     def _escribir(self):
         self.ecuaciones, self.libera = [], {}               # libera: supuesto -> la cantidad que deja suelta al quitarlo
+        self.deshace_a = {}                                 # tramo que deshace -> tramo deshecho
+        self.cero = {}                                      # supuesto -> lo que, si vale cero, hace inútil retirarlo
+        self.origenes = {}                                  # supuesto sobre quién cambió un flujo -> (flujo, tramo)
         self.movidos = {}                                   # (q, tramo) -> lo que la intervención de ese tramo movió en q
         igual = lambda expresion, valor, supone=(): self.ecuaciones.append((suma((1, expresion), (-1, {"": valor})), frozenset(supone)))
 
@@ -171,8 +176,9 @@ class Investigacion:
         suponer(SIN_ERROR, "error fijo del medidor", {"error fijo": 1}, {"error fijo": 1})
         for q in (ENTRA, SALE, DESVIO):
             suponer(PRIMERO[q], q, {f"{q}·0": 1}, {f"{q}·0": 1})
-        vigentes, deshechas = [], []                        # intervenciones que siguen, y las que otra devolvió a su sitio
+        vigentes, deshechas = [], {}                        # intervenciones que siguen, y las que otra devolvió a su sitio: {j: quién}
         for k, (_, accion) in enumerate(self.tramos[1:], 1):
+            deshecha = next((j for j in reversed(vigentes) if accion.deshace(self.tramos[j][1])), None)
             for q in [*self.sistema.flujos, ENTRA, SALE, DESVIO]:
                 nuevo, previo, cambio = {f"{q}·{k}": 1}, {f"{q}·{k - 1}": 1}, exacto(accion.cambia.get(q, 0))
                 if q in accion.fija:
@@ -180,15 +186,29 @@ class Investigacion:
                     continue
                 movido = {}
                 if q != DESVIO:
-                    movido = self.movidos[q, k] = self._movido(q, k, accion, vigentes)
+                    movido = self.movidos[q, k] = self._movido(q, k, accion, vigentes, deshecha)
                     if accion.toca and q not in accion.toca:
-                        suponer(*self._por_defecto(q, k, accion, vigentes, deshechas, nuevo))
+                        no_mueve, supone, mueve = self._por_defecto(q, k, accion, deshecha, deshechas)
+                        self.libera[no_mueve] = (q, nuevo)
+                        igual(mueve, 0, {no_mueve, *supone})
+                    if deshecha and q not in self.tramos[deshecha][1].toca:
+                        vuelve = {f"{q} que vuelve·{k}": 1}
+                        self.cero[self._vuelve(q, k)] = queda = suma((1, vuelve), (-1, {f"{q} por intervenir·{deshecha}": 1}))
+                        suponer(self._vuelve(q, k), q, nuevo, queda)
+                        igual(vuelve, 0, {self._no_movio(q, deshecha)})
                 texto = self._pedido(q, k) if q in accion.toca else f"«{q}» sigue igual (tramo {k + 1})"
                 suponer(texto, q, nuevo, suma((1, nuevo), (-1, previo), (-1, movido), (-cambio, {"": 1})))
-            vuelven = [j for j in vigentes if accion.deshace(self.tramos[j][1])]
-            deshechas += vuelven
-            # La que solo deshace otra no cuenta como una más.
-            vigentes = [j for j in vigentes if j not in vuelven] + [k] * (bool(accion.toca) and not vuelven)
+                if q not in accion.toca:
+                    otro = {} if q == DESVIO or not accion.toca else {no_mueve: (q, k)}
+                    self.origenes.update({texto: (q, k), **otro})
+                    if k > 1:                               # con una sola intervención no hay nada que se pueda tapar
+                        self.cero.update(dict.fromkeys({texto, *otro} & {texto, self._no_movio(q, k)}, suma((1, nuevo), (-1, previo))))
+            if deshecha:                                    # la que solo deshace otra no cuenta como una más
+                deshechas[deshecha] = k
+                self.deshace_a[k] = deshecha
+                vigentes = [j for j in vigentes if j != deshecha]
+            elif accion.toca:
+                vigentes = [*vigentes, k]
         for n, (que, k, t, valor) in enumerate(self.medidas, 1):
             expresion, supone = self._medible(que, k, t)
             texto = f"la medición {n} («{que}») es exacta"
@@ -211,34 +231,39 @@ class Investigacion:
     def _no_movio(self, q, k):
         return f"la intervención no movió «{q}» (tramo {k + 1})"
 
-    def _por_defecto(self, q, k, accion, vigentes, deshechas, nuevo):
+    def _vuelve(self, q, k):
+        return f"«{q}» vuelve atrás al deshacer la intervención (tramo {k + 1})"
+
+    def _por_defecto(self, q, k, accion, deshecha, deshechas):
         """Se supone que intervenir no mueve q. Si una intervención parecida, ya deshecha, lo movió: repetirla lo mueve
-        igual; con otra sobre lo mismo, no se sabe cuánto."""
+        igual, siempre que aquello hubiera vuelto atrás; con otra sobre lo mismo, no se sabe cuánto.
+        Devuelve qué se supone, qué más hay que suponer para eso, y lo que entonces vale cero."""
         mueve = {f"{q} por intervenir·{k}": 1}
         antes = [j for j in deshechas if accion.toca & self.tramos[j][1].toca and q not in self.tramos[j][1].toca]
-        if not antes or any(accion.deshace(self.tramos[j][1]) for j in vigentes):
-            return self._no_movio(q, k), q, nuevo, mueve
+        if not antes or deshecha:
+            return self._no_movio(q, k), (), mueve
         iguales = [j for j in antes if accion == self.tramos[j][1]]
         j = (iguales or antes)[-1]
         if iguales:
-            return f"repetir la intervención mueve «{q}» lo mismo (tramo {k + 1})", q, nuevo, suma((1, mueve), (-1, {f"{q} por intervenir·{j}": 1}))
+            return (f"repetir la intervención mueve «{q}» lo mismo (tramo {k + 1})", {self._vuelve(q, deshechas[j])},
+                    suma((1, mueve), (-1, {f"{q} por intervenir·{j}": 1})))
         otro_tanto = {f"{q} por intervenir·{j}·{k}": 1}
         self.ecuaciones.append((otro_tanto, frozenset({self._no_movio(q, j)})))
-        return self._no_movio(q, k), q, nuevo, suma((1, mueve), (-1, otro_tanto))
+        return self._no_movio(q, k), (), suma((1, mueve), (-1, otro_tanto))
 
-    def _movido(self, q, k, accion, vigentes):
+    def _movido(self, q, k, accion, vigentes, deshecha):
         """Cuánto cambia q en el tramo k por efecto indirecto de las intervenciones.
 
-        Lo que una intervención movió se queda mientras ella siga, y vuelve atrás si se deshace. Si se la lleva más lejos,
-        no se sabe cuánto más moverá. Un daño que no se revierte cuenta como «no sigue igual», no como esto.
+        Lo que una intervención movió se queda mientras ella siga, y al deshacerla se supone que vuelve atrás; retirar ese
+        supuesto es un daño que no se revierte. Si se la lleva más lejos, no se sabe cuánto más moverá.
         """
         partes = [(1, {f"{q} por intervenir·{k}": 1})] if accion.toca and q not in accion.toca else []
         for j in vigentes:
             antes = self.tramos[j][1]
             if q in antes.toca or not accion.toca & antes.toca:
                 continue
-            if accion.deshace(antes):
-                partes.append((-1, {f"{q} por intervenir·{j}": 1}))
+            if j == deshecha:
+                partes.append((-1, {f"{q} que vuelve·{k}": 1}))
             else:
                 mas = {f"{q} por intervenir·{j}·{k}": 1}
                 partes.append((1, mas))
@@ -262,11 +287,14 @@ class Investigacion:
 
     # ---------- inferencia ----------
     def _rango(self, expresion, contexto):
-        """Entre qué valores está, si se cumple lo que dice `contexto`. None si ese contexto es contradictorio."""
+        """Entre qué valores está, si se cumple lo que dice `contexto`. None si ese contexto es contradictorio.
+
+        Si solo se está considerando una acción, contradictorio quiere decir que no podría hacer lo que se supone de ella:
+        no se sabe qué haría."""
         clave = (frozenset(expresion.items()), frozenset(contexto))
         if clave not in self._memoria:
             validas = [e for e, supone in self.ecuaciones if supone <= contexto]
-            self._memoria[clave] = rango(expresion, validas, self.no_negativas)
+            self._memoria[clave] = rango(expresion, validas, self.no_negativas) or ((None, None) if self.hipotetico else None)
         return self._memoria[clave]
 
     def _rango_en(self, cantidad, explicacion):
@@ -306,31 +334,68 @@ class Investigacion:
             self._memoria["contradicciones"] = _minimos(self._imposible, self.supuestos)
         return self._memoria["contradicciones"]
 
-    def explicaciones(self):
+    def cortas(self):
         """Qué supuestos habría que retirar para que todo cuadre: las formas más cortas. Si no hay contradicción, ninguno.
 
         Retirar «los flujos son constantes» no deja en su lugar ninguna pieza de este nivel: solo se usa si no hay otra.
         """
+        if "cortas" not in self._memoria:
+            self._memoria["cortas"] = next(self._formas({CONSTANTES}), None) or next(self._formas(frozenset()))
+        return self._memoria["cortas"]
+
+    def _con_una_mas(self):
+        if "con una más" not in self._memoria:
+            formas = self._formas({CONSTANTES})
+            cortas = next(formas, None)
+            otras = next(formas, []) if cortas else []
+            self._memoria["con una más"] = [o for o in otras if len(o) == len(cortas[0]) + 1]
+        return self._memoria["con una más"]
+
+    def explicaciones(self):
+        """Todo lo que sigue en pie: las cortas y, con hasta un supuesto más, las que cuentan los mismos hechos con otro origen.
+
+        Entre las que cuentan hechos distintos se prefieren las de menos fallas, y se dice (`alternativas`). Entre las que
+        cuentan los mismos hechos no se prefiere ninguna: ninguna medición podría separarlas, ni ahora ni antes.
+        """
         if self.hipotetico:
             return self.en_pie
         if "explicaciones" not in self._memoria:
-            self._memoria["explicaciones"] = next(self._formas({CONSTANTES}), None) or next(self._formas(frozenset()))
+            self.hechos = {e: e for e in self.cortas()}             # explicación -> la corta que cuenta los mismos hechos
+            # Con menos de dos intervenciones, cada origen de un cambio ya cuesta lo mismo: retirar un supuesto.
+            if len(self.tramos) > 2 and self.cortas()[0]:
+                for otra in self._con_una_mas():
+                    misma = next((e for e in self.cortas() if self._mismos_hechos(e, otra)), None)
+                    if misma is not None:
+                        self.hechos[otra] = misma
+            self._memoria["explicaciones"] = list(self.hechos)
         return self._memoria["explicaciones"]
 
+    def _mismos_hechos(self, una, otra):
+        """¿Pasó lo mismo en cada flujo y en cada tramo, y solo difieren en quién lo provocó?
+
+        """
+        que = lambda e: {self.libera[s][0] for s in e if s in self.libera}
+        fisicas = [f"{q}·{k}" for q in [*self.sistema.flujos, ENTRA, SALE, DESVIO] for k in range(len(self.tramos))]
+        return que(una) == que(otra) and all(
+            self._rango({v: 1}, self.supuestos - una) == self._rango({v: 1}, self.supuestos - otra)
+            for v in [*fisicas, "nivel", "error fijo"])
+
+    def _sobra(self, explicacion):
+        """¿Retira algo que no hacía falta? Un cambio que otro tapa exactamente, donde no se ve ningún cambio; o un daño que
+        no volvió, cuando sí volvió."""
+        return any(self._rango(self.cero[s], self.supuestos - explicacion) == (0, 0) for s in explicacion if s in self.cero)
+
     def alternativas(self):
-        """Las que también cuadran retirando un supuesto más. Preferir las cortas es un criterio, no una prueba."""
-        formas = self._formas({CONSTANTES})
-        cortas = next(formas, None)
-        otras = next(formas, []) if cortas else []
-        return [o for o in otras if len(o) == len(cortas[0]) + 1]
+        """Las que cuentan otros hechos y también cuadran con una falla más. No se afirman, y descartarlas es un criterio."""
+        return [o for o in self._con_una_mas() if o not in self.explicaciones()]
 
     def _formas(self, intocables):
         """Se retira, por turnos, un supuesto de cada contradicción que quede. Primero salen las formas más cortas."""
         nivel, conflictos, cuadran = {frozenset()}, set(), set()
         while nivel:
             nuevas = {r for r in nivel if not self._imposible(self.supuestos - r)}
-            if nuevas:
-                yield sorted(nuevas, key=sorted)
+            if con_sentido := [r for r in nuevas if not self._sobra(r)]:
+                yield sorted(con_sentido, key=sorted)
             cuadran |= nuevas
             siguiente = set()
             for retirados in nivel - nuevas:
@@ -343,7 +408,7 @@ class Investigacion:
 
     def _que_cambio(self, explicacion):
         """La explicación sin entrar en si el cambio lo provocó la intervención."""
-        return frozenset((self.libera[s][0], s[s.rindex("("):]) if "(tramo" in s else s for s in explicacion)
+        return frozenset((self.libera[s][0], s[s.rindex("("):]) if "(tramo" in s else s for s in self.hechos[explicacion])
 
     def sin_pieza(self):
         return [e for e in self.explicaciones() if CONSTANTES in e]
@@ -351,7 +416,7 @@ class Investigacion:
     def piezas(self, explicacion=None):
         """Lo que hay que agregar al modelo mínimo, con su tamaño: solo aquello en que coinciden las explicaciones en pie."""
         if explicacion is None:
-            todas = [self.piezas(e) for e in self.explicaciones()]
+            todas = [self.piezas(e) for e in self.cortas()]
             return todas[0] if all(p == todas[0] for p in todas) else {}
         return {self.libera[s][0]: self._rango(self.libera[s][1], self.supuestos - explicacion)
                 for s in sorted(explicacion) if s in self.libera}
@@ -369,7 +434,9 @@ class Investigacion:
 
     def _distingue(self, plan, uno, otro):
         """¿Hay alguna medición del plan, o varias juntas, que no pueda salir igual en las dos explicaciones?"""
-        contextos, k = [self.supuestos - uno, self.supuestos - otro], len(self.tramos) - 1 - self.hipotetico
+        if self.hipotetico:                                 # se mide antes de actuar: lo que se haga después no cuenta
+            return self.real._distingue(plan, uno, otro)
+        contextos, k = [self.supuestos - uno, self.supuestos - otro], len(self.tramos) - 1
         filas = [x for x, supone in (self._medible(q, k, self.ahora) for q in plan) if all(supone <= c for c in contextos)]
         rangos = [[self._rango(x, c) for c in contextos] for x in filas]
         if any(_separados(*r) for r in rangos):
@@ -462,7 +529,7 @@ class Investigacion:
         if accion is None:
             return self
         otra = copy(self)
-        otra.hipotetico, otra.en_pie = True, self.explicaciones()
+        otra.hipotetico, otra.en_pie, otra.real = True, self.explicaciones(), self
         otra.aplicar(accion)
         return otra
 
@@ -479,10 +546,11 @@ class Investigacion:
 
     def decidir(self, objetivo):
         """La acción más barata que cumple sea cual sea la explicación cierta. No exige conocer la causa."""
-        seguras, dudosas = {}, []
+        seguras, dudosas, sirve = {}, [], {}
         for nombre, accion in self.sistema.acciones.items():
             yo, condiciones = self._condiciones(nombre, objetivo)
             respuestas = [yo._cumple(condiciones, e) for e in yo.explicaciones()]
+            sirve[nombre] = {e for e, r in zip(yo.explicaciones(), respuestas) if r}
             if all(respuestas):
                 seguras[nombre] = accion.costo
             elif any(r is not False for r in respuestas):
@@ -491,7 +559,19 @@ class Investigacion:
         costo = min(seguras.values(), default=None)
         dudosas = [(c, p) for c, p in dudosas if costo is None or c < costo]
         medir = {p for c, p in dudosas if c == min(dudosas, key=lambda d: d[0])[0]}
-        return Decision([n for n, c in seguras.items() if c == costo], costo, sorted(medir, key=sorted))
+        elegidas = [n for n, c in seguras.items() if c == costo]
+        return Decision(elegidas, costo, sorted(medir, key=sorted),
+                        {e: self._mas_baratas([n for n in sirve if e in sirve[n]]) for e in self.explicaciones()},
+                        self._aguanta(elegidas[0], objetivo) if elegidas else {})
+
+    def _mas_baratas(self, nombres):
+        costo = {n: self.sistema.acciones[n].costo for n in nombres}
+        return [n for n in nombres if costo[n] == min(costo.values())]
+
+    def _aguanta(self, nombre, objetivo):
+        """¿Cumpliría también la acción si hubiera una falla más, con otros hechos? True, False o None si no se puede decir."""
+        yo, condiciones = self._condiciones(nombre, objetivo)
+        return {o: yo._cumple(condiciones, o) for o in self.alternativas()}
 
     def de_que_depende(self, nombre, objetivo):
         """Supuestos que, si uno solo fuera falso, podrían hacer fracasar la acción. Con cada uno, la medición más barata
@@ -499,7 +579,7 @@ class Investigacion:
         yo, condiciones = self._condiciones(nombre, objetivo)
         decisivos = {}
         for e in yo.explicaciones():
-            for s in yo.supuestos - e:
+            for s in sorted(yo.supuestos - e):
                 if yo._cumple(condiciones, e) and not yo._cumple(condiciones, e | {s}):
                     delatan = [q for q in self.sistema.costos if s in self.supuestos and self._delata(q, s, e)]
                     decisivos[s] = min(delatan, key=self.sistema.costos.get, default=None)
@@ -515,7 +595,7 @@ class Investigacion:
         """El cambio de balance que produjo la intervención del tramo k, como expresiones entre las que está el valor.
 
         Directo: lo que se movió el flujo que se tocó; si no quedó como se pidió, no se sabe si la diferencia fue suya.
-        Total: además lo que movió de rebote. Lo que cambió a la vez y no volvió pudo ser suyo o no: van las dos.
+        Total: además lo que movió de rebote en esta explicación; lo que cambió por su cuenta no cuenta.
         """
         accion, casos = self.tramos[k][1], [{}]
         for q in [*self.sistema.flujos, ENTRA, SALE] if accion.toca else ():     # no tocar nada no tiene efecto
@@ -525,8 +605,7 @@ class Investigacion:
                 pedido = suma((exacto(accion.fija[q]), {"": 1}), (-1, previo)) if q in accion.fija else {"": exacto(accion.cambia[q])}
                 partes = [real, pedido] if self._pedido(q, k) in e else [real]
             elif total:
-                movido = self.movidos[q, k]
-                partes = [movido, real] if f"«{q}» sigue igual (tramo {k + 1})" in e else [movido]
+                partes = [self.movidos[q, k]]
             else:
                 continue
             casos = [suma((1, c), (signo, p)) for c, p in product(casos, partes)]
@@ -540,10 +619,15 @@ class Investigacion:
         k = len(self.tramos) - 1 if tramo is None else tramo - 1
         return _abarca(self._efecto_en(e, k, total) for e in self.explicaciones())
 
-    def cambio_observado(self):
+    def cambio_fisico(self, medidor=False):
+        """Cuánto cambió de verdad el balance desde la última intervención, lo haya provocado ella o no."""
         k = len(self.tramos) - 1
-        cambio = suma((1, self._neto(k)), (-1, self._neto(k - 1))), frozenset()
+        cambio = suma((1, self._neto(k, medidor)), (-1, self._neto(k - 1, medidor))), frozenset()
         return _abarca(self._rango_en(cambio, e) for e in self.explicaciones())
+
+    def cambio_registrado(self):
+        """Cuánto cambió lo que marca el medidor: si se desvía, no es lo que cambió el balance."""
+        return self.cambio_fisico(medidor=True)
 
     def sin_intervenir(self):
         """El nivel que habría hoy si no se hubiera hecho la última intervención."""

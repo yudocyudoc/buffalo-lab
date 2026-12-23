@@ -245,7 +245,7 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
 
     def test_separa_cambio_observado_efecto_y_objetivo(self):
         i = self.con_fuga()
-        self.assertEqual(i.cambio_observado(), (1, 1))
+        self.assertEqual(i.cambio_fisico(), (1, 1))
         self.assertEqual(i.efecto(), (2, 2))                                # directo: lo que hizo el desagüe
         self.assertEqual(i.efecto(total=True), (1, 2))                      # con lo que pudo provocar
         self.assertEqual(i.sin_intervenir(), (62, 68))                      # 80 - 3 * 6, o 80 - 2 * 6
@@ -266,35 +266,38 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
         investigar(i, self.MUNDO)
         self.assertEqual(i.que_probar(), {})
 
-    def test_si_la_fuga_desaparece_apunta_a_la_intervencion(self):
+    # Estas tres afirmaban un origen, y la comparación de GPT (R01 y R06) mostró que los datos no lo permiten. Cambiaron.
+    def test_si_la_fuga_desaparece_pudo_provocarla_o_terminar_sola(self):
         i = self.con_fuga()
         i.aplicar("desagüe +2")
         i.leer(18, 70), i.leer(20, 66)
-        self.assertEqual(i.explicaciones(), [solo(NO_MOVIO_OTRA_SALIDA)])
-        self.assertEqual(i.efecto(total=True, tramo=2), (1, 1))
-        # Devolverlo también tuvo un rebote: soltó 2 por el desagüe pero cerró la fuga de 1. Sin devolverlo habría 74 - 4 = 70.
-        self.assertEqual((i.efecto(), i.efecto(total=True), i.sin_intervenir()), ((-2, -2), (-1, -1), (70, 70)))
-        # Que empezara y terminara sola justo en esos dos momentos también cuadra: pide una coincidencia más.
-        self.assertIn(solo(SIN_SALIDA_NUEVA, "«otra salida» sigue igual (tramo 3)"), i.alternativas())
+        self.assertCountEqual(i.explicaciones(), [solo(NO_MOVIO_OTRA_SALIDA), solo(SIN_SALIDA_NUEVA, "«otra salida» sigue igual (tramo 3)"),
+                                                  solo(SIN_SALIDA_NUEVA, "la intervención no movió «otra salida» (tramo 3)")])
+        self.assertEqual(i.efecto(total=True, tramo=2), (1, 2))
+        # Devolverlo soltó 2 por el desagüe. Si además cerró la fuga de 1, sin devolverlo habría 74 - 4 = 70; si terminó sola, 74.
+        self.assertEqual((i.efecto(), i.efecto(total=True), i.sin_intervenir()), ((-2, -2), (-2, -1), (70, 74)))
 
     def test_despues_no_vuelve_a_proponer_lo_que_ya_provoco_la_fuga(self):
-        # Otra vez entran 3 y salen 5. Bajar 2 el desagüe volvería a abrir la fuga: 3 - 3 - 1 = -1. Cerrarlo del todo, no se
-        # sabe cuánto abriría. Queda subir la entrada en 2.
+        # Otra vez entran 3 y salen 5. Si la provocó, bajar 2 el desagüe volvería a abrir la fuga: 3 - 3 - 1 = -1; si no, 0.
+        # Cerrarlo del todo, no se sabe cuánto abriría. Queda subir la entrada en 2.
         i = self.con_fuga()
         self.assertEqual(i.vale("balance", accion="desagüe +2"), (-3, -2))
         i.aplicar("desagüe +2")
         i.leer(18, 70), i.leer(20, 66)
-        self.assertEqual(i.vale("balance", accion="desagüe -2"), (-1, -1))
-        for objetivo in (CONSTANTE, QUE_NO_BAJE):
+        self.assertEqual(i.vale("balance", accion="desagüe -2"), (-1, 0))
+        for objetivo, barata in ((CONSTANTE, "desagüe -2"), (QUE_NO_BAJE, "cerrar desagüe")):     # $7 y $4, si terminó sola
             d = i.decidir(objetivo)
             self.assertEqual((d.acciones, d.costo), (["entrada +2"], 10))
+            self.assertEqual([d.segun[e] for e in i.explicaciones()], [["entrada +2"], [barata], [barata]])
 
     def test_si_la_fuga_sigue_no_decide(self):                              # iba a ocurrir, o es un daño que ya no se revierte
         i = self.con_fuga()
         i.aplicar("desagüe +2")
         i.leer(18, 68), i.leer(20, 62)
-        self.assertEqual(i.explicaciones(), [solo(SIN_SALIDA_NUEVA)])
+        self.assertEqual(i.explicaciones(), [solo(SIN_SALIDA_NUEVA),
+                                             solo(NO_MOVIO_OTRA_SALIDA, "«otra salida» vuelve atrás al deshacer la intervención (tramo 3)")])
         self.assertEqual(i.efecto(total=True, tramo=2), (1, 2))
+        self.assertIsNone(i.que_medir(origen=True))
 
     # Al revés: a la vez que se baja el desagüe empieza a entrar 1 más por otro lado: 82, 84, 86. El balance mejora 3.
     LLUVIA = ((12, 82), (14, 84), (16, 86))
@@ -303,7 +306,7 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
         i = despues_de_actuar(self.LLUVIA)
         self.assertEqual(i.efecto(), (2, 3))                                # quizá el desagüe bajó 3 y no 2
         investigar(i, {"agua": 86, "entrada": 3, "desagüe": 3})
-        self.assertEqual((i.cambio_observado(), i.efecto(), i.efecto(total=True)), ((3, 3), (2, 2), (2, 3)))
+        self.assertEqual((i.cambio_fisico(), i.efecto(), i.efecto(total=True)), ((3, 3), (2, 2), (2, 3)))
         # Acción de $7, 6 minutos, a $0.50 el litro: 12 litros propios dejan -1; con los 18 observados parecería ganar 2.
         self.assertEqual(i.beneficio(F(1, 2)), (-1, 2))                     # con lo que se sabe no se puede decir si convino
 
@@ -312,13 +315,13 @@ class I_AlgoMasCambiaALaVez(unittest.TestCase):
         i.medir("entrada", 3)
         i.aplicar("mantener")
         i.leer(12, 74), i.leer(14, 68)
-        self.assertEqual((i.cambio_observado(), i.efecto(total=True)), ((-1, 0), (0, 0)))   # 0 si falla el medidor
+        self.assertEqual((i.cambio_fisico(), i.efecto(total=True)), ((-1, 0), (0, 0)))   # 0 si falla el medidor
 
     def test_cerrar_vale_lo_que_salia(self):
         i = recipiente()
         i.aplicar("cerrar desagüe")
         i.leer(12, 86)                                                      # sube 3 donde bajaba 2: salían 5
-        self.assertEqual((i.cambio_observado(), i.efecto()), ((5, 5), (5, 5)))
+        self.assertEqual((i.cambio_fisico(), i.efecto()), ((5, 5), (5, 5)))
 
 
 class J_NingunaPiezaAlcanza(unittest.TestCase):
@@ -365,7 +368,8 @@ class CasosEnArchivo(unittest.TestCase):
         self.assertEqual((actuo["objetivo_cumplido"], actuo["medir_antes_de_actuar"]), (None, [["agua"]]))
         self.assertEqual((midio["pidio"], midio["gasto"], midio["efecto_total"]), (["agua", "entrada", "desagüe"], 9, [1, 2]))
         self.assertEqual((probo["probo"], probo["efecto_directo"][0]), ("devolver desagüe", -2))
-        self.assertEqual(probo["explicaciones"], [[NO_MOVIO_OTRA_SALIDA]])
+        self.assertIn([NO_MOVIO_OTRA_SALIDA], probo["explicaciones"])
+        self.assertIsNone(probo["medir_para_saber_si_lo_provoco"])
 
 
 if __name__ == "__main__":

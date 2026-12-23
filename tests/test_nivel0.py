@@ -434,7 +434,7 @@ class ProblemasGenerados(unittest.TestCase):
                 clase, flujo, tamano = p.suceso
                 cierto = {} if clase == "nada" else {nombres.get(clase, flujo): posibles[nombres.get(clase, flujo)]}
                 self.assertEqual({q: v[0] for q, v in i.piezas().items()}, cierto)
-                self.assertEqual((i.efecto(), i.efecto(total=True), i.cambio_observado()), ref.atribucion(p, accion))
+                self.assertEqual((i.efecto(), i.efecto(total=True), i.cambio_fisico()), ref.atribucion(p, accion))
 
     def test_el_atms_nunca_sostiene_lo_que_ya_no_se_sigue(self):
         for semilla in range(10):

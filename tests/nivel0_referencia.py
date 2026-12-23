@@ -216,3 +216,31 @@ def historia(semilla):
         return frozenset(n for n in sirven if acciones[n][0] == min(acciones[q][0] for q in sirven))
     return Historia(acciones, lecturas, medidas, (min(m, m + d), max(m, m + d)), baratas(ajeno, provocado),
                     {baratas(ajeno), baratas(provocado)})
+
+
+def fallas_que_cuadran(ecuaciones, supuestos, cuantas, no_negativas):
+    """Fuerza bruta: retira cada combinación de `cuantas` ecuaciones supuestas y mira si lo demás tiene solución.
+
+    Cada ecuación es ({incógnita: coeficiente}, valor). Devuelve {fallas: valores}; exige que la solución sea única."""
+    from itertools import combinations
+    cuadran = {}
+    for fuera in combinations(supuestos, cuantas):
+        filas = [(dict(x), F(v)) for x, v in [*ecuaciones, *(e for s, e in supuestos.items() if s not in fuera)]]
+        resueltas, libres = [], []
+        for q in sorted({q for x, _ in filas for q in x}):
+            pivote = next((f for f in filas if f[0].get(q)), None)
+            if pivote is None:
+                libres.append(q)
+                continue
+            filas.remove(pivote)
+            x, v = {r: c / F(pivote[0][q]) for r, c in pivote[0].items()}, pivote[1] / pivote[0][q]
+            quitar = lambda f: ({r: f[0].get(r, 0) - f[0].get(q, 0) * x.get(r, 0) for r in {*f[0], *x}}, f[1] - f[0].get(q, 0) * v)
+            filas, resueltas = [quitar(f) for f in filas], [(p, *quitar((y, w))) for p, y, w in resueltas] + [(q, x, v)]
+        valores = {q: v for q, _, v in resueltas}
+        if any(v for _, v in filas):
+            continue
+        if libres:
+            raise ValueError(f"Sin {fuera} quedan libres {libres}")
+        if all(valores[q] >= 0 for q in no_negativas):
+            cuadran[frozenset(fuera)] = valores
+    return cuadran

@@ -37,8 +37,8 @@ Dos respuestas hechas a mano estaban incompletas y se corrigieron después de ve
 
 | Pregunta | Operación |
 | --- | --- |
-| ¿Qué ocurrió? | `cambio_observado` |
-| ¿Por qué pudo ocurrir? | `explicaciones`, `alternativas`, `sin_pieza` |
+| ¿Qué ocurrió? | `cambio_registrado` (lo que marca el medidor) y `cambio_fisico` (lo que cambió el agua) |
+| ¿Por qué pudo ocurrir? | `explicaciones`, `alternativas`, `sin_pieza`; en palabras, `relato.contar` |
 | ¿Qué hizo directamente la intervención? | `efecto()` |
 | ¿Qué pudo provocar? | `efecto(total=True)`, `sin_intervenir`, `beneficio` |
 | ¿Se logró el objetivo? | `se_cumplio` |
@@ -49,6 +49,19 @@ Regla: el cambio observado no se atribuye a la intervención. Lo que cambió a l
 Una respuesta hecha a mano de E era falsa y se corrigió: la entrada vieja que se corta ya no cuadra cuando el desagüe se mide en 3. En las diez pruebas anteriores cambiaron las respuestas donde ahora importa si la intervención provocó el cambio; la más seria es que cerrar el desagüe después de la contradicción ya no se da por seguro, porque puede agrandar la fuga.
 
 Pasar estos casos después de corregir no mide generalización: sus respuestas ya se conocían. La primera corrida es la línea base y no se modifica.
+
+## Los mismos hechos con otro origen
+
+GPT preparó diez casos nuevos y los comparó con sus respuestas: 8 pasan y 2 son parciales. Es la segunda línea base, con la versión `de927c7`, y no se modifica: [resultados/casos-gpt-1](resultados/casos-gpt-1/comparacion.md). Los dos parciales (R01 y R06) afirmaban quién provocó una fuga sin poder saberlo.
+
+La causa era general: se quedaba con la explicación de menos fallas también cuando otra contaba exactamente los mismos hechos con otro origen. Ahora hay dos reglas distintas:
+
+- **Mismos hechos, distinto origen.** No se prefiere ninguna. Ninguna medición las separaría, así que todas quedan en pie, con el efecto que tendría la intervención en cada una y la acción más barata si fuera la cierta (`Decision.segun`).
+- **Hechos distintos.** Se prefieren las de menos fallas. Es un supuesto y se declara: `alternativas` da las que cuadran con una falla más, y `Decision.si_hay_otra_falla` dice si la acción elegida aguantaría.
+
+Que lo provocado vuelva atrás al deshacer la intervención es ahora un supuesto que se puede retirar: un daño que no se revierte.
+
+Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que el cambio. Al ver la salida corregí una respuesta mía incompleta (al repetir la intervención sin que vuelva la fuga, faltaban las historias en que otra entrada la tapa) y cuatro pruebas viejas que afirmaban un origen. Los casos de GPT son ya de desarrollo: que pasen no mide generalización.
 
 ## Casos en archivo
 
@@ -67,7 +80,8 @@ No. «Otra entrada», «otra salida» y «desvío del medidor» están escritas 
 - El mundo es el que el núcleo supone. Que pase las pruebas no dice que sirva para un negocio, donde los flujos cambian con la hora y las mediciones fallan.
 - Solo encuentra causas que estén en su lista de moléculas. Si la causa es otra, la nombra con la pieza que más se le parece o dice que no cuadra.
 - Elige entre las acciones y mediciones que se le dan; no las inventa. Tampoco propone esperar y volver a medir, que a veces sería más barato.
-- Que la fuga desaparezca al deshacer la intervención apunta a que ella la provocó, pero pudo terminar sola justo entonces.
+- Las historias con otro origen se buscan hasta con una falla más que la más corta. Repetir la intervención y ver volver la fuga deja fuera la coincidencia por ese límite, no porque sea imposible.
+- Una falla que otra tapa exactamente en el mismo flujo no se nombra: no hay ningún cambio que explicar.
 - Cuando hay varias formas de explicar una contradicción, toma las que retiran menos supuestos. Es una preferencia, no una prueba: dos fallas a la vez pueden dar los mismos números que una.
 - Cambiar los nombres demuestra que el núcleo no los mira. No demuestra que una cafetería se comporte como un recipiente.
 - La referencia y el núcleo no comparten código, pero los escribió el mismo autor.

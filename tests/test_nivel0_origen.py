@@ -81,12 +81,21 @@ class R01_LaFugaDesapareceAlDeshacer(unittest.TestCase):
         self.assertEqual(i.explicaciones(), [solo(LA_PROVOCO)])
         self.assertEqual((i.efecto(total=True, tramo=2), i.efecto(total=True)), ((2, 2), (2, 2)))
 
-    def test_si_al_repetirla_no_vuelve_no_era_cosa_de_la_intervencion(self):
+    def test_si_al_repetirla_no_vuelve_todas_piden_dos_fallas(self):
         i = caso("R01")
+        i.medir("entrada", 4), i.medir("desagüe", 7)
         i.aplicar("ajuste A")
         i.leer(20, 44), i.leer(22, 44)
-        self.assertCountEqual(i.explicaciones(), self.HISTORIAS[1:])
-        self.assertEqual(i.efecto(total=True), (3, 3))
+        i.medir("agua", 44), i.medir("entrada", 4), i.medir("desagüe", 4)
+        otra = solo(LA_PROVOCO, "repetir la intervención mueve «otra salida» lo mismo (tramo 4)")
+        # O la fuga está y la tapa una entrada de 1 que nadie mide: desde que se deshizo, si seguía; si volvió, desde ahora.
+        tapada = [solo(APARECIO_SOLA, "«otra entrada» sigue igual (tramo 3)"), solo(LA_PROVOCO, "«otra entrada» sigue igual (tramo 4)"),
+                  solo(APARECIO_SOLA, "la intervención no movió «otra entrada» (tramo 3)"),
+                  solo(LA_PROVOCO, "repetir la intervención mueve «otra entrada» lo mismo (tramo 4)")]
+        self.assertCountEqual(i.explicaciones(), [*self.HISTORIAS[1:], otra, *tapada])
+        self.assertEqual(contar(i, otra), "la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3); "
+                                          "repetir la intervención no movió «otra salida» lo mismo (tramo 4)")
+        self.assertEqual(i.efecto(total=True), (2, 3))                      # 2 si la volvió a abrir y otra cosa la tapa
 
 
 class R06_LaFugaSigueAlDeshacer(unittest.TestCase):
@@ -153,6 +162,21 @@ class LaMismaDudaEnOtraParte(unittest.TestCase):
         self.assertCountEqual(i.explicaciones(), [solo(LA_PROVOCO), solo(APARECIO_SOLA, TERMINO_SOLA), solo(APARECIO_SOLA, LA_CERRO_DESHACER)])
         self.assertEqual(i.efecto(total=True, tramo=2), (0, 1))
 
+    def test_si_repetirla_ya_no_puede_hacer_lo_mismo_dice_que_no_sabe(self):
+        """Encontrado rompiendo el código a propósito; de927c7 también se caía aquí. Al bajar el desagüe la entrada pasó de 5
+        a 1 y al devolverlo regresó. Después se baja la entrada a 3: volver a quitarle 4 la dejaría en -1."""
+        i = self.recipiente({"bajar": (7, {"desagüe": -2}), "devolver": (2, {"desagüe": 2}), "menos entrada": (1, {"entrada": -2})})
+        for accion, lecturas, entra, sale in (("bajar", ((12, 72), (14, 64)), 1, 5), ("devolver", ((16, 60), (18, 56)), 5, 7),
+                                              ("menos entrada", ((20, 48), (22, 40)), 3, 7)):
+            i.aplicar(accion)
+            for t, v in lecturas:
+                i.leer(t, v)
+            i.medir("agua", v), i.medir("entrada", entra), i.medir("desagüe", sale)
+        provocada = solo("la intervención no movió «entrada» (tramo 2)")
+        self.assertIn(provocada, i.explicaciones())
+        self.assertEqual(i.vale("balance", accion="bajar"), (None, None))
+        self.assertEqual((i.decidir(QUIETO).acciones, i.decidir(QUIETO).segun[provocada]), ([], []))
+
     def test_sin_nada_que_explicar_no_inventa_historias(self):
         i = self.recipiente({"bajar": (7, {"desagüe": -2}), "devolver": (2, {"desagüe": 2})})
         i.aplicar("bajar"), i.leer(14, 80), i.aplicar("devolver"), i.leer(18, 72)
@@ -167,7 +191,10 @@ class LoQueSeSupone(unittest.TestCase):
         self.assertFalse(set(otras) & set(i.explicaciones()))
         # Si la fuga sigue y además entra 1 más desde que se deshizo, hoy también marca -3: B deja 5 + 3 - 7 - 1 = 0.
         self.assertIn(solo(APARECIO_SOLA, "«entrada» sigue igual (tramo 3)"), otras)
-        self.assertEqual(i.decidir(QUIETO).si_hay_otra_falla[solo(APARECIO_SOLA, "«entrada» sigue igual (tramo 3)")], True)
+        # Si la fuga sigue y lo que cambió es el medidor, hoy el balance es -4 aunque marque -3: B lo deja en -1.
+        aguanta = i.decidir(QUIETO).si_hay_otra_falla
+        self.assertIs(aguanta[solo(APARECIO_SOLA, "«entrada» sigue igual (tramo 3)")], True)
+        self.assertIs(aguanta[solo(APARECIO_SOLA, "«desvío del medidor» sigue igual (tramo 3)")], False)
 
 
 class ElMedidorYElAgua(unittest.TestCase):
@@ -180,6 +207,35 @@ class ElMedidorYElAgua(unittest.TestCase):
     def test_sin_comprobar_el_medidor_solo_el_registrado_es_seguro(self):
         i = caso("R01", "antes de deshacer")
         self.assertEqual((i.cambio_registrado(), i.cambio_fisico()), ((2, 2), (2, 2)))
+
+
+class R08_LasCincoParejas(unittest.TestCase):
+    """Entrada 4 medida antes. El agua baja 5; se pide bajar el desagüe en 5 y baja 3. Después: 92 litros, entrada 3, desagüe 6.
+
+    La referencia escribe las ecuaciones aparte y prueba las 78 parejas de fallas posibles, y las 13 fallas solas.
+    n nivel inicial, c error fijo; e entrada, d desagüe, s otra salida, i otra entrada, w desvío; 0 antes y 1 después."""
+    LECTURAS = [({"n": 1, "c": 1}, 150), ({"e0": 1, "d0": -1, "s0": -1, "i0": 1, "w0": 1}, -5),
+                ({"e1": 1, "d1": -1, "s1": -1, "i1": 1, "w1": 1}, -3)]
+    SUPUESTOS = {"error fijo": ({"c": 1}, 0), "otra salida antes": ({"s0": 1}, 0), "otra entrada antes": ({"i0": 1}, 0), "desvío antes": ({"w0": 1}, 0),
+                 "cambia entrada": ({"e1": 1, "e0": -1}, 0), "cambia otra salida": ({"s1": 1, "s0": -1}, 0),
+                 "cambia otra entrada": ({"i1": 1, "i0": -1}, 0), "cambia desvío": ({"w1": 1, "w0": -1}, 0), "ajuste mal hecho": ({"d1": 1, "d0": -1}, -5),
+                 "medición 1": ({"e0": 1}, 4), "medición 3": ({"e1": 1}, 3), "medición 4": ({"d1": 1}, 6),
+                 "medición 2": ({"n": 1, **{q + k: signo * dura for q, signo in (("e", 1), ("d", -1), ("s", -1), ("i", 1)) for k, dura in (("0", 8), ("1", 6))}}, 92)}
+    FLUJOS = [q + k for q in "edsi" for k in "01"]
+
+    def test_las_cinco_son_validas_y_no_falta_ninguna(self):
+        self.assertEqual(ref.fallas_que_cuadran(self.LECTURAS, self.SUPUESTOS, 1, self.FLUJOS), {})
+        parejas = ref.fallas_que_cuadran(self.LECTURAS, self.SUPUESTOS, 2, self.FLUJOS)
+        hechos = {p: tuple(v[q] for q in ("e0", "e1", "d0", "d1")) for p, v in parejas.items()}
+        self.assertEqual(hechos, {solo("cambia entrada", "ajuste mal hecho"): (4, 3, 9, 6),        # la que construyó GPT
+                                  solo("medición 1", "cambia entrada"): (6, 3, 11, 6),
+                                  solo("medición 1", "ajuste mal hecho"): (3, 3, 8, 6)})
+        # Son tres historias. En las dos en que cambia la entrada pudo cambiar sola o por la intervención: 2 + 2 + 1 = 5.
+        c = json.loads((GPT / "casos" / "R08.json").read_text(encoding="utf-8"))
+        SOLA, MOVIDA = "«entrada» sigue igual (tramo 2)", "la intervención no movió «entrada» (tramo 2)"
+        MAL_HECHO, MAL_MEDIDA = "«desagüe» quedó como se pidió (tramo 2)", "la medición 1 («entrada») es exacta"
+        self.assertCountEqual([set(e) for e in correr.correr(c)[-1]["explicaciones"]],
+                              [{SOLA, MAL_HECHO}, {MOVIDA, MAL_HECHO}, {MAL_MEDIDA, SOLA}, {MAL_MEDIDA, MOVIDA}, {MAL_MEDIDA, MAL_HECHO}])
 
 
 class ConHistoriasAlAzar(unittest.TestCase):
