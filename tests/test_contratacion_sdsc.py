@@ -45,7 +45,7 @@ class Adaptador(unittest.TestCase):
         caso = self.caso(s)
         self.assertEqual(list(caso.publicadas.values()), s.negocio.opciones)
         q = caso.negocio["opciones"]["contratar_barra_08-12"]
-        self.assertEqual(q["costo"], s.negocio.negocio["costo_turno"])
+        self.assertAlmostEqual(q["costo"], s.negocio.negocio["costo_turno"], delta=0.05)
         self.assertEqual([len(q["personal"]["barra_nuevo"]), sum(q["personal"]["barra_nuevo"]), np.flatnonzero(q["personal"]["barra_nuevo"])[0]], [52, 16, 4])
         mueve = caso.negocio["opciones"]["horario_T6_caja_08-12"]
         self.assertEqual((sum(mueve["personal"]["caja"]), mueve["costo"]), (sum(caso.negocio["personal"]["caja"]), 0))
@@ -148,6 +148,149 @@ class Adaptador(unittest.TestCase):
 
 
 @unittest.skipIf(np is None, "requiere numpy")
+class LoQueContestoGPT(unittest.TestCase):
+    """Los supuestos que la primera versión tenía mal y su servidor de mentira compartía, por eso nada los vio."""
+    abre, caso = Adaptador.abre, Adaptador.caso
+    setUp = Adaptador.setUp
+
+    def a_mano(self, caso, dias, por_hora=((8, 20, 1, "efectivo"), (8, 10, 4, "app"), (15, 5, 1, "tarjeta"), (15, 1, 4, "app"))):
+        """Registro escrito a mano: (hora, tickets, artículos de cada uno, pago)."""
+        filas = [{"fecha": (adaptador.dia("2027-07-04") - timedelta(d)).isoformat(), "hora": f"{h:02d}:{k % 60:02d}", "ticket_id": f"{d}-{h}-{k}-{pago}", "articulo": "café",
+                  "cantidad": q, "precio_unitario": 50.0, "pago": pago} for d in dias for h, n, q, pago in por_hora for k in range(n)]
+        return mock.patch.object(caso.s, "datos", return_value=filas)
+
+    def test_contratar_cuesta_las_horas_de_la_opcion(self):
+        s = self.abre(13)
+        n = self.caso(s).negocio
+        for horas, opcion in ((6, "contratar_caja_12-18"), (4, "contratar_caja_13-17")):
+            self.assertAlmostEqual(n["opciones"][opcion]["costo"], horas * s.negocio.estado()["personal"]["salario_hora_mxn"])
+        self.assertEqual(n["costo_turno"], s.negocio.negocio["costo_turno"])
+        self.assertEqual({q["costo"] for a, q in n["opciones"].items() if not a.startswith("contratar")}, {0})
+
+    def test_despues_de_probar_manda_la_nomina(self):
+        s = self.abre(13)
+        caso = self.caso(s)
+        caso.registros()
+        antes = {a: q["costo"] for a, q in caso.negocio["opciones"].items()}
+        paga = simulado.paga
+        with mock.patch.object(simulado, "paga", lambda n, op: 1.5 * paga(n, op)):
+            caso.probar("contratar_caja_12-18", None, 6, alternar=False, contar=False)
+        for a, q in caso.negocio["opciones"].items():
+            self.assertAlmostEqual(q["costo"], 1.5 * antes[a], delta=0.05 * antes[a])
+        self.assertTrue(any("El refuerzo costó" in q for q in caso.avisos))
+
+    def test_un_lote_de_varios_articulos_no_infla_ni_encoge_el_tiempo_por_ticket(self):
+        s = self.abre(8, lote_maximo=3)
+        caso = self.caso(s)
+        caso.registros()
+        t = caso.observar("medir_3", 3)["cronometrar"]["preparacion"]
+        lotes = [f for f in s.negocio.filas["cronometro"] if f["actividad"] == "preparacion"]
+        self.assertGreater(max(f["unidades"] for f in lotes), 1)
+        self.assertAlmostEqual(np.mean(t), sum(f["minutos"] for f in lotes) / sum(f["unidades"] for f in lotes) * caso.por_ticket)
+
+    def test_una_nomina_vacia_es_un_dato_que_falta_y_no_una_inasistencia(self):
+        s = self.abre(13)
+        s.negocio.publica_nomina = False
+        caso = self.caso(s)
+        caso.registros()
+        costo = caso.negocio["opciones"]["contratar_barra_13-17"]["costo"]
+        x = caso.probar("contratar_barra_13-17", None, 6, alternar=True, contar=False)
+        self.assertEqual([sum(d["con"] for d in x), len(x)], [3, 6])
+        self.assertIn("no trae ninguno", caso.negocio["sin_dato"][0])
+        self.assertFalse(any("faltó" in q for q in caso.avisos))
+        self.assertEqual(caso.negocio["opciones"]["contratar_barra_13-17"]["costo"], costo)
+
+    def test_una_ausencia_suelta_si_es_una_inasistencia(self):
+        s = self.abre(13)
+        caso = self.caso(s)
+        caso.registros()
+        s.negocio._v["asiste"] = 0.6
+        x = caso.probar("contratar_barra_13-17", None, 6, alternar=False, contar=False)
+        vino = {p["fecha"] for p in s.negocio.nomina}
+        self.assertEqual(sum(d["con"] for d in x), len(vino))
+        self.assertLess(len(vino), 6)
+        self.assertNotIn("sin_dato", caso.negocio)
+        self.assertTrue(any("faltó" in q for q in caso.avisos))
+
+    def test_la_nomina_vacia_llega_al_informe_y_a_la_entrega(self):
+        s = self.abre(13)
+        s.negocio.publica_nomina = False
+        with mock.patch.object(investigar, "CANDIDATOS", 250), mock.patch.object(investigar, "MINIMO_EN_PIE", 40):
+            e = correr.correr(s.url, simulado.CLAVE, self.carpeta, "buffalo")
+        aplico = [d for d in e["diario"] if d["paso"] == "comparacion" and d["accion"].startswith("contratar")]
+        self.assertTrue(aplico)
+        self.assertEqual(e["datos_que_faltan"], aplico[-1]["sin_dato"])
+        self.assertIn("**Falta un dato:**", (self.carpeta / f"informe_{len(e['proyecciones']) + 1}.md").read_text())
+
+    def test_los_pedidos_por_app_van_a_la_barra_y_a_ningun_otro_lado(self):
+        caso = self.caso(self.abre(), con_sensor=False)
+        with self.a_mano(caso, range(1, 60)):
+            r = caso.registros()
+        n, pico = caso.negocio, np.array(caso.negocio["pico"])
+        self.assertTrue((r["tickets"].sum(1) == 25).all())                       # solo los que pasan por la caja
+        self.assertEqual(caso.remotos_pico, 10)
+        self.assertAlmostEqual(np.array(n["remotos"])[pico].sum() * caso.por_ticket, 40)       # artículos de app en el pico
+        # la barra recibe todos los artículos del día, ni uno más ni uno menos
+        self.assertAlmostEqual((25 * n["pedidos_grupo"] + sum(n["remotos"])) * caso.por_ticket, 25 + 44)
+        self.assertEqual(set(caso.fuera_del_pico.values()), {5.0})
+
+    def test_sin_pedidos_por_app_todo_queda_como_antes(self):
+        caso = self.caso(self.abre(), con_sensor=False)
+        with self.a_mano(caso, range(1, 60), ((8, 20, 1, "efectivo"), (8, 10, 2, None))):
+            caso.registros()
+        self.assertNotIn("remotos", caso.negocio)
+        self.assertEqual((caso.negocio["pedidos_grupo"], caso.remotos_pico), (1.0, 0.0))
+
+    def test_mas_pedidos_por_app_no_pasan_por_ventas_del_cambio(self):
+        s = self.abre(6)
+        caso = self.caso(s)
+        caso.registros()
+        s.negocio._v["remotos"] = 3 * s.negocio._v["remotos"]
+        x = caso.probar("contratar_caja_08-12", None, 6, alternar=False, contar=False)
+        app = {f["ticket_id"] for f in s.negocio.filas["pos"] if f["pago"] == "app"}
+        for d, fecha in zip(x, sorted({f["fecha"] for f in s.negocio.filas["pos"] if f["fecha"] > "2027-07-04"})):
+            hubo = {f["ticket_id"] for f in s.negocio.filas["pos"] if f["fecha"] == fecha and 8 <= int(f["hora"][:2]) < 11}
+            self.assertEqual(d["remotos_pico"], len(hubo & app))
+        self.assertGreater(np.mean([d["remotos_pico"] for d in x]), 2 * caso.remotos_pico)
+        self.assertTrue(any("No se atribuyen al cambio" in q for q in caso.avisos))
+
+    def test_doce_fotos_por_hora_cubren_todos_los_abandonos(self):
+        s = self.abre(3)
+        caso = self.caso(s)
+        caso.registros()
+        self.assertEqual(caso.negocio["cobertura_salidas"], 1)
+        x = caso.observar("contar", 3)
+        horas = s.negocio.negocio["fin_pico"] - s.negocio.negocio["inicio_pico"]
+        self.assertEqual({len([f for f in s.negocio.filas["pico"] if f["fecha"] == d.isoformat()]) for d in s.negocio.planes[0]["fechas"]}, {12 * horas})
+        self.assertEqual(caso.negocio["cobertura_salidas"], 1)
+        self.assertEqual(sum(d["se_van"] for d in x["contar_salidas"]), sum(f["se_van"] for f in s.negocio.filas["pico"]))
+        s.negocio.filas["pico"] = [f for f in s.negocio.filas["pico"] if f["hora"][3:] in ("10", "40")]      # si llegaran menos, se nota
+        caso._conteos(s.negocio.planes[0]["fechas"])
+        self.assertAlmostEqual(caso.negocio["cobertura_salidas"], 1 / 6)
+
+    def test_la_regla_usa_el_mismo_costo(self):
+        for semilla, opcion in ((13, "contratar_barra_13-17"), (12, "contratar_caja_08-12")):           # la larga se publica antes en uno y después en otro
+            caso = adaptador.NegocioSDSC(sesion.Sesion(self.abre(semilla).url, simulado.CLAVE))
+            for a in [a for a in caso.publicadas if not a.startswith("contratar")]:
+                del caso.publicadas[a]
+            fila = {"formados": 0.0, "pendientes": 0.0, {"barra": "pendientes", "caja": "formados"}[opcion.split("_")[1]]: 5.0}
+            self.assertEqual(regla.elige(caso, **fila)[0], opcion)
+
+    def test_la_regla_resta_la_nomina_y_no_cuenta_pedidos_por_app(self):
+        def probar(a, *_, **__):
+            caso.negocio["opciones"][a]["costo"] = 200.0
+            return [{"con": True, "dia_semana": 0, "tickets_pico": 65.0, "remotos_pico": 40, "formados": 0.0, "pendientes": 10.0}] * 6
+        pico = np.repeat([False, True, False], [4, 12, 36])
+        caso = SimpleNamespace(horas_pico=(8, 11), publicadas={"contratar_caja_08-11": {"accion": "contratar", "puesto": "caja", "inicio": 8, "fin": 11}}, remotos_pico=40.0, probar=probar,
+                               negocio={"pico": pico, "bloque_minutos": 15, "margen_ticket": [50, 50], "espera_extra_aceptable": 100, "opciones": {"contratar_caja_08-11": {"costo": 100.0}}},
+                               registros=lambda: {"tickets": np.tile(pico * 5.0, (12, 1)), "dia_semana": np.zeros(12, int)},
+                               observar=lambda *a: {"contar_fila": [{"formados": 6.0, "pendientes": 0.0}] * 3}, limites=lambda: {"dias": 24, "avances": 3, "fuentes": ["contar"]})
+        dice, _, pasos = regla.investigar(caso)
+        self.assertEqual((dice, pasos[-1]["pesos_por_dia"]), ("cambiar", 5 * 50 - 200))
+        self.assertAlmostEqual(pasos[-1]["espera_extra_min"], 10 / (65 + 40) * 180 - 6 / 60 * 180)
+
+
+@unittest.skipIf(np is None, "requiere numpy")
 class QuienesMiran(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -183,7 +326,7 @@ class Regla(unittest.TestCase):
     def caso(self, cabe="sí"):
         opciones = [{"accion": "contratar", "puesto": "caja", "inicio": 8, "fin": 12}, {"accion": "contratar", "puesto": "barra", "inicio": 8, "fin": 12},
                     {"accion": "mover_turno", "puesto": "caja", "inicio": 8, "fin": 12, "codigo": "T6"}, {"accion": "reasignar", "puesto": "barra", "inicio": 8, "fin": 12, "codigo": "T1"}]
-        return SimpleNamespace(horas_pico=(8, 12), publicadas=dict(enumerate(opciones)), preguntar=lambda clave: cabe)
+        return SimpleNamespace(horas_pico=(8, 12), publicadas=dict(enumerate(opciones)), preguntar=lambda clave: cabe, negocio={"opciones": {i: {"costo": 0} for i in range(4)}})
 
     def test_elige_sin_simular(self):
         for formados, pendientes, cabe, espera in ((0.4, 0.3, "sí", None), (1, 1.9, "sí", 1), (5, 0, "sí", 2), (0.5, 4, "sí", 3), (1.5, 4, "sí", 1), (0.5, 4, "no", None)):

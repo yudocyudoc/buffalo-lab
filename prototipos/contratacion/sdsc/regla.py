@@ -5,11 +5,13 @@ Tiene los mismos datos, opciones y topes. Lo que hace, siempre igual:
 1. Cuenta el pico tres días de trabajo (3 puntos). Si ni la fila ni los pedidos pendientes llegan a 0.5 en promedio, mantiene.
 2. Refuerza el puesto que más acumula. Si es la barra y el dueño dice que no cabe otra persona, mantiene.
 3. De las opciones publicadas que refuerzan ese puesto elige la que cubre más horas del pico. A igual cobertura: mover un turno,
-   luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar.
+   luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar por las horas que cuesten menos.
 4. La aplica dos semanas seguidas y vuelve a contar las dos (3 puntos).
 5. La deja si los tickets de más en el pico pagan su costo y la espera no crece más de lo que acepta el dueño. Si no, mantiene.
 
-Los tickets se comparan con los registros del mismo día de la semana. La espera se estima con lo acumulado entre lo que sale (Little).
+Los tickets de caja se comparan con los registros del mismo día de la semana. La espera se estima con lo acumulado entre lo que sale
+(Little): la fila entre los tickets de caja y los pendientes entre todos, con los pedidos por app. El costo es el que da el adaptador
+por las horas de la opción y, después de aplicar, el que muestra la nómina.
 """
 import numpy as np
 
@@ -26,9 +28,9 @@ def elige(caso, formados, pendientes):
     if puesto == "barra" and caso.preguntar("cabe_otra_en_barra") == "no":
         return None, "se acumula en la barra y el dueño dice que no cabe otra persona"
     ini, fin = caso.horas_pico
-    sirven = [(-(min(q["fin"], fin) - max(q["inicio"], ini)), ORDEN[q["accion"]], i, a) for i, (a, q) in enumerate(caso.publicadas.items())
+    sirven = [(-(min(q["fin"], fin) - max(q["inicio"], ini)), ORDEN[q["accion"]], caso.negocio["opciones"][a]["costo"], i, a) for i, (a, q) in enumerate(caso.publicadas.items())
               if q["puesto"] == puesto and min(q["fin"], fin) > max(q["inicio"], ini) and (q["accion"] != "reasignar" or otro < OTRO_LIBRE)]
-    return (min(sirven)[3], f"se acumula más en {puesto}") if sirven else (None, f"ninguna opción publicada refuerza {puesto}")
+    return (min(sirven)[-1], f"se acumula más en {puesto}") if sirven else (None, f"ninguna opción publicada refuerza {puesto}")
 
 
 def investigar(caso, al_proyectar=lambda p: None):
@@ -58,8 +60,10 @@ def investigar(caso, al_proyectar=lambda p: None):
         return "falta_evidencia", None, [*pasos, {"paso": "aplicar", "resultado": "no se pudo aplicar"}]
     mas = float(np.mean([d["tickets_pico"] - antes[d["dia_semana"]] for d in y if d["dia_semana"] in antes]))
     contados = [d for d in y if d["formados"] is not None and d["pendientes"] is not None]
-    espera = lambda q, tickets: (q["formados"] + q["pendientes"]) * minutos / max(tickets, 1)
-    crece = espera({k: media(contados, k) for k in fila}, media(y, "tickets_pico")) - espera(fila, float(en_pico.mean())) if contados else 0.0
+    espera = lambda q, caja, app: (q["formados"] / max(caja, 1) + q["pendientes"] / max(caja + app, 1)) * minutos
+    crece = (espera({k: media(contados, k) for k in fila}, media(y, "tickets_pico"), media(y, "remotos_pico")) -
+             espera(fila, float(en_pico.mean()), caso.remotos_pico)) if contados else 0.0
+    costo = n["opciones"][a]["costo"]                # ya con la nómina observada
     gana = mas * margen - costo
     pasos.append({"paso": "aplicar", "accion": a, "dias": len(y), "tickets_de_mas": mas, "pesos_por_dia": gana, "espera_extra_min": crece})
     if gana > 0 and crece <= n["espera_extra_aceptable"]:

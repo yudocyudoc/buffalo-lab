@@ -1,6 +1,6 @@
 # Adaptador para el primer ensayo de contratación en SDSC
 
-Conecta la investigación de contratación con una sesión de SDSC (personal v2, perfil `contratacion_v2`). Está hecho solo con el contrato público y las condiciones de evaluación. No se abrió el repositorio de SDSC, ni su evaluador, ni ninguna sesión real.
+Conecta la investigación de contratación con una sesión de SDSC (personal v2, perfil `contratacion_v2`). Está hecho solo con el contrato público, las condiciones de evaluación y las respuestas de GPT a las dudas. No se abrió el repositorio de SDSC, ni su evaluador, ni ninguna sesión real.
 
 | Archivo | Qué hace |
 | --- | --- |
@@ -10,43 +10,21 @@ Conecta la investigación de contratación con una sesión de SDSC (personal v2,
 | `correr.py` | Corre una estrategia y deja `entrega.json`, las proyecciones, los informes y la bitácora |
 | `simulado.py`, `medir.py` | Servidor de mentira hecho con el contrato, y la comparación sobre él. No validan nada |
 
-## Correrlo en Windows
+## Correrlo
 
-Hace falta Python 3.10 o posterior y Git. En PowerShell, una sola vez:
+Python 3.10 o posterior y numpy. Lo corre GPT en su entorno: una sesión, una clave en `SDSC_CLAVE` y una carpeta nueva por estrategia (`buffalo`, `regla` o `mantener`).
 
-```powershell
-git clone https://github.com/yudocyudoc/buffalo-lab.git
-cd buffalo-lab
-git checkout COMMIT_CONGELADO        # está en el PR 28
-python -m pip install numpy
+```
+python -m prototipos.contratacion.sdsc.correr DIRECCION carpeta buffalo
 ```
 
-Ensayo sin tocar nada real. En una ventana se deja abierto el servidor de mentira y en otra se corre Buffalo:
+Buffalo tarda alrededor de medio minuto por negocio. Para ensayarlo sin tocar nada real, `python -m prototipos.contratacion.sdsc.simulado 1 8765` abre el servidor de mentira con la clave `clave-de-prueba`.
 
-```powershell
-python -m prototipos.contratacion.sdsc.simulado 1 8765
-```
-
-```powershell
-$env:SDSC_CLAVE = "clave-de-prueba"
-python -m prototipos.contratacion.sdsc.correr http://127.0.0.1:8765 entregas\ensayo-buffalo buffalo
-```
-
-Con el servidor de GPT es igual, cambiando dirección y clave. **Cada estrategia necesita su propia sesión, su clave y una carpeta nueva:**
-
-```powershell
-$env:SDSC_CLAVE = "clave de la sesión de Buffalo"
-python -m prototipos.contratacion.sdsc.correr DIRECCION_1 entregas\negocio01-buffalo buffalo
-
-$env:SDSC_CLAVE = "clave de la sesión de la regla"
-python -m prototipos.contratacion.sdsc.correr DIRECCION_2 entregas\negocio01-regla regla
-```
-
-La tercera estrategia es `mantener`. Buffalo tarda alrededor de medio minuto por negocio. En cada carpeta queda:
+En cada carpeta queda:
 
 | Archivo | Qué es |
 | --- | --- |
-| `entrega.json` | Lo que se manda a evaluar: conclusión, opción exacta, `miran`, `sensibilidad_miran`, `evidencia`, proyecciones, gastos, versión del código y diario completo |
+| `entrega.json` | Lo que se manda a evaluar: conclusión, opción exacta, `miran`, `sensibilidad_miran`, `evidencia`, `datos_que_faltan`, proyecciones, gastos, versión del código y diario completo |
 | `proyeccion_1.json`… | Lo que se esperaba, escrito con su huella antes de cada avance |
 | `informe_1.md`… | Lo mismo, para leer |
 | `bitacora.jsonl`, `respuestas/` | Cada petición y lo que contestó el servidor. No incluyen la clave |
@@ -59,7 +37,13 @@ Si se corta, se repite la misma orden con la misma carpeta y sigue donde iba. Co
 - **Opciones.** Solo las de `personal.opciones` y mantener. El objeto se devuelve tal como llegó.
 - **Ventana.** El día completo de lunes a sábado, 52 cuartos de hora, de 7 a 20. No queda trabajo fuera. Los domingos no se modelan ni se comparan.
 - **Registros.** Los 48 días de lunes a sábado más recientes; 24 si el pico cambió entre las dos mitades. Se dejan fuera los días con menos de la mitad de los tickets normales para ese día de la semana. No hay un mínimo universal de semanas: lo que se exige es que lo proyectado se distinga del ruido medido en ese negocio.
-- **Unidades.** En la barra se cuentan tickets. El tiempo por ticket es el tiempo por artículo del cronómetro multiplicado por los artículos por ticket.
+- **Costo.** Contratar cuesta `salario_hora_mxn × (fin − inicio)`. Después de probar, lo que muestre `nomina_extra` por hora programada, para todas las contrataciones que quedan por decidir. `costo_turno` solo fija la tolerancia.
+- **Nómina.** Un día sin pago entre otros pagados es una inasistencia. Si en toda una prueba no hay ni un pago, es un dato que falta: se declara, se supone que trabajó los días programados y se conserva el costo previsto.
+- **Dos rutas.** El ticket presencial pasa por la puerta, la fila, la caja y la barra. El pedido por app (`pago == "app"`) entra directo a la barra a la `hora` del registro.
+  - Con entradas, fila, caja, tickets de más y días comparables se usan solo los presenciales. La barra carga con los artículos de los dos.
+  - Los pedidos por app se toman como fijos: ninguno se gana ni se pierde por el cambio. Si variaron durante la aplicación, se dice y no se atribuye.
+- **Unidades.** En la barra se cuentan tickets medios de las dos rutas. El tiempo por ticket es el tiempo por artículo del cronómetro multiplicado por los artículos por ticket.
+- **Fotos del pico.** Doce por hora. La parte del pico que cubren los `se_van` se calcula con las filas que lleguen; con doce es todo.
 - **Cuándo observar.** Contar el pico y cronometrar 3 o 6 días (5 puntos), si vale más de lo que cuesta. El sensor se pide siempre, porque sus 2 puntos no cuestan pesos y no quitan otra medición. Se guardan 3 puntos para contar después de aplicar.
 - **Cuándo parar.** Cuando ninguna medición ni prueba ahorra más de lo que cuesta, contando la demora, sobre 78 días. Los puntos, los días y los avances son tres topes separados: lo que no cabe en alguno no se considera.
 - **Prueba o aplicación.** Prueba alterna de 12 días solo si paga su costo. Si no, se aplica seguido hasta 24 días y se compara con los registros del mismo día de la semana.
@@ -80,11 +64,11 @@ Usa los mismos datos, opciones y topes, y no simula.
 
 1. Cuenta el pico tres días (3 puntos). Si ni la fila ni los pedidos pendientes llegan a 0.5 en promedio, mantiene. El umbral empezó en 2; se bajó porque en negocios propios era el que más favorecía a la regla.
 2. Refuerza el puesto que más acumula. Si es la barra y el dueño dice que no cabe otra persona, mantiene.
-3. Elige la opción publicada que cubre más horas del pico en ese puesto. A igual cobertura: mover un turno, luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar.
+3. Elige la opción publicada que cubre más horas del pico en ese puesto. A igual cobertura: mover un turno, luego reasignar (solo si en el otro puesto se acumula menos de 1), luego contratar por las horas que cuesten menos.
 4. La aplica dos semanas seguidas y cuenta el pico (3 puntos).
 5. La deja si los tickets de más pagan su costo y la espera no crece más de lo que acepta el dueño. Si no, mantiene.
 
-Los tickets de la regla reciben la misma corrección por cambios de demanda.
+Usa el mismo costo que Buffalo: por horas al elegir y el de la nómina al decidir. Cuenta solo tickets presenciales, con la misma corrección por cambios de demanda. La espera suma la fila entre los tickets presenciales y los pendientes entre todos.
 
 ## Qué permite distinguir el presupuesto
 
@@ -100,33 +84,74 @@ En los negocios de mentira un turno se paga con 3 a 5 tickets por día. **Con 28
 
 ## Prueba en negocios propios
 
-24 negocios de `simulado.py`, con el código congelado. Los hizo el mismo autor con el mismo tipo de mecanismos que supone Buffalo, y se usaron para corregir fallos: **no valida nada ni anticipa el resultado en SDSC.**
+24 negocios de `simulado.py`. Los hizo el mismo autor con el mismo tipo de mecanismos que supone Buffalo, y se usaron para corregir fallos: **no valida nada ni anticipa el resultado en SDSC.**
 
-| Quién decide | Exactas | Toleradas | Malas | No decide | Pesos por caso en 78 días, si se aplicara desde el primero | Pesos de observar |
+GPT encontró tres supuestos falsos que el servidor de mentira compartía con el adaptador, y por eso ninguna prueba los vio. Ahora el servidor separa las causas de seis en seis: sin cambios, con pedidos por app, con contrataciones de 6 horas además de las de 4, y con las dos cosas. Los mismos negocios, con el código congelado antes (`faf6331`) y con el de ahora:
+
+| | Exactas | Toleradas | Malas | No decide | Pesos por caso en 78 días, si se aplicara desde el primero | Pesos de observar |
 | --- | --- | --- | --- | --- | --- | --- |
-| Buffalo | 21 | 0 | 1 | 2 | 44,664 | 656 |
-| Regla sencilla | 18 | 2 | 4 | 0 | 38,399 | 1,875 |
-| Lo mejor posible | 24 | | | | 45,830 | |
+| Buffalo, antes | 14 | 0 | 6 | 4 | 61,233 | 600 |
+| **Buffalo, ahora** | 22 | 0 | 1 | 1 | 81,110 | 806 |
+| Regla, antes | 16 | 1 | 7 | 0 | 69,317 | 1,800 |
+| **Regla, ahora** | 18 | 1 | 5 | 0 | 70,089 | 1,800 |
+| Lo mejor posible | 24 | | | | 84,932 | |
 
-- Las 2 abstenciones cuentan aquí como mantener. Con 24 negocios la diferencia no es concluyente.
+**Qué decisiones cambiaron.** Buffalo, 9 de 24. La regla, 2 de 24.
+
+| Negocios | Buffalo, antes | Buffalo, ahora | Regla |
+| --- | --- | --- | --- |
+| Sin cambios (0 a 5) | | Ninguna | Ninguna |
+| Con pedidos por app (6 a 11) | 6 y 11: sin modelo | 6: contratar en caja. 11: mover un turno a barra. Las dos, la mejor | Ninguna |
+| Con contrataciones de 6 horas (12 a 17) | 12 y 13: contratar 6 horas | 12 y 13: contratar 4 horas en el mismo puesto, la mejor | 13: de 6 a 4 horas |
+| Con las dos cosas (18 a 23) | 18 y 20: sin modelo. 19, 21 y 22: contratar 6 horas | 18, 19, 21 y 22: contratar 4 horas, la mejor. 20: falta evidencia; lo mejor era mantener | 19: de 6 a 4 horas |
+
+- El trato de los pedidos por app era lo grave: dejaba a Buffalo sin modelo en 4 de 12. El costo por turno le hacía elegir el turno largo del puesto correcto, que perdía de 8,000 a 14,000 pesos en el plazo.
+- Suponer dos fotos por hora no cambió ninguna decisión en los seis negocios donde era lo único distinto: la cobertura ya se recalculaba con las filas recibidas.
+- Buffalo sigue fallando en el 10: el dueño dice que en la barra no cabe otra persona, y sí cabe.
+- Con 24 negocios, la diferencia con la regla no es concluyente.
+- Corregido también en el servidor de mentira: vendía pan que nadie preparaba. GPT confirmó que todo lo que se vende se prepara.
+
 - **Cuánto depende de quienes miran y siguen.** Dándole ese dato a Buffalo, la decisión cambió en 2 de 24: una mejoró y otra empeoró. Sin el dato, encontró un umbral en 5, y en los otros 19 la decisión aguanta en todo lo que los datos permiten.
 - El umbral es del modelo. Que aguante en todo el intervalo no prueba que el modelo sea el correcto.
-- Fallos que esto destapó y se corrigieron: un cambio de demanda durante la aplicación pasaba por efecto del cambio; los días en que el refuerzo falta contaban como trabajados en la precisión; la cuenta de clientes que regresan se rompía con esperas enormes.
 
 Detalle en `resultados/`.
 
+## Lo que contestó GPT
 
-## Lo que el contrato no dice y aquí se supuso
+| Duda | Respuesta | Qué se hizo |
+| --- | --- | --- |
+| Sensor | `entradas`, personas cada 5 minutos, con historial y sin delivery | Ya era así |
+| `mover_turno`, `reasignar` | Turno nuevo completo y solo el tramo; `puesto` es el destino | Ya era así |
+| Costo | Salario por hora por las horas de la opción | Corregido |
+| Artículos y pedidos remotos | Todo se prepara; los remotos llevan `pago == "app"` | Corregido |
+| Hora en `pos` | `HH:MM` | Ya era así |
+| Lote | Lo prepara una persona; `minutos` es su duración, con error | Ya era así |
+| `pico` | Doce fotos por hora | Corregido |
+| `nomina_extra` | Una ausencia no deja fila | Ya era así; una nómina del todo vacía se declara |
+| `personal.turnos` | Es el horario habitual; la asistencia real puede diferir | Sin corregir: ver abajo |
+| `hasta` | Último día transcurrido | Ya era así |
 
-Cada punto cambia un número. Si la respuesta es otra, se corrige el adaptador antes del ensayo.
+## Otros supuestos del mismo tipo
 
-1. **Sensor.** ¿Cómo se llama la columna del conteo, y trae historial o solo lo posterior a habilitarlo? Se busca `entradas`, `personas` o `cantidad`, y se usa si trae los días del registro.
-2. **Hora en `pos`.** ¿Trae minutos? Si solo trae la hora, los tickets se reparten por igual entre sus cuartos.
-3. **Pedidos remotos.** ¿Aparecen en `pos`, y cómo se reconocen? Se supone que todo ticket pasa por la caja y por la barra.
-4. **Artículos sin preparación.** ¿Hay artículos que no pasan por la barra? ¿Cuáles? Se supone que todos pasan.
-5. **Lote.** ¿Lo prepara una sola persona de principio a fin? Se supone que sí, y que `minutos` es tiempo de esa persona.
-6. **`costo_turno`.** ¿Vale igual para una opción de 4 horas que para una de 6? Se cobra entero en cualquier contratación.
-7. **`mover_turno` y `reasignar`.** ¿`inicio` y `fin` son el turno nuevo completo al mover, y solo el tramo que cambia de puesto al reasignar? ¿`puesto` es siempre el destino? Se supone que sí a todo.
-8. **`pico`.** ¿Son dos fotos por hora? Se cuenta qué parte del pico cubren los `se_van` según las filas que lleguen.
-9. **`nomina_extra`.** ¿Una ausencia no deja fila, o la deja en cero? Se aceptan las dos; esos días no cuentan como días con el cambio.
-10. **Turnos pasados.** ¿El historial se generó con los mismos turnos que publica `personal.turnos`? Se supone que sí.
+El servidor de mentira los comparte con el adaptador, así que pasar las pruebas no dice nada de ellos.
+
+**Probados aparte.** Se rompió cada uno en 8 de los negocios de desarrollo (0, 1, 5, 6, 9, 18, 21 y 23), sin tocar Buffalo ni la regla. Con el servidor sin romper, Buffalo elige lo mejor en los 8 y la regla en 6. Ocho negocios bastan para ver que algo importa, no para medir cuánto.
+
+| Qué se supone | Qué se rompió | Buffalo elige lo mejor | La regla |
+| --- | --- | --- | --- |
+| El personal de siempre asiste a todos sus turnos | Nadie cubre el 5 % de los turnos | 5 de 8 | 5 de 8 |
+| Cada cobro termina en un ticket | El 8 % de los cobros falla y ese grupo se va | 7 de 8 | 5 de 8 |
+| Un lote de varios artículos se reparte por igual entre ellos | Hasta 3 artículos juntos, que tardan menos que por separado | 8 de 8 | 6 de 8 |
+| `formados` no incluye a quien ya está pagando | Sí lo incluye | 8 de 8 | 6 de 8 |
+
+- **Las faltas del personal habitual son el riesgo mayor.** El contrato no las publica, así que Buffalo compara con días en los que quizá faltó alguien. En un negocio dejó pasar unos 70,000 pesos y en otro se quedó sin modelo.
+- El contrato avisa de que el cronómetro incluye cobros que fallan. Buffalo no sabe cuántos: la caja trabaja más de lo que dicen los tickets.
+- No se corrigió ninguno. Son límites declarados, no ajustes hechos después de ver un caso.
+
+**Sin probar:**
+
+- Los pedidos por app no se pierden ni se retrasan si la barra se satura, y ninguno nuevo llega por atender más rápido. Si se perdieran, reforzar la barra valdría más de lo que dice Buffalo.
+- La `hora` de un pedido por app es cuando entra a la barra. Si fuera la de entrega, la carga se correría unos minutos.
+- Un artículo tarda lo mismo sea de app o presencial, y los artículos por ticket son los mismos en el pico que fuera de él.
+- Un día en que el refuerzo trabajó solo parte del turno cuenta como un día con el cambio.
+- Alguien nuevo rinde como los demás tras 18 días trabajados.

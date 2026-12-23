@@ -96,7 +96,7 @@ def correr(url, clave, carpeta, estrategia, clase=NegocioSDSC):
         "miran_nota": "No se midió cuántos miran la fila y siguen de largo. No se tomó como cero ni se atribuyó toda la pérdida a los que abandonan.",
         "corte_inicial": inicio["hasta"], "corte_final": e["hasta"], "proyecciones": proyecciones, **mas,
         "gastado": {"puntos": inicio["saldo"] - e["saldo"], "dias_naturales": inicio["dias_restantes"] - e["dias_restantes"], "avances": inicio["cupo"] - e["cupo"]},
-        "supuestos_y_avisos": caso.avisos, "version": _version(), "diario": diario})
+        "datos_que_faltan": caso.negocio.get("sin_dato", []), "supuestos_y_avisos": caso.avisos, "version": _version(), "diario": diario})
     _guarda(carpeta, "entrega.json", entrega)
     return entrega
 
