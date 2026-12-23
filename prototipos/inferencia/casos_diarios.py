@@ -62,11 +62,13 @@ def _recuerdo(rng, tipo, pasa):
                    "inicio": _fecha(np.clip(d, 0, 181)), "dias": "sigue", "seguridad": "aproximado", "hay_registro": "no lo sé"}}
 
 
-def sortear(semilla, dias=182, recuerdos=False):
+def sortear(semilla, dias=182, recuerdos=False, alterar=None):
+    """`alterar(semilla, series)` cambia el negocio antes de fabricar las fuentes: lo usa `medir_limite.py`."""
     rng = np.random.default_rng([semilla, 11])
     tipo = list(TIPOS)[semilla % len(TIPOS)]
     piezas, ajeno, familias = TIPOS[tipo]
     s = generar(rng, piezas, ajeno, dias, np.full(dias, 50.0), np.ones(dias))
+    s = alterar(semilla, s) if alterar else s
     ent, com, caja, w = (s[k].copy() for k in ("visitas", "compras", "ventas_registradas", "espera"))
     lluvia = np.where(rng.random(dias) < np.linspace(0.02, 0.4, dias), rng.gamma(1.5, 6, dias), 0).round(1)
     moja = np.exp(-0.015 * np.minimum(lluvia, 30))
@@ -152,9 +154,10 @@ def calificar(cambios, conclusiones, causas, tipo, familias, datos):
     return {"descripcion": [int(sum(bien)), len(bien)], "cambio": cambio, "causa": causa}
 
 
-def probar(semilla, recuerdos=False):
+def probar(semilla, recuerdos=False, alterar=None, verdad=None):
     from .investigar import Caso, investigar
-    ventas, fuentes, tramos, verdad = sortear(semilla, recuerdos=recuerdos)
+    ventas, fuentes, tramos, sorteada = sortear(semilla, recuerdos=recuerdos, alterar=alterar)
+    verdad = verdad or sorteada
     caso = Caso(str(semilla), INICIO, ventas)
     r = investigar(caso, lambda p: tramos if p["tipo"] == "tramos" else None, fuentes.get)
     nota = calificar(r["cambios_de_comportamiento"], r["conclusiones"], r["causas_posibles_de_que_entre_menos_gente"], verdad["tipo"],
