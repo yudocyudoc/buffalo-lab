@@ -19,10 +19,10 @@ def _recupera(c, accion):
     b, e = c.base, c.efecto(accion)
     pagan_de_los_que_entran = np.minimum(e["pagan"] / np.maximum(e["llegan"] - e["no_entran"], 1e-9), 1)
     puerta = (b["no_entran"] - e["no_entran"]) * pagan_de_los_que_entran
-    caja = e["pagan"] / np.maximum(e["uso_caja"], 0.02)
-    barra = e["entregan"] / c.negocio["pedidos_grupo"] / np.maximum(e["uso_barra"], 0.02)
+    libre = lambda sale, uso: sale / np.maximum(uso, 0.02) - sale
+    caja, barra = libre(e["pagan"], e["uso_caja"]), libre(e["entregan"], e["uso_barra"]) / c.negocio["pedidos_grupo"]
     return {"de_los_que_miran": puerta, "de_los_que_dejan_la_fila": e["pagan"] - b["pagan"] - puerta,
-            "aun_cabrian": np.maximum(np.minimum(caja, barra) - e["pagan"], 0)}
+            "aun_cabrian": np.maximum(np.minimum(caja, barra), 0)}
 
 
 def _decide(c, J, vivos, permitidas, tolera, actual):

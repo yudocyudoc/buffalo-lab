@@ -53,6 +53,24 @@ class Jornada(unittest.TestCase):
         s = jornada.simular(parametros(cobro=0.95), self.llegan, personal())
         self.assertAlmostEqual(s["pagan"].sum() / np.mean(dias), 1, delta=0.07)
 
+    def test_los_pedidos_remotos_cargan_la_barra_y_no_la_caja(self):
+        p, remotos = parametros(preparacion=1.0, miran=0.0, paciencia=1e6), np.r_[np.full(4, 1.0), np.full(8, 6.0), np.full(20, 1.0)]
+        sin, con = jornada.simular(p, self.llegan, personal()), jornada.simular(p, self.llegan, personal(), remotos=remotos)
+        for k in ("llegan", "pagan", "formados", "uso_caja"):
+            np.testing.assert_allclose(con[k], sin[k])
+        self.assertAlmostEqual(con["entregan"].sum() + con["quedan_pedidos"][0], con["pedidos"].sum() + remotos.sum(), places=6)
+        self.assertGreater(con["espera_barra"][0, 4:12].mean(), sin["espera_barra"][0, 4:12].mean())
+        cero = jornada.simular(p, self.llegan, personal(), remotos=np.zeros(B))
+        np.testing.assert_array_equal(cero["pendientes"], sin["pendientes"])
+
+    def test_con_dos_rutas_tambien_se_parece_a_eventos_discretos(self):
+        remotos = self.llegan * 0.6
+        m = dict(cobro=0.7, preparacion=0.6, puestos_barra=3, paciencia=15.0, miran=0.5, personas_grupo=1.5, pedidos=[0.7, 0.2, 0.1], remotos=remotos, pedidos_remotos=[0.5, 0.3, 0.2])
+        dias = [eventos.resumen(*eventos.dia(m, self.llegan, personal(), np.random.default_rng(s)), B) for s in range(80)]
+        s = jornada.simular(parametros(cobro=0.7, preparacion=0.6, paciencia=15.0), self.llegan, personal(), remotos=remotos * jornada.BLOQUE * 1.7)
+        self.assertAlmostEqual(s["pagan"].sum() / np.mean([d["pagan"].sum() for d in dias]), 1, delta=0.07)
+        self.assertAlmostEqual(s["uso_barra"][0, 4:12].mean(), 0.6 * (1.4 * s["pagan"][0, 4:12].sum() + 1.7 * remotos[4:12].sum() * jornada.BLOQUE) / 240, delta=0.05)
+
     def test_recupera_las_llegadas_que_produjeron_los_tickets(self):
         p = parametros()
         y = jornada.simular(p, self.llegan, personal())["pagan"][0]

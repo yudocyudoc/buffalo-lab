@@ -21,7 +21,9 @@ def cuenta_rapida(negocio, por_dia, semilla=0):
     T = por_dia["tickets"]
     en_pico = T[:, pico].sum(1)
     lo, hi = negocio["margen_ticket"]
-    necesita = [negocio["costo_turno"] / hi, negocio["costo_turno"] / lo]
+    # la contratación más barata que se ofrece: si ni esa se paga, ninguna
+    costo = min([q["costo"] for a, q in negocio.get("opciones", {}).items() if a.startswith("contratar")], default=negocio["costo_turno"])
+    necesita = [costo / hi, costo / lo]
     # nadie puede vender más de lo que una persona adicional alcanza a sacar al mejor ritmo visto
     por_persona = np.percentile(T[:, pico] / np.array(negocio["personal"]["caja"])[pico], 95)
     techo = float(por_persona * pico.sum())

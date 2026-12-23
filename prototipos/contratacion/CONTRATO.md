@@ -26,7 +26,8 @@ Un negocio puede precisar más. Todo esto es opcional, y sin ello nada cambia:
 
 | Campo | Qué es |
 | --- | --- |
-| `opciones` | `{nombre: {"personal", "costo", "hace"}}`. Si está, se comparan esas y ninguna otra. Las contrataciones empiezan por `contratar` |
+| `opciones` | `{nombre: {"personal", "costo", "hace"}}`. Si está, se comparan esas y ninguna otra. Las contrataciones empiezan por `contratar`. `costo` son los pesos por día de esa opción, según sus horas; `costo_turno` queda solo para la tolerancia |
+| `remotos` | Opcional. Pedidos por cuarto de hora que entran directo a la barra, sin pasar por la puerta, la fila ni la caja, en la misma unidad que `pedidos_grupo`. Con él, `tickets` trae solo los que pasan por la caja. Se toman como fijos: el cambio no los aumenta ni los reduce |
 | `fuentes` | `{nombre: {"da": [...], "dias", "observadores"}}`: mediciones que juntan varias de las de abajo |
 | `ruido_tickets` | Cuánto varían los tickets del pico entre días iguales, en veces la raíz de su media |
 | `cambio_de_demanda` | Parte de los tickets del pico que puede moverse por causas ajenas al comparar con registros |

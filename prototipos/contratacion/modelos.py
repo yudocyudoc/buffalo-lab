@@ -120,13 +120,13 @@ class Candidatos:
         # La caja no puede cobrar más de lo que da. La barra sí puede ir por debajo de lo que se cobra durante un rato:
         # para eso se acumulan los pedidos. Solo se descarta de antemano lo que no saldría ni con mucha holgura.
         caja, barra = (np.array(negocio["personal"][k], float) for k in ("caja", "barra"))
-        ritmo = y / jo.BLOQUE
+        ritmo, self.remotos = y / jo.BLOQUE, None if negocio.get("remotos") is None else np.array(negocio["remotos"], float)
         manos = np.minimum(barra[None], p["puestos_barra"][:, None])
         ok = np.all(ritmo[None] * p["cobro"][:, None] < 1.03 * caja[None], 1)
-        ok &= (ritmo * negocio["pedidos_grupo"])[self.pico].mean() * p["preparacion"] < 1.6 * manos[:, self.pico].mean(1)
+        ok &= (ritmo * negocio["pedidos_grupo"] + (0 if self.remotos is None else self.remotos / jo.BLOQUE))[self.pico].mean() * p["preparacion"] < 1.6 * manos[:, self.pico].mean(1)
         i = np.flatnonzero(ok if ok.any() else np.ones_like(ok))[:n]          # si nada pasa, que lo diga la comparación y no un error
         p = {k: v[i] for k, v in p.items()}
-        self.llegadas, s = jo.llegadas_que_explican(p, y, negocio["personal"], negocio["lote"])
+        self.llegadas, s = jo.llegadas_que_explican(p, y, negocio["personal"], negocio["lote"], remotos=self.remotos)
         entradas = registros.get("entradas")
         if entradas is not None:
             # personas por grupo sale del nivel de las entradas; el factor del pico, de lo que falta por explicar
@@ -171,7 +171,7 @@ class Candidatos:
         clave = (accion, novato and accion.startswith("contratar"))
         if clave not in self._efecto:
             p = self.p if clave[1] else {**self.p, "ritmo_nuevo": np.ones(len(self))}
-            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"]), self.pico, self.negocio)
+            self._efecto[clave] = _resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"], remotos=self.remotos), self.pico, self.negocio)
         return self._efecto[clave]
 
     def rival(self):

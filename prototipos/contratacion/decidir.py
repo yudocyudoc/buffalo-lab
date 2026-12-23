@@ -210,7 +210,7 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
                 pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, ok if ok.any() else c.vivos, H - demora, e, luego_dias)))
             luego.append(np.mean(pierde))
         elige = np.array(elige)
-        filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * turno if prueba and prueba.startswith("contratar") else 0)),
+        filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * cuesta(prueba, negocio) if prueba and prueba.startswith("contratar") else 0)),
                       "dias": demora, "podria_perder_si_actua_ya": round(float(max(ya))), "podria_perder_si_investiga": round(float(max(luego))),
                       "ahorra_en_promedio": round(float(np.mean(ya) - np.mean(luego))),
                       "vale": round(float(min(max(ya) - max(luego), np.mean(ya) - np.mean(luego)))),

@@ -176,7 +176,8 @@ Si la espera alejara clientes en el extremo más fuerte que se supuso, la decisi
 
 [`sdsc/`](sdsc/README.md) conecta esta investigación con las sesiones de SDSC, con sus topes de puntos, días y avances. Para eso el código cambió después de medir en `20b9257`:
 
-- Compara solo las opciones que publica el negocio, si las publica, y respeta los límites que ponga.
+- Compara solo las opciones que publica el negocio, si las publica, con el costo de cada una, y respeta los límites que ponga.
+- Admite pedidos que van directo a la barra sin pasar por la fila ni la caja, como los de una app. Si no los hay, nada cambia.
 - Descuenta los cambios de demanda ajenos a lo aplicado cuando el negocio los informa.
 - Al calcular lo que vale seguir un cambio, si ningún modelo explica lo ocurrido, supone que se queda solo si da dinero. Antes suponía que se quedaba siempre.
 - Si nadie contó a quienes miran y siguen de largo, calcula desde cuántos cambiaría la decisión (`puerta.py`).

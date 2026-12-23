@@ -70,13 +70,14 @@ def _utiliza(tabla, x, puestos, fila):
     return a + (tabla[fila, i + 1] - a) * (z - i)
 
 
-def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT):
+def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT, remotos=None):
     """Simula N juegos de parámetros durante la misma jornada.
 
     p: {parámetro: (N,)}; llegan: (N, bloques) o (bloques,), grupos por minuto que llegan hasta la puerta.
     personal: {"caja", "barra", "caja_nuevo", "barra_nuevo"}: (bloques,) personas por bloque de 15 minutos.
     lote: pedidos por grupo al cuadrado, en promedio, entre pedidos por grupo (dispersión de lo que entra a barra).
     p["pedidos_grupo"] es una conversión medida, no un parámetro libre.
+    remotos: (bloques,) pedidos por bloque que entran directo a la barra, sin pasar por la puerta, la fila ni la caja.
     Devuelve grupos, pedidos y minutos por bloque: (N, bloques).
     """
     p = {k: np.atleast_1d(np.asarray(v, float)) for k, v in p.items()}
@@ -126,7 +127,7 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT):
                          ("espera_barra", Q / np.maximum(entregan, 1e-9)), ("uso_caja", uc), ("uso_barra", ub)):
                 out[k][:, j] += v / pasos                                   # promedios del bloque
             G = G + dt * (llegan[:, j] - no_entran - abandonan - pagan)
-            Q = Q + dt * (pedidos - entregan)
+            Q = Q + dt * (pedidos + (0 if remotos is None else remotos[j] / BLOQUE) - entregan)
             if serie:
                 traza["grupos"].append(G)
                 traza["pedidos"].append(Q)
@@ -136,8 +137,8 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT):
     return out
 
 
-def llegadas_que_explican(p, tickets, personal, lote=1.4, vueltas=12, techo=3.0):
-    """Llegadas que harían falta para producir los tickets observados (por bloque) con cada juego de parámetros.
+def llegadas_que_explican(p, tickets, personal, lote=1.4, vueltas=12, techo=3.0, remotos=None):
+    """Llegadas que harían falta para producir los tickets de caja observados (por bloque) con cada juego de parámetros.
 
     Devuelve las llegadas y la simulación. Si la capacidad no alcanza para esos tickets, las llegadas topan y no encajan.
     """
@@ -145,6 +146,6 @@ def llegadas_que_explican(p, tickets, personal, lote=1.4, vueltas=12, techo=3.0)
     y = np.maximum(tickets, 0.05)[None] / BLOQUE
     x = np.repeat(y, N, 0)
     for i in range(vueltas):
-        s = simular(p, x, personal, lote, dt=DT if i >= vueltas - 2 else 1.0)      # las primeras vueltas, con paso grueso
+        s = simular(p, x, personal, lote, dt=DT if i >= vueltas - 2 else 1.0, remotos=remotos)      # las primeras vueltas, con paso grueso
         x = np.clip(x * (y * BLOQUE / np.maximum(s["pagan"], 1e-6)) ** 0.8, 0.2 * y, techo * y)
-    return x, simular(p, x, personal, lote)
+    return x, simular(p, x, personal, lote, remotos=remotos)

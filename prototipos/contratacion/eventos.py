@@ -12,7 +12,7 @@ import numpy as np
 BLOQUE = 15
 
 BASE = {"forma_paciencia": 2.0, "cv_cobro": 0.5, "cv_preparacion": 0.5, "error_al_mirar": 0.0, "ritmo_nuevo": 1.0,
-        "se_asoman": 0.0}
+        "se_asoman": 0.0, "lote_maximo": 1, "falla_cobro": 0.0}
 
 
 def _lognormal(rng, media, cv):
@@ -23,6 +23,8 @@ def _lognormal(rng, media, cv):
 def dia(m, llegan, personal, rng, cierre_extra=60):
     """Simula un día. m: parámetros del mundo; llegan: grupos/min por bloque; personal: como en `jornada.simular`.
 
+    m["remotos"]: pedidos por minuto y bloque que entran directo a la barra, con m["pedidos_remotos"]; sin fila, caja ni puerta.
+    m["lote_maximo"]: pedidos del mismo grupo que una persona prepara juntos. m["falla_cobro"]: parte de los cobros que no se completa; ese grupo se va.
     m["pedidos"]: probabilidades de 1, 2, 3... pedidos por grupo. m["paciencia"]: escala de la Weibull, en minutos.
     """
     m = {**BASE, **m}
@@ -49,6 +51,11 @@ def dia(m, llegan, personal, rng, cierre_extra=60):
         pon(t + 2.5, "mira")
     for t in range(0, fin, BLOQUE):
         pon(t, "turno")
+    if m.get("remotos") is not None:
+        por_remoto = np.cumsum(m["pedidos_remotos"])
+        for j, r in enumerate(m["remotos"]):
+            for t in np.sort(rng.uniform(j * BLOQUE, (j + 1) * BLOQUE, rng.poisson(r * BLOQUE))):
+                pon(float(t), "remoto", 1 + int(np.searchsorted(por_remoto, rng.random())))
     fila, barra = deque(), deque()
     ocupa = {"caja": 0, "caja_nuevo": 0, "barra": 0, "barra_nuevo": 0}
     grupos = []
@@ -66,11 +73,14 @@ def dia(m, llegan, personal, rng, cierre_extra=60):
                 pon(t + _lognormal(rng, m["cobro"], m["cv_cobro"]) / ritmo, "cobrado", (g, quien))
         for quien, ritmo in (("barra", 1.0), ("barra_nuevo", m["ritmo_nuevo"])):
             while barra and ocupa[quien] < hoy(quien, t) and ocupa["barra"] + ocupa["barra_nuevo"] < m["puestos_barra"]:
-                g = barra.popleft()
+                g, juntos = barra.popleft(), 1
+                while juntos < m["lote_maximo"] and barra and barra[0] is g:
+                    barra.popleft()
+                    juntos += 1
                 ocupa[quien] += 1
-                acaba = t + _lognormal(rng, m["preparacion"], m["cv_preparacion"]) / ritmo
-                g.setdefault("preparaciones", []).append((t, acaba))
-                pon(acaba, "listo", (g, quien))
+                acaba = t + _lognormal(rng, m["preparacion"] * juntos ** 0.75, m["cv_preparacion"]) / ritmo
+                g.setdefault("preparaciones", []).append((t, acaba, juntos))
+                pon(acaba, "listo", (g, quien, juntos))
 
     while ev:
         t, _, tipo, dato = heapq.heappop(ev)
@@ -95,17 +105,23 @@ def dia(m, llegan, personal, rng, cierre_extra=60):
                 pon(t + g["paciencia"], "harto", g)
             if g["estado"] == "fila":
                 fila.append(g)
+        elif tipo == "remoto":
+            grupos.append({"t": t, "remoto": True, "pedidos": dato, "faltan": dato, "pago": t, "estado": "espera"})
+            barra.extend([grupos[-1]] * dato)
         elif tipo == "harto" and dato["estado"] == "fila":
             dato["estado"], dato["se_fue"] = "abandona", t
         elif tipo == "cobrado":
             g, quien = dato
             ocupa[quien] -= 1
-            g["estado"], g["pago"], g["faltan"] = "espera", t, g["pedidos"]
-            barra.extend([g] * g["pedidos"])
+            if m["falla_cobro"] and rng.random() < m["falla_cobro"]:
+                g["estado"], g["cobro_fallido"] = "sin_pagar", t
+            else:
+                g["estado"], g["pago"], g["faltan"] = "espera", t, g["pedidos"]
+                barra.extend([g] * g["pedidos"])
         elif tipo == "listo":
-            g, quien = dato
+            g, quien, juntos = dato
             ocupa[quien] -= 1
-            g["faltan"] -= 1
+            g["faltan"] -= juntos
             if not g["faltan"]:
                 g["estado"], g["entregado"] = "listo", t
         elif tipo == "mira" and t < fin:
@@ -123,6 +139,8 @@ def resumen(grupos, muestras, B):
         if t < B * BLOQUE:
             out[k][int(t // BLOQUE)] += 1
     for g in grupos:
+        if g.get("remoto"):
+            continue
         suma("llegan", g["t"])
         if g["estado"] == "no_entra":
             suma("no_entran", g["t"])

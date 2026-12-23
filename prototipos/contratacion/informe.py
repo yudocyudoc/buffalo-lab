@@ -137,6 +137,8 @@ def _aplicado(diario, L, hacer):
         L += ["", "Ninguna explicación esperaba esto, así que no sirve para elegir entre ellas. Se conservan solo las versiones que sí lo reproducen: el tamaño del efecto estaba mal estimado."]
     if c["accion"].startswith("contratar"):
         L += ["", "Esto mide a alguien que empieza, no cómo rendirá después."]
+    for q in c.get("sin_dato", []):
+        L += ["", f"**Falta un dato:** {q}. La comparación supone que trabajó los días programados."]
     for q in _de(diario, "supuesto_retirado"):
         L += ["", "Se retira un supuesto: " + " ".join(q["cual"]) + f" Motivo: {q['motivo']}."]
     L.append("")
@@ -151,7 +153,7 @@ def escribe(diario, plan, por_aplicar):
     L += [_respuesta(d, prueba, hacer), ""]
     if _de(diario, "comparacion"):
         _aplicado(diario, L, hacer)
-    L += ["## La cuenta", "", f"- En el pico hay {c['tickets_en_pico']:g} tickets por día.",
+    L += ["## La cuenta", "", f"- En el pico hay {c['tickets_en_pico']:g} tickets por día" + (f" en caja, y {c['pedidos_por_app_en_pico']:g} pedidos por app que van directo a la barra." if c.get("pedidos_por_app_en_pico") else "."),
           f"- Para pagar otro turno habría que recuperar de {_a(c['ventas_por_recuperar'])} tickets diarios, entre {c['como_parte_del_pico'][0]:.0%} y {c['como_parte_del_pico'][1]:.0%} del pico."]
     if c["cierra"]:
         L.append(f"- {c['cierra']} Por eso contratar ya no se compara.")

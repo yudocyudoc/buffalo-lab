@@ -22,7 +22,7 @@ def _curva(p, llegadas, personal, c):
     """Tickets del día y espera del pico según cuántas llegadas haya respecto de hoy."""
     P, T, W = c.pico[None], [], []
     for a in NIVELES:
-        s = jo.simular(p, llegadas * a, personal, c.negocio["lote"])
+        s = jo.simular(p, llegadas * a, personal, c.negocio["lote"], remotos=c.remotos)
         T.append(s["pagan"].sum(1))
         W.append((s["formados"] * P).sum(1) * jo.BLOQUE / (s["pagan"] * P).sum(1) + (s["pendientes"] * P).sum(1) * jo.BLOQUE / (s["entregan"] * P).sum(1))
     return np.array(T).T, np.array(W).T

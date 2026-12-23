@@ -81,6 +81,8 @@ class Investigacion:
             q = np.array(r["pedidos"])
             n["pedidos_grupo"], n["lote"] = float(q.mean()), float((q ** 2).mean() / q.mean())
         self.cuenta = cuenta.cuenta_rapida(n, r)
+        if n.get("remotos_pico"):
+            self.cuenta["pedidos_por_app_en_pico"] = n["remotos_pico"]
         self.anota("cuenta_rapida", **self.cuenta)
         self.medias = {k: r[k].mean(0) for k in ("tickets", "entradas") if r.get(k) is not None}
         self.dias_de_registro = len(r["tickets"])
@@ -199,7 +201,7 @@ class Investigacion:
             q = puerta.sensibilidad(self.c, self.acciones, self.permitidas, self.quedan_dias, self.tolera, self.puesto, min(decidir.DIAS_SEGUIMIENTO, self.quedan_dias), self.dias_de_registro)
         else:
             q = {"insumos_que_faltan": ["un modelo que reproduzca lo medido; no cuadra: " + "; ".join(self.decision["no_cuadra"])], "tramos": [],
-                 "tickets_por_dia_para_pagar_un_turno": [round(n["costo_turno"] / v, 1) for v in n["margen_ticket"][::-1]]}
+                 "tickets_por_dia_para_pagar_un_turno": self.cuenta["ventas_por_recuperar"]}
         hecho = [d for d in self.diario if d["paso"] == "comparacion"]
         self.anota("quienes_miran", **q, ya_visto_en_ventas=[{"accion": d["accion"], "tickets_de_mas_por_pico": d["observado"]["tickets_pico"]} for d in hecho])
 
@@ -365,6 +367,7 @@ class Investigacion:
     def aplicar_y_revisar(self):
         """Compara lo ocurrido con lo fijado y actualiza los modelos con el mismo criterio. False si el dueño no aceptó el cambio."""
         dias = self.caso.probar(self.plan["accion"], self.c.personal[self.plan["accion"]], self.plan["dias"], self.plan["alternar"], self.plan["contar"])
+        self.negocio.update(self.caso.negocio)           # lo que cuesta de verdad quien se contrató, si el negocio lo informa
         if dias is None:
             self.anota("cambio_no_aceptado", accion=self.plan["accion"], era_prueba=bool(self.prueba))
             if not self.prueba:
@@ -403,7 +406,7 @@ class Investigacion:
                     q["queda"] = "se corrige"
         caen = [k for k, q in por_rival.items() if q["queda"] == "cae"]
         self.anota("comparacion", huella=huella(self.proyeccion), accion=self.plan["accion"], era_prueba=bool(self.prueba), observado=visto,
-                   dias=len(dias), proyectado={k: q["bandas"] for k, q in self.proyeccion["se_espera"].items()}, por_rival=por_rival, sorprende_a_todas=sorpresa)
+                   dias=len(dias), proyectado={k: q["bandas"] for k, q in self.proyeccion["se_espera"].items()}, por_rival=por_rival, sorprende_a_todas=sorpresa, sin_dato=list(self.negocio.get("sin_dato", [])))
         plan, n_con, n_sin = dict(self.plan), self.n_con, self.n_sin
         contados = None if plan["alternar"] or not plan["contar"] else (plan["contar"], self.contado["dias"])
 
