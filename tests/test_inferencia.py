@@ -360,6 +360,46 @@ class Investigacion(unittest.TestCase):
         self.assertTrue(r["lo_que_falta_en_caja"]["folios_sin_registrar"] > 0 and r["queda_abierto"])
         self.assertIn("falta la fuente", inv.describir(inv.Caso("x", "2027-01-04", {"tickets": caja.tolist()}), {}.get, "entradas")["estado"])
 
+    def negocio(self, factor, dinero=None):
+        t = dias_de(110, np.random.default_rng(3), factor)
+        caso = inv.Caso("x", "2027-01-04", {"tickets": t, "importe": [90 * v for v in t]})
+        caso.dinero = dinero
+        return caso, caso.senal([])
+
+    def test_senal_no_es_cambio(self):
+        """Tres semanas con 15 % menos: no alcanza para afirmar un cambio, sí para averiguar si sale a cuenta."""
+        def tres_semanas(d):
+            return 0.85 if d >= DIAS - 21 else 1
+        caso, s = self.negocio(tres_semanas)
+        self.assertEqual((s["conviene"], s["falta"]), (None, ["lo que le queda de cada peso vendido", "costo de averiguarlo"]))
+        self.assertGreater(s["probabilidad"], 0.5)
+        self.assertIn("No está demostrado que sea un cambio", s["texto"])
+        self.assertTrue(self.negocio(tres_semanas, {"margen": 0.6, "costo": 2000})[1]["conviene"])
+        self.assertFalse(self.negocio(tres_semanas, {"margen": 0.6, "costo": 90000})[1]["conviene"])
+        solo_margen = self.negocio(tres_semanas, {"margen": 0.6})[1]
+        self.assertTrue(solo_margen["conviene"] is None and solo_margen["conviene_si_cuesta_menos_de"] > 2000)
+
+    def test_sin_baja_en_curso_no_hay_senal(self):
+        self.assertIsNone(self.negocio(lambda d: 1)[1])
+        self.assertIsNone(self.negocio(lambda d: 0.7 if 60 <= d < 90 else 1)[1])  # ya terminó: esperar no cuesta
+        self.assertIsNone(self.negocio(lambda d: 1.2 if d >= DIAS - 21 else 1)[1])
+        caso, _ = self.negocio(lambda d: 0.7 if d >= 100 else 1)
+        self.assertIsNone(caso.senal([{"serie": "tickets", "certeza": "firme", "cambio": -0.3, "hasta": None}]))  # ya está respaldado
+
+    def test_pide_el_dinero_que_falta_una_sola_vez(self):
+        t = dias_de(110, np.random.default_rng(3), lambda d: 0.88 if d >= DIAS - 21 else 1)
+        for dicho, conviene in (({"margen": 0.6, "costo": 2000}, True), (None, None)):
+            caso, pedidas = inv.Caso("x", "2027-01-04", {"tickets": t, "importe": [90 * v for v in t]},
+                                     opciones={"gens": 20, "pob": 12, "max_piezas": 1, "con_comodines": False}), []
+
+            def responder(p):
+                pedidas.append(p["tipo"])
+                return dicho if p["tipo"] == "dinero" else {}
+            r = inv.investigar(caso, responder, {}.get)
+            self.assertEqual((pedidas.count("dinero"), r["conviene_investigar"]["conviene"]), (1, conviene))
+            self.assertEqual(r["hasta_donde_llega"]["nivel"], "señal")
+            self.assertNotIn("firme", [c["certeza"] for c in r["cambios_de_comportamiento"]])
+
     def test_la_poca_historia_no_frena_lo_demas(self):
         """Sin saber cuánto fluctúa el negocio, lo que falta en caja se cuenta igual y las causas siguen en estudio."""
         rng = np.random.default_rng(8)
@@ -408,7 +448,8 @@ class Inferencia(unittest.TestCase):
         self.assertTrue({"visitas", "compras"} & medir)
 
     def test_la_fila_puede_esconder_que_se_atiende_mas_lento(self):
-        """Si los clientes se van por la espera, el día tiene menos gente y la fila apenas crece: eso no los descarta."""
+        """Prueba permanente, no quitarla. Se atiende más lento, los clientes se van, llegan menos y la fila deja de crecer:
+        el servicio empeora y su indicador parece sano. Buffalo descartaba este mecanismo porque esperaba una fila mayor."""
         from types import SimpleNamespace
         ent = {"precio": np.full(DIAS, 50.0), "personal_programado": np.ones(DIAS), "calendario": np.ones(DIAS), "mantenimiento": ()}
         x = juego(frecuencia=0.2, permanencia=70, curva_espera=2.5, esp_sensibilidad=4, esp_retardo=10, des_tasa=0.003)

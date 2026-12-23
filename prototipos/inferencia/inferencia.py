@@ -40,7 +40,8 @@ VEREDICTOS = {
 def huella_biblioteca():
     """Hash de las piezas y del motor, para congelarlos antes de una prueba."""
     h = hashlib.sha256()
-    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuenta.py", "fluctuacion.py", "cuestionario.py", "investigar.py",
+    for f in ("piezas.py", "inferencia.py", "fuentes.py", "turno.py", "diario.py", "cuenta.py", "fluctuacion.py", "senal.py",
+              "cuestionario.py", "investigar.py",
               "catalogo_ensayo_02.json"):
         h.update((Path(__file__).parent / f).read_bytes().replace(b"\r\n", b"\n"))
     return h.hexdigest()

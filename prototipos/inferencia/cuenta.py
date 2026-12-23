@@ -53,9 +53,8 @@ def _entre(Z, W, pares):
     return np.where((wi > 0) & (wo > 0), zi ** 2 / np.maximum(wi, 1e-9) + (zt - zi) ** 2 / np.maximum(wo, 1e-9) - zt ** 2 / wt, 0)
 
 
-def cambio(num, den, semilla=0, vueltas=999):
-    """Mejor cambio de una serie: fecha, tamaño e intervalos. `hay` dice si pasa del azar y del mínimo."""
-    rng = np.random.default_rng(semilla)
+def semanas(num, den):
+    """Cada semana frente al promedio, su peso y si tiene datos suficientes. Nada si hay menos de 10 útiles."""
     n = len(num) // 7 * 7
     N, D = num[:n].reshape(-1, 7), den[:n].reshape(-1, 7)
     util = (D > 0).sum(1) > 3
@@ -64,7 +63,16 @@ def cambio(num, den, semilla=0, vueltas=999):
     ws = np.where(util, D.sum(1), 0)
     zs = np.where(util, N.sum(1) / np.maximum(ws, 1e-9), 0)
     medio = N[util].sum() / ws.sum()
-    zs = np.where(util, zs / medio - 1, 0)
+    return np.where(util, zs / medio - 1, 0), ws, util, medio
+
+
+def cambio(num, den, semilla=0, vueltas=999):
+    """Mejor cambio de una serie: fecha, tamaño e intervalos. `hay` dice si pasa del azar y del mínimo."""
+    rng = np.random.default_rng(semilla)
+    q = semanas(num, den)
+    if q is None:
+        return None
+    zs, ws, util, medio = q
     esc, tra = _cortes(len(zs), SEMANAS_BORDE, TRAMO_MAX // 7)
     todos = np.concatenate([esc, tra])
     real = _entre(zs[None], ws[None], todos).max()

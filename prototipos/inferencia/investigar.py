@@ -13,9 +13,11 @@ from datetime import date, timedelta
 from itertools import combinations
 from pathlib import Path
 
-from . import cuestionario as cu, diario as di
-from .cuenta import (CLIMA, SIN_CLIMA, cambio_de_comportamiento, contrastar_permanente, cuenta_rapida, observa,
-                     punto_de_partida)
+import numpy as np
+
+from . import cuestionario as cu, diario as di, senal as sn
+from .cuenta import (CLIMA, SIN_CLIMA, _limpia, cambio_de_comportamiento, contrastar_permanente, cuenta_rapida, observa,
+                     punto_de_partida, semanas)
 from .fluctuacion import HISTORIAS
 from .fuentes import recomendar
 from .inferencia import huella_biblioteca, inferir
@@ -68,6 +70,7 @@ class Caso:
         self.pedidas, self.no_disponibles, self.respuestas, self.supuestos = [], [], {}, {}
         self.precisadas, self.bitacora, self.preguntas_hechas = set(), [], 0
         self.opciones, self._r, self._c = opciones or {}, None, None
+        self.dinero = None  # lo que dijo el dueño: {"margen": 0.6, "costo": 2000}; None si no se le ha preguntado
 
     def fecha(self, d):
         return (date.fromisoformat(self.inicio) + timedelta(days=int(d))).isoformat()
@@ -192,7 +195,43 @@ class Caso:
                 "pregunta": f"Hacia el {self.fecha(d[0])} empezó a entrar menos gente. ¿Cambió por esas fechas la gente que pasa por la "
                             "calle, o algo que haga que entren menos de los que pasan?",
                 "motivo": "las fuentes con historial no separan estas dos posibilidades"}}
+        # 7. una señal que quizá convenga investigar antes de poder afirmar nada: falta saber cuánto dinero hay en juego
+        if self.dinero is None and (self.senal(self._cambios(self.cuenta(), vivas)) or {}).get("falta"):
+            return {"accion": "preguntar", "pregunta": {
+                "id": "dinero", "tipo": "dinero", "datos": {
+                    "margen": "De cada peso que vende, ¿cuánto le queda después de pagar los insumos? (de 0 a 1)",
+                    "costo": "¿Cuánto le costaría averiguar qué pasa, contando su tiempo? (pesos)"},
+                "pregunta": "Para saber si conviene investigar ya: ¿cuánto le queda de lo que vende y cuánto cuesta averiguarlo?",
+                "motivo": "las últimas semanas están por debajo de lo suyo y todavía no se puede decir si es un cambio"}}
         return {"accion": "cerrar", "informe": self.informe(r, vivas, hip, notas, premisas)}
+
+    def senal(self, cambios):
+        """¿Conviene investigar ya? Solo si la baja sigue y nadie ha podido afirmar todavía que sea un cambio."""
+        s = "comandas" if "comandas" in self.series else "tickets"  # lo que no se registró también se vendió
+        if any(c["serie"] in ("tickets", "comandas", "entradas", "conversion") and c["certeza"] == "firme" and c["cambio"] < 0
+               and c["hasta"] is None for c in cambios):
+            return None
+        fuera = self.fuera()
+        q = semanas(*_limpia(self.series, s, fuera, di.efecto_del_clima(self.series, fuera)))
+        b = q and sn.baja_en_curso(q[0][q[2]])
+        if not b or b["probabilidad"] <= sn.ANTES_DE_MIRAR:  # los datos no la hacen más probable que antes de mirarlos
+            return None
+        venta, dinero = None, self.dinero or {}
+        if "importe" in self.series:
+            antes = self.dias - 7 * b["semanas_bajando"]
+            t, i, v = (di._num(self.series[k])[:antes] for k in ("tickets", "importe", s))
+            venta = 7 * np.nanmean(v) * np.nansum(i) / max(np.nansum(t), 1)
+        c = sn.conviene(b, venta, dinero.get("margen"), dinero.get("costo"))
+        texto = (f"Las últimas {b['semanas_bajando']} semanas están cerca de {-b['baja']:.0%} por debajo de lo suyo. No está demostrado que "
+                 "sea un cambio: puede ser una racha que pase sola. ")
+        if "podria_perderse" in c:
+            texto += (f"Si la baja sigue, esperar {sn.ESPERA} semanas costaría cerca de ${c['podria_perderse']:,}. "
+                      f"Conviene investigar ya si averiguarlo cuesta menos de ${c['conviene_si_cuesta_menos_de']:,}")
+            texto += "." if c["conviene"] is None else f": cuesta ${dinero['costo']:,}, así que " + ("sí conviene." if c["conviene"] else "no conviene todavía.")
+        else:
+            texto += "Para saber si conviene investigar ya falta saber: " + ", ".join(c["falta"]) + "."
+        return {"que": "señal que quizá convenga investigar" if c["conviene"] is None else
+                "señal que conviene investigar" if c["conviene"] else "señal que todavía no conviene investigar", "texto": texto, **c}
 
     def _pedir(self, f, motivo, para=REDUCE):
         if self.catalogo[f].get("periodo") == "futuro":
@@ -331,8 +370,19 @@ class Caso:
             estado = "sin señal"
         else:
             estado = "cierra sin distinguir"
+        senal = self.senal(cambios)
+        if firmes:
+            nivel = "causa respaldada", "evaluar qué hacer"
+        elif any(c["certeza"] == "firme" for c in cambios):
+            nivel = "cambio respaldado", ("investigar la causa; si todas las explicaciones en pie llevan a la misma decisión, ya se puede "
+                                          "evaluar qué hacer")
+        elif senal:
+            nivel = "señal", "decidir si conviene investigarla ya, por lo que podría perderse mientras se espera"
+        else:
+            nivel = "sin señal que atender", "seguir registrando"
         medio = ticket_medio(self.series["tickets"], self.series["importe"]) if "importe" in self.series else None
-        return {"caso": self.nombre, "estado": estado, "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura,
+        return {"caso": self.nombre, "estado": estado, "hasta_donde_llega": {"nivel": nivel[0], "sigue": nivel[1]}, "conviene_investigar": senal,
+                "cuenta_rapida": self._cuenta_con_fechas(cuenta), "cuenta_y_motor_no_coinciden": lectura,
                 "observado": self._observado(cuenta), "cambios_de_comportamiento": cambios, "conclusiones": concl,
                 "causas_posibles_de_que_entre_menos_gente": self._causas(vivas) if baja else [],
                 "lo_que_mas_se_acerca": self._cercanas(r),
@@ -466,6 +516,8 @@ class Caso:
         if pregunta["tipo"] == "tramos":
             self.pedidas.append("tramos")
             self.respuestas.update({t: respuesta.get(t, {"respuesta": "no lo sé"}) for t in pregunta["puntos"]})
+        elif pregunta["tipo"] == "dinero":
+            self.dinero = {k: v for k, v in (respuesta or {}).items() if k in pregunta["datos"] and v is not None}
         elif pregunta["tipo"] == "supuesto":
             self.supuestos[pregunta["id"].split(":")[1]] = respuesta or "no lo sé"
         else:
@@ -510,7 +562,7 @@ def medidos(series):
     return [o for o, s in (("visitas", "entradas"), ("compras", "comandas"), ("ventas_registradas", "tickets")) if s in series]
 
 
-def investigar(caso, responder, entregar, tope=14):
+def investigar(caso, responder, entregar, tope=15):
     """responder(pregunta) y entregar(fuente) son la única conexión con el negocio."""
     ini = caso.presupuesto
     for _ in range(tope):
@@ -540,6 +592,8 @@ def desde_carpeta(carpeta, inicio):
     def responder(p):
         if p["tipo"] == "tramos":
             return dichas.get("tramos", {})
+        if p["tipo"] == "dinero":
+            return dichas.get("dinero")
         return dichas.get(p["tipo"], {}).get(p["id"].split(":")[1])
 
     def entregar(f):
