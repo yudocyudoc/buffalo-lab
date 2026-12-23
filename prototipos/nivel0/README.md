@@ -79,6 +79,8 @@ Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que e
 | límite material | otro instrumento, o una medición hecha a tiempo, las habría separado |
 | insuficiencia estructural | ninguna pieza alcanza |
 
+`contra_atms.py` compara esa tabla con el ATMS completo en problemas pequeños; el programa no lo usa. Resultado, con dos cierres prematuros sin corregir: `resultados/contra-atms/informe.md`.
+
 Las pruebas (`tests/test_nivel0_cierre.py`) se escribieron antes. Dos respuestas mías se corrigieron al ver la salida: que la fuga de R01 no dependía de ningún supuesto, y que en R06 estaba asegurado que ninguna acción cumple.
 
 ## Casos en archivo
