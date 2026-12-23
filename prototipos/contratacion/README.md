@@ -1,15 +1,15 @@
 # Prototipo: ¿me conviene contratar para las horas pico?
 
-Primera investigación de Buffalo de principio a fin: pregunta del dueño, cuenta rápida, modelos rivales, dato que cambiaría la decisión, proyección fijada, prueba, comparación y revisión. Sin modelo de lenguaje. No usa ni modifica el motor de `prototipos/inferencia/`.
+Primera investigación de Buffalo de principio a fin: pregunta del dueño, cuenta rápida, modelos rivales, dato que cambiaría la decisión, proyección fijada, aplicación, comparación y revisión. Sin modelo de lenguaje. No usa ni modifica el motor de `prototipos/inferencia/`.
 
 ```powershell
 python -m pip install numpy
-python -m prototipos.contratacion.investigar 104 carpeta            # hasta fijar la proyección
-python -m prototipos.contratacion.investigar 104 carpeta --probar   # prueba, comparación y revisión
+python -m prototipos.contratacion.investigar 104 carpeta             # hasta fijar la primera proyección
+python -m prototipos.contratacion.investigar 104 carpeta --aplicar   # aplica lo fijado, compara, revisa y fija lo siguiente
 python -m unittest tests.test_contratacion -v
 ```
 
-El número es la semilla de un negocio sintético. Un caso tarda unos 20 segundos.
+El número es la semilla de un negocio sintético. Un caso tarda unos 20 segundos. `--aplicar` se repite hasta que no quede nada por aplicar. Lo que hace falta para conectar otro negocio está en [CONTRATO.md](CONTRATO.md).
 
 ## El modelo del día
 
@@ -47,57 +47,119 @@ Las ventas salen con una diferencia de entre −7 % y +1 %. Con la capacidad reb
 
 Tratar la capacidad como un tope, `min(capacidad, lo que hay)`, no sirve para esta pregunta: cerca del límite dice que no se pierde nadie.
 
+**En OpenModelica.** `modelica/Jornada.mo` tiene las mismas ecuaciones, escritas aparte y resueltas con otro método. En 68 situaciones (las 8 de arriba y 60 al azar), las ventas del día difieren como mucho 0.1 grupos, menos del 0.1 %, y la diferencia baja al afinar el paso. Las cuentas están bien hechas. Eso no dice que el modelo se parezca a un negocio; para eso está la tabla de arriba.
+
+```powershell
+python -m prototipos.contratacion.modelica.comparar ruta\a\omc.exe salida.json
+```
+
 ## El recorrido
 
 | Paso | Qué hace | Archivo |
 | --- | --- | --- |
-| Cuenta rápida | Ventas que hay que recuperar para pagar el turno, frente a lo máximo que otra persona podría cobrar. Cierra sola si ni el máximo alcanza | `cuenta.py` |
+| Cuenta rápida | Ventas que hay que recuperar para pagar el turno, frente a lo máximo que otra persona podría cobrar. Si ni el máximo alcanza, contratar deja de compararse | `cuenta.py` |
 | Modelos rivales | Frena la caja; frena la barra por falta de manos; frena la barra por equipo o espacio; casi no se pierde a nadie. Cada uno dice qué lo haría caer | `modelos.py` |
 | Opciones | No hacer nada, mover a alguien de puesto, mover un turno flojo al pico, contratar para caja o para barra | `modelos.py` |
-| Dato que cambiaría la decisión | Simula qué mostraría cada fuente en cada rival, cuánto quedaría por perder y si eso paga su costo. Dice si resuelve, reduce o sirve de poco | `decidir.py` |
-| Proyección | Se escribe con su huella antes de la prueba. `--probar` se niega a seguir si cambió | `investigar.py` |
-| Comparación y revisión | Dice qué rival no sostuvo su proyección. Si nada encaja, retira primero lo que alguien dijo y nadie comprobó | `investigar.py` |
+| Seguir o parar | Cuánto vale cada medición y cada prueba, frente a actuar ya | `decidir.py` |
+| Proyección | Se escribe con su huella antes de aplicar nada. `--aplicar` se niega a seguir si cambió | `investigar.py` |
+| Comparación y revisión | Qué explicación se sostiene, cuál se corrige y cuál cae. Si lo ocurrido lleva a otro cambio, ese también se proyecta y se sigue | `investigar.py` |
+| Clientes que regresan | Hipótesis aparte: cuánto cambiaría la cuenta y si cambiaría la decisión. Nunca entra en la recomendación | `regreso.py` |
 
-**Cómo decide.** Para cada opción calcula cuánto se dejaría de ganar por día si la verdad fuera otra, y se queda con la que menos pierde en el peor rival. Un rival no pesa menos por aparecer en pocos candidatos. Si no hacer nada pierde menos de una cuarta parte del turno, gana no hacer nada. No son probabilidades.
+### Cómo decide
+
+Todo se cuenta en pesos sobre un mismo plazo, 78 días de trabajo si el dueño no dice otro. Para cada opción calcula cuánto se dejaría de ganar si la verdad fuera otra, y se queda con la que menos pierde en el peor rival. Un rival no pesa menos por aparecer en pocos candidatos. Si seguir como se opera ahora pierde menos de una cuarta parte del turno por día, no se cambia nada. No son probabilidades.
+
+La conclusión es una de cinco:
+
+| Conclusión | Quiere decir |
+| --- | --- |
+| `cambiar` | Un cambio compensa |
+| `conviene_mantener` | En el pico casi no se pierde a nadie |
+| `nada_compensa` | Puede que se pierdan ventas, pero ningún cambio paga lo que cuesta |
+| `falta_evidencia` | Hay modelos, pero llevan a decisiones distintas y ninguna medición disponible paga su costo |
+| `sin_modelo` | Ningún modelo reproduce lo observado. **No recomienda nada** y dice qué no cuadra |
+
+### Cuándo deja de investigar
+
+Compara dos caminos en pesos del plazo que queda:
+
+- **Actuar ya**, mirar los tickets de las primeras 24 jornadas, que no cuestan nada, y corregir si hace falta.
+- **Investigar primero**: pagar a quien observa, perder los días que tarda y, en una prueba, el sueldo y el aprendizaje de quien se contrata.
+
+Una medición se hace si ahorra dinero en la explicación más desfavorable **y** en el promedio de todas. Observar va antes que probar. Cuando nada ahorra, para.
+
+### Un solo criterio al comparar
+
+La versión anterior usaba dos: la proyección fallaba si varias medidas caían fuera de sus bandas, y la explicación seguía en pie si alguna versión suya encajaba con un margen más ancho. **Se contradecían:** en las semillas 500 a 547, de 18 explicaciones que no sostuvieron su proyección, 10 siguieron en pie, en 9 de 29 pruebas. El caso 538 era uno.
+
+Ahora hay una definición de ruido y un umbral. Antes de aplicar, cada explicación dice en qué parte de sus versiones encajaría el resultado si fuera cierta. Después:
+
+- **Se sostiene** si encaja en al menos esa parte.
+- **Cae** si encaja en menos y a otra no le pasa. No vuelve.
+- **Se corrige** si el resultado sorprende a todas: no sirve para elegir entre ellas, y quedan solo las versiones que lo reproducen. También se retira lo que el dueño dijo y nadie comprobó.
+- Si ninguna versión lo reproduce, es `sin_modelo`. Un cambio que ya está dando dinero se deja puesto.
 
 ## Un caso completo
 
-[`resultados/caso_104/`](resultados/caso_104/) es la primera semilla desde 100 en la que Buffalo recomendaba contratar. La proyección se publicó en un commit antes de correr la prueba.
+[`resultados/caso_104/`](resultados/caso_104/). La proyección se publicó en el commit `20b9257`, antes de aplicar nada. Es un caso ya visto durante el desarrollo.
 
 1. Contratar exige recuperar de 6 a 8 tickets diarios de 74.
-2. Midió 12 grupos por pico que miran y siguen de largo, casi nadie formado y 7 pedidos pendientes. Frena la barra.
-3. Quedaban dos explicaciones con decisiones opuestas: faltan manos, o no cabe nadie más. El dueño no sabía cuál.
-4. Propuso probar dos semanas antes de contratar. Los pendientes no bajaron y los tickets no subieron. **Decisión: no contratar.**
+2. Cronometró un día: 1.6 minutos por pedido. Frena la barra. Quedaban en pie que falten manos, que no quepa nadie más o que casi no se pierda a nadie.
+3. Ni contar la fila ni probar dos semanas pagaban lo que cuestan. Propuso contratar para barra, seguir los tickets y corregir.
+4. En 24 días los tickets subieron 0.4. **Conclusión: ningún cambio compensa.** En la verdad de ese negocio el límite era el equipo.
 
-En la verdad de ese negocio se iba el 22 % en el pico y otra persona no recuperaba a nadie: el límite era el equipo.
+Ese camino supone que terminar una contratación no cuesta nada. Si cuesta, hay que decirlo en `costo_deshacer`.
 
 ## Medición
 
-Código congelado en `ea16759`. 48 negocios nuevos (500 a 547), medidos una sola vez y sin corregir después; detalle en `resultados/medicion_500_547.jsonl`. **Los generó el mismo autor que el modelo: esto no valida nada.** Después solo cambió la redacción de los informes.
+Código congelado en `20b9257`, con el [criterio escrito antes](resultados/criterio_700_795.md). 96 negocios nuevos (700 a 795), medidos una sola vez y sin corregir después; detalle en `resultados/medicion_700_795.jsonl`. **Los generó el mismo autor que el modelo: esto no valida nada.**
 
-| Capacidad | Resultado |
+| Quién decide | Exactas | Toleradas | Malas | No decide | Pesos netos por caso en 78 días |
+| --- | --- | --- | --- | --- | --- |
+| Buffalo | 72 | 6 | 5 | 13 | 26,365 |
+| Versión anterior | 76 | 6 | 3 | 11 | 21,653 |
+| Regla sencilla: contar la fila tres picos y reforzar donde haya más | 74 | 8 | 14 | 0 | 23,755 |
+| Buffalo sin medir nada | 18 | 11 | 55 | 12 | 3,378 |
+| No hacer nada nunca | 34 | 11 | 51 | 0 | 0 |
+| Contratar para caja sin investigar | 12 | 0 | 84 | 0 | −3,459 |
+| Lo mejor posible, sabiéndolo desde el primer día | 96 | | | | 29,042 |
+
+Los pesos ya descuentan observar, probar, la demora, el aprendizaje y los cambios que hubo que corregir. «No decide» son 12 `falta_evidencia` y 1 `sin_modelo`: no cuentan como aciertos.
+
+- **Frente a la regla sencilla:** 2,610 pesos más por caso (intervalo del 95 %: 882 a 4,338). Acierta lo exacto tantas veces como ella; la ventaja viene de equivocarse menos. La regla no corrige después de aplicar, y Buffalo sí.
+- **Frente a su versión anterior:** 4,711 más (2,950 a 6,472), **aunque aquella acertaba lo exacto un poco más a menudo.** Investigaba más de lo que valía la pena: una prueba en 59 de 96 negocios, que cambió la decisión en 6.
+
+### Cuánto vale investigar
+
+| | Resultado en 96 negocios |
 | --- | --- |
-| Describir | Comparar entradas con tickets se equivoca en más de 5 grupos por día en 33 de 48 |
-| Detectar cambios | Ve 1 cambio en 48 negocios donde no hubo ninguno. No se probó con cambios reales |
-| Nombrar lo que frena | Deja solo el verdadero en 13, lo conserva entre varios en 33 y lo descarta en 2 |
-| Elegir evidencia | 1.8 observaciones y 628 pesos por caso. No se comparó con otro orden de pedirlas |
-| Decidir | Tabla siguiente |
+| Medir (cronometrar, contar la fila o a los que se van) | 1.3 mediciones y 2.8 días por caso. Cambió la primera decisión en 67. Con demora y correcciones costó 1,157 pesos y dejó 310 por día: se recupera en 4 días |
+| Probar dos semanas antes de aplicar | 6 pruebas. Cambiaron la decisión en 1. **Ninguna pagó su costo:** en promedio perdieron 5,217 pesos frente a no hacerlas |
 
-Buena decisión: deja de ganar menos de una cuarta parte del costo del turno frente a la mejor opción.
+- **Por qué no pagan las pruebas:** aplicar el cambio y mirar los tickets enseña casi lo mismo y no cuesta. Eso vale mientras deshacerlo sea barato.
+- **Lo que esto no mide.** Los negocios y el modelo comparten autor. Una prueba casi no puede descubrir aquí que el modelo está equivocado, y ese puede ser su mayor valor con un dueño real. **No se sigue que experimentar no sirva.**
 
-| Quién decide | Buenas, de 48 | Deja de ganar por día, en promedio |
-| --- | --- | --- |
-| Buffalo | 46 | 23 pesos |
-| Regla sencilla: contar la fila tres picos y reforzar donde haya más | 40 | 72 |
-| No hacer nada nunca | 25 | 403 |
-| Entradas menos tickets | 16 | 346 |
-| Contratar para caja sin investigar | 8 | 423 |
+### Según el plazo
 
-- **La ventaja sobre la regla sencilla no es concluyente.** En los casos donde difieren, 7 favorecen a Buffalo y 1 a la regla.
-- **Las 39 decisiones que dio por firmes fueron buenas.** En 27 seguían en pie varias explicaciones, y todas llevaban a lo mismo.
-- **Contratar fue lo mejor en 7 negocios.** En otros 14 también compensaba, pero mover un turno o a alguien de puesto dejaba más. Depende de cómo se generaron: en 23 de los 48 había un turno que se podía mover.
-- **La prueba no cambió para bien ni para mal el total:** 46 antes y 46 después. De las 28 explicaciones falsas que llegaron a ella, cayeron 14. Los tickets cayeron en lo proyectado en 26 de 29.
-- **Los dos fallos:** en 522 propuso contratar cuando pasar a alguien de la barra a la caja rendía 151 pesos más; en 529 se quedó sin modelos y recomendó no cambiar nada, cuando mover un turno valía 913 pesos por día.
+Las semillas 700 a 747, con el plazo que fijaría el dueño:
+
+| Plazo, en días de trabajo | Mediciones por caso | Pruebas en 48 negocios | Se recupera en | Pesos frente a la regla sencilla |
+| --- | --- | --- | --- | --- |
+| 26 | 1.25 | 0 | 2 días | +1,229 (147 a 2,311) |
+| 78 | 1.33 | 5 | 5 días | +3,147 (−22 a 6,317) |
+| 156 | 1.46 | 11 | 7 días | +5,077 (−1,456 a 11,609) |
+
+Con más plazo investiga más, como debe. Las 16 pruebas perdieron dinero también aquí. Con 48 negocios, la ventaja sobre la regla solo es clara a 26 días.
+
+### Coherencia
+
+- Ninguna explicación que cayó siguió en pie. En la versión anterior, en estos mismos negocios, 21 de 41.
+- La verdadera cayó por error en 3 de 82 comparaciones y las falsas cayeron en 42 de 146.
+- Al final la verdadera seguía en pie en 89 de 96, sola en 24.
+
+### Clientes que regresan
+
+Si la espera alejara clientes en el extremo más fuerte que se supuso, la decisión sería otra en 23 de 96. Es una hipótesis sin medir y no entra en ninguna cifra de arriba.
 
 ## Qué dice contar la fila
 
@@ -108,9 +170,10 @@ Buena decisión: deja de ganar menos de una cuarta parte del costo del turno fre
 
 ## Límites
 
-- **Dos semanas de prueba apenas ven el efecto en ventas.** En el caso 104 solo distinguirían 12 tickets diarios, y contratar se paga con 6 a 8. Por eso también cuenta los que se van y los pendientes.
-- **Una prueba así no muestra si los clientes regresan más.** Eso se mira a los 3 y 6 meses, con una línea base tomada antes.
+- **Contratar se trata como algo que se puede deshacer** a las cuatro semanas, sin costo si no se dice otro.
+- **El caso 708 se quedó sin modelo** porque el rango de partida no admite preparar un pedido en menos de 0.4 minutos, y ahí eran 0.35. No se corrigió después de medir.
+- **Los tickets apenas ven efectos pequeños.** En el caso 104, 24 días distinguían unos 6 tickets diarios, y contratar se paga con 6 a 8.
+- **Nada de esto muestra si los clientes regresan más.** Eso se mira a los 3 y 6 meses, con una línea base tomada antes.
 - **Los rangos de partida y los umbrales son juicio**, no medición.
-- **Si quedan muy pocos candidatos, deja de buscar** y dice que ningún modelo encaja, aunque pudiera haberlo (529).
 - **Fuera del modelo:** mesas, inventario, recomendación entre clientes, quien cobra y prepara a la vez, y la compra de equipo como opción.
 - **La demanda del pico se toma como fija** en lo inmediato y a corto plazo.
