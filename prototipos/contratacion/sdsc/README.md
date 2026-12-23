@@ -48,6 +48,7 @@ Si se corta, se repite la misma orden con la misma carpeta y sigue donde iba. Co
 - **Cuándo parar.** Cuando ninguna medición ni prueba ahorra más de lo que cuesta, contando la demora, sobre 78 días. Los puntos, los días y los avances son tres topes separados: lo que no cabe en alguno no se considera.
 - **Prueba o aplicación.** Prueba alterna de 12 días solo si paga su costo. Si no, se aplica seguido hasta 24 días y se compara con los registros del mismo día de la semana.
 - **Demanda que cambia.** Al aplicar seguido se descuenta del pico el 70 % de lo que variaron los tickets fuera del pico, y se suma un 2 % de duda. No protege de algo que solo ocurra en el pico.
+- **Días especiales.** Semana Santa y los descansos obligatorios de México (`dia_especial`) no se usan como referencia ni se comparan. En los ensayos de marzo de 2027, la última semana bajaba sola y Buffalo lo tomaba como fracaso del cambio.
 - **Espera.** Se descarta la opción que empeore la espera completa más de lo que el dueño acepta en la mitad o más de alguna explicación.
 - **Aprendizaje.** Se supone que alguien nuevo rinde como los demás tras 18 días trabajados. Cada informe separa lo que daría al empezar de lo que daría después.
 - **Quienes miran y siguen.** Se declara `"miran": "desconocido"` y no se toma como cero. En cada caso se calcula si cambiaría la decisión:

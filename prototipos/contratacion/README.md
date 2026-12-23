@@ -29,7 +29,7 @@ flowchart LR
 - **Dos acumulaciones, con unidades distintas:** grupos en caja y pedidos en barra. Las personas solo aparecen al comparar con el sensor de entradas.
 - **La capacidad limita las ventas.** Más manos en caja pueden pasar la congestión a la barra.
 - **Hay fila aunque en promedio sobre capacidad**, porque la gente llega de forma irregular. La salida de cada stock se satura con lo acumulado. La idea es de [Wang, Tipper y Banerjee (1996)](https://ieeexplore.ieee.org/abstract/document/497901/) y la curva, de [Sakasegawa (1977)](https://link.springer.com/article/10.1007/BF02532775).
-- **Quien mira la fila y no entra no deja registro.** Quien entra y se cansa deja una entrada sin ticket.
+- **Quien mira la fila y no entra no deja registro.** Decide por los grupos formados y los pedidos que nadie ha empezado. Contar también los empezados hacía creer que otra persona recupera clientes donde casi nadie espera, y Buffalo contrataba de más. Quien entra y se cansa deja una entrada sin ticket.
 - **Las llegadas no se conocen.** Para cada explicación se calcula cuántas harían falta para producir los tickets observados.
 - **Los clientes que vuelven entran en la decisión** (`clientes.py`): la espera del día alimenta las piezas `espera_aleja` y `recomendacion` de la biblioteca, con sus ecuaciones y sus rangos. Cada modelo supone una reacción distinta, incluida la de que nadie cambie sus visitas.
 
@@ -39,17 +39,17 @@ flowchart LR
 
 | Situación | Ventas perdidas, grupo por grupo | Este modelo | Capacidad como simple tope |
 | --- | --- | --- | --- |
-| Holgado | 1.9 | 1.1 | 0.1 |
-| Caja casi al límite | 8.1 | 8.9 | 0.1 |
-| Dos cajas casi al límite | 5.8 | 5.7 | 0.1 |
-| Caja rebasada | 24.0 | 29.1 | 18.2 |
-| Barra rebasada | 23.9 | 29.3 | 20.5 |
+| Holgado | 1.5 | 0.8 | 0.0 |
+| Caja casi al límite | 7.8 | 8.4 | 0.0 |
+| Dos cajas casi al límite | 5.5 | 5.3 | 0.0 |
+| Caja rebasada | 23.6 | 28.9 | 18.1 |
+| Barra rebasada | 22.1 | 27.3 | 19.1 |
 
-Las ventas salen con una diferencia de entre −7 % y +1 %. Con la capacidad rebasada exagera la pérdida entre 15 % y 24 %. Por eso «cuánta fila añade el azar» es un parámetro con rango, y toda comparación con lo medido lleva un 25 % de margen por error del modelo.
+Las ventas salen con una diferencia de entre −7 % y +1 %. Con la capacidad rebasada exagera la pérdida entre 15 % y 25 %. Por eso «cuánta fila añade el azar» es un parámetro con rango, y toda comparación con lo medido lleva un 25 % de margen por error del modelo.
 
 Tratar la capacidad como un tope, `min(capacidad, lo que hay)`, no sirve para esta pregunta: cerca del límite dice que no se pierde nadie.
 
-**En OpenModelica.** `modelica/Jornada.mo` tiene las mismas ecuaciones, escritas aparte y resueltas con otro método. En 68 situaciones (las 8 de arriba y 60 al azar), las ventas del día difieren como mucho 0.1 grupos, menos del 0.1 %, y la diferencia baja al afinar el paso. Las cuentas están bien hechas. Eso no dice que el modelo se parezca a un negocio; para eso está la tabla de arriba.
+**En OpenModelica.** `modelica/Jornada.mo` tiene las mismas ecuaciones, escritas aparte y resueltas con otro método. En 68 situaciones (las 8 de arriba y 60 al azar), las ventas del día difieren como mucho 0.1 grupos, menos del 0.1 %, y la diferencia baja al afinar el paso. Las cuentas están bien hechas. Esa comparación es anterior a dos cambios, los pedidos por app y que quien mira la barra solo cuente los pedidos sin empezar; `Jornada.mo` ya lleva el segundo, pero no se ha vuelto a correr. Eso no dice que el modelo se parezca a un negocio; para eso está la tabla de arriba.
 
 ```powershell
 python -m prototipos.contratacion.modelica.comparar ruta\a\omc.exe salida.json
