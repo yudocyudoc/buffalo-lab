@@ -253,8 +253,11 @@ def _orden(orden):
     return f"{que} «{cual}»"
 
 
-def _historias(i, explicaciones):
-    return f"queda{'n' * (len(explicaciones) > 1)}: " + "; o bien, ".join(contar(i, e) for e in explicaciones)
+def _historias(i, explicaciones, hasta=6):
+    textos = [contar(i, e) for e in explicaciones]
+    if len(textos) > hasta:
+        return f"quedan {len(textos)}: " + "; o bien, ".join(textos[:3]) + f"; y {len(textos) - 3} más"
+    return f"queda{'n' * (len(textos) > 1)}: " + "; o bien, ".join(textos)
 
 
 def _decir(solucion):
