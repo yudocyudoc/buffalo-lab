@@ -310,6 +310,7 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
                                  visto={"tickets_pico": -2.0, "pendientes": -0.4}):
             self.assertTrue(x._espera_revision(caro))
             self.assertFalse(x._espera_revision(np.zeros(2)), "quitarlo ya no cuesta nada")
+            self.assertTrue(x._espera_revision(np.array([0.0, 1e6]), 1), "tampoco se cambia por otra opción antes de ese día")
             x.visto["pendientes"] = 0.1
             self.assertFalse(x._espera_revision(caro), "la espera no bajó: no hay clientes que esperar")
             x.visto["pendientes"] = -0.4

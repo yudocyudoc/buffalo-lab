@@ -41,7 +41,7 @@ def _respuesta(d, prueba, hacer):
     a, riesgo, e = d["accion"], "", d.get("etapas")
     if d.get("sostiene_hasta_revisar"):
         return (f"**No quites todavía el cambio ({hacer[a]}). Espera a la revisión acordada, el día {e['dia']} de trabajo.** Llevas {e['lleva']}. Si hubiera que cerrar hoy, los modelos se "
-                "inclinarían por quitarlo, pero unas semanas sin ventas de más no descartan a los clientes que tardan en volver, y quitarlo ya podría costar más de lo que cuesta esperar. "
+                f"inclinarían por {'quitarlo' if d['hoy_dirian'] == 'nada' else hacer[d['hoy_dirian']]}, pero unas semanas sin ventas de más no descartan a los clientes que tardan en volver, y quitarlo ya podría costar más de lo que cuesta esperar. "
                 f"Ese día se queda solo si {_corte(e)}. **No está cerrado: depende de {_y(DE_QUE.get(q['de'], q['de']) for q in d['depende_de'])}.**")
     if not d["alcanza_para_decidir"]:
         riesgo = f" Es provisional: si la explicación equivocada fuera la cierta, dejarías de ganar hasta {d['podria_perder']:,} pesos en {d['plazo_dias']} días."

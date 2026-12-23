@@ -291,6 +291,14 @@ class LoQueContestoGPT(unittest.TestCase):
 
 
 @unittest.skipIf(np is None, "requiere numpy")
+class DiasEspeciales(unittest.TestCase):
+    def test_semana_santa_y_los_descansos_no_son_dias_normales(self):
+        """Las ventas de Semana Santa bajan solas; tomarlas como efecto del cambio hacía quitar refuerzos que sí convenían."""
+        for d, espera in (("2027-03-22", "Semana Santa"), ("2027-03-27", "Semana Santa"), ("2027-03-29", None), ("2026-04-03", "Semana Santa"),
+                          ("2027-02-01", "descanso obligatorio"), ("2027-02-08", None), ("2027-03-15", "descanso obligatorio"), ("2027-12-25", "descanso obligatorio")):
+            self.assertEqual(adaptador.dia_especial(adaptador.dia(d)), espera, d)
+
+
 class QuienesMiran(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

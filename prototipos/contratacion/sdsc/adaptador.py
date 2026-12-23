@@ -17,6 +17,7 @@ from .sesion import PerfilIncorrecto, Rechazada
 ABRE, CIERRA, POR_HORA = 7, 20, 4
 B = (CIERRA - ABRE) * POR_HORA
 DIAS_DE_REGISTRO = 48        # ocho semanas de lunes a sábado: lo bastante reciente para parecerse a lo que viene
+MINIMO_PARA_COMPARAR = 6     # días normales que hacen falta para dejar fuera los especiales
 MINIMO_DE_UN_DIA = 0.5       # un día con menos de la mitad de lo normal en ese día de la semana tuvo una falla de registro
 PARTE_QUE_SE_DESCUENTA = 0.7 # de lo que cambian los tickets fuera del pico: el resto suele ser azar; elegido con negocios propios
 CAMBIO_DE_DEMANDA = 0.02     # lo que aun así puede moverse el pico por causas ajenas, como parte de sus tickets
@@ -28,6 +29,18 @@ PUNTOS_MEDIR, PUNTOS_CONTAR, PUNTOS_SENSOR = 5, 3, 2
 
 def dia(x):
     return date.fromisoformat(str(x)[:10])
+
+
+def dia_especial(d):
+    """Nombre del día si es de descanso obligatorio en México o de Semana Santa, que no se parecen a un día cualquiera. None si no."""
+    a, b, c = d.year % 19, d.year // 100, d.year % 100               # domingo de Pascua, calendario gregoriano
+    h = (19 * a + b - b // 4 - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
+    k = (32 + 2 * (b % 4) + 2 * (c // 4) - h - c % 4) % 7
+    m = h + k - 7 * ((a + 11 * h + 22 * k) // 451) + 114
+    if 0 < (date(d.year, m // 31, m % 31 + 1) - d).days <= 6:
+        return "Semana Santa"
+    lunes = d.weekday() == 0 and (d.month, (d.day - 1) // 7 + 1) in ((2, 1), (3, 3), (11, 3))
+    return "descanso obligatorio" if lunes or (d.month, d.day) in ((1, 1), (5, 1), (9, 16), (12, 25)) else None
 
 
 def minuto(x):
@@ -220,6 +233,10 @@ class NegocioSDSC:
         buenos = [d for d in dias if T[d].sum() >= MINIMO_DE_UN_DIA * normal[d.weekday()]]
         if len(buenos) < len(dias):
             self._avisa(f"{len(dias) - len(buenos)} de {len(dias)} días tienen menos de la mitad de los tickets normales: se toman como fallas de registro y se dejan fuera.")
+        especiales = [d for d in buenos if dia_especial(d)]
+        if especiales:
+            self._avisa(f"{len(especiales)} días de los registros son de Semana Santa o descanso obligatorio y no se usan como referencia.")
+            buenos = [d for d in buenos if not dia_especial(d)]
         buenos = buenos[-DIAS_DE_REGISTRO:]
         ini, fin = self.horas_pico
         x = np.array([T[d][_tramo(ini, fin)].sum() / max(np.mean([T[q][_tramo(ini, fin)].sum() for q in buenos if q.weekday() == d.weekday()]), 1) for d in buenos])
@@ -378,6 +395,12 @@ class NegocioSDSC:
             d, j = dia(f["fecha"]), bloque(f["hora"])
             if d in T and 0 <= j < B and (f.get("pago") != APP or pico[j]):
                 T[d][2 if f.get("pago") == APP else int(not pico[j])].add(f["ticket_id"])
+        raros = [d for d in fechas if dia_especial(d)]
+        if raros and sum(d in vino for d in fechas if d not in raros) >= MINIMO_PARA_COMPARAR:
+            self._avisa(f"{len(raros)} de {len(fechas)} días de {accion} son de Semana Santa o descanso obligatorio. No se comparan con días normales: lo que baje ahí no es efecto del cambio.")
+            fechas, T = [d for d in fechas if d not in raros], {d: v for d, v in T.items() if d not in raros}
+        elif raros:
+            self._avisa(f"{len(raros)} de {len(fechas)} días de {accion} son de Semana Santa o descanso obligatorio y no quedan suficientes días normales: la comparación puede confundirlos con el efecto del cambio.")
         factor = 1.0 if alternar else self._resto_del_dia({d: len(v[1]) for d, v in T.items()})
         self._nomina(accion, vino)
         if self.remotos_pico:

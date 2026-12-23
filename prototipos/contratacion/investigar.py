@@ -171,14 +171,14 @@ class Investigacion:
                     "miran_y_siguen_por_dia": [round(float(q), 1) for q in np.percentile(c.base["no_entran"][c.vivos & (r == k)], [5, 95])],
                     "se_pierden_por_dia": [round(float(q), 1) for q in np.percentile(pierde[c.vivos & (r == k)], [5, 95])]} for k in self.en_pie()}
 
-    def _espera_revision(self, peor):
-        """¿Toca respetar la revisión acordada antes de quitar lo que está puesto?
+    def _espera_revision(self, peor, i=0):
+        """¿Toca respetar la revisión acordada antes de quitar lo que está puesto, o de cambiarlo por la opción `i`?
 
         Pocas semanas sin tickets de más no descartan a los clientes que tardan meses en volver. Antes del día acordado solo se quita
         si alguien contó y la espera no bajó, o si quitarlo ya no puede costar más de lo que se tolera.
         """
         s = self.acordado
-        if not s or s["accion"] != self.puesto or self.puestas.get(self.puesto, 0) >= s["dia"] or peor[self.acciones.index("nada")] <= self.tolera:
+        if not s or s["accion"] != self.puesto or self.puestas.get(self.puesto, 0) >= s["dia"] or peor[i] <= self.tolera:
             return False
         bajo = [v for k, v in self.visto.items() if k != "tickets_pico"]
         return not bajo or min(bajo) < 0
@@ -200,14 +200,15 @@ class Investigacion:
             aparta = {e.nombre: float(e.distancia(self.cerca)[i]) for e in self.evidencias}
             return {"conclusion": "sin_modelo", "accion": None, "alcanza_para_decidir": False,
                     "no_cuadra": [k for k, v in aparta.items() if v > 1], "tabla": {}}
+        hoy = None
         fuera = decidir.vetadas(c, self.acciones, n["espera_extra_aceptable"])
         self.permitidas = np.array([a not in fuera for a in self.acciones])
         H, r, puestas = self.quedan_dias, c.rival(), self.puestas
         g, J = decidir.grupos(r, c.vivos), decidir.vale(c, self.acciones, H, puestas)
         i, peor = self._conviene(J)
-        sostiene = self.acciones[i] == "nada" and self._espera_revision(peor)
-        if sostiene:
-            i = self.acciones.index(self.puesto)
+        sostiene = self.acciones[i] != self.puesto and self._espera_revision(peor, i)
+        if sostiene:                              # `hoy`: lo que dicen los modelos, mientras se espera la revisión
+            hoy, i = self.acciones[i], self.acciones.index(self.puesto)
         tabla, entre = {}, lambda x, m: [round(float(q)) for q in np.percentile(x[m], [5, 50, 95])]
         for j, a in enumerate(self.acciones):
             dia = c.valor(a)
@@ -221,7 +222,7 @@ class Investigacion:
             if a.startswith("contratar"):
                 tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre(c.valor(a, True), m) for m in g}
         return {"conclusion": "cambiar" if i else "sin_cambio_provisional", "accion": self.acciones[i], "alcanza_para_decidir": False,
-                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene}
+                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy}
 
     def cierra(self):
         """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener».
@@ -233,8 +234,8 @@ class Investigacion:
         if not self.hay_modelo:
             self.quienes_miran()
             return
-        c, H, puestas, i = self.c, self.quedan_dias, self.puestas, self.acciones.index("nada" if d["sostiene_hasta_revisar"] else d["accion"])
-        hoy = self.acciones[i]                     # lo que dicen los modelos; difiere de la acción si se está esperando la revisión acordada
+        c, H, puestas, i = self.c, self.quedan_dias, self.puestas, self.acciones.index(d["hoy_dirian"] or d["accion"])
+        hoy = self.acciones[i]
         d["piezas"] = revision.piezas(c, self.acciones, H, puestas, self._conviene, i, self.tolera)
         depende = [{"de": q["pieza"], "resultado": q["resultado"], "convendria": q.get("convendria"), "desde": q.get("desde"), "por_que": q["por_que"]} for q in d["piezas"] if q["resultado"] != revision.NO_CAMBIA]
         self.quienes_miran()
