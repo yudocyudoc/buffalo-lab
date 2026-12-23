@@ -63,7 +63,7 @@ class Comparacion(unittest.TestCase):
         self.assertEqual(comparar(i, NADA)["errores"], [])
         for cambio, tipo in (({"estado": "comprobada midiendo"}, "midiendo"), ({"estado": "en 1 de 2 explicaciones"}, "donde"),
                              ({"estado": "deducida; se sostiene aunque falle cualquiera de sus supuestos"}, "depende"),
-                             ({"para_explicar": "no está en duda"}, "en_limite"), ({"para_actuar": "todavía no se puede decidir"}, "decidido"),
+                             ({"para_explicar": "aguanta una falla más"}, "en_limite"), ({"para_actuar": "todavía no se puede decidir"}, "decidido"),
                              ({"para_actuar": "no"}, "testigo")):
             def mala(*datos):
                 filas = buenas(*datos)

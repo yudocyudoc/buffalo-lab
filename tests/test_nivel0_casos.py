@@ -17,6 +17,7 @@ from tests.test_nivel0 import (AGUA, CONSTANTE, CONSTANTES, CUATRO, EXACTA, LECT
                                despues_de_actuar, recipiente)
 
 SIN_ERROR = "el medidor no tiene un error fijo"
+NADIE_MAS_LO_MOVIO = "«desagüe» no cambió por su cuenta (tramo 2)"
 
 
 def solo(*supuestos):
@@ -85,12 +86,12 @@ class C_ElMedidorSeDesvia(unittest.TestCase):
         # Bajar 2 deja balance cero solo si la caída es real. Y si parte ya se iba por otro lado, quizá del desagüe no
         # salgan ni 2. Lo que pase al intervenir no se puede comprobar antes.
         self.assertEqual(i.de_que_depende("desagüe -2", CONSTANTE),
-                         {MEDIDOR: "agua", OTRA_SALIDA: "desagüe", CONSTANTES: None, SIGUE_ENTRADA: None, SE_CUMPLIO: None,
+                         {MEDIDOR: "agua", OTRA_SALIDA: "desagüe", CONSTANTES: None, SIGUE_ENTRADA: None, SE_CUMPLIO: None, NADIE_MAS_LO_MOVIO: None,
                           SIN_ENTRADA_NUEVA: None, SIN_SALIDA_NUEVA: None, NO_MOVIO_ENTRADA: None,
                           NO_MOVIO_OTRA_ENTRADA: None, NO_MOVIO_OTRA_SALIDA: None})
         # Cerrar no depende del medidor: sin desagüe el agua no baja, marque lo que marque.
         self.assertEqual(i.de_que_depende("cerrar desagüe", QUE_NO_BAJE),
-                         {OTRA_SALIDA: "desagüe", CONSTANTES: None, SE_CUMPLIO: None, SIN_SALIDA_NUEVA: None,
+                         {OTRA_SALIDA: "desagüe", CONSTANTES: None, SE_CUMPLIO: None, NADIE_MAS_LO_MOVIO: None, SIN_SALIDA_NUEVA: None,
                           NO_MOVIO_OTRA_SALIDA: None})
 
     def test_al_comprobarlo_no_interviene(self):
@@ -114,7 +115,9 @@ class D_LaIntervencionSeHizoAMedias(unittest.TestCase):
     def test_identifica_el_incumplimiento(self):                    # se pidió bajar de 5 a 3 y quedó en 4
         i = despues_de_actuar()
         self.assertEqual(investigar(i, {"agua": 74, "entrada": 3, "desagüe": 4}), ["agua", "entrada", "desagüe"])
-        self.assertEqual((i.explicaciones(), i.piezas()), ([solo(SE_CUMPLIO)], {"desagüe": (4, 4)}))
+        # Quedó en 4 porque se cumplió a medias, o se cumplió y otro cambio lo subió 1: los datos son los mismos.
+        self.assertCountEqual(i.explicaciones(), [solo(SE_CUMPLIO), solo(NADIE_MAS_LO_MOVIO)])
+        self.assertEqual((i.piezas(), i.efecto()), ({"desagüe": (4, 4)}, (1, 2)))
         self.assertEqual(i.decidir(CONSTANTE).acciones, ["entrada +1"])     # 3 + 1 - 4
 
 
@@ -339,7 +342,8 @@ class CadaPreguntaTieneSuPrecio(unittest.TestCase):
     def test_tres_preguntas_tres_precios(self):
         i = despues_de_actuar()
         self.assertEqual(i.decidir(CONSTANTE).medir, [solo("agua")])                                # qué hacer: 1
-        self.assertEqual(i.que_medir(efecto=True), [solo("desagüe")])                               # cuánto sirvió: 5
+        # Cuánto sirvió: 5 si el desagüe da los 3 pedidos. Si da 4 no se sabrá si falló o si otro cambio lo subió.
+        self.assertEqual((i.que_medir(efecto=True), i.que_medir(efecto=True, lo_que_se_pueda=True)), (None, [solo("desagüe")]))
         self.assertEqual(i.que_medir(causa=True), [solo("agua", "entrada", "desagüe")])             # qué ocurrió: 9
 
     def test_dice_para_que_sirve_cada_medicion(self):
@@ -347,7 +351,7 @@ class CadaPreguntaTieneSuPrecio(unittest.TestCase):
         todas = i.explicaciones()
         self.assertEqual(i.esperado("agua"), {e: (80, 80) if SIN_DESVIO_NUEVO in e else (74, 74) for e in todas})
         self.assertEqual(i.esperado("entrada"), {e: (2, 2) if e & {SIGUE_ENTRADA, NO_MOVIO_ENTRADA} else (3, 3) for e in todas})
-        self.assertEqual(i.esperado("desagüe"), {e: (4, 4) if SE_CUMPLIO in e else (3, 3) for e in todas})
+        self.assertEqual(i.esperado("desagüe"), {e: (4, 4) if e & {SE_CUMPLIO, NADIE_MAS_LO_MOVIO} else (3, 3) for e in todas})
 
     def test_la_medicion_de_antes_no_se_puede_recuperar(self):
         # Los $3 del principio no hacían falta para decidir. Sin ellos, después ya no se sabe la causa a ningún precio:

@@ -38,8 +38,10 @@ NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_ENTRADA, NO_MOVIO_OTRA_SALIDA = (
 
 
 def cambios(explicaciones):
-    """Qué cambió en cada explicación, sin entrar en si lo provocó la intervención."""
-    return {frozenset(re.sub(r"^la intervención no movió («.*»)", r"\1 sigue igual", s) for s in e) for e in explicaciones}
+    """Qué cambió en cada explicación, sin entrar en si lo provocó la intervención ni, en el flujo que ella tocó, en si falló
+    o si otro cambio lo movió."""
+    sin_origen = lambda s: re.sub(r"^la intervención no movió («.*»)", r"\1 sigue igual", s).replace("no cambió por su cuenta", "quedó como se pidió")
+    return {frozenset(map(sin_origen, e)) for e in explicaciones}
 
 
 def recipiente(lecturas=LECTURAS, **cambios):
@@ -178,7 +180,7 @@ class P07Contradiccion(unittest.TestCase):
         self.assertEqual(cambios(i.explicaciones()), CUATRO)
         # No pueden ser todos ciertos a la vez si además no había otra entrada antes, o si la que hubiera sigue igual: con
         # las dos cosas en duda cabe una entrada vieja, sin declarar, que se cortó justo al actuar.
-        juntos = frozenset().union(*CUATRO) | {NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_SALIDA}
+        juntos = frozenset().union(*CUATRO) | {NO_MOVIO_ENTRADA, NO_MOVIO_OTRA_SALIDA, "«desagüe» no cambió por su cuenta (tramo 2)"}
         self.assertEqual(i.contradicciones(), {juntos | {OTRA_ENTRADA}, juntos | {SIN_ENTRADA_NUEVA, NO_MOVIO_OTRA_ENTRADA}})
 
     def test_si_se_cumple_no_inventa_un_problema(self):

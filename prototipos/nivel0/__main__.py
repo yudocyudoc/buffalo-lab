@@ -80,7 +80,8 @@ def contar(dominio="agua", fuga="provocada"):
             vistos.add(q)
     o += ["", "Las tres últimas columnas dicen cuánto daría cada medición en cada caso: por eso sirve hacerla.", "",
           "| Para saber | Hay que medir |", "|---|---|",
-          f"| qué hacer | {precio(i.decidir(objetivo).medir)} |", f"| cuánto hizo la intervención | {precio(i.que_medir(efecto=True))} |",
+          f"| qué hacer | {precio(i.decidir(objetivo).medir)} |",
+          f"| cuánto hizo la intervención | {precio(i.que_medir(efecto=True, lo_que_se_pueda=True))}; si no da lo pedido, no se sabrá si falló o si otro cambio lo movió |",
           f"| qué cambió | {precio(i.que_medir(causa=True))} |", f"| si lo provocó la intervención | {precio(i.que_medir(origen=True))} |"]
     medir("qué cambió")
     responder(i, o, objetivo, unidad, gasto)
@@ -111,6 +112,13 @@ def contar(dominio="agua", fuga="provocada"):
         o.append(f"- **Para {para}:** {', '.join(c['razones']) or 'todavía no se cierra'}."
                  + (f" Queda por {'medir' if 'medir' in falta else 'probar'}: {'; '.join(falta.get('medir') or falta['probar'])} (${n(falta['costo'])})." if falta else "")
                  + (f" Podrían cumplir, sin seguridad: {'; '.join(c['podrian_cumplir'])}." if c.get("podrian_cumplir") else ""))
+        if c.get("supone"):
+            o += ["  - Supone que no pasó nada de esto:",
+                  *(f"    - {s['que_no_paso']} ({s['fallas_mas']} fallas más" + (f"; el efecto total sería {entre(s['efecto_total'])}" if "efecto_total" in s else "") + ")"
+                    for s in c["supone"])]
+        if "busqueda" in c:
+            b = c["busqueda"]
+            o.append(f"  - Se buscó hasta con {b['hasta_fallas_mas']} falla más y se encontraron {b['encontradas']}. Con más fallas: {b['mas_alla']}.")
     return "\n".join(o) + "\n"
 
 

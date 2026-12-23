@@ -2,14 +2,16 @@
 
 La tabla sale de los supuestos y mediciones que sostienen cada afirmación; nada se llena a mano. No hay porcentaje de
 confianza ni gobierna la investigación: para seguir se pregunta si algún resultado cambiaría la respuesta y vale lo que
-cuesta. Todo se mira con hasta una falla más que las explicaciones en pie, el mismo límite que tiene el resto, y supone
-flujos constantes, como todo el nivel 0.
+cuesta. Todo se mira con hasta una falla más que las explicaciones en pie, y supone flujos constantes, como todo el nivel 0.
+Ese límite se dice en la respuesta: no haber encontrado otra explicación no es lo mismo que no haberla buscado.
 """
 from itertools import combinations
 
 from .nucleo import CONSTANTES, DESVIO, ENTRA, SALE, _separados
+from .relato import contar
 
-SI, NO, SIN_DUDA, SIN_DECIDIR = "sí", "no", "no está en duda", "todavía no se puede decidir"
+SI, NO, AGUANTA, SIN_DECIDIR = "sí", "no", "aguanta una falla más", "todavía no se puede decidir"
+SE_TAPAN = "dos cambios a la vez en el mismo flujo que se taparan justo"
 
 
 def afirmaciones(i, objetivo):
@@ -20,22 +22,20 @@ def afirmaciones(i, objetivo):
     if i.sin_pieza():
         return []
     en_pie, segura, filas = i.explicaciones(), _segura(i, objetivo), []
-    # Si no hay nada que explicar, una falla más es retirar cualquiera de los supuestos.
-    mundos = [*en_pie, *i.alternativas(), *(frozenset({s}) for s in sorted(i.supuestos - {CONSTANTES}) if en_pie == [frozenset()])]
-    actuar = {w: segura(w) for w in mundos}
-    decidido = all(actuar[e] for e in en_pie)
+    # Una falla más es otra explicación, o cualquiera de las que están en pie con un supuesto menos.
+    mundos = [*en_pie, *i.alternativas(), *(e | {s} for e in en_pie for s in sorted(i.supuestos - e - {CONSTANTES}))]
+    decidido = all(map(segura, en_pie))
     for q, k in _cantidades(i):
         expresion, supone = i._cantidad(q, tramo=k)
         for valor in _valores(i, q, k):
             se_sigue = lambda w: supone <= i.supuestos - w and i._rango(expresion, i.supuestos - w) == (valor, valor)
             falsa = [w for w in mundos if not se_sigue(w)]
             filas.append({"afirmacion": _nombre(i, q, k, valor), "estado": _estado(i, q, k, se_sigue, en_pie),
-                          "para_actuar": SIN_DECIDIR if not decidido else SIN_DUDA if not falsa else NO if any(actuar[w] for w in falsa) else SI,
-                          "para_explicar": SI if falsa else SIN_DUDA})
+                          "para_actuar": SIN_DECIDIR if not decidido else AGUANTA if not falsa else NO if any(map(segura, falsa)) else SI,
+                          "para_explicar": SI if falsa else AGUANTA})
     for s in sorted({s for e in en_pie for s in e if s in i.origenes and not s.startswith("«")}):
         (q, k), donde = i.origenes[s], [e for e in en_pie if s in e]
-        quien = "deshacer la intervención" if k in i.deshace_a else "la intervención"
-        filas.append({"afirmacion": f"{quien} movió «{q}» (tramo {k + 1})", "estado": _cuantas(donde, en_pie) or "deducida",
+        filas.append({"afirmacion": f"{_quien(i, k)} movió «{q}» (tramo {k + 1})", "estado": _cuantas(donde, en_pie) or "deducida",
                       "para_actuar": NO if decidido else SIN_DECIDIR, "para_explicar": SI})
     return filas
 
@@ -44,6 +44,8 @@ def _cantidades(i):
     """El estado de hoy, y lo que cada explicación dice que cambió antes."""
     ahora = len(i.tramos) - 1
     lista = [(i.sistema.acumulacion, ahora), ("balance", ahora), *((q, ahora) for q in i.sistema.flujos)]
+    if ahora and i.tramos[ahora][1].toca:
+        lista.append(("efecto total", ahora))
     for e in i.explicaciones():
         lista += [i.origenes[s] for s in sorted(e) if s in i.origenes]
     return list(dict.fromkeys(lista))
@@ -54,9 +56,15 @@ def _valores(i, q, k):
     return [v for v in sorted({a for a, b in rangos if a == b and a is not None}) if v or q not in (ENTRA, SALE, DESVIO)]
 
 
+def _quien(i, k):
+    return "deshacer la intervención" if k in i.deshace_a else "la intervención"
+
+
 def _nombre(i, q, k, valor):
     if q == "balance":
         return f"el balance es {valor}"
+    if q == "efecto total":
+        return f"{_quien(i, k)} cambió el balance en {valor} (tramo {k + 1})"
     return f"«{q}» es {valor}" if k == len(i.tramos) - 1 else f"«{q}» fue {valor} (tramo {k + 1})"
 
 
@@ -82,10 +90,26 @@ def _segura(i, objetivo):
 
 
 def cierre(i, objetivo):
-    """{«actuar» y «explicar»: {razones: por qué se puede parar, pendiente: lo que todavía cambiaría la respuesta}}."""
+    """{«actuar» y «explicar»: {razones: por qué se puede parar, pendiente: lo que todavía cambiaría la respuesta}}.
+
+    Para explicar dice además qué casualidades se da por supuesto que no ocurrieron, con cuántas fallas más pide cada una, y
+    hasta dónde se buscaron otras explicaciones."""
     if i.sin_pieza():
         return {p: {"razones": ["insuficiencia estructural"], "pendiente": None} for p in ("actuar", "explicar")}
-    return {"actuar": _cerrar_actuar(i, objetivo), "explicar": _cerrar_explicar(i)}
+    explicar = _cerrar_explicar(i)
+    if explicar["razones"] and i.quedan_mas():         # si aún queda algo que probar, no haber buscado más no es razón para parar
+        explicar["razones"].append("límite computacional")
+    return {"actuar": _cerrar_actuar(i, objetivo),
+            "explicar": {**explicar, "supone": _supone(i),
+                         "busqueda": {"hasta_fallas_mas": 1, "encontradas": len(i.alternativas()),
+                                      "mas_alla": "hay otras, sin examinar" if i.quedan_mas() else "ninguna otra forma mínima de cuadrar"}}}
+
+
+def _supone(i):
+    ultima = len(i.tramos) - 1
+    casualidades = [{"que_no_paso": contar(i, e), "fallas_mas": n, "efecto_total": i._efecto_en(e, ultima, True)} for e, n in i.coincidencias().items()]
+    # Que un cambio tape justo a otro en el mismo flujo no deja rastro: siempre cuadra, y entonces no se sabe cuánto hizo ella.
+    return casualidades + [{"que_no_paso": SE_TAPAN, "fallas_mas": 2}] * any(a.toca for _, a in i.tramos[1:])
 
 
 def _precio(i, plan):

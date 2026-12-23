@@ -20,10 +20,10 @@ Deben coincidir (si no, uno de los dos está mal, `errores`):
   listado    las explicaciones que lista son todas las formas mínimas de cuadrar, hasta una falla más
 
 Puede perderse (no es un error, es lo que cuesta el límite, `perdidas`):
-  explicar   la tabla dice «no está en duda» y con dos fallas más o con más sí cae
+  explicar   la tabla dice «aguanta una falla más» y con dos fallas más o con más sí cae
   actuar     la respuesta de «hace falta para actuar» cambia si se quita el límite
   ocultas    explicaciones que cuadran con dos fallas más o con más, que la tabla no lista
-  gemelas    de esas, las que cuentan los mismos hechos con otro origen: esas no se pueden descartar por tener más fallas
+  gemelas    de esas, las que cuentan los mismos hechos con otro origen y el programa no declara en `coincidencias`
   resiste    la tabla dice «se sostiene aunque falle cualquiera» sin decir cuántas a la vez la tumban
 
 Límite de la comparación: los dos métodos usan las mismas ecuaciones y la misma aritmética (`_rango`). Esto comprueba la
@@ -39,7 +39,7 @@ import sys
 import time
 
 from ..atms import ATMS, Rule
-from .cierre import NO, SI, SIN_DECIDIR, SIN_DUDA, _cantidades, _valores, afirmaciones, cierre
+from .cierre import NO, SI, SIN_DECIDIR, AGUANTA, _cantidades, _valores, afirmaciones, cierre
 from .correr import abrir, legible, numero
 from .nucleo import CONSTANTES, Accion, Investigacion, Objetivo, Sistema, _minimos
 
@@ -168,9 +168,9 @@ def comparar(i, objetivo):
             juntas = min((n for n in (menor_corte([a for a in r.etiqueta[clave] if a <= r.puestos - e], r.quitables) for e in en_pie)
                           if n is not None), default=None)
             pierde("resiste", afirmacion=texto, fallas_a_la_vez=juntas, apoyos=len(r.etiqueta[clave]))
-        if explicar == SIN_DUDA:
+        if explicar == AGUANTA:
             if cae is not None and cae < 2:
-                error("en_limite", f"{texto}: tabla «no está en duda» ({estado}); en el ATMS cae con {cae} falla(s) más")
+                error("en_limite", f"{texto}: tabla «aguanta una falla más» ({estado}); en el ATMS cae con {cae} falla(s) más")
             elif cae is not None:
                 pierde("explicar", afirmacion=texto, fallas_mas=cae)
         elif cae is None:
@@ -194,7 +194,7 @@ def comparar(i, objetivo):
     if lejanas:
         cumple = Counter(r.sostiene("accion", m) for m in lejanas) if decidido else {}
         pierde("ocultas", por_fallas_mas={str(n): c for n, c in sorted(Counter(len(m) - r.base for m in lejanas).items())}, la_accion_no_asegurada=cumple.get(False, 0))
-    gemelas = [m for m in lejanas if any(i._mismos_hechos(e, m) for e in en_pie)]
+    gemelas = [m for m in lejanas if m not in i.coincidencias() and any(i._mismos_hechos(e, m) for e in en_pie)]
     if gemelas:
         pierde("gemelas", cuantas=len(gemelas), cierre_para_explicar=fin["explicar"]["razones"])
     return salida

@@ -19,15 +19,15 @@ def filas(i, objetivo):
 
 class LaTabla(unittest.TestCase):
     def test_el_ejemplo_aprobado(self):
-        """Se bajó el desagüe de 5 a 3, el agua sigue bajando 1 y solo se comprobó el nivel: quedan cinco explicaciones.
+        """Se bajó el desagüe de 5 a 3, el agua sigue bajando 1 y solo se comprobó el nivel: quedan seis explicaciones.
         Para que no cambie basta sumar 1 a la entrada: depende de cuánto baja, no de por dónde se va. Si no fueran 74 litros,
         el medidor se estaría desviando y el agua no bajaría 1."""
         i = despues_de_actuar()
         i.medir("agua", 74)
         t = filas(i, CONSTANTE)
         self.assertEqual(t["«agua» es 74"], (MEDIDA, "sí", "sí"))
-        self.assertEqual(t["«desagüe» es 3"], ("en 4 de 5 explicaciones", "no", "sí"))
-        self.assertEqual(t["«otra salida» es 1"], ("en 2 de 5 explicaciones", "no", "sí"))
+        self.assertEqual(t["«desagüe» es 3"], ("en 4 de 6 explicaciones", "no", "sí"))
+        self.assertEqual(t["«otra salida» es 1"], ("en 2 de 6 explicaciones", "no", "sí"))
         self.assertEqual(t["el balance es -1"][1:], ("sí", "sí"))
         self.assertTrue(t["el balance es -1"][0].startswith("deducida"))
 
@@ -74,7 +74,7 @@ class PorQueSePara(unittest.TestCase):
         self.assertEqual((c["razones"], c["pendiente"]), (["suficiencia", "robustez", "límite económico"], None))
 
     def test_alcanza_para_actuar_y_no_para_explicar(self):
-        # Con el nivel comprobado, sumar 1 cumple en las cinco. Para explicar falta medir los dos flujos ($8), y ni así se
+        # Con el nivel comprobado, sumar 1 cumple en las seis. Para explicar falta medir los dos flujos ($8), y ni así se
         # sabría si la intervención lo provocó: eso no lo separa ninguna medición ni ninguna acción de la lista.
         i = despues_de_actuar()
         i.medir("agua", 74)
@@ -83,12 +83,12 @@ class PorQueSePara(unittest.TestCase):
     def test_queda_un_experimento(self):
         # Antes de deshacer, el experimento separa las dos que quedan; por eso todavía no hay razón para cerrar.
         self.revisar(caso("R01", "antes de deshacer"), QUIETO, (["suficiencia", "robustez"], None), ([], {"probar": ["ajuste D"], "costo": 3}))
-        self.revisar(caso("R01"), QUIETO, (["suficiencia", "robustez"], None), (["indistinguibilidad"], {"probar": ["ajuste A"], "costo": 6}))
+        self.revisar(caso("R01"), QUIETO, (["suficiencia", "robustez"], None), (["indistinguibilidad", "límite computacional"], {"probar": ["ajuste A"], "costo": 6}))
 
     def test_un_dano_que_no_se_revierte_y_uno_ajeno_no_se_pueden_separar(self):
         # Si es ajeno, ninguna acción cumple. Si fue un daño, tampoco hay ninguna segura, pero no se sabe qué haría volver a
         # mover el desagüe. Yo había puesto «suficiencia»: olvidé esa parte.
-        self.revisar(caso("R06"), QUIETO, (["indistinguibilidad"], None), (["indistinguibilidad"], None))
+        self.revisar(caso("R06"), QUIETO, (["indistinguibilidad"], None), (["indistinguibilidad", "límite computacional"], None))
         self.assertEqual(cierre(caso("R06"), QUIETO)["actuar"]["podrian_cumplir"], ["ajuste A", "ajuste C"])
         self.assertEqual({f[1] for f in filas(caso("R06"), QUIETO).values()}, {"todavía no se puede decidir"})
 
@@ -101,7 +101,7 @@ class PorQueSePara(unittest.TestCase):
     def test_lo_que_no_se_midio_antes_ya_no_se_puede_saber(self):
         # R10: ¿cambió la entrada o el desagüe quedó mal? Hoy son 5 y 6; nadie midió cuánto eran antes.
         c = self.completo("R10")["cierre"]
-        self.assertEqual((c["actuar"]["razones"], c["explicar"]["razones"]), (["suficiencia", "robustez"], ["indistinguibilidad", "límite material"]))
+        self.assertEqual((c["actuar"]["razones"], c["explicar"]["razones"]), (["suficiencia", "robustez"], ["indistinguibilidad", "límite material", "límite computacional"]))
         self.assertEqual(c["explicar"]["pendiente"], {"probar": ["ajuste D"], "costo": 3})      # separa solo si la movió la intervención
 
     def test_saber_que_nada_cumple_tambien_es_saber(self):
@@ -110,7 +110,7 @@ class PorQueSePara(unittest.TestCase):
 
     def test_medido_todo_dos_veces_una_falla_sola_no_cambia_nada(self):
         dudas = {(a["para_actuar"], a["para_explicar"]) for a in self.completo("R02")["afirmaciones"]}
-        self.assertEqual(dudas, {("no está en duda", "no está en duda")})
+        self.assertEqual(dudas, {("aguanta una falla más", "aguanta una falla más")})
 
     def test_ninguna_pieza_alcanza(self):
         i = despues_de_actuar([(12, 78), (14, 77), (16, 76.5)])

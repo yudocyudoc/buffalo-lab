@@ -71,7 +71,7 @@ class ElAjusteFalloOAlgoLoTapo(unittest.TestCase):
 
     def test_no_cierra_la_explicacion_por_suficiencia(self):
         c = cierre(self.i, QUIETO)["explicar"]
-        self.assertEqual((c["razones"], c["pendiente"]), (["indistinguibilidad"], None))
+        self.assertEqual((c["razones"], c["pendiente"]), (["indistinguibilidad", "límite computacional"], None))
 
     def test_la_tabla_dice_que_el_efecto_no_se_sabe(self):
         estados = {a["afirmacion"]: a["estado"] for a in afirmaciones(self.i, QUIETO)}
@@ -113,7 +113,7 @@ class CadaRepeticionPideUnaCoincidenciaMas(unittest.TestCase):
     def test_cierra_diciendo_que_supone(self):
         i = self.hasta(3)
         c = cierre(i, QUIETO)["explicar"]
-        self.assertEqual((c["razones"], c["pendiente"]), (["suficiencia"], None))
+        self.assertEqual((c["razones"], c["pendiente"]), (["suficiencia", "límite computacional"], None))
         self.assertEqual(c["supone"][0]["fallas_mas"], 2)
         historias = {s["que_no_paso"]: s.get("efecto_total") for s in c["supone"]}
         # Si la fuga fue ajena las dos veces, bajar el desagüe hizo los 3 enteros; en las demás, 3 - 2 = 1.

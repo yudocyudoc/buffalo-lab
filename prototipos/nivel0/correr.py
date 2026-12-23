@@ -52,12 +52,17 @@ def abrir(caso):
 
 def responder(i, objetivo):
     d, intervino = i.decidir(objetivo), len(i.tramos) > 1
+    cual = i.segun_fuera(i.coincidencias(), objetivo, d)
     r = {"valores": {q: i.vale(q) for q in ["balance", *i.sistema.flujos, i.sistema.acumulacion]},
          "explicaciones": i.explicaciones(), "en_palabras": [contar(i, e) for e in i.explicaciones()],
          "mejor_accion_si_fuera_cierta": [d.segun[e] for e in i.explicaciones()], "ninguna_pieza_alcanza": bool(i.sin_pieza()), "piezas": i.piezas(),
          # Se prefieren las de menos fallas. Estas cuentan otros hechos con una más: aquí se dice si la acción aguantaría.
          "con_una_falla_mas": [{"supuestos": a, "en_palabras": contar(i, a), **({"la_accion_cumpliria": d.si_hay_otra_falla[a]} if d.acciones else {})}
                                for a in i.alternativas()],
+         # Cuentan los mismos hechos por pura casualidad, y piden dos fallas más o más: se declaran y no se dejan en pie.
+         "coincidencias": [{"supuestos": e, "en_palabras": contar(i, e), "fallas_mas": n, "efecto_total": i._efecto_en(e, len(i.tramos) - 1, True),
+                            "nivel_sin_intervenir": i.nivel_sin(e), "mejor_accion_si_fuera_cierta": cual[e][0],
+                            **({"la_accion_cumpliria": cual[e][1]} if d.acciones else {})} for e, n in i.coincidencias().items()],
          "acciones": d.acciones, "costo": d.costo, "medir_antes_de_actuar": d.medir,
          "la_accion_depende_de": {a: i.de_que_depende(a, objetivo) for a in d.acciones},
          "medir_para_saber_que_cambio": i.que_medir(causa=True), "medir_para_saber_si_lo_provoco": i.que_medir(origen=True),

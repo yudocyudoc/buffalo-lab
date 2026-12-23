@@ -18,6 +18,8 @@ def contar(i, explicacion):
             pasos[s] = [s.replace("es exacta", "está mal")]
         elif s.startswith(f"«{q}» quedó"):
             pasos[s] = [s.replace("quedó", "no quedó")]
+        elif s.startswith(f"«{q}» no cambió"):
+            pasos[s] = [f"«{q}» {'' if i._pedido(q, int(cuando(s)[7:-1]) - 1) in explicacion else 'quedó como se pidió, pero '}otro cambio lo movió {cuando(s)}"]
         elif s.startswith("repetir"):
             pasos[s] = [s.replace("mueve", "no movió")]
         elif s.startswith(f"«{q}» vuelve"):

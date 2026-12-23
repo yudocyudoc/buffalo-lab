@@ -209,7 +209,7 @@ class ElMedidorYElAgua(unittest.TestCase):
         self.assertEqual((i.cambio_registrado(), i.cambio_fisico()), ((2, 2), (2, 2)))
 
 
-class R08_LasCincoParejas(unittest.TestCase):
+class R08_LasParejas(unittest.TestCase):
     """Entrada 4 medida antes. El agua baja 5; se pide bajar el desagüe en 5 y baja 3. Después: 92 litros, entrada 3, desagüe 6.
 
     La referencia escribe las ecuaciones aparte y prueba las 78 parejas de fallas posibles, y las 13 fallas solas.
@@ -223,19 +223,22 @@ class R08_LasCincoParejas(unittest.TestCase):
                  "medición 2": ({"n": 1, **{q + k: signo * dura for q, signo in (("e", 1), ("d", -1), ("s", -1), ("i", 1)) for k, dura in (("0", 8), ("1", 6))}}, 92)}
     FLUJOS = [q + k for q in "edsi" for k in "01"]
 
-    def test_las_cinco_son_validas_y_no_falta_ninguna(self):
+    def test_son_validas_y_no_falta_ninguna(self):
         self.assertEqual(ref.fallas_que_cuadran(self.LECTURAS, self.SUPUESTOS, 1, self.FLUJOS), {})
         parejas = ref.fallas_que_cuadran(self.LECTURAS, self.SUPUESTOS, 2, self.FLUJOS)
         hechos = {p: tuple(v[q] for q in ("e0", "e1", "d0", "d1")) for p, v in parejas.items()}
         self.assertEqual(hechos, {solo("cambia entrada", "ajuste mal hecho"): (4, 3, 9, 6),        # la que construyó GPT
                                   solo("medición 1", "cambia entrada"): (6, 3, 11, 6),
                                   solo("medición 1", "ajuste mal hecho"): (3, 3, 8, 6)})
-        # Son tres historias. En las dos en que cambia la entrada pudo cambiar sola o por la intervención: 2 + 2 + 1 = 5.
+        # Son tres historias. La entrada pudo cambiar sola o por la intervención; el desagüe quedar mal porque el ajuste falló o
+        # porque otro cambio lo movió. Las dos cosas, 2 · 2; solo la entrada, 2; solo el desagüe, 2: ocho.
         c = json.loads((GPT / "casos" / "R08.json").read_text(encoding="utf-8"))
         SOLA, MOVIDA = "«entrada» sigue igual (tramo 2)", "la intervención no movió «entrada» (tramo 2)"
         MAL_HECHO, MAL_MEDIDA = "«desagüe» quedó como se pidió (tramo 2)", "la medición 1 («entrada») es exacta"
+        OTRO = "«desagüe» no cambió por su cuenta (tramo 2)"
         self.assertCountEqual([set(e) for e in correr.correr(c)[-1]["explicaciones"]],
-                              [{SOLA, MAL_HECHO}, {MOVIDA, MAL_HECHO}, {MAL_MEDIDA, SOLA}, {MAL_MEDIDA, MOVIDA}, {MAL_MEDIDA, MAL_HECHO}])
+                              [{SOLA, MAL_HECHO}, {MOVIDA, MAL_HECHO}, {MAL_MEDIDA, SOLA}, {MAL_MEDIDA, MOVIDA}, {MAL_MEDIDA, MAL_HECHO},
+                               {SOLA, OTRO}, {MOVIDA, OTRO}, {MAL_MEDIDA, OTRO}])
 
 
 class ConHistoriasAlAzar(unittest.TestCase):
