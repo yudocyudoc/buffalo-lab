@@ -2,7 +2,7 @@
 
     python -m prototipos.nivel0.doce resultados/doce/primera-corrida
 
-Escribe .json (completo) y .md (para leer). No pisa una corrida anterior. A quien dirige solo se le entrega el encargo.
+Escribe .json (completo) y .md (para leer). Si el .json ya existe no se vuelve a correr: solo se escribe el .md a partir de él. A quien dirige solo se le entrega el encargo.
 """
 from concurrent.futures import ProcessPoolExecutor
 import json
@@ -45,7 +45,11 @@ def _efectos(c):
     if isinstance(c, str):
         return c
     r = lambda v: str(v[0]) if v[0] == v[1] else f"{'?' if v[0] is None else v[0]} a {'?' if v[1] is None else v[1]}"
-    partes = [f"nivel {r(c['nivel'])}"] + [f"balance {r(c['balance'])} por minuto"] * ("balance" in c) + [f"después: {'; '.join('si ' + d['si'] + ', ' + d['solucion'] for d in c.get('solucion_despues', ()))}"] * ("solucion_despues" in c)
+    partes = [f"nivel {r(c['nivel'])}"]
+    if "balance" in c:
+        partes.append(f"balance {r(c['balance'])} por minuto")
+    if "solucion_despues" in c:
+        partes.append("después: " + "; ".join(f"si {d['si']}, {d['solucion']}" for d in c["solucion_despues"]))
     return ". ".join(partes)
 
 
@@ -77,17 +81,21 @@ def escribir(corridas, version):
     return "\n".join(lineas) + "\n"
 
 
-def principal(destino):
-    destino = Path(destino)
-    if destino.with_suffix(".json").exists():
-        raise SystemExit(f"Ya existe {destino}.json: una corrida guardada no se pisa")
+def correr_todas():
     git = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=AQUI).stdout.strip()
     version = git("rev-parse", "--short", "HEAD") + (" con cambios sin guardar" if git("status", "--porcelain", "--", str(AQUI.parent)) else "")
     with ProcessPoolExecutor() as varios:
-        corridas = list(varios.map(investigar, *zip(*((m, p) for m in MUNDOS for p in LEER("encargo.json")["propositos"]))))
-    destino.parent.mkdir(parents=True, exist_ok=True)
-    destino.with_suffix(".json").write_text(json.dumps({"version": version, "corridas": corridas}, ensure_ascii=False, indent=1), encoding="utf-8")
-    destino.with_suffix(".md").write_text(texto := escribir(corridas, version), encoding="utf-8")
+        return {"version": version, "corridas": list(varios.map(investigar, *zip(*((m, p) for m in MUNDOS for p in LEER("encargo.json")["propositos"]))))}
+
+
+def principal(destino):
+    destino = Path(destino)
+    completo = destino.with_suffix(".json")
+    if not completo.exists():
+        destino.parent.mkdir(parents=True, exist_ok=True)
+        completo.write_text(json.dumps(correr_todas(), ensure_ascii=False, indent=1), encoding="utf-8")
+    texto = escribir(**json.loads(completo.read_text(encoding="utf-8")))
+    destino.with_suffix(".md").write_text(texto, encoding="utf-8")
     print(texto[:texto.index("\n## ")])
 
 
