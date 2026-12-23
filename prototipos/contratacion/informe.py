@@ -22,6 +22,12 @@ def _respuesta(d, probado=False):
             f"**Todavía no se sabe.** Antes de {HACER[a]}, hay que probarlo dos semanas.")
 
 
+def _y_ademas(rivales):
+    if "equipo" in rivales:
+        return ["Si lo que frena es el equipo o el espacio, lo que habría que comparar es otro equipo o pedidos más simples. Aquí no se evaluó.", ""]
+    return []
+
+
 def _de(diario, paso):
     return [d for d in diario if d["paso"] == paso]
 
@@ -47,6 +53,9 @@ def antes_de_probar(diario, plan):
         return "\n".join(L + [c["cierra"], ""])
     p = _de(diario, "modelos_en_pie")
     d = p[-1]["decision"]
+    if not p[-1]["rivales"]:
+        return "\n".join(L + ["**No lo sé.** Ningún modelo reproduce a la vez los registros y lo que se midió. Antes de decidir hay que revisar "
+                               "las mediciones o ampliar los modelos; mientras tanto, no cambiaría nada.", ""])
     L += [_respuesta(d), "",
           "## La cuenta", "",
           f"- En el pico hay {c['tickets_en_pico']:g} tickets por día.",
@@ -63,7 +72,7 @@ def antes_de_probar(diario, plan):
     L += ["", "## Explicaciones que siguen en pie", "", "Son hipótesis. Cada una dice qué la haría caer.", ""]
     for q in p[-1]["rivales"].values():
         L.append(f"- {q['dice']} Se perderían de {_a(q['se_pierden_por_dia'])} ventas por día. **Cae si** {q['cae_si']}.")
-    L += ["", "## Opciones", "", *_tabla(d), "", "No incluye clientes que vuelvan más. Los rangos salen de los modelos en pie; no son probabilidades.", ""]
+    L += ["", *_y_ademas(p[-1]["rivales"]), "## Opciones", "", *_tabla(d), "", "No incluye clientes que vuelvan más. Los rangos salen de los modelos en pie; no son probabilidades.", ""]
     if "se_espera" in plan:
         z = plan["plazos"]
         L += ["## Qué se espera, fijado antes de probar", "", f"Prueba: {plan['prueba']}.", "",
@@ -96,6 +105,7 @@ def despues_de_probar(diario, plan):
     for q in _de(diario, "supuesto_retirado"):
         L += ["Se retira un supuesto: " + " ".join(q["cual"]) + f" Motivo: {q['motivo']}.", ""]
     if r["rivales"]:
-        L += ["Siguen en pie:", ""] + [f"- {q['dice']}" for q in r["rivales"].values()] + ["", *_tabla(r["decision"]), ""]
+        L += ["Siguen en pie:", ""] + [f"- {q['dice']}" + (" Solo en versiones en las que el cambio ayudaría menos de lo proyectado." if k in c["no_sostienen_la_proyeccion"] else "")
+                                         for k, q in r["rivales"].items()] + ["", *_y_ademas(r["rivales"]), *_tabla(r["decision"]), ""]
     L += [f"Falta por ver si vuelven más clientes. Esta prueba no lo puede mostrar: hay que mirarlo {plan['revisar_en']['clientes_que_vuelven']}.", ""]
     return "\n".join(L)

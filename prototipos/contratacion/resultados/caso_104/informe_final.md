@@ -13,8 +13,10 @@ No se sostiene lo que proyectaba: barra.
 
 Siguen en pie:
 
-- Se van clientes por la espera y lo que frena es la preparación, por falta de manos.
+- Se van clientes por la espera y lo que frena es la preparación, por falta de manos. Solo en versiones en las que el cambio ayudaría menos de lo proyectado.
 - Se van clientes por la espera y lo que frena es la preparación, por el equipo o el espacio: otra persona no cabe.
+
+Si lo que frena es el equipo o el espacio, lo que habría que comparar es otro equipo o pedidos más simples. Aquí no se evaluó.
 
 | Opción | Pesos por día frente a no hacer nada | Cambio en la espera completa |
 | --- | --- | --- |

@@ -24,6 +24,8 @@ Son hipótesis. Cada una dice qué la haría caer.
 - Se van clientes por la espera y lo que frena es la preparación, por falta de manos. Se perderían de 5.2 a 49.4 ventas por día. **Cae si** con otra persona en barra, los pedidos pendientes no bajan; o casi no hay pedidos pendientes en el pico.
 - Se van clientes por la espera y lo que frena es la preparación, por el equipo o el espacio: otra persona no cabe. Se perderían de 5.4 a 66.8 ventas por día. **Cae si** dos personas preparan a la vez sin estorbarse y salen más pedidos.
 
+Si lo que frena es el equipo o el espacio, lo que habría que comparar es otro equipo o pedidos más simples. Aquí no se evaluó.
+
 ## Opciones
 
 | Opción | Pesos por día frente a no hacer nada | Cambio en la espera completa |
