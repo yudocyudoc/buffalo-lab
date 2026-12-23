@@ -6,7 +6,7 @@ El problema más pequeño en el que Buffalo puede hacer una investigación compl
 python -m prototipos.nivel0               # la investigación, contada en una página; la fuga la provoca la intervención
 python -m prototipos.nivel0 agua ajena    # la fuga iba a ocurrir de todos modos
 python -m prototipos.nivel0 cafeteria     # el mismo problema con otros nombres (o justicia)
-python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 135 pruebas; unos tres minutos, sin instalar nada
+python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 146 pruebas; unos tres minutos, sin instalar nada
 ```
 
 ## Cómo trabaja
@@ -96,6 +96,29 @@ python -m prototipos.nivel0.correr carpeta-con-casos respuestas.json
 
 Lee todos los `.json` de la carpeta y anota lo que Buffalo responde tras cada paso. El formato está en [ejemplos/fuga.json](ejemplos/fuga.json) y se explica al principio de `correr.py`. La respuesta esperada va en otro archivo, fuera del repositorio.
 
+## Quién dirige
+
+En los casos en archivo, los pasos los escribimos nosotros. `dirigir.py` quita eso: recibe el encargo (qué se pregunta, con qué prioridad, presupuesto, minutos y nivel mínimo) y da una orden por turno: medir, aplicar, esperar y leer, o cerrar. El núcleo no cambió. Cada orden lleva qué pregunta, qué resultado cambiaría la conclusión, cuánto cuesta y qué consecuencias tiene.
+
+```powershell
+python -m prototipos.nivel0.doce prototipos/nivel0/resultados/doce/otra-corrida
+```
+
+Corre cuatro mundos que empiezan igual (nada falla, medidor que se desvía, fuga inducida, fuga independiente) por tres propósitos (actuar, explicar, ambos con prioridad en actuar). Un simulador aparte contesta solo lo que se le pide. Lo esperado (`doce/esperado.json`, commit `3641708`) se guardó antes de que existiera `dirigir.py` (`1bbfafa`), y las reglas se probaron en otro recipiente (`tests/test_nivel0_dirigir.py`).
+
+- [Primera corrida](resultados/doce/primera-corrida.md), sin tocar: 10 de 12 sin diferencias. Las otras dos eran un error del calificador, que leía mal el orden esperado. Al leer las actas apareció uno de Buffalo: anunciaba que el experimento dejaría una sola explicación, y podían quedar dos o tres.
+- [Segunda corrida](resultados/doce/segunda-corrida.md), con los dos errores corregidos: mismas órdenes, mismos cierres, 12 de 12.
+
+Lo que decidí al escribirlo y se puede cambiar:
+
+- Una acción basta para «actuar» si cumple en todas las explicaciones en pie. Al cerrar se dice qué falla de más la tumbaría.
+- «Explicar» incluye intervenir una vez. Sin eso los cuatro mundos son idénticos: se mide la entrada y se cierra.
+- Un experimento que puede quitar una solución se advierte. Solo se hace si actuar no tiene prioridad sobre explicar.
+- Se leen dos marcas tras cada intervención. En estos cuatro mundos bastaba una; la segunda sirve para notar que un flujo no es constante.
+- En «ambos», la entrada se mide antes de actuar ($3). En estos cuatro mundos no cambió ninguna conclusión: es un seguro para cuando falla la entrada o el desagüe no obedece.
+
+Límites que se vieron: no combina acciones, así que tras el experimento en la fuga independiente no encuentra cómo dejar de perder agua, aunque dos acciones seguidas sí lo lograrían. No compara el valor de saber la causa con lo que cuesta: respeta límites y prioridades. La clave y el programa son del mismo autor.
+
 ## ¿Deduce estructura?
 
 No. «Otra entrada», «otra salida» y «desvío del medidor» están escritas en `nucleo.py` desde el principio, en cero. Buffalo elige cuál activar y calcula su tamaño. Con flujos constantes esas dos salidas y entradas alcanzan para cualquier flujo que falte, porque son lo que le sobra o le falta al balance; no dicen qué es ni dónde está. Cuando ningún flujo constante cuadra (P10 y J), reconoce que sus piezas no alcanzan, pero no propone una nueva.
@@ -104,7 +127,7 @@ No. «Otra entrada», «otra salida» y «desvío del medidor» están escritas 
 
 - El mundo es el que el núcleo supone. Que pase las pruebas no dice que sirva para un negocio, donde los flujos cambian con la hora y las mediciones fallan.
 - Solo encuentra causas que estén en su lista de moléculas. Si la causa es otra, la nombra con la pieza que más se le parece o dice que no cuadra.
-- Elige entre las acciones y mediciones que se le dan; no las inventa. Tampoco propone esperar y volver a medir, que a veces sería más barato.
+- Elige entre las acciones y mediciones que se le dan; no las inventa. El núcleo tampoco propone esperar y volver a medir, que a veces sería más barato; `dirigir.py` solo espera tras intervenir.
 - Las explicaciones que cuentan otros hechos se buscan hasta con una falla más que la más corta. Si hay otras, lo dice, pero no las lista.
 - Que dos cambios a la vez en el mismo flujo se tapen justo no deja rastro. Después de cualquier intervención se declara como supuesto, sin nombrar cuáles.
 - Cuenta fallas como si cada una fuera independiente. Tres pueden venir de una sola causa común.

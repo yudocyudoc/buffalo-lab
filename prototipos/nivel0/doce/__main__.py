@@ -1,6 +1,6 @@
 """Corre las doce investigaciones (cuatro mundos por tres propósitos) y las compara con lo esperado.
 
-    python -m prototipos.nivel0.doce resultados/doce/primera-corrida
+    python -m prototipos.nivel0.doce prototipos/nivel0/resultados/doce/otra-corrida
 
 Escribe .json (completo) y .md (para leer). Si el .json ya existe no se vuelve a correr: solo se escribe el .md a partir de él. A quien dirige solo se le entrega el encargo.
 """
