@@ -201,5 +201,15 @@ class LosDosCasosDeGPT(unittest.TestCase):
         self.assertIsNone(r["medir_para_saber_cuanto_hizo"])
 
 
+class LoQueSeMidioIgualNoCambio(unittest.TestCase):
+    def test_no_cuenta_como_movido_un_flujo_medido_igual_antes_y_despues(self):
+        """En S08 y S10 la entrada se midió igual antes y después de la primera A: no la movió. Desde f0f4d52 había
+        una explicación en que «la movió» cero, y 1cc0801 añadió una coincidencia igual. Se vio al comparar dos versiones."""
+        for nombre in ("S08", "S10"):
+            final = correr.correr(json.loads((RESULTADOS / "casos-gpt-2" / "casos" / f"{nombre}.json").read_text(encoding="utf-8")))[-1]
+            historias = [*final["en_palabras"], *(c["en_palabras"] for c in final["coincidencias"])]
+            self.assertEqual([h for h in historias if "movió «entrada» (tramo 2)" in h], [], nombre)
+
+
 if __name__ == "__main__":
     unittest.main()

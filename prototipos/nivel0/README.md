@@ -6,7 +6,7 @@ El problema más pequeño en el que Buffalo puede hacer una investigación compl
 python -m prototipos.nivel0               # la investigación, contada en una página; la fuga la provoca la intervención
 python -m prototipos.nivel0 agua ajena    # la fuga iba a ocurrir de todos modos
 python -m prototipos.nivel0 cafeteria     # el mismo problema con otros nombres (o justicia)
-python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 135 pruebas; unos tres minutos, sin instalar nada
+python -m unittest discover -s tests -t . -p "test_nivel0*.py"   # las 152 pruebas; unos cinco minutos, sin instalar nada
 ```
 
 ## Cómo trabaja
@@ -69,7 +69,7 @@ Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que e
 
 `cierre.py` termina cada investigación con dos cosas:
 
-- **Tabla de afirmaciones** sobre el sistema: en qué se apoya cada una y si hace falta para actuar o para explicar. Hace falta para actuar si, siempre que fuera falsa, la acción elegida dejaría de estar asegurada. Se mira con hasta una falla más que las explicaciones en pie. No hay porcentaje de confianza y la tabla no decide si se sigue.
+- **Tabla de afirmaciones** sobre el sistema, más una fila para la acción recomendada: en qué se apoya cada una, qué la invalida y qué cambiaría si fuera falsa. No hay porcentaje de confianza y la tabla no decide si se sigue.
 - **Razones de cierre**, por separado para actuar y para explicar, y qué queda pendiente si algún resultado todavía cambiaría la respuesta:
 
 | Razón | Cuándo la pone |
@@ -85,6 +85,24 @@ Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que e
 Al cerrar la explicación dice además qué casualidades da por supuesto que no ocurrieron (`supone`), con cuántas fallas más, y hasta dónde buscó (`busqueda`). «Aguanta una falla más» es todo lo que la tabla puede decir de una afirmación: siempre hay un número de fallas que la tumba.
 
 `contra_atms.py` compara esa tabla con el ATMS completo en problemas pequeños; el programa no lo usa. Resultado antes de corregir S02 y S06: `resultados/contra-atms/informe.md`. Después: `resultados/contra-atms/despues-de-corregir.md`.
+
+### Qué invalida una afirmación
+
+Son tres preguntas, y contestar la primera no contesta las otras:
+
+| Pregunta | Qué responde |
+| --- | --- |
+| ¿Cuántas fallas más que la explicación preferida la invalidan? | El número menor, y todas las historias con ese número. Se busca sin límite. Cero quiere decir que ya es falsa en una explicación en pie |
+| ¿Qué tan plausibles son esas fallas? | «Desconocida», siempre: ningún dato del caso dice qué tan seguido ocurren ni si varias comparten una causa |
+| ¿Qué pasa si nos equivocamos? | Si cambia solo la explicación, también la intervención, o si el objetivo podría no cumplirse. El costo es «desconocido», siempre: el caso trae el precio de medir y de actuar, no el de fallar |
+
+La consecuencia es la de las historias con menos fallas; con más podría ser peor. La acción recomendada siempre es «condicionada»: puede fallar al aplicarla, y aparte se cuenta cuántas fallas harían falta solo con lo que ya ocurrió. Una falla que hoy vale cero no se cuenta.
+
+Las respuestas de `correr.py` conservan `para_actuar` y `para_explicar`: si hace falta, mirando hasta una falla más.
+
+Las pruebas (`tests/test_nivel0_invalida.py`) se escribieron antes. Tres respuestas mías se corrigieron al ver la salida, y la cuenta de cada una está en la prueba.
+
+### Cómo se probó el cierre
 
 Las pruebas (`tests/test_nivel0_cierre.py`) se escribieron antes. Dos respuestas mías se corrigieron al ver la salida: que la fuga de R01 no dependía de ningún supuesto, y que en R06 estaba asegurado que ninguna acción cumple.
 
