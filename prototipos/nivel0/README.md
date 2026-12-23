@@ -63,6 +63,24 @@ Que lo provocado vuelva atrás al deshacer la intervención es ahora un supuesto
 
 Las pruebas están en `tests/test_nivel0_origen.py` y se escribieron antes que el cambio. Al ver la salida corregí una respuesta mía incompleta (al repetir la intervención sin que vuelva la fuga, faltaban las historias en que otra entrada la tapa) y cuatro pruebas viejas que afirmaban un origen. Los casos de GPT son ya de desarrollo: que pasen no mide generalización.
 
+## Qué se sabe y por qué se para
+
+`cierre.py` termina cada investigación con dos cosas:
+
+- **Tabla de afirmaciones** sobre el sistema: en qué se apoya cada una y si hace falta para actuar o para explicar. Hace falta para actuar si, siempre que fuera falsa, la acción elegida dejaría de estar asegurada. Se mira con hasta una falla más que las explicaciones en pie. No hay porcentaje de confianza y la tabla no decide si se sigue.
+- **Razones de cierre**, por separado para actuar y para explicar, y qué queda pendiente si algún resultado todavía cambiaría la respuesta:
+
+| Razón | Cuándo la pone |
+| --- | --- |
+| suficiencia | hay una acción asegurada, o está asegurado que ninguna cumple; para explicar, queda una sola explicación |
+| robustez | quedan varias explicaciones y la decisión es la misma en todas |
+| indistinguibilidad | ni las mediciones ni las acciones de la lista separan explicaciones que importan |
+| límite económico | medir daría con algo más barato, pero cuesta más de lo que ahorra |
+| límite material | otro instrumento, o una medición hecha a tiempo, las habría separado |
+| insuficiencia estructural | ninguna pieza alcanza |
+
+Las pruebas (`tests/test_nivel0_cierre.py`) se escribieron antes. Dos respuestas mías se corrigieron al ver la salida: que la fuga de R01 no dependía de ningún supuesto, y que en R06 estaba asegurado que ninguna acción cumple.
+
 ## Casos en archivo
 
 ```powershell

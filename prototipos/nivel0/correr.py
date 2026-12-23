@@ -16,6 +16,7 @@ import json
 from pathlib import Path
 import sys
 
+from .cierre import afirmaciones, cierre
 from .nucleo import Accion, Investigacion, Objetivo, Sistema
 from .relato import contar
 
@@ -99,6 +100,7 @@ def correr(caso):
         else:
             raise ValueError(f"Paso desconocido: {paso}")
         salida.append({**hecho, **responder(i, objetivo)})
+    salida[-1].update(cierre=cierre(i, objetivo), afirmaciones=afirmaciones(i, objetivo))
     return legible(salida)
 
 

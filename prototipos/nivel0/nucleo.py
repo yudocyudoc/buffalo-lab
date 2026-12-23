@@ -78,6 +78,7 @@ class Decision:
     medir: list                                     # mediciones que podrían llevar a algo más barato aun pagándolas
     segun: dict                                     # {explicación: las más baratas si se supiera que esa es la cierta}
     si_hay_otra_falla: dict                         # {alternativa: ¿cumpliría también la acción elegida?}
+    medir_no_compensa: bool                         # hay mediciones que darían con algo más barato, pero cuestan más de lo que ahorran
 
 
 def _reducir(cumple, supuestos):
@@ -276,8 +277,8 @@ class Investigacion:
             return self._nivel(t, k)
         return {f"{que}·{k}": 1}, frozenset({CONSTANTES})
 
-    def _cantidad(self, nombre, t=None):
-        k, s = len(self.tramos) - 1, self.sistema
+    def _cantidad(self, nombre, t=None, tramo=None):
+        k, s = len(self.tramos) - 1 if tramo is None else tramo, self.sistema
         if nombre in ("lectura", s.acumulacion):
             return self._nivel(self.ahora if t is None else exacto(t), k, medidor=nombre == "lectura")
         if nombre == "balance":
@@ -555,14 +556,15 @@ class Investigacion:
                 seguras[nombre] = accion.costo
             elif any(r is not False for r in respuestas):
                 planes = yo._planes([c for c, _, _ in condiciones], lambda e: yo._cumple(condiciones, e))
-                dudosas += [(accion.costo + sum(self.sistema.costos[q] for q in p), p) for p in planes or ()]
+                dudosas += [(accion.costo + sum(self.sistema.costos[q] for q in p), p, accion.costo) for p in planes or ()]
         costo = min(seguras.values(), default=None)
-        dudosas = [(c, p) for c, p in dudosas if costo is None or c < costo]
+        no_compensa = costo is not None and any(c >= costo and suelta < costo for c, _, suelta in dudosas)
+        dudosas = [(c, p) for c, p, _ in dudosas if costo is None or c < costo]
         medir = {p for c, p in dudosas if c == min(dudosas, key=lambda d: d[0])[0]}
         elegidas = [n for n, c in seguras.items() if c == costo]
         return Decision(elegidas, costo, sorted(medir, key=sorted),
                         {e: self._mas_baratas([n for n in sirve if e in sirve[n]]) for e in self.explicaciones()},
-                        self._aguanta(elegidas[0], objetivo) if elegidas else {})
+                        self._aguanta(elegidas[0], objetivo) if elegidas else {}, no_compensa)
 
     def _mas_baratas(self, nombres):
         costo = {n: self.sistema.acciones[n].costo for n in nombres}

@@ -6,6 +6,7 @@
 """
 import sys
 
+from .cierre import afirmaciones, cierre
 from .mundo import Mundo
 from .nucleo import Accion, Investigacion, Objetivo, Sistema
 from .relato import contar as contar_historia
@@ -102,7 +103,14 @@ def contar(dominio="agua", fuga="provocada"):
           "", "**Qué hacer ahora.** " + siguiente_paso(i, objetivo, accion),
           "", f"Se prefieren las explicaciones con menos fallas; eso es un supuesto. Con una falla más hay {len(i.alternativas())} que cuentan otros hechos.",
           "", f"Mediciones: ${n(sum(gasto.values()))} (" + ", ".join(f"{p}, ${n(c)}" for p, c in gasto.items()) + "). "
-          "Para decidir qué hacer habría bastado $1."]
+          "Para decidir qué hacer habría bastado $1.", "", "## Qué se sabe y por qué se para", "",
+          "| Afirmación | Estado | ¿Hace falta para actuar? | ¿Y para explicar? |", "|---|---|---|---|",
+          *("| " + " | ".join(a.values()) + " |" for a in afirmaciones(i, objetivo)), ""]
+    for para, c in cierre(i, objetivo).items():
+        falta = c["pendiente"]
+        o.append(f"- **Para {para}:** {', '.join(c['razones']) or 'todavía no se cierra'}."
+                 + (f" Queda por {'medir' if 'medir' in falta else 'probar'}: {'; '.join(falta.get('medir') or falta['probar'])} (${n(falta['costo'])})." if falta else "")
+                 + (f" Podrían cumplir, sin seguridad: {'; '.join(c['podrian_cumplir'])}." if c.get("podrian_cumplir") else ""))
     return "\n".join(o) + "\n"
 
 
@@ -112,7 +120,7 @@ def siguiente_paso(i, objetivo, primera):
     repetir = (f"Cuánto haría repetir «{primera}» no se sabe: si el daño fue suyo, podría agrandarlo" if None in balance else
                f"Repetir «{primera}» dejaría el balance en {signo(balance)} por minuto")
     return (f"{d.acciones[0]} (${n(d.costo)}). {repetir}." if d.acciones
-            else f"Ninguna acción de la lista cumple el objetivo. {repetir}.")
+            else f"Ninguna acción de la lista cumple el objetivo con seguridad. {repetir}.")
 
 
 def responder(i, o, objetivo, unidad, gasto):

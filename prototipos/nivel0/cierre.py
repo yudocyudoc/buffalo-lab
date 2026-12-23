@@ -1,0 +1,122 @@
+"""Qué se afirma del sistema, en qué se apoya, y por qué se deja de investigar.
+
+La tabla sale de los supuestos y mediciones que sostienen cada afirmación; nada se llena a mano. No hay porcentaje de
+confianza ni gobierna la investigación: para seguir se pregunta si algún resultado cambiaría la respuesta y vale lo que
+cuesta. Todo se mira con hasta una falla más que las explicaciones en pie, el mismo límite que tiene el resto, y supone
+flujos constantes, como todo el nivel 0.
+"""
+from itertools import combinations
+
+from .nucleo import CONSTANTES, DESVIO, ENTRA, SALE, _separados
+
+SI, NO, SIN_DUDA, SIN_DECIDIR = "sí", "no", "no está en duda", "todavía no se puede decidir"
+
+
+def afirmaciones(i, objetivo):
+    """Una fila por afirmación: {afirmacion, estado, para_actuar, para_explicar}.
+
+    Hace falta para actuar si, siempre que fuera falsa, dejaría de estar asegurado que la acción elegida cumple (o que
+    ninguna cumple). Para explicar, si pudiera ser falsa: entonces habría pasado otra cosa."""
+    if i.sin_pieza():
+        return []
+    en_pie, segura, filas = i.explicaciones(), _segura(i, objetivo), []
+    # Si no hay nada que explicar, una falla más es retirar cualquiera de los supuestos.
+    mundos = [*en_pie, *i.alternativas(), *(frozenset({s}) for s in sorted(i.supuestos - {CONSTANTES}) if en_pie == [frozenset()])]
+    actuar = {w: segura(w) for w in mundos}
+    decidido = all(actuar[e] for e in en_pie)
+    for q, k in _cantidades(i):
+        expresion, supone = i._cantidad(q, tramo=k)
+        for valor in _valores(i, q, k):
+            se_sigue = lambda w: supone <= i.supuestos - w and i._rango(expresion, i.supuestos - w) == (valor, valor)
+            falsa = [w for w in mundos if not se_sigue(w)]
+            filas.append({"afirmacion": _nombre(i, q, k, valor), "estado": _estado(i, q, k, se_sigue, en_pie),
+                          "para_actuar": SIN_DECIDIR if not decidido else SIN_DUDA if not falsa else NO if any(actuar[w] for w in falsa) else SI,
+                          "para_explicar": SI if falsa else SIN_DUDA})
+    for s in sorted({s for e in en_pie for s in e if s in i.origenes and not s.startswith("«")}):
+        (q, k), donde = i.origenes[s], [e for e in en_pie if s in e]
+        quien = "deshacer la intervención" if k in i.deshace_a else "la intervención"
+        filas.append({"afirmacion": f"{quien} movió «{q}» (tramo {k + 1})", "estado": _cuantas(donde, en_pie) or "deducida",
+                      "para_actuar": NO if decidido else SIN_DECIDIR, "para_explicar": SI})
+    return filas
+
+
+def _cantidades(i):
+    """El estado de hoy, y lo que cada explicación dice que cambió antes."""
+    ahora = len(i.tramos) - 1
+    lista = [(i.sistema.acumulacion, ahora), ("balance", ahora), *((q, ahora) for q in i.sistema.flujos)]
+    for e in i.explicaciones():
+        lista += [i.origenes[s] for s in sorted(e) if s in i.origenes]
+    return list(dict.fromkeys(lista))
+
+
+def _valores(i, q, k):
+    rangos = [i._rango_en(i._cantidad(q, tramo=k), e) for e in i.explicaciones()]
+    return [v for v in sorted({a for a, b in rangos if a == b and a is not None}) if v or q not in (ENTRA, SALE, DESVIO)]
+
+
+def _nombre(i, q, k, valor):
+    if q == "balance":
+        return f"el balance es {valor}"
+    return f"«{q}» es {valor}" if k == len(i.tramos) - 1 else f"«{q}» fue {valor} (tramo {k + 1})"
+
+
+def _cuantas(donde, en_pie):
+    return f"en {len(donde)} de {len(en_pie)} explicaciones" if len(donde) < len(en_pie) else ""
+
+
+def _estado(i, q, k, se_sigue, en_pie):
+    if parcial := _cuantas([e for e in en_pie if se_sigue(e)], en_pie):
+        return parcial
+    suyas = {f"la medición {n} («{q}») es exacta" for n, (que, j, _, _) in enumerate(i.medidas, 1) if (que, j) == (q, k)}
+    if suyas and se_sigue(i.supuestos - suyas - {CONSTANTES}):
+        return "comprobada midiendo"
+    depende = sorted({s for e in en_pie for s in i.supuestos - e - {CONSTANTES} if not se_sigue(e | {s})})
+    return "deducida; " + (f"depende de: {'; '.join(depende)}" if depende else "se sostiene aunque falle cualquiera de sus supuestos")
+
+
+def _segura(i, objetivo):
+    """¿Está asegurado, en una explicación, que la acción elegida cumple? Si no hay ninguna elegida, ¿que ninguna cumple?"""
+    elegidas = i.decidir(objetivo).acciones[:1]
+    armadas = [i._condiciones(n, objetivo) for n in elegidas or i.sistema.acciones]
+    return lambda w: all(yo._cumple(c, w) is bool(elegidas) for yo, c in armadas)
+
+
+def cierre(i, objetivo):
+    """{«actuar» y «explicar»: {razones: por qué se puede parar, pendiente: lo que todavía cambiaría la respuesta}}."""
+    if i.sin_pieza():
+        return {p: {"razones": ["insuficiencia estructural"], "pendiente": None} for p in ("actuar", "explicar")}
+    return {"actuar": _cerrar_actuar(i, objetivo), "explicar": _cerrar_explicar(i)}
+
+
+def _precio(i, plan):
+    return {"medir": sorted(plan), "costo": sum(i.sistema.costos[q] for q in plan)}
+
+
+def _cerrar_actuar(i, objetivo):
+    d = i.decidir(objetivo)
+    if d.medir:
+        return {"razones": [], "pendiente": _precio(i, d.medir[0])}
+    if not all(map(_segura(i, objetivo), i.explicaciones())):       # alguna podría cumplir y medir no lo aclara
+        podrian = [n for n in i.sistema.acciones if any(yo._cumple(c, e) is not False for yo, c in [i._condiciones(n, objetivo)] for e in i.explicaciones())]
+        return {"razones": ["indistinguibilidad"], "pendiente": None, "podrian_cumplir": podrian}
+    razones = ["suficiencia"] + ["robustez"] * (len(i.explicaciones()) > 1) + ["límite económico"] * d.medir_no_compensa
+    return {"razones": razones, "pendiente": None}
+
+
+def _cerrar_explicar(i):
+    pares = list(combinations(i.explicaciones(), 2))
+    if not pares:
+        return {"razones": ["suficiencia"], "pendiente": None}
+    midiendo = [p for p in pares if i._distingue(i.sistema.costos, *p)]
+    marcas = {n: {e for e in combinations(m, 2) if _separados(m[e[0]], m[e[1]])} for n, m in i.que_probar().items()}
+    probando = {frozenset(p) for ps in marcas.values() for p in ps}
+    nunca = [p for p in pares if p not in midiendo and frozenset(p) not in probando]
+    # Si cuentan hechos distintos, otro instrumento o una medición hecha a tiempo los habría separado.
+    a_destiempo = any(i._que_cambio(a) != i._que_cambio(b) for a, b in nunca)
+    razones = ["indistinguibilidad"] * bool(nunca) + ["límite material"] * a_destiempo
+    if midiendo:
+        pendiente = _precio(i, (i.que_medir(causa=True) or i.que_medir(causa=True, lo_que_se_pueda=True))[0])
+    else:
+        acciones = i._mas_baratas([n for n, ps in marcas.items() if ps])
+        pendiente = {"probar": acciones, "costo": i.sistema.acciones[acciones[0]].costo} if acciones else None
+    return {"razones": razones, "pendiente": pendiente}
