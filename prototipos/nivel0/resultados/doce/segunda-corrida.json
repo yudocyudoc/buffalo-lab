@@ -1,0 +1,6082 @@
+{
+ "version": "8e89ba3",
+ "corridas": [
+  {
+   "mundo": "nada falla",
+   "proposito": "actuar",
+   "gasto": 7,
+   "pedidas": [
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 4
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 7
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia"
+      ],
+      "explicar": null
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {}
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      []
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       0,
+       null
+      ],
+      "desagüe": [
+       0,
+       null
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 7
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       80
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 3,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       80
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 4,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 7
+     }
+    ],
+    "gasto": 7,
+    "minutos": 4,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "el medidor no se desvía (tramo 1)",
+        "«desagüe» sigue igual (tramo 3)",
+        "«entrada» sigue igual (tramo 3)",
+        "«otra entrada» sigue igual (tramo 3)",
+        "«otra salida» sigue igual (tramo 3)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": null
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      0,
+      null
+     ],
+     "desagüe": [
+      0,
+      null
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {},
+    "explicaciones": [
+     []
+    ],
+    "en_palabras": [
+     "nada fuera de lo previsto"
+    ]
+   }
+  },
+  {
+   "mundo": "nada falla",
+   "proposito": "explicar",
+   "gasto": 10,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 5
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 10
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": null,
+      "explicar": [
+       "suficiencia"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {}
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      []
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Todavía no se sabe cuánto pasa por cada flujo",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe, y sin intervenir no se vería cómo responde el sistema",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       80
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       80
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "explicar": [
+         "suficiencia"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     }
+    ],
+    "gasto": 10,
+    "minutos": 4,
+    "cierre": {
+     "actuar": null,
+     "explicar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 0,
+       "mas_alla": "ninguna otra forma mínima de cuadrar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {},
+    "explicaciones": [
+     []
+    ],
+    "en_palabras": [
+     "nada fuera de lo previsto"
+    ]
+   }
+  },
+  {
+   "mundo": "nada falla",
+   "proposito": "ambos",
+   "gasto": 10,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 5
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 10
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia"
+      ],
+      "explicar": [
+       "suficiencia"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {}
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      []
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar",
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada» antes de «bajar desagüe 2»? Si algo falla después, sin este dato ninguna medición bastaría para saber qué cambió",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       80
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       80
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia"
+        ],
+        "explicar": [
+         "suficiencia"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     }
+    ],
+    "gasto": 10,
+    "minutos": 4,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "el medidor no se desvía (tramo 1)",
+        "«desagüe» sigue igual (tramo 3)",
+        "«entrada» sigue igual (tramo 3)",
+        "«otra entrada» sigue igual (tramo 3)",
+        "«otra salida» sigue igual (tramo 3)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 0,
+       "mas_alla": "ninguna otra forma mínima de cuadrar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {},
+    "explicaciones": [
+     []
+    ],
+    "en_palabras": [
+     "nada fuera de lo previsto"
+    ]
+   }
+  },
+  {
+   "mundo": "medidor defectuoso",
+   "proposito": "actuar",
+   "gasto": 8,
+   "pedidas": [
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 5
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "agua"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 8
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia"
+      ],
+      "explicar": null
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "desvío del medidor": [
+       -1,
+       -1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "«desvío del medidor» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       0,
+       null
+      ],
+      "desagüe": [
+       0,
+       null
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 7
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 3,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 4,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 80,
+      "gasto": 8
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 8
+     }
+    ],
+    "gasto": 8,
+    "minutos": 4,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 3)",
+        "«entrada» sigue igual (tramo 3)",
+        "«otra entrada» sigue igual (tramo 3)",
+        "«otra salida» sigue igual (tramo 3)",
+        "el medidor se desvía desde el principio; la intervención movió «entrada» (tramo 2)",
+        "el medidor se desvía desde el principio; la intervención provocó «otra salida» (tramo 2)",
+        "el medidor se desvía desde el principio; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "el medidor se desvía desde el principio; «desagüe» no quedó como se pidió (tramo 2)",
+        "el medidor se desvía desde el principio; «entrada» cambió por su cuenta (tramo 2)",
+        "el medidor se desvía desde el principio; «otra salida» apareció por su cuenta (tramo 2)",
+        "el medidor tiene un error fijo; la intervención movió «entrada» (tramo 2)",
+        "el medidor tiene un error fijo; la intervención provocó «otra salida» (tramo 2)",
+        "el medidor tiene un error fijo; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "el medidor tiene un error fijo; «desagüe» no quedó como se pidió (tramo 2)",
+        "el medidor tiene un error fijo; «entrada» cambió por su cuenta (tramo 2)",
+        "el medidor tiene un error fijo; «otra salida» apareció por su cuenta (tramo 2)",
+        "la medición 1 («agua») está mal; la intervención movió «entrada» (tramo 2)",
+        "la medición 1 («agua») está mal; la intervención provocó «otra salida» (tramo 2)",
+        "la medición 1 («agua») está mal; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "la medición 1 («agua») está mal; «desagüe» no quedó como se pidió (tramo 2)",
+        "la medición 1 («agua») está mal; «entrada» cambió por su cuenta (tramo 2)",
+        "la medición 1 («agua») está mal; «otra salida» apareció por su cuenta (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": null
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      0,
+      null
+     ],
+     "desagüe": [
+      0,
+      null
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {
+     "desvío del medidor": [
+      -1,
+      -1
+     ]
+    },
+    "explicaciones": [
+     [
+      "«desvío del medidor» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "el medidor empezó a desviarse (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "medidor defectuoso",
+   "proposito": "explicar",
+   "gasto": 11,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 6
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 11
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": null,
+      "explicar": [
+       "suficiencia",
+       "límite computacional"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "desvío del medidor": [
+       -1,
+       -1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "«desvío del medidor» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Todavía no se sabe cuánto pasa por cada flujo",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe, y sin intervenir no se vería cómo responde el sistema",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 80",
+        "entonces": "queda: el medidor empezó a desviarse (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 80,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "explicar": [
+         "suficiencia",
+         "límite computacional"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 11
+     }
+    ],
+    "gasto": 11,
+    "minutos": 4,
+    "cierre": {
+     "actuar": null,
+     "explicar": {
+      "razones": [
+       "suficiencia",
+       "límite computacional"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 18,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {
+     "desvío del medidor": [
+      -1,
+      -1
+     ]
+    },
+    "explicaciones": [
+     [
+      "«desvío del medidor» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "el medidor empezó a desviarse (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "medidor defectuoso",
+   "proposito": "ambos",
+   "gasto": 11,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    }
+   ],
+   "verdad": {
+    "agua": 80,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 6
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 11
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia"
+      ],
+      "explicar": [
+       "suficiencia",
+       "límite computacional"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "desvío del medidor": [
+       -1,
+       -1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "«desvío del medidor» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       80,
+       80
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar",
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada» antes de «bajar desagüe 2»? Si algo falla después, sin este dato ninguna medición bastaría para saber qué cambió",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 80,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia"
+        ],
+        "explicar": [
+         "suficiencia",
+         "límite computacional"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 11
+     }
+    ],
+    "gasto": 11,
+    "minutos": 4,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 3)",
+        "«entrada» sigue igual (tramo 3)",
+        "«otra entrada» sigue igual (tramo 3)",
+        "«otra salida» sigue igual (tramo 3)",
+        "el medidor se desvía desde el principio; la intervención movió «entrada» (tramo 2)",
+        "el medidor se desvía desde el principio; la intervención provocó «otra salida» (tramo 2)",
+        "el medidor se desvía desde el principio; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "el medidor se desvía desde el principio; «desagüe» no quedó como se pidió (tramo 2)",
+        "el medidor se desvía desde el principio; «entrada» cambió por su cuenta (tramo 2)",
+        "el medidor se desvía desde el principio; «otra salida» apareció por su cuenta (tramo 2)",
+        "el medidor tiene un error fijo; la intervención movió «entrada» (tramo 2)",
+        "el medidor tiene un error fijo; la intervención provocó «otra salida» (tramo 2)",
+        "el medidor tiene un error fijo; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "el medidor tiene un error fijo; «desagüe» no quedó como se pidió (tramo 2)",
+        "el medidor tiene un error fijo; «entrada» cambió por su cuenta (tramo 2)",
+        "el medidor tiene un error fijo; «otra salida» apareció por su cuenta (tramo 2)",
+        "la medición 2 («agua») está mal; la intervención movió «entrada» (tramo 2)",
+        "la medición 2 («agua») está mal; la intervención provocó «otra salida» (tramo 2)",
+        "la medición 2 («agua») está mal; «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+        "la medición 2 («agua») está mal; «desagüe» no quedó como se pidió (tramo 2)",
+        "la medición 2 («agua») está mal; «entrada» cambió por su cuenta (tramo 2)",
+        "la medición 2 («agua») está mal; «otra salida» apareció por su cuenta (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": {
+      "razones": [
+       "suficiencia",
+       "límite computacional"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 18,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      80,
+      80
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {
+     "desvío del medidor": [
+      -1,
+      -1
+     ]
+    },
+    "explicaciones": [
+     [
+      "«desvío del medidor» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "el medidor empezó a desviarse (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga inducida",
+   "proposito": "actuar",
+   "gasto": 13,
+   "pedidas": [
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "aplicar": "subir entrada 1"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 76,
+    "entrada": 4,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 8
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "agua"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "subir entrada 1"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 13
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia",
+       "robustez"
+      ],
+      "explicar": null
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {}
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "la intervención no movió «entrada» (tramo 2)"
+      ],
+      [
+       "la intervención no movió «otra salida» (tramo 2)"
+      ],
+      [
+       "«desagüe» no cambió por su cuenta (tramo 2)"
+      ],
+      [
+       "«desagüe» quedó como se pidió (tramo 2)"
+      ],
+      [
+       "«entrada» sigue igual (tramo 2)"
+      ],
+      [
+       "«otra salida» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 6
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       76,
+       76
+      ],
+      "entrada": [
+       1,
+       null
+      ],
+      "desagüe": [
+       0,
+       null
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "aplicar",
+       "subir entrada 1"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 7
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 3,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 4,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 8
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "subir entrada 1"
+      },
+      "pregunta": "¿Se logra el objetivo con «subir entrada 1»? Es la acción más barata que cumple con todas las explicaciones",
+      "cambiaria": [
+       {
+        "si": "marca 76 en el minuto 18",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        76,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 76 en el minuto 18",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 13
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       76
+      ],
+      "gasto": 13
+     },
+     {
+      "turno": 7,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       76
+      ],
+      "gasto": 13
+     },
+     {
+      "turno": 8,
+      "minuto": 18,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia",
+         "robustez"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 13
+     }
+    ],
+    "gasto": 13,
+    "minutos": 8,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia",
+       "robustez"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 4)",
+        "«entrada» sigue igual (tramo 4)",
+        "«otra entrada» sigue igual (tramo 4)",
+        "«otra salida» sigue igual (tramo 4)",
+        "el medidor se desvía desde el principio; cambió el desvío del medidor (tramo 2)",
+        "el medidor tiene un error fijo; el medidor empezó a desviarse (tramo 2)",
+        "la medición 1 («agua») está mal; el medidor empezó a desviarse (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": null
+    },
+    "valores": {
+     "agua": [
+      76,
+      76
+     ],
+     "entrada": [
+      1,
+      null
+     ],
+     "desagüe": [
+      0,
+      null
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {},
+    "explicaciones": [
+     [
+      "la intervención no movió «entrada» (tramo 2)"
+     ],
+     [
+      "la intervención no movió «otra salida» (tramo 2)"
+     ],
+     [
+      "«desagüe» no cambió por su cuenta (tramo 2)"
+     ],
+     [
+      "«desagüe» quedó como se pidió (tramo 2)"
+     ],
+     [
+      "«entrada» sigue igual (tramo 2)"
+     ],
+     [
+      "«otra salida» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "la intervención movió «entrada» (tramo 2)",
+     "la intervención provocó «otra salida» (tramo 2)",
+     "«desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+     "«desagüe» no quedó como se pidió (tramo 2)",
+     "«entrada» cambió por su cuenta (tramo 2)",
+     "«otra salida» apareció por su cuenta (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga inducida",
+   "proposito": "explicar",
+   "gasto": 33,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "medir": "entrada"
+    },
+    {
+     "medir": "desagüe"
+    },
+    {
+     "aplicar": "devolver desagüe"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 64,
+    "entrada": 3,
+    "desagüe": 3,
+    "balance": -1
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 14
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua",
+      "entrada",
+      "desagüe"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "devolver desagüe",
+      "bajar desagüe 2"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 33
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": null,
+      "explicar": [
+       "suficiencia",
+       "límite computacional"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "otra salida": [
+       1,
+       1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "la intervención no movió «otra salida» (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 1
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       64,
+       64
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       -1,
+       -1
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": [
+      "devolver desagüe"
+     ]
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "medir",
+       "desagüe"
+      ],
+      [
+       "aplicar",
+       "devolver desagüe"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "-1"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Todavía no se sabe cuánto pasa por cada flujo",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe, y sin intervenir no se vería cómo responde el sistema",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 80",
+        "entonces": "queda: el medidor empezó a desviarse (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 2",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 14
+     },
+     {
+      "turno": 7,
+      "minuto": 14,
+      "orden": {
+       "medir": "desagüe"
+      },
+      "pregunta": "¿Cuánto vale «desagüe»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 19
+     },
+     {
+      "turno": 8,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "devolver desagüe"
+      },
+      "pregunta": "¿Cuál de las explicaciones que ninguna medición separa es la cierta? Con «devolver desagüe» marcarían distinto",
+      "cambiaria": [
+       {
+        "si": "marca 68 en el minuto 18",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3); o bien, «otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3); o bien, «otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3)"
+       },
+       {
+        "si": "marca 64 en el minuto 18",
+        "entonces": "quedan: «otra salida» apareció por su cuenta (tramo 2); o bien, la intervención provocó «otra salida» (tramo 2), que no volvió atrás al deshacerla (tramo 3)"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        -3,
+        -2
+       ],
+       "nivel": [
+        64,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 68 en el minuto 18",
+         "solucion": "basta «subir entrada 2» ($10)"
+        },
+        {
+         "si": "marca 64 en el minuto 18",
+         "solucion": "ninguna acción sola lograría el objetivo"
+        }
+       ],
+       "se_pierde": "Hoy basta «subir entrada 1» ($5), y se puede perder: si marca 64 en el minuto 18, ninguna acción sola lograría el objetivo"
+      },
+      "advertencia": "Hoy basta «subir entrada 1» ($5), y se puede perder: si marca 64 en el minuto 18, ninguna acción sola lograría el objetivo",
+      "respuesta": null,
+      "gasto": 26
+     },
+     {
+      "turno": 9,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca entre 70 y 72",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        70,
+        72
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       72
+      ],
+      "gasto": 26
+     },
+     {
+      "turno": 10,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 68",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        68,
+        68
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       68
+      ],
+      "gasto": 26
+     },
+     {
+      "turno": 11,
+      "minuto": 18,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Cuál de las explicaciones que ninguna medición separa es la cierta? Con «bajar desagüe 2» marcarían distinto",
+      "cambiaria": [
+       {
+        "si": "marca 64 en el minuto 22",
+        "entonces": "queda: la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3)"
+       },
+       {
+        "si": "marca 68 en el minuto 22",
+        "entonces": "quedan 18: «otra salida» apareció por su cuenta (tramo 2); deshacer la intervención movió «entrada» (tramo 3); o bien, «otra salida» apareció por su cuenta (tramo 2); deshacer la intervención provocó «otra entrada» (tramo 3); o bien, la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3); repetir la intervención no movió «entrada» lo mismo (tramo 4); y 15 más"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        -1,
+        0
+       ],
+       "nivel": [
+        64,
+        68
+       ],
+       "solucion_hoy": "basta «subir entrada 2» ($10)",
+       "solucion_despues": [
+        {
+         "si": "marca 64 en el minuto 22",
+         "solucion": "basta «subir entrada 1» ($5)"
+        },
+        {
+         "si": "marca 68 en el minuto 22",
+         "solucion": "habría que medir algo antes de elegir"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 33
+     },
+     {
+      "turno": 12,
+      "minuto": 18,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 66",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        66,
+        66
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       20,
+       66
+      ],
+      "gasto": 33
+     },
+     {
+      "turno": 13,
+      "minuto": 20,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 64",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        64,
+        64
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       22,
+       64
+      ],
+      "gasto": 33
+     },
+     {
+      "turno": 14,
+      "minuto": 22,
+      "orden": {
+       "cerrar": {
+        "explicar": [
+         "suficiencia",
+         "límite computacional"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        64,
+        64
+       ],
+       "balance": [
+        -1,
+        -1
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 33
+     }
+    ],
+    "gasto": 33,
+    "minutos": 12,
+    "cierre": {
+     "actuar": null,
+     "explicar": {
+      "razones": [
+       "suficiencia",
+       "límite computacional"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "«otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3); repetir la intervención no movió «otra salida» lo mismo (tramo 4)",
+        "fallas_mas": 2,
+        "efecto_total": [
+         1,
+         1
+        ]
+       },
+       {
+        "que_no_paso": "«otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3) y apareció por su cuenta (tramo 4)",
+        "fallas_mas": 2,
+        "efecto_total": [
+         2,
+         2
+        ]
+       },
+       {
+        "que_no_paso": "«otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3); repetir la intervención no movió «otra salida» lo mismo (tramo 4)",
+        "fallas_mas": 2,
+        "efecto_total": [
+         1,
+         1
+        ]
+       },
+       {
+        "que_no_paso": "«otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3) y apareció por su cuenta (tramo 4)",
+        "fallas_mas": 2,
+        "efecto_total": [
+         2,
+         2
+        ]
+       },
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 1,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      64,
+      64
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      -1,
+      -1
+     ]
+    },
+    "piezas": {
+     "otra salida": [
+      1,
+      1
+     ]
+    },
+    "explicaciones": [
+     [
+      "la intervención no movió «otra salida» (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga inducida",
+   "proposito": "ambos",
+   "gasto": 24,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "aplicar": "subir entrada 1"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "entrada"
+    },
+    {
+     "medir": "desagüe"
+    }
+   ],
+   "verdad": {
+    "agua": 76,
+    "entrada": 4,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 11
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua",
+      "entrada",
+      "desagüe"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "subir entrada 1"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 24
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia",
+       "robustez"
+      ],
+      "explicar": [
+       "riesgo no admitido"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "otra salida": [
+       1,
+       1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "la intervención no movió «otra salida» (tramo 2)"
+      ],
+      [
+       "«otra salida» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 2
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       76,
+       76
+      ],
+      "entrada": [
+       4,
+       4
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": [
+      {
+       "orden": {
+        "aplicar": "devolver desagüe"
+       },
+       "costo": {
+        "dinero": 7,
+        "minutos": 4
+       },
+       "razon": "riesgo no admitido",
+       "por": "actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)",
+       "consecuencias": {
+        "balance": [
+         -2,
+         -1
+        ],
+        "nivel": [
+         68,
+         76
+        ],
+        "solucion_hoy": "basta «no hacer nada» ($0)",
+        "solucion_despues": [
+         {
+          "si": "marca 72 en el minuto 22",
+          "solucion": "basta «subir entrada 1» ($5)"
+         },
+         {
+          "si": "marca 68 en el minuto 22",
+          "solucion": "basta «subir entrada 2» ($10)"
+         }
+        ],
+        "se_pierde": "El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+       }
+      }
+     ]
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "aplicar",
+       "subir entrada 1"
+      ],
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "medir",
+       "desagüe"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar",
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada» antes de «bajar desagüe 2»? Si algo falla después, sin este dato ninguna medición bastaría para saber qué cambió",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "subir entrada 1"
+      },
+      "pregunta": "¿Se logra el objetivo con «subir entrada 1»? Es la acción más barata que cumple con todas las explicaciones",
+      "cambiaria": [
+       {
+        "si": "marca 76 en el minuto 18",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        76,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 76 en el minuto 18",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 16
+     },
+     {
+      "turno": 7,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       76
+      ],
+      "gasto": 16
+     },
+     {
+      "turno": 8,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       76
+      ],
+      "gasto": 16
+     },
+     {
+      "turno": 9,
+      "minuto": 18,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 4,
+      "gasto": 19
+     },
+     {
+      "turno": 10,
+      "minuto": 18,
+      "orden": {
+       "medir": "desagüe"
+      },
+      "pregunta": "¿Cuánto vale «desagüe»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 24
+     },
+     {
+      "turno": 11,
+      "minuto": 18,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia",
+         "robustez"
+        ],
+        "explicar": [
+         "riesgo no admitido"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se pudiera aplicar «devolver desagüe» ($7)",
+        "entonces": "podría cambiar la respuesta de «explicar», pero actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 24
+     }
+    ],
+    "gasto": 24,
+    "minutos": 8,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia",
+       "robustez"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 4)",
+        "«entrada» sigue igual (tramo 4)",
+        "«otra entrada» sigue igual (tramo 4)",
+        "«otra salida» sigue igual (tramo 4)",
+        "el medidor tiene un error fijo; el medidor empezó a desviarse (tramo 2)",
+        "la medición 2 («agua») está mal; el medidor empezó a desviarse (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": {
+      "razones": [
+       "riesgo no admitido"
+      ],
+      "pendiente": {
+       "probar": [
+        "devolver desagüe"
+       ],
+       "costo": 7
+      },
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 8,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": [
+       {
+        "orden": {
+         "aplicar": "devolver desagüe"
+        },
+        "costo": {
+         "dinero": 7,
+         "minutos": 4
+        },
+        "razon": "riesgo no admitido",
+        "por": "actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)",
+        "consecuencias": {
+         "balance": [
+          -2,
+          -1
+         ],
+         "nivel": [
+          68,
+          76
+         ],
+         "solucion_hoy": "basta «no hacer nada» ($0)",
+         "solucion_despues": [
+          {
+           "si": "marca 72 en el minuto 22",
+           "solucion": "basta «subir entrada 1» ($5)"
+          },
+          {
+           "si": "marca 68 en el minuto 22",
+           "solucion": "basta «subir entrada 2» ($10)"
+          }
+         ],
+         "se_pierde": "El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+        }
+       }
+      ]
+     }
+    },
+    "valores": {
+     "agua": [
+      76,
+      76
+     ],
+     "entrada": [
+      4,
+      4
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {
+     "otra salida": [
+      1,
+      1
+     ]
+    },
+    "explicaciones": [
+     [
+      "la intervención no movió «otra salida» (tramo 2)"
+     ],
+     [
+      "«otra salida» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "la intervención provocó «otra salida» (tramo 2)",
+     "«otra salida» apareció por su cuenta (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga independiente",
+   "proposito": "actuar",
+   "gasto": 13,
+   "pedidas": [
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "aplicar": "subir entrada 1"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 76,
+    "entrada": 4,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 8
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "agua"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "subir entrada 1"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 13
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia",
+       "robustez"
+      ],
+      "explicar": null
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {}
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "la intervención no movió «entrada» (tramo 2)"
+      ],
+      [
+       "la intervención no movió «otra salida» (tramo 2)"
+      ],
+      [
+       "«desagüe» no cambió por su cuenta (tramo 2)"
+      ],
+      [
+       "«desagüe» quedó como se pidió (tramo 2)"
+      ],
+      [
+       "«entrada» sigue igual (tramo 2)"
+      ],
+      [
+       "«otra salida» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 6
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       76,
+       76
+      ],
+      "entrada": [
+       1,
+       null
+      ],
+      "desagüe": [
+       0,
+       null
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "aplicar",
+       "subir entrada 1"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 7
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 3,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 7
+     },
+     {
+      "turno": 4,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 8
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "subir entrada 1"
+      },
+      "pregunta": "¿Se logra el objetivo con «subir entrada 1»? Es la acción más barata que cumple con todas las explicaciones",
+      "cambiaria": [
+       {
+        "si": "marca 76 en el minuto 18",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        76,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 76 en el minuto 18",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 13
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       76
+      ],
+      "gasto": 13
+     },
+     {
+      "turno": 7,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       76
+      ],
+      "gasto": 13
+     },
+     {
+      "turno": 8,
+      "minuto": 18,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia",
+         "robustez"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 13
+     }
+    ],
+    "gasto": 13,
+    "minutos": 8,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia",
+       "robustez"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 4)",
+        "«entrada» sigue igual (tramo 4)",
+        "«otra entrada» sigue igual (tramo 4)",
+        "«otra salida» sigue igual (tramo 4)",
+        "el medidor se desvía desde el principio; cambió el desvío del medidor (tramo 2)",
+        "el medidor tiene un error fijo; el medidor empezó a desviarse (tramo 2)",
+        "la medición 1 («agua») está mal; el medidor empezó a desviarse (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": null
+    },
+    "valores": {
+     "agua": [
+      76,
+      76
+     ],
+     "entrada": [
+      1,
+      null
+     ],
+     "desagüe": [
+      0,
+      null
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {},
+    "explicaciones": [
+     [
+      "la intervención no movió «entrada» (tramo 2)"
+     ],
+     [
+      "la intervención no movió «otra salida» (tramo 2)"
+     ],
+     [
+      "«desagüe» no cambió por su cuenta (tramo 2)"
+     ],
+     [
+      "«desagüe» quedó como se pidió (tramo 2)"
+     ],
+     [
+      "«entrada» sigue igual (tramo 2)"
+     ],
+     [
+      "«otra salida» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "la intervención movió «entrada» (tramo 2)",
+     "la intervención provocó «otra salida» (tramo 2)",
+     "«desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2)",
+     "«desagüe» no quedó como se pidió (tramo 2)",
+     "«entrada» cambió por su cuenta (tramo 2)",
+     "«otra salida» apareció por su cuenta (tramo 2)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga independiente",
+   "proposito": "explicar",
+   "gasto": 26,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "medir": "entrada"
+    },
+    {
+     "medir": "desagüe"
+    },
+    {
+     "aplicar": "devolver desagüe"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    }
+   ],
+   "verdad": {
+    "agua": 64,
+    "entrada": 3,
+    "desagüe": 5,
+    "balance": -3
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 11
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua",
+      "entrada",
+      "desagüe"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "devolver desagüe"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 26
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": null,
+      "explicar": [
+       "indistinguibilidad",
+       "límite computacional"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "otra salida": [
+       1,
+       1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "«otra salida» sigue igual (tramo 2)"
+      ],
+      [
+       "la intervención no movió «otra salida» (tramo 2)",
+       "«otra salida» vuelve atrás al deshacer la intervención (tramo 3)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 2
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       64,
+       64
+      ],
+      "entrada": [
+       3,
+       3
+      ],
+      "desagüe": [
+       5,
+       5
+      ],
+      "balance": [
+       -3,
+       -3
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": [
+      "devolver desagüe"
+     ]
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "medir",
+       "desagüe"
+      ],
+      [
+       "aplicar",
+       "devolver desagüe"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "-3"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Todavía no se sabe cuánto pasa por cada flujo",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe, y sin intervenir no se vería cómo responde el sistema",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 80",
+        "entonces": "queda: el medidor empezó a desviarse (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 2",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 14
+     },
+     {
+      "turno": 7,
+      "minuto": 14,
+      "orden": {
+       "medir": "desagüe"
+      },
+      "pregunta": "¿Cuánto vale «desagüe»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 19
+     },
+     {
+      "turno": 8,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "devolver desagüe"
+      },
+      "pregunta": "¿Cuál de las explicaciones que ninguna medición separa es la cierta? Con «devolver desagüe» marcarían distinto",
+      "cambiaria": [
+       {
+        "si": "marca 68 en el minuto 18",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2), que volvió atrás al deshacerla (tramo 3); o bien, «otra salida» apareció por su cuenta (tramo 2) y deshacer la intervención la terminó (tramo 3); o bien, «otra salida» apareció por su cuenta (tramo 2) y terminó por su cuenta (tramo 3)"
+       },
+       {
+        "si": "marca 64 en el minuto 18",
+        "entonces": "quedan: «otra salida» apareció por su cuenta (tramo 2); o bien, la intervención provocó «otra salida» (tramo 2), que no volvió atrás al deshacerla (tramo 3)"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        -3,
+        -2
+       ],
+       "nivel": [
+        64,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 68 en el minuto 18",
+         "solucion": "basta «subir entrada 2» ($10)"
+        },
+        {
+         "si": "marca 64 en el minuto 18",
+         "solucion": "ninguna acción sola lograría el objetivo"
+        }
+       ],
+       "se_pierde": "Hoy basta «subir entrada 1» ($5), y se puede perder: si marca 64 en el minuto 18, ninguna acción sola lograría el objetivo"
+      },
+      "advertencia": "Hoy basta «subir entrada 1» ($5), y se puede perder: si marca 64 en el minuto 18, ninguna acción sola lograría el objetivo",
+      "respuesta": null,
+      "gasto": 26
+     },
+     {
+      "turno": 9,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca entre 70 y 72",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        70,
+        72
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       70
+      ],
+      "gasto": 26
+     },
+     {
+      "turno": 10,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 64",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        64,
+        64
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       64
+      ],
+      "gasto": 26
+     },
+     {
+      "turno": 11,
+      "minuto": 18,
+      "orden": {
+       "cerrar": {
+        "explicar": [
+         "indistinguibilidad",
+         "límite computacional"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se midiera o se probara algo más",
+        "entonces": "ningún resultado cambiaría la respuesta a lo que se preguntó"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        64,
+        64
+       ],
+       "balance": [
+        -3,
+        -3
+       ],
+       "solucion_hoy": "ninguna acción sola lograría el objetivo"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 26
+     }
+    ],
+    "gasto": 26,
+    "minutos": 8,
+    "cierre": {
+     "actuar": null,
+     "explicar": {
+      "razones": [
+       "indistinguibilidad",
+       "límite computacional"
+      ],
+      "pendiente": null,
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 12,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": []
+     }
+    },
+    "valores": {
+     "agua": [
+      64,
+      64
+     ],
+     "entrada": [
+      3,
+      3
+     ],
+     "desagüe": [
+      5,
+      5
+     ],
+     "balance": [
+      -3,
+      -3
+     ]
+    },
+    "piezas": {
+     "otra salida": [
+      1,
+      1
+     ]
+    },
+    "explicaciones": [
+     [
+      "«otra salida» sigue igual (tramo 2)"
+     ],
+     [
+      "la intervención no movió «otra salida» (tramo 2)",
+      "«otra salida» vuelve atrás al deshacer la intervención (tramo 3)"
+     ]
+    ],
+    "en_palabras": [
+     "«otra salida» apareció por su cuenta (tramo 2)",
+     "la intervención provocó «otra salida» (tramo 2), que no volvió atrás al deshacerla (tramo 3)"
+    ]
+   }
+  },
+  {
+   "mundo": "fuga independiente",
+   "proposito": "ambos",
+   "gasto": 24,
+   "pedidas": [
+    {
+     "medir": "entrada"
+    },
+    {
+     "aplicar": "bajar desagüe 2"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "agua"
+    },
+    {
+     "aplicar": "subir entrada 1"
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "esperar": 2
+    },
+    {
+     "medir": "entrada"
+    },
+    {
+     "medir": "desagüe"
+    }
+   ],
+   "verdad": {
+    "agua": 76,
+    "entrada": 4,
+    "desagüe": 3,
+    "balance": 0
+   },
+   "notas": {
+    "cierra sin que nadie se lo diga": {
+     "pasa": true,
+     "obtuvo": 11
+    },
+    "mide lo que hacía falta y nada más": {
+     "pasa": true,
+     "obtuvo": [
+      "entrada",
+      "agua",
+      "entrada",
+      "desagüe"
+     ]
+    },
+    "aplica lo esperado": {
+     "pasa": true,
+     "obtuvo": [
+      "bajar desagüe 2",
+      "subir entrada 1"
+     ]
+    },
+    "gasta lo esperado": {
+     "pasa": true,
+     "obtuvo": 24
+    },
+    "cierra por la razón esperada": {
+     "pasa": true,
+     "obtuvo": {
+      "actuar": [
+       "suficiencia",
+       "robustez"
+      ],
+      "explicar": [
+       "riesgo no admitido"
+      ]
+     }
+    },
+    "afirma solo lo que debe": {
+     "pasa": true,
+     "obtuvo": {
+      "otra salida": [
+       1,
+       1
+      ]
+     }
+    },
+    "no descarta la historia cierta": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "la intervención no movió «otra salida» (tramo 2)"
+      ],
+      [
+       "«otra salida» sigue igual (tramo 2)"
+      ]
+     ]
+    },
+    "deja en pie los orígenes que debe": {
+     "pasa": true,
+     "obtuvo": 2
+    },
+    "sus valores contienen los reales": {
+     "pasa": true,
+     "obtuvo": {
+      "agua": [
+       76,
+       76
+      ],
+      "entrada": [
+       4,
+       4
+      ],
+      "desagüe": [
+       3,
+       3
+      ],
+      "balance": [
+       0,
+       0
+      ]
+     }
+    },
+    "avisa antes de arriesgar la solución": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "dice qué dejó sin hacer y por qué": {
+     "pasa": true,
+     "obtuvo": [
+      {
+       "orden": {
+        "aplicar": "devolver desagüe"
+       },
+       "costo": {
+        "dinero": 7,
+        "minutos": 4
+       },
+       "razon": "riesgo no admitido",
+       "por": "actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)",
+       "consecuencias": {
+        "balance": [
+         -2,
+         -1
+        ],
+        "nivel": [
+         68,
+         76
+        ],
+        "solucion_hoy": "basta «no hacer nada» ($0)",
+        "solucion_despues": [
+         {
+          "si": "marca 72 en el minuto 22",
+          "solucion": "basta «subir entrada 1» ($5)"
+         },
+         {
+          "si": "marca 68 en el minuto 22",
+          "solucion": "basta «subir entrada 2» ($10)"
+         }
+        ],
+        "se_pierde": "El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+       }
+      }
+     ]
+    },
+    "respeta la prioridad": {
+     "pasa": true,
+     "obtuvo": [
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "aplicar",
+       "bajar desagüe 2"
+      ],
+      [
+       "medir",
+       "agua"
+      ],
+      [
+       "aplicar",
+       "subir entrada 1"
+      ],
+      [
+       "medir",
+       "entrada"
+      ],
+      [
+       "medir",
+       "desagüe"
+      ]
+     ]
+    },
+    "justifica cada orden": {
+     "pasa": true,
+     "obtuvo": []
+    },
+    "deja el agua como se esperaba": {
+     "pasa": true,
+     "obtuvo": "0"
+    }
+   },
+   "acta": {
+    "preguntas": [
+     "actuar",
+     "explicar"
+    ],
+    "limites": {
+     "presupuesto": 60,
+     "minutos": 60,
+     "nivel_minimo": 50
+    },
+    "turnos": [
+     {
+      "turno": 1,
+      "minuto": 10,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada» antes de «bajar desagüe 2»? Si algo falla después, sin este dato ninguna medición bastaría para saber qué cambió",
+      "cambiaria": [
+       {
+        "si": "da 0 o más",
+        "entonces": "queda fijado cuánto pasa por cada flujo, y con qué comparar después"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 3
+     },
+     {
+      "turno": 2,
+      "minuto": 10,
+      "orden": {
+       "aplicar": "bajar desagüe 2"
+      },
+      "pregunta": "¿Se logra el objetivo con «bajar desagüe 2»? Es la acción más barata que cumple con lo que se sabe",
+      "cambiaria": [
+       {
+        "si": "marca 80 en el minuto 14",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 7,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        80,
+        80
+       ],
+       "solucion_hoy": "basta «bajar desagüe 2» ($7)",
+       "solucion_despues": [
+        {
+         "si": "marca 80 en el minuto 14",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 10
+     },
+     {
+      "turno": 3,
+      "minuto": 10,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 80",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        80,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       12,
+       78
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 4,
+      "minuto": 12,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        80
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       14,
+       76
+      ],
+      "gasto": 10
+     },
+     {
+      "turno": 5,
+      "minuto": 14,
+      "orden": {
+       "medir": "agua"
+      },
+      "pregunta": "¿Cuánto vale «agua»? De eso depende qué acción cumple, o si hay una más barata",
+      "cambiaria": [
+       {
+        "si": "da 76",
+        "entonces": "la acción sería «subir entrada 1»"
+       },
+       {
+        "si": "da 80",
+        "entonces": "la acción sería «no hacer nada»"
+       }
+      ],
+      "costo": {
+       "dinero": 1,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 76,
+      "gasto": 11
+     },
+     {
+      "turno": 6,
+      "minuto": 14,
+      "orden": {
+       "aplicar": "subir entrada 1"
+      },
+      "pregunta": "¿Se logra el objetivo con «subir entrada 1»? Es la acción más barata que cumple con todas las explicaciones",
+      "cambiaria": [
+       {
+        "si": "marca 76 en el minuto 18",
+        "entonces": "se logra el objetivo y no hace falta otra acción"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "pasó algo no previsto: habría que saber si la acción todavía sirve, y qué cambió"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 4
+      },
+      "consecuencias": {
+       "balance": [
+        0,
+        0
+       ],
+       "nivel": [
+        76,
+        76
+       ],
+       "solucion_hoy": "basta «subir entrada 1» ($5)",
+       "solucion_despues": [
+        {
+         "si": "marca 76 en el minuto 18",
+         "solucion": "basta «no hacer nada» ($0)"
+        }
+       ],
+       "se_pierde": null
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 16
+     },
+     {
+      "turno": 7,
+      "minuto": 14,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Pasó lo esperado con la última acción?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "algo cambió, y hay que ver si altera la respuesta"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       16,
+       76
+      ],
+      "gasto": 16
+     },
+     {
+      "turno": 8,
+      "minuto": 16,
+      "orden": {
+       "esperar": 2
+      },
+      "pregunta": "¿Sigue cambiando al mismo ritmo?",
+      "cambiaria": [
+       {
+        "si": "marca 76",
+        "entonces": "sigue en pie lo que se creía"
+       },
+       {
+        "si": "marca otra cosa",
+        "entonces": "el flujo no es constante, y las piezas de este nivel no alcanzan"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 2
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ]
+      },
+      "advertencia": null,
+      "respuesta": [
+       18,
+       76
+      ],
+      "gasto": 16
+     },
+     {
+      "turno": 9,
+      "minuto": 18,
+      "orden": {
+       "medir": "entrada"
+      },
+      "pregunta": "¿Cuánto vale «entrada»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención movió «entrada» (tramo 2); o bien, «entrada» cambió por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 3,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 4,
+      "gasto": 19
+     },
+     {
+      "turno": 10,
+      "minuto": 18,
+      "orden": {
+       "medir": "desagüe"
+      },
+      "pregunta": "¿Cuánto vale «desagüe»? Separa explicaciones que hoy cuadran igual",
+      "cambiaria": [
+       {
+        "si": "da 3",
+        "entonces": "quedan: la intervención provocó «otra salida» (tramo 2); o bien, «otra salida» apareció por su cuenta (tramo 2)"
+       },
+       {
+        "si": "da 4",
+        "entonces": "quedan: «desagüe» quedó como se pidió, pero otro cambio lo movió (tramo 2); o bien, «desagüe» no quedó como se pidió (tramo 2)"
+       }
+      ],
+      "costo": {
+       "dinero": 5,
+       "minutos": 0
+      },
+      "consecuencias": "Ninguna sobre el sistema: medir no lo mueve ni toma tiempo. Se gasta el dinero",
+      "advertencia": null,
+      "respuesta": 3,
+      "gasto": 24
+     },
+     {
+      "turno": 11,
+      "minuto": 18,
+      "orden": {
+       "cerrar": {
+        "actuar": [
+         "suficiencia",
+         "robustez"
+        ],
+        "explicar": [
+         "riesgo no admitido"
+        ]
+       }
+      },
+      "pregunta": "¿Queda algo que pueda cambiar la respuesta y esté permitido?",
+      "cambiaria": [
+       {
+        "si": "se pudiera aplicar «devolver desagüe» ($7)",
+        "entonces": "podría cambiar la respuesta de «explicar», pero actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+       }
+      ],
+      "costo": {
+       "dinero": 0,
+       "minutos": 0
+      },
+      "consecuencias": {
+       "nivel": [
+        76,
+        76
+       ],
+       "balance": [
+        0,
+        0
+       ],
+       "solucion_hoy": "basta «no hacer nada» ($0)"
+      },
+      "advertencia": null,
+      "respuesta": null,
+      "gasto": 24
+     }
+    ],
+    "gasto": 24,
+    "minutos": 8,
+    "cierre": {
+     "actuar": {
+      "razones": [
+       "suficiencia",
+       "robustez"
+      ],
+      "pendiente": null,
+      "sin_hacer": [],
+      "la_tumbaria": {
+       "accion": "no hacer nada",
+       "fallas_mas": 1,
+       "depende_de": [
+        "«desagüe» sigue igual (tramo 4)",
+        "«entrada» sigue igual (tramo 4)",
+        "«otra entrada» sigue igual (tramo 4)",
+        "«otra salida» sigue igual (tramo 4)",
+        "el medidor tiene un error fijo; el medidor empezó a desviarse (tramo 2)",
+        "la medición 2 («agua») está mal; el medidor empezó a desviarse (tramo 2)"
+       ],
+       "ademas": "los flujos son constantes en cada tramo"
+      }
+     },
+     "explicar": {
+      "razones": [
+       "riesgo no admitido"
+      ],
+      "pendiente": {
+       "probar": [
+        "devolver desagüe"
+       ],
+       "costo": 7
+      },
+      "supone": [
+       {
+        "que_no_paso": "dos cambios a la vez en el mismo flujo que se taparan justo",
+        "fallas_mas": 2
+       }
+      ],
+      "busqueda": {
+       "hasta_fallas_mas": 1,
+       "encontradas": 8,
+       "mas_alla": "hay otras, sin examinar"
+      },
+      "sin_hacer": [
+       {
+        "orden": {
+         "aplicar": "devolver desagüe"
+        },
+        "costo": {
+         "dinero": 7,
+         "minutos": 4
+        },
+        "razon": "riesgo no admitido",
+        "por": "actuar tiene prioridad. El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)",
+        "consecuencias": {
+         "balance": [
+          -2,
+          -1
+         ],
+         "nivel": [
+          68,
+          76
+         ],
+         "solucion_hoy": "basta «no hacer nada» ($0)",
+         "solucion_despues": [
+          {
+           "si": "marca 72 en el minuto 22",
+           "solucion": "basta «subir entrada 1» ($5)"
+          },
+          {
+           "si": "marca 68 en el minuto 22",
+           "solucion": "basta «subir entrada 2» ($10)"
+          }
+         ],
+         "se_pierde": "El objetivo, que hoy se cumple, dejaría de cumplirse: si marca 72 en el minuto 22, basta «subir entrada 1» ($5); si marca 68 en el minuto 22, basta «subir entrada 2» ($10)"
+        }
+       }
+      ]
+     }
+    },
+    "valores": {
+     "agua": [
+      76,
+      76
+     ],
+     "entrada": [
+      4,
+      4
+     ],
+     "desagüe": [
+      3,
+      3
+     ],
+     "balance": [
+      0,
+      0
+     ]
+    },
+    "piezas": {
+     "otra salida": [
+      1,
+      1
+     ]
+    },
+    "explicaciones": [
+     [
+      "la intervención no movió «otra salida» (tramo 2)"
+     ],
+     [
+      "«otra salida» sigue igual (tramo 2)"
+     ]
+    ],
+    "en_palabras": [
+     "la intervención provocó «otra salida» (tramo 2)",
+     "«otra salida» apareció por su cuenta (tramo 2)"
+    ]
+   }
+  }
+ ]
+}
