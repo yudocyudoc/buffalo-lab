@@ -97,7 +97,7 @@ def dia(m, llegan, personal, rng, cierre_extra=60):
                  "paciencia": m["paciencia"] * rng.weibull(m["forma_paciencia"]), "estado": "fila"}
             grupos.append(g)
             if rng.random() < m["miran"]:
-                se_ve = formados * m["cobro"] / c + pendientes * m["preparacion"] / b
+                se_ve = formados * m["cobro"] / c + len(barra) * m["preparacion"] / b
                 if se_ve * math.exp(rng.normal(0, m["error_al_mirar"])) > g["paciencia"]:
                     g["estado"] = "no_entra"
                     g["se_asoma"] = rng.random() < m["se_asoman"]

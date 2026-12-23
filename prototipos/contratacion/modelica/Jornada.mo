@@ -33,7 +33,7 @@ equation
   entregan = b * ub / preparacion;
   formados = G - c * uc;
   espera = formados / noEvent(max(pagan, 1e-9));
-  se_ve = formados * cobro / c + Q * preparacion / b;
+  se_ve = formados * cobro / c + max(Q - b * ub, 0) * preparacion / b;
   entra = llegan[j];
   no_entran = entra * miran * (1 - exp(-(se_ve / paciencia) ^ 2));
   abandonan = (1 - miran) * pagan * (espera / paciencia) ^ 2;

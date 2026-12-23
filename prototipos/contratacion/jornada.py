@@ -11,7 +11,7 @@ medio en un sistema de c puestos (aproximación de Sakasegawa) y usarlo como flu
 fluida puntual de Wang, Tipper y Banerjee. `curva="minimo"` da la versión sin azar, para comparar.
 
 Quien decide irse lo hace de dos maneras, y dejan huella distinta:
-- mira desde la puerta la fila y la gente que espera su pedido, y no entra: ningún registro lo ve;
+- mira desde la puerta la fila y los pedidos que nadie ha empezado, y no entra: ningún registro lo ve;
 - entra, se forma y se va si la fila tarda: queda una entrada sin ticket.
 """
 from dataclasses import dataclass
@@ -113,7 +113,9 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT, rem
             entregan = np.minimum(b * ub / p["preparacion"], Q / dt)
             formados, esperan = np.maximum(G - c * uc, 0), np.maximum(Q - b * ub, 0)
             espera = formados / np.maximum(pagan, 1e-9)                    # ley de Little, en minutos
-            se_ve = formados * p["cobro"] / np.maximum(c, 1e-6) + Q * p["preparacion"] / np.maximum(b, 1e-6)
+            # lo que falta para que empiecen a atenderlo. Lo que ya se está preparando no cuenta: dos personas no acaban antes un pedido
+            # empezado, y contarlo hacía creer que otra persona recupera clientes donde casi nadie espera
+            se_ve = formados * p["cobro"] / np.maximum(c, 1e-6) + esperan * p["preparacion"] / np.maximum(b, 1e-6)
             no_entran = llegan[:, j] * p["miran"] * -np.expm1(-(se_ve / p["paciencia"]) ** FORMA)
             # quien no miró antes de entrar se va a un ritmo que depende de lo que lleva formado
             abandonan = np.minimum((1 - p["miran"]) * pagan * (espera / p["paciencia"]) ** FORMA, formados / dt)
