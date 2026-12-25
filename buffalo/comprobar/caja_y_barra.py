@@ -35,7 +35,8 @@ def mundo(ruta, k, primera=500, politica="igual que hoy"):
         fc, fb = r.uniform(.8, 1.3), r.uniform(.85, 1.15)
         if primera >= 800 and k % 2 == 0:                    # la mitad con caja lenta y barra rápida: ahí mover a alguien sí puede convenir
             fc, fb = r.uniform(1.4, 1.9), r.uniform(.55, .75)
-        for t in c["turnos"]:
+        gente = c["turnos"] + ([t for x in c["cambios"] for t in x.get("agregar", [])] if primera >= 900 else [])          # también quien entró después
+        for t in gente:
             t["ritmo"] = t.get("ritmo", 1) * (fc if t["puesto"] == "caja" else fb)
     for x in POLITICAS[politica]:
         x = copy.deepcopy(x)
@@ -62,7 +63,7 @@ def una(args):
         m = cb.Modelo(T, "2027-05-10", CORTE)
     except ValueError as e:
         return {**out, "no_pudo": str(e)}
-    out.update(cobros_usados=len(m.cobro), cobro_medio_s=round(float(m.cobro.mean()), 1), demanda=[round(float(v), 3) for v in m.demanda], preparacion=[round(float(m.escala_prep), 3), round(m.error_prep, 3)])
+    out.update(cobros_usados=len(m.cobro), cobro_medio_s=round(float(m.cobro.mean()), 1), demanda=[round(float(v), 3) for v in m.demanda], ritmo_barra={q: round(v, 2) for q, (v, _) in m.ritmo_barra.items()}, preparacion=[round(float(m.escala_prep), 3), round(m.error_prep, 3)])
     for p in POLITICAS:
         campo = campo if p == "igual que hoy" else mundo(ruta, k, primera, p)[1]
         q = m.corre(p, limite=LIMITE)

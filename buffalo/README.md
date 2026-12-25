@@ -36,7 +36,7 @@ Los criterios están en `criterios/`, escritos antes de cada examen.
 
 ```powershell
 python -m unittest tests.test_buffalo_v0
-python -m buffalo.comprobar.caja_y_barra ..\sdsc 12 800
+python -m buffalo.comprobar.caja_y_barra ..\sdsc 12 1000
 python -m buffalo.comprobar.programa ..\sdsc salida\pruebas
 ```
 
@@ -46,5 +46,5 @@ python -m buffalo.comprobar.programa ..\sdsc salida\pruebas
 
 - No prueba nada en el negocio: solo dice qué se puede decir y qué falta.
 - Fuera de SDSC no se ha probado con ningún negocio.
-- La espera al cambiar a alguien de puesto supone que sigue viniendo la misma gente.
+- No sabe cuánto se esperaría si alguien cambia de puesto: lo calcula, pero ese cálculo falló sus exámenes y no opina.
 - No dice que Buffalo gane más que una regla sencilla. En los 40 negocios ya conocidos, la compuerta evita pérdidas y aun así la regla gana.

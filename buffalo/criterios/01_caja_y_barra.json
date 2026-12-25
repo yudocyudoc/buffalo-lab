@@ -5,13 +5,15 @@
   "Se corrigió midiendo las dos cosas en los registros. Los casos 501 a 506 quedan como casos de depuración y no cuentan para cerrar.",
   "En depuración (501 a 514) salieron tres fallas más: las bebidas iguales se preparan juntas y el modelo no lo sabía; al cerrar comandas, la primera de un par parecía una bebida sola y hacía ver la barra 12 a 17 % más lenta; y el intervalo de barra declaraba 3.7 % de error cuando tenía 8.5 %.",
   "Con el cambio de puesto, en SDSC baja la clientela 11 a 20 % porque la gente recuerda la espera. El modelo supone que sigue viniendo la misma, así que ahí no se le puede exigir cada estación. Ese criterio se cambió antes de correr el examen, no después.",
-  "Examen 1 (701 a 712): con el personal de hoy pasó, 10 de 12 y medio ancho de 9.7 % en caja y 15.8 % en barra. Con el cambio de puesto no pasó: 9 de 13 veredictos. Los 4 errores fueron no atreverse a decir que empeoraba, por comparar dos intervalos sueltos. Además en los 13 casos el cambio empeoraba, así que esa prueba no distinguía a quien siempre dijera «empeora». Esos casos ya no cuentan."
+  "Examen 1 (701 a 712): con el personal de hoy pasó, 10 de 12 y medio ancho de 9.7 % en caja y 15.8 % en barra. Con el cambio de puesto no pasó: 9 de 13 veredictos. Los 4 errores fueron no atreverse a decir que empeoraba, por comparar dos intervalos sueltos. Además en los 13 casos el cambio empeoraba, así que esa prueba no distinguía a quien siempre dijera «empeora». Esos casos ya no cuentan.",
+  "Examen 2 (801 a 812): no pasó. Hoy, 8 de 12; con el cambio, 6 de 12 veredictos, ninguno al revés. El modelo trataba a todas las personas como igual de rápidas. Se corrigió: ritmo de cada barista según sus comandas y solo los cobros de la mañana.",
+  "Con esa corrección, hoy pasa en 801 a 812 (ya vistos) y en 7 de 8 nuevos (901 a 908). Con el cambio sigue fallando: en 3 de 8 dijo «mejora» cuando la espera quedó igual o subió hasta 0.13 min, y en caso-01 calcula 7.7 min cuando fueron 5.0. No se ajustó más: la pieza ya no aconseja ni desaconseja ese cambio y pide probarlo."
  ],
  "campo": "28 días posteriores a los registros, lunes a sábado de 7 a 13 h; con el personal de hoy y con una persona de barra en caja",
- "examen": "caso-01 y 12 cafeterías nuevas, 801 a 812, que no se han corrido al escribir esto; las pares con caja lenta y barra rápida, donde mover a alguien puede convenir",
+ "examen": "examen 3, solo con el personal de hoy: caso-01 y 12 cafeterías nuevas, 1001 a 1012, que no se han corrido al escribir esto",
  "pasa_si": {
   "hoy": "caja y barra caen cada una en su intervalo de 95 % en caso-01 y en al menos 10 de 12 nuevas",
-  "con_el_cambio": "el veredicto (empeora, mejora o no alcanza) nunca sale al revés, acierta en caso-01 y en al menos 9 de 12, y la espera total real cae en el intervalo en caso-01 y en al menos 10 de 12; caja y barra se informan por separado sin exigirse",
   "ancho": "con el personal de hoy, la mitad del intervalo no pasa de 20 % del valor central en ninguna estación (mediana de los casos)"
- }
+ },
+ "con_el_cambio": "no se examina: no pasó y no opina. Para volver a opinar tiene que pasar un examen con casos nuevos donde el cambio a veces convenga"
 }

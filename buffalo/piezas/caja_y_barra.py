@@ -25,8 +25,8 @@ def _seg(horas):
     return pd.to_timedelta(horas).dt.total_seconds()
 
 
-def cobros_sin_ocio(comandas, pos, sensor, desde=None, hasta=None):
-    """Duración de los cobros hechos uno detrás de otro, en segundos.
+def cobros_sin_ocio(comandas, pos, sensor, desde=None, hasta=None, solo_manana=False):
+    """Duración de los cobros hechos uno detrás de otro, en segundos. `solo_manana`: de lunes a sábado de 7 a 13, con quienes cobran a esa hora.
 
     La foto del sensor dice cuántas personas hay en fila. El primer cobro después de la foto ya estaba en curso y se descarta.
     Los L-1 siguientes son de gente que ya esperaba: el cajero no tuvo descanso entre ellos. Se usa L-1 y no L porque la foto
@@ -45,6 +45,8 @@ def cobros_sin_ocio(comandas, pos, sensor, desde=None, hasta=None):
         fotos = fotos[fotos.fecha >= desde]
     if hasta:
         fotos = fotos[fotos.fecha <= hasta]
+    if solo_manana:
+        fotos = fotos[(fotos.s < MIDE_HASTA * 3600) & (pd.to_datetime(fotos.fecha).dt.dayofweek < 6)]
     out, usados = [], set()
     por_dia = {f: g.sort_values("s") for f, g in e.groupby("fecha")}
     for f, g in fotos.groupby("fecha"):
@@ -80,13 +82,13 @@ def preparaciones(comandas, desde, hasta):
     k = k[(k.fecha >= desde) & (k.fecha <= hasta)].copy()
     k["em"], k["ci"] = _seg(k.hora_emision), _seg(k.hora_cierre)
     out = []
-    for _, g in k.groupby(["fecha", "barista_id"]):
+    for (_, quien), g in k.groupby(["fecha", "barista_id"]):
         lote = g.groupby("ci").agg(sola=("sola", "all"), em=("em", "max"), art=("articulo", "first")).sort_index()
         t = lote.index.values
         for i in range(1, len(lote)):
             if lote.sola.iloc[i] and lote.em.iloc[i] < t[i - 1]:
-                out.append((lote.art.iloc[i], t[i] - t[i - 1]))
-    return pd.DataFrame(out, columns=["art", "s"])
+                out.append((lote.art.iloc[i], t[i] - t[i - 1], quien))
+    return pd.DataFrame(out, columns=["art", "s", "quien"])
 
 
 def dos_iguales(comandas, prep, todas, desde, hasta):
@@ -120,11 +122,14 @@ class Modelo:
             return x[(x.index >= ABRE * 12) & (x.index < CIERRA * 12)]
         self.perfil, perfil_del_nivel = perfil(h), perfil(s[(s.fecha >= desde) & (s.fecha <= hasta) & (dia < 6)])
         self.demanda = self._demanda(s, p, desde, hasta)
-        self.cobro = cobros_sin_ocio(c, p, s, hasta=hasta)
+        self.cobro = cobros_sin_ocio(c, p, s, hasta=hasta, solo_manana=True)
         if len(self.cobro) < 30:
             raise ValueError(f"solo hay {len(self.cobro)} cobros sin huecos; hacen falta 30")
         self.error_cobro = float(self.cobro.std(ddof=1) / np.sqrt(len(self.cobro)) / self.cobro.mean())
         q = preparaciones(c, desde, hasta)
+        # cuánto tarda cada barista frente al promedio de las mismas bebidas, y su error
+        rel = q.s / q.groupby("art").s.transform("mean")
+        self.ritmo_barra = {k: (float(g.mean()), float(g.std(ddof=1) / np.sqrt(len(g)))) for k, g in rel.groupby(q.quien) if len(g) >= 30}
         self.prep, self.todas = {a: g.s.values for a, g in q.groupby("art")}, q.s.values
         # si no hay pares suficientes se supone que no se gana nada por hacerlas juntas
         self.par, self.pares_vistos = dos_iguales(c, self.prep, self.todas, (pd.Timestamp(desde) - pd.Timedelta(days=56)).strftime("%Y-%m-%d"), hasta)
@@ -139,10 +144,10 @@ class Modelo:
         hora = lambda x: int(round(_seg(pd.Series([x + ":00"])).iloc[0] / 3600))
         dias = t.fecha.nunique()
         self.turnos = {"caja": [], "barra": []}
-        for (_, puesto), g in t.groupby(["persona_id", "puesto"]):
+        for (quien, puesto), g in t[t.persona_id != "suplente"].groupby(["persona_id", "puesto"]):
             a, z = hora(g.entrada.mode()[0]), hora(g.salida.mode()[0])
             if a < MIDE_HASTA and len(g) >= dias / 2:
-                self.turnos[puesto].append((a, min(z, CIERRA)))
+                self.turnos[puesto].append((a, min(z, CIERRA), quien))
         for k, v in self.turnos.items():
             if not v:
                 raise ValueError(f"no hay turnos de {k} antes de las {MIDE_HASTA}")
@@ -184,8 +189,9 @@ class Modelo:
         abajo, self.escala_prep, arriba = np.interp([medio - error, medio, medio + error], sale, prueba)
         self.error_prep = float((arriba - abajo) / 2)
 
-    def plantilla(self, politica, ritmo):
-        caja, barra = [(1.0, *x) for x in self.turnos["caja"]], [(1.0, *x) for x in self.turnos["barra"]]
+    def plantilla(self, politica, ritmo, de_cada_quien):
+        """(tiempo relativo, entra, sale) de cada quien. En barra, el que muestran sus comandas; se mueve a quien sale más temprano."""
+        caja, barra = [(1.0, a, z) for a, z, _ in self.turnos["caja"]], [(de_cada_quien.get(q, 1.0), a, z) for a, z, q in self.turnos["barra"]]
         if politica == "una persona de barra a caja":
             if len(barra) < 2:
                 raise ValueError("solo hay una persona en barra")
@@ -193,10 +199,10 @@ class Modelo:
             caja.append((ritmo, a, z))
         return caja, barra
 
-    def dia(self, rng, politica, llegadas, prep, ritmo, cobro, bebidas=False):
+    def dia(self, rng, politica, llegadas, prep, ritmo, cobro, de_cada_quien=None, bebidas=False):
         """Un día: minutos hasta pagar y de pago a entrega, de quienes llegan de 7 a 13 h."""
         lleg = sorted(t for b, lam in self.perfil.items() for t in b * BLOQUE + rng.uniform(0, BLOQUE, rng.poisson(lam * llegadas)))
-        puestos = dict(zip(("caja", "barra"), self.plantilla(politica, ritmo)))
+        puestos = dict(zip(("caja", "barra"), self.plantilla(politica, ritmo, de_cada_quien or {k: v for k, (v, _) in self.ritmo_barra.items()})))
         ev, cnt = [], itertools.count()
         mete = lambda t, q, x: heapq.heappush(ev, (t, next(cnt), q, x))
         libres, activos, cola = {k: [] for k in puestos}, {k: set() for k in puestos}, {"caja": [], "barra": []}
@@ -266,10 +272,10 @@ class Modelo:
         return np.array([(paga[i] - t0, entrega[i] - paga[i]) for i, t0 in enumerate(lleg) if t0 < MIDE_HASTA * 3600 and i in entrega]).reshape(-1, 2) / 60
 
     def sorteo(self, rng):
-        """Un juego de valores compatible con los registros: demanda, preparación, ritmo de quien cambia de puesto, cobro y error del modelo."""
+        """Un juego de valores compatible con los registros: demanda, preparación, ritmo de quien cambia de puesto, cobro, ritmo de cada barista y error del modelo."""
         medio, r, libres = self.demanda
         return (np.exp(medio + r * rng.standard_t(libres)), max(self.escala_prep + self.error_prep * rng.normal(), .3), rng.uniform(*RITMO_EN_OTRO_PUESTO),
-                1 + self.error_cobro * rng.normal(), np.exp(ERROR_DEL_MODELO_EN_BARRA * rng.normal()))
+                1 + self.error_cobro * rng.normal(), {k: max(v + e * rng.normal(), .3) for k, (v, e) in self.ritmo_barra.items()}, np.exp(ERROR_DEL_MODELO_EN_BARRA * rng.normal()))
 
     def _mide(self, politica, sorteos, limite, semilla):
         filas = []
@@ -334,27 +340,21 @@ def responde(ctx):
         hoy = m.corre(sorteos=n, limite=limite)
     except ValueError as e:
         return Respuesta("caja_y_barra", False, f"no puede: {e}", [desde, fin], ctx.que_hizo(motivos), version=v)
-    evaluo, contra, falta = {}, [], []
+    evaluo, falta = {}, []
     try:
         q = m.corre(MOVER, sorteos=n, limite=limite)
         evaluo[MOVER] = {"espera": q}
-        v_cambio = veredicto(q)
-        evaluo[MOVER]["veredicto"] = v_cambio
-        if v_cambio == "empeora":
-            contra.append(MOVER)
-        elif v_cambio == "mejora" and ctx.dueno.get("margen_ticket") is None:
-            falta.append(pregunta("margen_ticket", "saber si acortar la espera deja dinero", True, [MOVER]))
+        evaluo[MOVER]["calculo_sin_validar"] = veredicto(q)
+        # Este cálculo no pasó sus exámenes (ver criterios/01): los registros no tienen días con ese personal. No aconseja ni desaconseja.
+        falta.append(pregunta("cuánto se espera con una sola persona en barra", "comprobarlo unos días: el cálculo de este cambio falló su examen", True, [MOVER], "probar"))
     except ValueError as e:
         falta.append(pregunta(f"otra forma de cubrir la caja ({e})", "evaluar el cambio de puesto", True, [MOVER], "medir"))
     if limite is None:
         falta.append(pregunta("espera_maxima_min", "decir qué parte de los clientes espera demasiado"))
     total = hoy["total"]
     dice = f"Hoy se esperan {total[1]:.1f} min de 7 a 13 h (entre {total[0]:.1f} y {total[2]:.1f}): {hoy['caja'][1]:.1f} para pagar y {hoy['barra'][1]:.1f} para recibir. Uno de cada diez espera más de {hoy['total_9_de_10'][1]:.1f} min"
-    if MOVER in evaluo:
-        d = q["diferencia"]
-        dice += {"empeora": f". Pasar a alguien de barra a caja la alargaría {d[1]:.1f} min (entre {d[0]:.1f} y {d[2]:.1f})", "mejora": f". Pasar a alguien de barra a caja la acortaría {-d[1]:.1f} min (entre {-d[2]:.1f} y {-d[0]:.1f})",
-                 "no_alcanza": ". No se alcanza a ver si pasar a alguien de barra a caja la alarga o la acorta"}[v_cambio] + " si siguiera viniendo la misma gente"
     return Respuesta("caja_y_barra", True, dice + ".", [desde, fin], ctx.que_hizo(motivos), descuenta=["hora del día", "semanas con más y menos gente"],
                      no_descuenta=["lluvia", "clientes que se van o dejan de volver por la espera"],
-                     datos={"hoy": hoy, "cobro_medio_s": round(float(m.cobro.mean()), 1), "cobros_usados": len(m.cobro), "barra_segun_comandas_min": round(m.barra_registrada[0], 2)},
-                     evaluo=evaluo, desaconseja=contra, falta=falta, azar={"semilla": 1000, "repeticiones": n}, version=v)
+                     datos={"hoy": hoy, "cobro_medio_s": round(float(m.cobro.mean()), 1), "cobros_usados": len(m.cobro), "barra_segun_comandas_min": round(m.barra_registrada[0], 2),
+                            "ritmo_de_cada_barista": {k: round(v, 2) for k, (v, _) in m.ritmo_barra.items()}, "se_movio_a": m.turnos["barra"][0][2]},
+                     evaluo=evaluo, falta=falta, azar={"semilla": 1000, "repeticiones": n}, version=v)
