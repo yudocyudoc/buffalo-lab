@@ -1,0 +1,2062 @@
+{
+ "pasa": {
+  "hoy": true,
+  "con_el_cambio": false,
+  "ancho": true
+ },
+ "veredicto_del_cambio": {
+  "acierta": "9 de 12",
+  "al_reves": [
+   "nueva-1004",
+   "nueva-1008",
+   "nueva-1012"
+  ],
+  "paso_de_verdad": {
+   "empeora": 9,
+   "mejora": 3
+  }
+ },
+ "total_dentro_con_el_cambio": "3 de 12",
+ "dentro_por_separado": {
+  "igual que hoy": {
+   "caso-01": true,
+   "nuevas": "10 de 12"
+  },
+  "una persona de barra a caja": {
+   "caso-01": true,
+   "nuevas": "2 de 12"
+  }
+ },
+ "medio_ancho_relativo": {
+  "igual que hoy": {
+   "caja": 0.095,
+   "barra": 0.165
+  },
+  "una persona de barra a caja": {
+   "caja": 0.064,
+   "barra": 0.527
+  }
+ },
+ "error_del_centro": {
+  "igual que hoy": {
+   "caja": 0.053,
+   "barra": -0.002
+  },
+  "una persona de barra a caja": {
+   "caja": 0.044,
+   "barra": 0.654
+  }
+ },
+ "casos": [
+  {
+   "caso": "caso-01",
+   "cobros_usados": 703,
+   "cobro_medio_s": 56.0,
+   "demanda": [
+    0.025,
+    0.08,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.91,
+    "E05": 0.91,
+    "E07": 1.3
+   },
+   "preparacion": [
+    1.134,
+    0.032
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.123,
+      1.2,
+      1.327
+     ],
+     "campo": 1.243,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.477,
+      1.761,
+      2.059
+     ],
+     "campo": 1.795,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.618,
+      2.962,
+      3.278
+     ],
+     "campo": 3.038,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.761,
+      1.986,
+      2.331
+     ],
+     "campo": 2.139,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.447,
+      2.928,
+      3.4
+     ],
+     "campo": 3.027,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.9,
+      4.481,
+      5.045
+     ],
+     "campo": 4.644,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.025,
+      0.061,
+      0.103
+     ],
+     "campo": 0.073,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.919,
+      0.962,
+      1.026
+     ],
+     "campo": 0.922,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      4.041,
+      6.702,
+      12.859
+     ],
+     "campo": 4.053,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      5.02,
+      7.659,
+      13.802
+     ],
+     "campo": 4.974,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.279,
+      1.354,
+      1.465
+     ],
+     "campo": 1.298,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      8.298,
+      15.8,
+      32.182
+     ],
+     "campo": 8.873,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      9.415,
+      16.77,
+      33.04
+     ],
+     "campo": 9.825,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.359,
+      0.519,
+      0.697
+     ],
+     "campo": 0.33,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    2.175,
+    4.737,
+    10.621
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1001",
+   "cobros_usados": 1002,
+   "cobro_medio_s": 61.5,
+   "demanda": [
+    0.003,
+    0.05,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.85,
+    "E05": 0.88,
+    "E07": 1.26
+   },
+   "preparacion": [
+    1.21,
+    0.057
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.296,
+      1.378,
+      1.496
+     ],
+     "campo": 1.37,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.229,
+      1.518,
+      1.823
+     ],
+     "campo": 1.411,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.564,
+      2.901,
+      3.224
+     ],
+     "campo": 2.78,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      2.149,
+      2.377,
+      2.69
+     ],
+     "campo": 2.341,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.131,
+      2.644,
+      3.169
+     ],
+     "campo": 2.402,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.911,
+      4.51,
+      5.103
+     ],
+     "campo": 4.192,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.031,
+      0.064,
+      0.106
+     ],
+     "campo": 0.048,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.009,
+      1.062,
+      1.134
+     ],
+     "campo": 1.017,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      3.366,
+      5.419,
+      9.073
+     ],
+     "campo": 2.84,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      4.479,
+      6.51,
+      10.171
+     ],
+     "campo": 3.857,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.416,
+      1.499,
+      1.635
+     ],
+     "campo": 1.415,
+     "dentro": false
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      7.047,
+      12.5,
+      22.277
+     ],
+     "campo": 5.66,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      8.263,
+      13.72,
+      23.512
+     ],
+     "campo": 6.797,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.308,
+      0.447,
+      0.581
+     ],
+     "campo": 0.205,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    1.866,
+    3.585,
+    6.969
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1002",
+   "cobros_usados": 1305,
+   "cobro_medio_s": 95.8,
+   "demanda": [
+    0.014,
+    0.08,
+    7.0
+   ],
+   "ritmo_barra": {},
+   "preparacion": [
+    0.823,
+    0.012
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      2.081,
+      2.381,
+      2.887
+     ],
+     "campo": 2.312,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      0.864,
+      1.027,
+      1.202
+     ],
+     "campo": 1.027,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      3.084,
+      3.399,
+      3.968
+     ],
+     "campo": 3.339,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      3.515,
+      4.212,
+      5.529
+     ],
+     "campo": 4.1,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.493,
+      1.74,
+      2.057
+     ],
+     "campo": 1.706,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.665,
+      5.366,
+      6.591
+     ],
+     "campo": 5.155,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.077,
+      0.124,
+      0.201
+     ],
+     "campo": 0.11,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.585,
+      1.681,
+      1.822
+     ],
+     "campo": 1.671,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.055,
+      1.251,
+      1.458
+     ],
+     "campo": 1.525,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      2.726,
+      2.938,
+      3.215
+     ],
+     "campo": 3.196,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      2.251,
+      2.413,
+      2.684
+     ],
+     "campo": 2.328,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.827,
+      2.195,
+      2.626
+     ],
+     "campo": 2.602,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.848,
+      4.188,
+      4.696
+     ],
+     "campo": 4.524,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.018,
+      0.038,
+      0.074
+     ],
+     "campo": 0.066,
+     "dentro": true
+    }
+   },
+   "diferencia": [
+    -0.936,
+    -0.459,
+    -0.227
+   ],
+   "dice": "mejora",
+   "paso": "mejora"
+  },
+  {
+   "caso": "nueva-1003",
+   "cobros_usados": 544,
+   "cobro_medio_s": 50.4,
+   "demanda": [
+    0.017,
+    0.084,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.9,
+    "E05": 0.87,
+    "E07": 1.32
+   },
+   "preparacion": [
+    1.08,
+    0.011
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      0.984,
+      1.091,
+      1.237
+     ],
+     "campo": 0.992,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.313,
+      1.563,
+      1.813
+     ],
+     "campo": 1.747,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.348,
+      2.663,
+      2.951
+     ],
+     "campo": 2.74,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.545,
+      1.755,
+      2.185
+     ],
+     "campo": 1.563,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.29,
+      2.709,
+      3.154
+     ],
+     "campo": 2.98,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.578,
+      4.103,
+      4.653
+     ],
+     "campo": 4.076,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.02,
+      0.045,
+      0.076
+     ],
+     "campo": 0.044,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.809,
+      0.869,
+      0.931
+     ],
+     "campo": 0.822,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      3.748,
+      6.206,
+      11.692
+     ],
+     "campo": 3.234,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      4.659,
+      7.088,
+      12.528
+     ],
+     "campo": 4.056,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.117,
+      1.199,
+      1.332
+     ],
+     "campo": 1.134,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      7.853,
+      14.854,
+      29.141
+     ],
+     "campo": 6.239,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      8.898,
+      15.665,
+      30.116
+     ],
+     "campo": 7.151,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.32,
+      0.48,
+      0.621
+     ],
+     "campo": 0.238,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    2.14,
+    4.426,
+    9.643
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1004",
+   "cobros_usados": 1300,
+   "cobro_medio_s": 79.0,
+   "demanda": [
+    0.012,
+    0.061,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E05": 0.85
+   },
+   "preparacion": [
+    0.971,
+    0.015
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.681,
+      1.825,
+      2.076
+     ],
+     "campo": 1.798,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      0.861,
+      0.994,
+      1.153
+     ],
+     "campo": 0.995,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.641,
+      2.826,
+      3.127
+     ],
+     "campo": 2.793,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      2.763,
+      3.148,
+      3.874
+     ],
+     "campo": 3.058,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.383,
+      1.597,
+      1.838
+     ],
+     "campo": 1.65,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.842,
+      4.231,
+      4.952
+     ],
+     "campo": 4.227,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.028,
+      0.053,
+      0.097
+     ],
+     "campo": 0.05,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.301,
+      1.377,
+      1.474
+     ],
+     "campo": 1.34,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.05,
+      1.212,
+      1.404
+     ],
+     "campo": 1.615,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      2.416,
+      2.593,
+      2.79
+     ],
+     "campo": 2.954,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.827,
+      1.941,
+      2.15
+     ],
+     "campo": 1.862,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.722,
+      2.016,
+      2.408
+     ],
+     "campo": 2.941,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.352,
+      3.644,
+      4.018
+     ],
+     "campo": 4.422,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.006,
+      0.016,
+      0.033
+     ],
+     "campo": 0.058,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    -0.416,
+    -0.234,
+    -0.106
+   ],
+   "dice": "mejora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1005",
+   "cobros_usados": 258,
+   "cobro_medio_s": 49.3,
+   "demanda": [
+    0.012,
+    0.073,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.91,
+    "E05": 0.9,
+    "E07": 1.3
+   },
+   "preparacion": [
+    1.113,
+    0.017
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      0.934,
+      1.003,
+      1.1
+     ],
+     "campo": 0.889,
+     "dentro": false
+    },
+    "barra": {
+     "modelo": [
+      1.675,
+      1.98,
+      2.331
+     ],
+     "campo": 1.93,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.643,
+      2.984,
+      3.354
+     ],
+     "campo": 2.819,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.51,
+      1.682,
+      1.936
+     ],
+     "campo": 1.411,
+     "dentro": false
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.817,
+      3.374,
+      4.022
+     ],
+     "campo": 3.293,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.103,
+      4.669,
+      5.309
+     ],
+     "campo": 4.266,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.04,
+      0.075,
+      0.127
+     ],
+     "campo": 0.04,
+     "dentro": false
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.792,
+      0.845,
+      0.908
+     ],
+     "campo": 0.757,
+     "dentro": false
+    },
+    "barra": {
+     "modelo": [
+      5.027,
+      7.806,
+      14.642
+     ],
+     "campo": 3.736,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      5.881,
+      8.637,
+      15.455
+     ],
+     "campo": 4.493,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.14,
+      1.232,
+      1.353
+     ],
+     "campo": 1.053,
+     "dentro": false
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      10.488,
+      18.495,
+      34.506
+     ],
+     "campo": 7.229,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      11.484,
+      19.468,
+      35.524
+     ],
+     "campo": 7.945,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.438,
+      0.581,
+      0.72
+     ],
+     "campo": 0.301,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    3.012,
+    5.708,
+    12.294
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1006",
+   "cobros_usados": 1363,
+   "cobro_medio_s": 86.0,
+   "demanda": [
+    0.011,
+    0.037,
+    7.0
+   ],
+   "ritmo_barra": {},
+   "preparacion": [
+    1.082,
+    0.015
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.936,
+      2.104,
+      2.378
+     ],
+     "campo": 1.972,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      0.883,
+      1.036,
+      1.222
+     ],
+     "campo": 0.957,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.93,
+      3.146,
+      3.434
+     ],
+     "campo": 2.929,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      3.274,
+      3.73,
+      4.457
+     ],
+     "campo": 3.352,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.582,
+      1.824,
+      2.166
+     ],
+     "campo": 1.594,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.569,
+      4.995,
+      5.684
+     ],
+     "campo": 4.489,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.066,
+      0.1,
+      0.141
+     ],
+     "campo": 0.068,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.417,
+      1.509,
+      1.629
+     ],
+     "campo": 1.436,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.132,
+      1.345,
+      1.588
+     ],
+     "campo": 1.482,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.626,
+      2.861,
+      3.15
+     ],
+     "campo": 2.919,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.995,
+      2.145,
+      2.4
+     ],
+     "campo": 2.035,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.167,
+      2.576,
+      3.034
+     ],
+     "campo": 2.531,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.897,
+      4.316,
+      4.845
+     ],
+     "campo": 4.188,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.029,
+      0.054,
+      0.089
+     ],
+     "campo": 0.047,
+     "dentro": true
+    }
+   },
+   "diferencia": [
+    -0.492,
+    -0.297,
+    -0.132
+   ],
+   "dice": "mejora",
+   "paso": "mejora"
+  },
+  {
+   "caso": "nueva-1007",
+   "cobros_usados": 345,
+   "cobro_medio_s": 47.6,
+   "demanda": [
+    0.016,
+    0.096,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.9,
+    "E05": 0.9,
+    "E07": 1.27
+   },
+   "preparacion": [
+    1.127,
+    0.045
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      0.896,
+      0.958,
+      1.054
+     ],
+     "campo": 0.897,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.614,
+      1.957,
+      2.351
+     ],
+     "campo": 2.308,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.531,
+      2.926,
+      3.31
+     ],
+     "campo": 3.205,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.353,
+      1.532,
+      1.784
+     ],
+     "campo": 1.416,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.736,
+      3.355,
+      4.077
+     ],
+     "campo": 3.764,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.863,
+      4.527,
+      5.243
+     ],
+     "campo": 4.816,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.023,
+      0.064,
+      0.123
+     ],
+     "campo": 0.09,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.769,
+      0.814,
+      0.866
+     ],
+     "campo": 0.772,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      4.535,
+      8.135,
+      16.595
+     ],
+     "campo": 4.06,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      5.333,
+      8.96,
+      17.37
+     ],
+     "campo": 4.832,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.053,
+      1.129,
+      1.237
+     ],
+     "campo": 1.062,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      9.561,
+      19.668,
+      39.038
+     ],
+     "campo": 8.579,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      10.428,
+      20.458,
+      39.791
+     ],
+     "campo": 9.396,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.388,
+      0.568,
+      0.752
+     ],
+     "campo": 0.308,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    2.641,
+    6.057,
+    14.235
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1008",
+   "cobros_usados": 1209,
+   "cobro_medio_s": 84.0,
+   "demanda": [
+    0.019,
+    0.057,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E05": 0.89
+   },
+   "preparacion": [
+    0.989,
+    0.015
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.817,
+      1.969,
+      2.193
+     ],
+     "campo": 1.87,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.021,
+      1.19,
+      1.375
+     ],
+     "campo": 1.255,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.925,
+      3.16,
+      3.459
+     ],
+     "campo": 3.125,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      3.007,
+      3.408,
+      4.0
+     ],
+     "campo": 3.247,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.49,
+      1.736,
+      2.022
+     ],
+     "campo": 2.055,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.367,
+      4.797,
+      5.482
+     ],
+     "campo": 4.701,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.054,
+      0.088,
+      0.13
+     ],
+     "campo": 0.077,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.38,
+      1.465,
+      1.573
+     ],
+     "campo": 1.416,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.305,
+      1.536,
+      1.787
+     ],
+     "campo": 1.987,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      2.769,
+      3.003,
+      3.239
+     ],
+     "campo": 3.404,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.924,
+      2.087,
+      2.313
+     ],
+     "campo": 2.0,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.206,
+      2.601,
+      3.134
+     ],
+     "campo": 3.558,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.957,
+      4.393,
+      4.857
+     ],
+     "campo": 5.084,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.037,
+      0.063,
+      0.092
+     ],
+     "campo": 0.11,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    -0.317,
+    -0.15,
+    -0.015
+   ],
+   "dice": "mejora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1009",
+   "cobros_usados": 434,
+   "cobro_medio_s": 47.3,
+   "demanda": [
+    0.018,
+    0.06,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.9,
+    "E05": 0.93,
+    "E07": 1.27
+   },
+   "preparacion": [
+    1.125,
+    0.026
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      0.929,
+      0.994,
+      1.083
+     ],
+     "campo": 0.925,
+     "dentro": false
+    },
+    "barra": {
+     "modelo": [
+      1.381,
+      1.635,
+      1.924
+     ],
+     "campo": 1.639,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.342,
+      2.63,
+      2.92
+     ],
+     "campo": 2.565,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.445,
+      1.614,
+      1.843
+     ],
+     "campo": 1.483,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.333,
+      2.756,
+      3.224
+     ],
+     "campo": 2.703,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.552,
+      4.042,
+      4.572
+     ],
+     "campo": 3.809,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.017,
+      0.038,
+      0.069
+     ],
+     "campo": 0.024,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.768,
+      0.815,
+      0.867
+     ],
+     "campo": 0.752,
+     "dentro": false
+    },
+    "barra": {
+     "modelo": [
+      4.101,
+      6.48,
+      11.086
+     ],
+     "campo": 3.371,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      4.913,
+      7.3,
+      11.858
+     ],
+     "campo": 4.123,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.04,
+      1.129,
+      1.217
+     ],
+     "campo": 1.035,
+     "dentro": false
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      8.442,
+      15.054,
+      27.734
+     ],
+     "campo": 6.71,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      9.363,
+      15.934,
+      28.49
+     ],
+     "campo": 7.441,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.345,
+      0.484,
+      0.626
+     ],
+     "campo": 0.257,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    2.288,
+    4.618,
+    9.059
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1010",
+   "cobros_usados": 1301,
+   "cobro_medio_s": 102.2,
+   "demanda": [
+    0.0,
+    0.073,
+    7.0
+   ],
+   "ritmo_barra": {},
+   "preparacion": [
+    1.088,
+    0.015
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      2.388,
+      2.82,
+      3.608
+     ],
+     "campo": 2.447,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.064,
+      1.245,
+      1.459
+     ],
+     "campo": 1.255,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      3.656,
+      4.093,
+      4.837
+     ],
+     "campo": 3.702,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      4.124,
+      5.378,
+      7.733
+     ],
+     "campo": 4.194,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.734,
+      2.031,
+      2.47
+     ],
+     "campo": 2.152,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      5.568,
+      6.74,
+      9.187
+     ],
+     "campo": 5.649,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.151,
+      0.217,
+      0.305
+     ],
+     "campo": 0.158,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.699,
+      1.819,
+      1.984
+     ],
+     "campo": 1.781,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.383,
+      1.638,
+      1.967
+     ],
+     "campo": 1.842,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      3.17,
+      3.465,
+      3.875
+     ],
+     "campo": 3.623,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      2.393,
+      2.615,
+      2.889
+     ],
+     "campo": 2.457,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.428,
+      2.917,
+      3.567
+     ],
+     "campo": 3.218,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.553,
+      5.108,
+      5.816
+     ],
+     "campo": 5.226,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.064,
+      0.109,
+      0.18
+     ],
+     "campo": 0.127,
+     "dentro": true
+    }
+   },
+   "diferencia": [
+    -1.253,
+    -0.594,
+    -0.258
+   ],
+   "dice": "mejora",
+   "paso": "mejora"
+  },
+  {
+   "caso": "nueva-1011",
+   "cobros_usados": 523,
+   "cobro_medio_s": 52.9,
+   "demanda": [
+    0.015,
+    0.085,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E03": 0.95,
+    "E05": 0.9,
+    "E07": 1.26
+   },
+   "preparacion": [
+    1.1,
+    0.032
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.046,
+      1.122,
+      1.241
+     ],
+     "campo": 1.089,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.508,
+      1.805,
+      2.105
+     ],
+     "campo": 1.725,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.593,
+      2.926,
+      3.25
+     ],
+     "campo": 2.813,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.611,
+      1.822,
+      2.111
+     ],
+     "campo": 1.769,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.547,
+      3.038,
+      3.566
+     ],
+     "campo": 2.83,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.903,
+      4.496,
+      5.115
+     ],
+     "campo": 4.167,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.029,
+      0.062,
+      0.11
+     ],
+     "campo": 0.036,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      0.859,
+      0.908,
+      0.973
+     ],
+     "campo": 0.869,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      3.973,
+      6.185,
+      11.347
+     ],
+     "campo": 3.584,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      4.92,
+      7.12,
+      12.259
+     ],
+     "campo": 4.453,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.2,
+      1.275,
+      1.39
+     ],
+     "campo": 1.188,
+     "dentro": false
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      8.088,
+      14.9,
+      28.425
+     ],
+     "campo": 7.526,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      9.017,
+      15.876,
+      29.387
+     ],
+     "campo": 8.389,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.338,
+      0.48,
+      0.637
+     ],
+     "campo": 0.275,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    1.975,
+    4.198,
+    9.203
+   ],
+   "dice": "empeora",
+   "paso": "empeora"
+  },
+  {
+   "caso": "nueva-1012",
+   "cobros_usados": 1370,
+   "cobro_medio_s": 83.3,
+   "demanda": [
+    0.004,
+    0.065,
+    7.0
+   ],
+   "ritmo_barra": {
+    "E05": 0.89
+   },
+   "preparacion": [
+    1.075,
+    0.015
+   ],
+   "igual que hoy": {
+    "caja": {
+     "modelo": [
+      1.823,
+      2.001,
+      2.327
+     ],
+     "campo": 1.98,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.002,
+      1.157,
+      1.336
+     ],
+     "campo": 1.203,
+     "dentro": true
+    },
+    "total": {
+     "modelo": [
+      2.91,
+      3.177,
+      3.519
+     ],
+     "campo": 3.182,
+     "dentro": true
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      3.059,
+      3.498,
+      4.341
+     ],
+     "campo": 3.483,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      1.587,
+      1.841,
+      2.125
+     ],
+     "campo": 1.98,
+     "dentro": true
+    },
+    "total_9_de_10": {
+     "modelo": [
+      4.303,
+      4.803,
+      5.541
+     ],
+     "campo": 4.79,
+     "dentro": true
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.054,
+      0.087,
+      0.139
+     ],
+     "campo": 0.088,
+     "dentro": true
+    }
+   },
+   "una persona de barra a caja": {
+    "caja": {
+     "modelo": [
+      1.374,
+      1.46,
+      1.562
+     ],
+     "campo": 1.409,
+     "dentro": true
+    },
+    "barra": {
+     "modelo": [
+      1.273,
+      1.474,
+      1.762
+     ],
+     "campo": 2.084,
+     "dentro": false
+    },
+    "total": {
+     "modelo": [
+      2.735,
+      2.94,
+      3.214
+     ],
+     "campo": 3.494,
+     "dentro": false
+    },
+    "caja_9_de_10": {
+     "modelo": [
+      1.906,
+      2.039,
+      2.259
+     ],
+     "campo": 1.955,
+     "dentro": true
+    },
+    "barra_9_de_10": {
+     "modelo": [
+      2.14,
+      2.536,
+      3.113
+     ],
+     "campo": 3.772,
+     "dentro": false
+    },
+    "total_9_de_10": {
+     "modelo": [
+      3.877,
+      4.237,
+      4.804
+     ],
+     "campo": 5.467,
+     "dentro": false
+    },
+    "sobre_el_limite": {
+     "modelo": [
+      0.024,
+      0.047,
+      0.084
+     ],
+     "campo": 0.127,
+     "dentro": false
+    }
+   },
+   "diferencia": [
+    -0.411,
+    -0.215,
+    -0.091
+   ],
+   "dice": "mejora",
+   "paso": "empeora"
+  }
+ ]
+}

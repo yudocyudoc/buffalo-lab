@@ -15,5 +15,6 @@
   "hoy": "caja y barra caen cada una en su intervalo de 95 % en caso-01 y en al menos 10 de 12 nuevas",
   "ancho": "con el personal de hoy, la mitad del intervalo no pasa de 20 % del valor central en ninguna estación (mediana de los casos)"
  },
- "con_el_cambio": "no se examina: no pasó y no opina. Para volver a opinar tiene que pasar un examen con casos nuevos donde el cambio a veces convenga"
+ "con_el_cambio": "no se examina: no pasó y no opina. Para volver a opinar tiene que pasar un examen con casos nuevos donde el cambio a veces convenga",
+ "resultado_final": "Examen 3 (1001 a 1012, commit 2295a1c): pasa, caso-01 y 10 de 12, que es el mínimo. Medio ancho de 9.5 % en caja y 16.5 % en barra. Los dos fallos son de caja y por arriba: ahí el modelo sigue saliendo cerca de 5 % alto."
 }

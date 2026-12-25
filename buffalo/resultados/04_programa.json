@@ -1,0 +1,35 @@
+{
+ "pasa": true,
+ "commit": "2295a1cd13cd",
+ "huella_julia": "6674373472ba3adc",
+ "julia": {
+  "fecha": true,
+  "tamano": true,
+  "sin_registrar": true,
+  "falla_de_registro_segura": true,
+  "no_recomienda_contratar": true,
+  "fuentes_claras": true,
+  "sin_opinar_de_mas": true
+ },
+ "repetible": {
+  "misma_huella": true
+ },
+ "se_apaga": {
+  "misma_huella": true,
+  "no_repitio_lo_hecho": true,
+  "si_se_apago": true
+ },
+ "sin_lluvia": {
+  "avisa": true,
+  "no_la_descuenta": true,
+  "no_sale_en_el_inventario": true,
+  "fuentes_claras": true,
+  "sin_opinar_de_mas": true
+ },
+ "otro_caso": {
+  "termina": true,
+  "no_inventa_fallas": true,
+  "fuentes_claras": true,
+  "sin_opinar_de_mas": true
+ }
+}

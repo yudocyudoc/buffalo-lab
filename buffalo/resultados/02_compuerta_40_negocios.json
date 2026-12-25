@@ -1,0 +1,89 @@
+{
+ "negocios": 40,
+ "proponia_cambiar": 15,
+ "deja_pasar": 1,
+ "ejecutadas_con_dato_critico_faltante": 0,
+ "pesos_por_negocio": {
+  "sin_compuerta": -1524,
+  "con_compuerta": -300,
+  "regla_sencilla": 559
+ },
+ "sin_verdad": 0,
+ "detalle": [
+  [
+   1005,
+   true,
+   -11989
+  ],
+  [
+   1013,
+   false,
+   -2309
+  ],
+  [
+   1017,
+   false,
+   14686
+  ],
+  [
+   1021,
+   false,
+   -20909
+  ],
+  [
+   1023,
+   false,
+   -9234
+  ],
+  [
+   1025,
+   false,
+   -13360
+  ],
+  [
+   1031,
+   false,
+   -18249
+  ],
+  [
+   1035,
+   false,
+   -9941
+  ],
+  [
+   1039,
+   false,
+   6222
+  ],
+  [
+   1043,
+   false,
+   3937
+  ],
+  [
+   1045,
+   false,
+   34818
+  ],
+  [
+   1051,
+   false,
+   -11479
+  ],
+  [
+   1069,
+   false,
+   2444
+  ],
+  [
+   1071,
+   false,
+   -11543
+  ],
+  [
+   1079,
+   false,
+   -14043
+  ]
+ ]
+}

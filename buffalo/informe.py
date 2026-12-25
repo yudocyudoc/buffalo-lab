@@ -17,9 +17,21 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:left;p
 @media(prefers-color-scheme:dark){body{background:#171b18;color:#e8ebe7}li{background:#212723;border-color:#38403a}.sub{color:#a3ada5}td,th{border-color:#38403a}}"""
 
 
+CORTO = {"margen_ticket": "lo que deja cada ticket", "costo_turno": "lo que cuesta una persona más al día", "hora_pico": "a qué hora es el pico"}
+
+
 def _t(x):
-    """Texto seguro, con las fechas como se dicen."""
-    return html.escape(re.sub(r"(\d{4})-(\d{2})-(\d{2})", lambda m: f"{int(m[3])} de {MESES[int(m[2]) - 1]}", str(x)))
+    """Texto seguro, con las fechas y los nombres como se dicen."""
+    x = re.sub(r"(\d{4})-(\d{2})-(\d{2})", lambda m: f"{int(m[3])} de {MESES[int(m[2]) - 1]}", str(x))
+    x = re.sub(r"cambiaron ([+-])([\d.]+)%", lambda m: f"{'subieron' if m[1] == '+' else 'bajaron'} {m[2]}%", x)
+    for k, v in CORTO.items():
+        x = x.replace(k, v)
+    return html.escape(re.sub(r"(\d)%", r"\1 %", x))
+
+
+def _para(x):
+    """«Para» solo va antes de un infinitivo; el motor a veces manda la frase ya hecha."""
+    return f"Para {x}" if re.match(r"\w+(ar|er|ir|arlo|erlo|irlo)\b", x) else x[0].upper() + x[1:]
 
 
 def pagina(r):
@@ -37,11 +49,11 @@ def pagina(r):
         if k == "explicar" and v["pudo"] and v["datos"]["cruces"]:
             out.append("<p>Lo que ya dicen los registros:</p><ul>" + "".join(f"<li>{_t(c['dice'])}</li>" for c in v["datos"]["cruces"].values()) + "</ul>")
         if v["no_descuenta"]:
-            out.append(f"<p class=sub>Esta cuenta no toma en cuenta: {_t(', '.join(v['no_descuenta']))}.</p>")
+            out.append(f"<p class=sub>Aquí no se tomó en cuenta: {_t(', '.join(v['no_descuenta']))}.</p>")
     for quien, titulo in (("dueño", "Lo que necesito preguntarle"), ("medir", "Lo que haría falta medir"), ("probar", "Lo que solo se sabe probando"), ("negocio", "Registros que no existen")):
         f = [x for x in r["falta"] if x["quien"] == quien]
         if f:
-            out.append(f"<h2>{titulo}</h2><ul>" + "".join(f"<li><b>{_t(DEL_DUENO.get(x['dato'], x['dato'])[:1].upper() + DEL_DUENO.get(x['dato'], x['dato'])[1:])}</b><br>Para {_t(x['para'])}{'. Sin esto no se decide' if x['critico'] else ''}.</li>" for x in f) + "</ul>")
+            out.append(f"<h2>{titulo}</h2><ul>" + "".join(f"<li><b>{_t(DEL_DUENO.get(x['dato'], x['dato'])[:1].upper() + DEL_DUENO.get(x['dato'], x['dato'])[1:])}</b><br>{_t(_para(x['para']))}{'. Sin esto no se decide' if x['critico'] else ''}.</li>" for x in f) + "</ul>")
     out.append("<details><summary>De dónde sale cada cosa</summary><div class=t><table><tr><th>Registro</th>" + "".join(f"<th>{TITULO[k]}</th>" for k in q) + "</tr>")
     for t in r["inventario"]:
         out.append(f"<tr><td>{TABLA.get(t, html.escape(t))}</td>" + "".join(f"<td>{_t(v['fuentes'][t])}</td>" for v in q.values()) + "</tr>")
@@ -53,7 +65,7 @@ def pagina(r):
 
 
 def _motivo(x, q):
-    if x["estado"] == "falta_un_dato" and x["falta"]:
+    if x["estado"] in ("falta_un_dato", "sin_evaluar") and x["falta"]:
         return "Falta saber " + "; ".join(dict.fromkeys(DEL_DUENO.get(f["dato"], f["dato"]) for f in x["falta"])) + "."
     if x["estado"] == "no_conviene":
         return " ".join(q[p]["resumen"] for p in x["quien_la_evaluo"][:1])
