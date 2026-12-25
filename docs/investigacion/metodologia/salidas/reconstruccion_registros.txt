@@ -1,0 +1,60 @@
+== Diccionario de eventos ==
+POS: 40126 líneas, 32586 folios distintos
+Comandas: 37282 bebidas, 32816 folios distintos
+Folios POS con más de una fecha: 0
+Folios de comanda con más de una fecha: 0
+Folios en ambas fuentes con fecha distinta: 0
+Artículos en POS: ['americano', 'capuchino', 'chocolate', 'concha', 'croissant', 'espresso', 'latte', 'latte_avena', 'sandwich', 'te']
+Artículos en comandas: ['americano', 'capuchino', 'chocolate', 'espresso', 'latte', 'latte_avena', 'te']
+
+== E01: ventanas de 14 días ==
+     desde      hasta  pos  solo_comandas  union  entradas  pos_con_bebida  comandas  ambas  chapman_bebida  solo_pos_sin_bebida
+2027-04-05 2027-04-18 2747              7   2754      2715            2746      2753   2746          2753.0                    1
+2027-05-24 2027-06-06 2132              7   2139      2070            2132      2139   2132          2139.0                    0
+2027-06-07 2027-06-20 1897            257   2154      2110            1897      2154   1897          2154.0                    0
+2027-06-21 2027-07-04 1996              1   1997      1934            1996      1997   1996          1997.0                    0
+
+== E02: ventanas de 28 días ==
+     desde      hasta  pos  solo_comandas  union  entradas  pos_con_bebida  comandas  ambas  chapman_bebida  solo_pos_sin_bebida
+2027-05-04 2027-05-31 4465              9   4474      4354            4460      4469   4460          4469.0                    5
+2027-06-01 2027-06-28 3948            261   4209      4103            3948      4209   3948          4209.0                    0
+Diferencia POS: 517; diferencia unión: 265; atribuible a cobertura: 252
+
+== Folios solo en comandas por día (junio) ==
+fecha
+2027-05-26     1
+2027-05-28     1
+2027-06-02     1
+2027-06-03     2
+2027-06-05     1
+2027-06-07    24
+2027-06-08    19
+2027-06-09    27
+2027-06-10    23
+2027-06-11    20
+2027-06-12    17
+2027-06-13     8
+2027-06-14    20
+2027-06-15    19
+2027-06-16    25
+2027-06-17    17
+2027-06-18    22
+2027-06-19    15
+2027-06-20     1
+2027-07-01     1
+
+== Controles de integridad adicionales ==
+Secuencia de folios: 21090 a 53987, 32898 distintos, huecos: 0
+Folios solo en POS: 82; de ellos sin bebida: 82
+Folios solo en comandas: 312
+Comandas sin cierre: 1388; cierres que comparten segundo y barista con otro: 70.5 %
+Huérfanos por barista: {'E05': 125, 'E03': 106, 'E07': 106, 'suplente': 17, 'E02': 8}
+Huérfanos por hora: {'07': 30, '08': 64, '09': 48, '10': 34, '11': 21, '12': 24, '13': 14, '14': 11, '15': 13, '16': 13, '17': 49, '18': 32, '19': 9}
+
+== Sensibilidad: validez de las comandas huérfanas del 7 al 20 jun ==
+  0% válidas: 1,897 compras (-11.3 % frente a 2,139)
+ 25% válidas: 1,961 compras (-8.3 % frente a 2,139)
+ 50% válidas: 2,026 compras (-5.3 % frente a 2,139)
+ 75% válidas: 2,090 compras (-2.3 % frente a 2,139)
+100% válidas: 2,154 compras (+0.7 % frente a 2,139)
+Validez necesaria para igualar el periodo anterior: 94.2 %

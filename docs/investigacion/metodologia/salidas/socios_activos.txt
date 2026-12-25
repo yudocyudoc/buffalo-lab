@@ -1,0 +1,13 @@
+2027-05-09: observados=229 folios_sin_POS=11 intervalo=229-240
+2027-06-06: observados=195 folios_sin_POS=13 intervalo=195-208 entradas=68 salidas=102
+2027-07-04: observados=181 folios_sin_POS=258 intervalo=181-439 entradas=66 salidas=80
+Tickets con socio por mes (%):
+fecha
+2027-01    16.7
+2027-02    17.2
+2027-03    16.5
+2027-04    16.4
+2027-05    16.8
+2027-06    16.6
+2027-07    14.9
+Freq: M

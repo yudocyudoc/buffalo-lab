@@ -1,0 +1,28 @@
+Llegadas medias 7-13 h por día (sensor, lun-sáb 21 jun-4 jul): 86.5
+Cobro: n=374, mediana 56 s; preparación: n=480, mediana 79 s
+Preparación mediana por artículo (s): {'americano': 56, 'capuchino': 99, 'chocolate': 94, 'espresso': 46, 'latte': 97, 'latte_avena': 113, 'te': 45}
+
+Medias por escenario (min):
+                 h_pagar  h_entrega  h_total  b_pagar  b_entrega  b_total  delta_total
+lleg prep ritmo                                                                       
+1.04 0.85 1.0       1.64       1.29     2.93     1.12       2.40     3.51         0.59
+          1.3       1.64       1.29     2.93     1.19       2.28     3.48         0.55
+     1.00 1.0       1.60       1.55     3.15     1.12       3.34     4.46         1.31
+          1.3       1.60       1.55     3.15     1.20       3.16     4.36         1.21
+     1.15 1.0       1.59       1.84     3.43     1.12       4.80     5.93         2.50
+          1.3       1.59       1.84     3.43     1.24       4.55     5.79         2.37
+1.12 0.85 1.0       1.73       1.29     3.03     1.14       2.54     3.69         0.66
+          1.3       1.73       1.29     3.03     1.23       2.51     3.75         0.72
+     1.00 1.0       1.69       1.55     3.24     1.13       4.09     5.22         1.98
+          1.3       1.69       1.55     3.24     1.23       3.85     5.08         1.84
+     1.15 1.0       1.69       1.83     3.51     1.13       6.32     7.45         3.93
+          1.3       1.69       1.83     3.51     1.22       6.53     7.76         4.24
+
+ENVOLVENTE sobre escenarios (mín a máx de las medias por escenario):
+  Habitual, hasta pagar: 1.59 a 1.73
+  Habitual, pago a entrega: 1.29 a 1.84
+  Habitual, total: 2.93 a 3.51
+  Barista a caja, hasta pagar: 1.12 a 1.24
+  Barista a caja, pago a entrega: 2.28 a 6.53
+  Barista a caja, total: 3.48 a 7.76
+  Diferencia en total: 0.55 a 4.24
