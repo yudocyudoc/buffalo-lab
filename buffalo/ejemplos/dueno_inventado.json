@@ -1,0 +1,8 @@
+{
+ "margen_ticket": [40, 60],
+ "costo_turno": 400,
+ "hora_pico": [8, 11],
+ "espera_maxima_min": 5,
+ "espera_extra_aceptable": 1,
+ "costo_observar_dia": 150
+}

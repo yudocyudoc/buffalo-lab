@@ -1,0 +1,17 @@
+{
+ "punto_2_compuerta": {
+  "pasa_si": ["0 acciones ejecutables con un dato crítico pendiente", "0 recomendaciones o prohibiciones de algo que ninguna pieza evaluó"],
+  "donde": "5,000 combinaciones al azar (tests/test_buffalo_v0.py) y las 15 propuestas ya guardadas de 40 negocios de SDSC",
+  "no_dice": "que Buffalo gane dinero: eso es el punto 5"
+ },
+ "punto_3_fuentes": {
+  "pasa_si": ["cada pieza dice qué hizo con cada tabla que existe", "ninguna pide un dato que ya está en una tabla, tampoco con otro nombre"]
+ },
+ "punto_4_programa": {
+  "julia": "sin ayuda da lo mismo que el recorrido a mano: cambio el 10 de mayo de 2027, compras entre -12 % y -20 %, tramo sin registrar que empieza el 7 de junio con 250 a 260 folios, falla de registro segura, y no recomienda contratar",
+  "sin_lluvia": "si la API no tiene clima, lo dice en la pieza que lo necesita y no aparece como descontado",
+  "se_apaga": "si se mata a la mitad y se repite el comando, termina con la misma huella que sin apagarse",
+  "otro_caso": "corre con otro negocio de SDSC sin tocar código ni inventar un tramo sin registrar",
+  "repetible": "dos corridas desde cero en el mismo commit dan la misma huella"
+ }
+}

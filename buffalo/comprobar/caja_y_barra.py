@@ -73,10 +73,17 @@ def main():
     primera = int(sys.argv[3]) if len(sys.argv) > 3 else 500
     with ProcessPoolExecutor(2) as ex:
         r = list(ex.map(una, [(ruta, k, primera) for k in range(n + 1)]))
-    bien = {p: [p in x and x[p]["caja"]["dentro"] and x[p]["barra"]["dentro"] for x in r] for p in POLITICAS}
+    hoy, cambio = POLITICAS
+    dentro = lambda x, p, e: p in x and x[p][e]["dentro"]
+    bien = {p: [dentro(x, p, "caja") and dentro(x, p, "barra") for x in r] for p in POLITICAS}
+    total = [dentro(x, cambio, "total") for x in r]
+    # «empeora» si el intervalo con el cambio queda por encima del de hoy; en el campo, si la espera real subió
+    veredicto = [cambio in x and (x[cambio]["total"]["modelo"][0] > x[hoy]["total"]["modelo"][2]) == (x[cambio]["total"]["campo"] > x[hoy]["total"]["campo"]) for x in r]
     ancho = lambda x: (x["modelo"][2] - x["modelo"][0]) / 2 / x["modelo"][1]
     medio = {p: {a: round(float(np.median([ancho(x[p][a]) for x in r if p in x])), 3) for a in ("caja", "barra")} for p in POLITICAS}
-    print(json.dumps({"dentro_por_separado": {p: {"caso-01": bool(v[0]), "nuevas": f"{sum(v[1:])} de {n}"} for p, v in bien.items()},
+    pasa = {"hoy": bool(bien[hoy][0] and sum(bien[hoy][1:]) >= 10 / 12 * n), "con_el_cambio": bool(all(veredicto) and total[0] and sum(total[1:]) >= 10 / 12 * n),
+            "ancho": max(medio[hoy].values()) <= .20}
+    print(json.dumps({"pasa": pasa, "veredicto_del_cambio": f"{sum(veredicto)} de {len(r)}", "total_dentro_con_el_cambio": f"{sum(total[1:])} de {n}", "dentro_por_separado": {p: {"caso-01": bool(v[0]), "nuevas": f"{sum(v[1:])} de {n}"} for p, v in bien.items()},
                       "medio_ancho_relativo": medio,
                       "error_del_centro": {p: {a: round(float(np.median([x[p][a]["modelo"][1] / x[p][a]["campo"] - 1 for x in r if p in x])), 3) for a in ("caja", "barra")} for p in POLITICAS}, "casos": r}, ensure_ascii=False, indent=1))
 

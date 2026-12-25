@@ -2,13 +2,15 @@
  "fallo": "el tiempo de cobro incluía huecos en los que el cajero no estaba cobrando",
  "historia": [
   "Primer criterio (caso-01 y 5 de 6 nuevas, 501 a 506): caso-01 pasó y solo 2 de 6 nuevas. El cobro ya estaba bien; fallaban el margen de demanda y el de preparación, elegidos para caso-01.",
-  "Se corrigió midiendo las dos cosas en los registros. Los casos 501 a 506 quedan como casos de depuración y no cuentan para cerrar."
+  "Se corrigió midiendo las dos cosas en los registros. Los casos 501 a 506 quedan como casos de depuración y no cuentan para cerrar.",
+  "En depuración (501 a 514) salieron tres fallas más: las bebidas iguales se preparan juntas y el modelo no lo sabía; al cerrar comandas, la primera de un par parecía una bebida sola y hacía ver la barra 12 a 17 % más lenta; y el intervalo de barra declaraba 3.7 % de error cuando tenía 8.5 %.",
+  "Con el cambio de puesto, en SDSC baja la clientela 11 a 20 % porque la gente recuerda la espera. El modelo supone que sigue viniendo la misma, así que ahí no se le puede exigir cada estación. Ese criterio se cambió antes de correr el examen, no después."
  ],
  "campo": "28 días posteriores a los registros, lunes a sábado de 7 a 13 h; con el personal de hoy y con una persona de barra en caja",
  "examen": "caso-01 y 12 cafeterías nuevas, 701 a 712, que no se han corrido al escribir esto; otra semilla y otro ritmo de cobro y preparación",
  "pasa_si": {
   "hoy": "caja y barra caen cada una en su intervalo de 95 % en caso-01 y en al menos 10 de 12 nuevas",
-  "con_el_cambio": "lo mismo con la persona cambiada de puesto, al menos 10 de 12",
+  "con_el_cambio": "acierta si la espera total empeora o no en caso-01 y en las 12, y la espera total real cae en el intervalo en al menos 10 de 12; caja y barra se informan por separado sin exigirse",
   "ancho": "con el personal de hoy, la mitad del intervalo no pasa de 20 % del valor central en ninguna estación (mediana de los casos)"
  }
 }

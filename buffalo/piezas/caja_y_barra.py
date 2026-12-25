@@ -17,6 +17,8 @@ import pandas as pd
 BLOQUE = 300                       # segundos entre fotos del sensor
 ABRE, MIDE_HASTA, CIERRA = 7, 13, 14
 DIAS_QUE_PROYECTA = 24             # cuatro semanas de lunes a sábado
+ERROR_DEL_MODELO_EN_BARRA = 0.077   # lo que faltaba al intervalo en 15 cafeterías de depuración (501 a 514 y caso-01): error 8.5 %, declarado 3.7 %
+RITMO_EN_OTRO_PUESTO = (0.85, 1.3)  # tiempo de quien cambia de puesto frente a quien ya estaba; juicio: nadie lo ha medido
 
 
 def _seg(horas):
@@ -62,19 +64,47 @@ def cobros_sin_ocio(comandas, pos, sensor, desde=None, hasta=None):
     return np.array(out, float)
 
 
+def sola(comandas):
+    """Comandas que sí dicen a qué hora salió una bebida: cerradas sin otra en el mismo segundo y de tickets de una sola bebida.
+
+    De un par, a veces se cierra una y la otra se olvida: la primera parece una bebida sola que tardó el tiempo de dos.
+    """
+    una = comandas.groupby("ticket_id").ticket_id.transform("size") == 1
+    aparte = comandas.groupby(["fecha", "barista_id", "hora_cierre"]).ticket_id.transform("size") == 1
+    return comandas.hora_cierre.notna() & una & aparte
+
+
 def preparaciones(comandas, desde, hasta):
-    """Tiempo por bebida: cierres seguidos de un mismo barista cuando la bebida ya esperaba. Igual que en el piloto."""
-    k = comandas.dropna(subset=["hora_cierre"])
+    """Tiempo por bebida: cierres seguidos de un mismo barista cuando la bebida, que iba sola, ya esperaba."""
+    k = comandas.assign(sola=sola(comandas)).dropna(subset=["hora_cierre"])
     k = k[(k.fecha >= desde) & (k.fecha <= hasta)].copy()
     k["em"], k["ci"] = _seg(k.hora_emision), _seg(k.hora_cierre)
     out = []
     for _, g in k.groupby(["fecha", "barista_id"]):
-        lote = g.groupby("ci").agg(n=("em", "size"), em=("em", "max"), art=("articulo", "first")).sort_index()
+        lote = g.groupby("ci").agg(sola=("sola", "all"), em=("em", "max"), art=("articulo", "first")).sort_index()
         t = lote.index.values
         for i in range(1, len(lote)):
-            if lote.n.iloc[i] == 1 and lote.em.iloc[i] < t[i - 1]:
+            if lote.sola.iloc[i] and lote.em.iloc[i] < t[i - 1]:
                 out.append((lote.art.iloc[i], t[i] - t[i - 1]))
     return pd.DataFrame(out, columns=["art", "s"])
+
+
+def dos_iguales(comandas, prep, todas, desde, hasta):
+    """Cuánto tarda un par de bebidas iguales del mismo ticket frente a una sola. En los registros se cierran en el mismo segundo."""
+    k = comandas.dropna(subset=["hora_cierre"])
+    k = k[(k.fecha >= desde) & (k.fecha <= hasta)].copy()
+    k["em"], k["ci"] = _seg(k.hora_emision), _seg(k.hora_cierre)
+    pares, solas = [], []
+    for _, g in k.groupby(["fecha", "barista_id"]):
+        lote = g.groupby("ci").agg(n=("em", "size"), em=("em", "max"), art=("articulo", "first"), arts=("articulo", "nunique"), tk=("ticket_id", "nunique")).sort_index()
+        t = lote.index.values
+        for i in range(1, len(lote)):
+            q = lote.iloc[i]
+            if q.n == 2 and q.arts == 1 and q.tk == 1 and q.em < t[i - 1]:
+                m = prep.get(q.art, todas)
+                pares.append(t[i] - t[i - 1])
+                solas.append((m if len(m) >= 10 else todas).mean())
+    return (float(np.sum(pares) / np.sum(solas)), len(pares)) if len(pares) >= 15 else (2.0, len(pares))
 
 
 class Modelo:
@@ -85,9 +115,10 @@ class Modelo:
         dia = pd.to_datetime(s.fecha).dt.dayofweek
         reciente = (pd.Timestamp(hasta) - pd.Timedelta(days=13)).strftime("%Y-%m-%d")
         h = s[(s.fecha >= reciente) & (s.fecha <= hasta) & (dia < 6)]
-        b = (_seg(h.hora + ":00") // BLOQUE).astype(int)
-        perfil = h.groupby(b).entradas.mean()
-        self.perfil = perfil[(perfil.index >= ABRE * 12) & (perfil.index < CIERRA * 12)]
+        def perfil(h):
+            x = h.groupby((_seg(h.hora + ":00") // BLOQUE).astype(int)).entradas.mean()
+            return x[(x.index >= ABRE * 12) & (x.index < CIERRA * 12)]
+        self.perfil, perfil_del_nivel = perfil(h), perfil(s[(s.fecha >= desde) & (s.fecha <= hasta) & (dia < 6)])
         self.demanda = self._demanda(s, p, desde, hasta)
         self.cobro = cobros_sin_ocio(c, p, s, hasta=hasta)
         if len(self.cobro) < 30:
@@ -95,9 +126,14 @@ class Modelo:
         self.error_cobro = float(self.cobro.std(ddof=1) / np.sqrt(len(self.cobro)) / self.cobro.mean())
         q = preparaciones(c, desde, hasta)
         self.prep, self.todas = {a: g.s.values for a, g in q.groupby("art")}, q.s.values
+        # si no hay pares suficientes se supone que no se gana nada por hacerlas juntas
+        self.par, self.pares_vistos = dos_iguales(c, self.prep, self.todas, (pd.Timestamp(desde) - pd.Timedelta(days=56)).strftime("%Y-%m-%d"), hasta)
         u = c[(c.fecha >= desde) & (c.fecha <= hasta)]
         self.arts = u.articulo.value_counts(normalize=True)
-        self.por_ticket = u.groupby("ticket_id").size().value_counts(normalize=True).sort_index()
+        g = u.groupby("ticket_id").articulo
+        self.por_ticket = g.size().value_counts(normalize=True).sort_index()
+        dos = g.size() == 2
+        self.iguales = float((g.nunique()[dos] == 1).mean()) if dos.any() else 0.0        # de los tickets de dos bebidas, cuántos llevan la misma
         # personas programadas por puesto, de lunes a sábado: (entra, sale) más frecuente de cada una
         t = t[(t.fecha >= reciente) & (t.fecha <= hasta) & (pd.to_datetime(t.fecha).dt.dayofweek < 6)]
         hora = lambda x: int(round(_seg(pd.Series([x + ":00"])).iloc[0] / 3600))
@@ -111,7 +147,7 @@ class Modelo:
             if not v:
                 raise ValueError(f"no hay turnos de {k} antes de las {MIDE_HASTA}")
             v.sort(key=lambda x: x[1])
-        self._calibra_barra(c, reciente, hasta)
+        self._calibra_barra(c, desde, hasta, perfil_del_nivel)
 
     def _demanda(self, s, p, desde, hasta):
         """Logaritmo del factor sobre lo que contó el sensor las dos últimas semanas, su error y sus grados de libertad."""
@@ -128,20 +164,21 @@ class Modelo:
         r = float(np.log(ent).std(ddof=1)) * np.sqrt(1 / 2 + 1 / 4)        # de dos semanas a las cuatro siguientes
         return float(np.log(self.sensor_corto)), r, len(ent) - 1
 
-    def _calibra_barra(self, c, desde, hasta):
+    def _calibra_barra(self, c, desde, hasta, perfil):
         """Busca el factor de preparación con el que el modelo reproduce lo que tardaron las bebidas, de emitida a cerrada."""
-        k = c[(c.fecha >= desde) & (c.fecha <= hasta) & (pd.to_datetime(c.fecha).dt.dayofweek < 6)].dropna(subset=["hora_cierre"]).copy()
+        k = c[sola(c) & (c.fecha >= desde) & (c.fecha <= hasta) & (pd.to_datetime(c.fecha).dt.dayofweek < 6)].copy()
         k["em"], k["ci"] = _seg(k.hora_emision), _seg(k.hora_cierre)
         k = k[(k.em >= ABRE * 3600) & (k.em < MIDE_HASTA * 3600)]
-        solas = k.groupby(["fecha", "barista_id", "ci"]).em.transform("size") == 1        # las cerradas de golpe no dicen a qué hora salieron
-        x = (k.ci - k.em)[solas] / 60
-        dias = x.groupby(k.fecha[solas]).mean()
+        x = (k.ci - k.em) / 60
+        dias = x.groupby(k.fecha).mean()
         if len(x) < 100 or len(dias) < 6:
             raise ValueError("hay pocas comandas cerradas una por una para calibrar la barra")
         medio, error = float(x.mean()), float(dias.std(ddof=1) / np.sqrt(len(dias)))
         self.barra_registrada = medio, error
+        reciente, self.perfil = self.perfil, perfil          # se calibra con la demanda de los mismos días que las comandas
         prueba = np.array([.7, .85, 1.0, 1.15, 1.3, 1.5])
         sale = [np.mean(np.concatenate([self.dia(np.random.default_rng(5000 + j), "igual que hoy", self.sensor_corto, f, 1.0, 1.0, bebidas=True) for j in range(40)])) for f in prueba]
+        self.perfil = reciente
         if not sale[0] <= medio <= sale[-1]:
             raise ValueError(f"la barra tarda {medio:.2f} min según las comandas y el modelo solo llega de {sale[0]:.2f} a {sale[-1]:.2f}")
         abajo, self.escala_prep, arriba = np.interp([medio - error, medio, medio + error], sale, prueba)
@@ -169,7 +206,7 @@ class Modelo:
                 mete(z * 3600, "sale", (k, i))
         for i, t in enumerate(lleg):
             mete(t, "llega", i)
-        paga, pend, entrega, tarda = {}, {}, {}, []
+        paga, pend, entrega, pide_uno, tarda = {}, {}, {}, {}, []
         nombres, pesos = self.arts.index.values, self.arts.values
         ntk, ptk = self.por_ticket.index.values, self.por_ticket.values
 
@@ -181,8 +218,12 @@ class Modelo:
                 if k == "caja":
                     mete(t + rng.choice(self.cobro) * cobro * puestos[k][j][0], "pagado", (x, j))
                 else:
+                    lote = [x[0]]
+                    if cola[k] and cola[k][0][1] == x[1]:            # dos iguales seguidas se preparan juntas
+                        lote.append(cola[k].pop(0)[0])
                     m = self.prep.get(x[1], self.todas)
-                    mete(t + rng.choice(m if len(m) >= 10 else self.todas) * prep * puestos[k][j][0], "lista", (x[0], j))
+                    dura = rng.choice(m if len(m) >= 10 else self.todas) * (self.par if len(lote) == 2 else 1)
+                    mete(t + dura * prep * puestos[k][j][0], "lista", (lote, j))
         while ev:
             t, _, q, x = heapq.heappop(ev)
             if q == "llega":
@@ -203,14 +244,19 @@ class Modelo:
                 paga[i], pend[i] = t, int(rng.choice(ntk, p=ptk))
                 if j in activos["caja"]:
                     libres["caja"].append(j)
-                cola["barra"] += [(i, a) for a in rng.choice(nombres, size=pend[i], p=pesos)]
+                pide_uno[i] = pend[i] == 1
+                pide = rng.choice(nombres, size=pend[i], p=pesos)
+                if pend[i] == 2 and rng.random() < self.iguales:
+                    pide[1] = pide[0]
+                cola["barra"] += [(i, a) for a in pide]
             elif q == "lista":
-                i, j = x
-                pend[i] -= 1
-                if paga[i] < MIDE_HASTA * 3600:
-                    tarda.append((t - paga[i]) / 60)
-                if not pend[i]:
-                    entrega[i] = t
+                lote, j = x
+                for i in lote:
+                    pend[i] -= 1
+                    if paga[i] < MIDE_HASTA * 3600 and len(lote) == 1 and pide_uno[i]:        # las mismas que se toman de las comandas
+                        tarda.append((t - paga[i]) / 60)
+                    if not pend[i]:
+                        entrega[i] = t
                 if j in activos["barra"]:
                     libres["barra"].append(j)
             for k in ("caja", "barra"):
@@ -223,9 +269,9 @@ class Modelo:
         """Un juego de valores compatible con los registros: demanda, preparación, ritmo de quien cambia de puesto y cobro."""
         medio, r, libres = self.demanda
         return (np.exp(medio + r * rng.standard_t(libres)), max(self.escala_prep + self.error_prep * rng.normal(), .3),
-                1.0 if politica == "igual que hoy" else rng.uniform(1.0, 1.3), 1 + self.error_cobro * rng.normal())
+                1.0 if politica == "igual que hoy" else rng.uniform(*RITMO_EN_OTRO_PUESTO), 1 + self.error_cobro * rng.normal())
 
-    def corre(self, politica="igual que hoy", sorteos=80, limite=None, semilla=1000):
+    def corre(self, politica="igual que hoy", sorteos=200, limite=None, semilla=1000):
         """Intervalo de 95 % del promedio de las cuatro semanas siguientes, por estación. `limite` en minutos: lo pone el dueño.
 
         Cada sorteo toma unos valores compatibles con los registros y simula 24 días con ellos.
@@ -235,6 +281,7 @@ class Modelo:
             rng = np.random.default_rng([semilla, k])
             e = self.sorteo(rng, politica)
             m = np.vstack([self.dia(rng, politica, *e) for _ in range(DIAS_QUE_PROYECTA)])
+            m[:, 1] *= np.exp(ERROR_DEL_MODELO_EN_BARRA * rng.normal())
             t = m.sum(1)
             f = {"caja": m[:, 0].mean(), "barra": m[:, 1].mean(), "total": t.mean(), "caja_9_de_10": np.quantile(m[:, 0], .9),
                  "barra_9_de_10": np.quantile(m[:, 1], .9), "total_9_de_10": np.quantile(t, .9)}
@@ -243,3 +290,48 @@ class Modelo:
             filas.append(f)
         d = pd.DataFrame(filas)
         return {k: tuple(round(float(v), 3) for v in np.percentile(d[k], [2.5, 50, 97.5])) for k in d}
+
+
+ARCHIVOS = ("buffalo/piezas/caja_y_barra.py",)
+MOVER = "una persona de barra a caja"
+
+
+def responde(ctx):
+    """La pieza con la forma común. Evalúa el personal de hoy y una sola acción, y solo en espera: no sabe de pesos."""
+    from ..contexto import pregunta
+    from ..respuesta import Respuesta, version
+    hacen = ("comandas", "pos", "sensor", "turnos")
+    motivos = {"contexto": "el modelo no separa la espera por clima", "precios": "no cambia cuánto tarda la fila", "inventario": "no mide tiempos", "resenas": "no dicen a qué hora fue la espera"}
+    v = version(*ARCHIVOS)
+    if faltan := [t for t in hacen if t not in ctx.inventario]:
+        return Respuesta("caja_y_barra", False, f"no puede: falta {', '.join(faltan)}", ctx.periodo(), ctx.que_hizo({t: motivos.get(t, "no alcanza sin " + ", ".join(faltan)) for t in ctx.inventario}),
+                         falta=[pregunta(t, "saber cuánto se espera", True, [MOVER], "negocio") for t in faltan], version=v)
+    T = {t: ctx.tabla(t) for t in hacen}
+    fin = max(t.fecha.max() for t in T.values())
+    cambio = ctx.previas["registros"].datos.get("cambio", {}) if "registros" in ctx.previas else {}
+    ocho = (pd.Timestamp(fin) - pd.Timedelta(days=55)).strftime("%Y-%m-%d")
+    desde = max(ocho, cambio.get("completo_desde", ocho))
+    limite, n = ctx.dueno.get("espera_maxima_min"), ctx.limites.get("sorteos_espera", 200)
+    try:
+        m = Modelo(T, desde, fin)
+        hoy = m.corre(sorteos=n, limite=limite)
+    except ValueError as e:
+        return Respuesta("caja_y_barra", False, f"no puede: {e}", [desde, fin], ctx.que_hizo(motivos), version=v)
+    evaluo, contra, falta = {}, [], []
+    try:
+        q = m.corre(MOVER, sorteos=n, limite=limite)
+        evaluo[MOVER] = {"espera": q}
+        if q["total"][0] > hoy["total"][2]:
+            contra.append(MOVER)
+    except ValueError as e:
+        falta.append(pregunta(f"otra forma de cubrir la caja ({e})", "evaluar el cambio de puesto", True, [MOVER], "medir"))
+    if limite is None:
+        falta.append(pregunta("espera_maxima_min", "decir qué parte de los clientes espera demasiado"))
+    total = hoy["total"]
+    dice = f"Hoy se esperan {total[1]:.1f} min de 7 a 13 h (entre {total[0]:.1f} y {total[2]:.1f}): {hoy['caja'][1]:.1f} para pagar y {hoy['barra'][1]:.1f} para recibir. Uno de cada diez espera más de {hoy['total_9_de_10'][1]:.1f} min"
+    if contra:
+        dice += f". Pasar a alguien de barra a caja lo subiría a {q['total'][1]:.1f} min (entre {q['total'][0]:.1f} y {q['total'][2]:.1f}) si siguiera viniendo la misma gente"
+    return Respuesta("caja_y_barra", True, dice + ".", [desde, fin], ctx.que_hizo(motivos), descuenta=["hora del día", "semanas con más y menos gente"],
+                     no_descuenta=["lluvia", "clientes que se van o dejan de volver por la espera"],
+                     datos={"hoy": hoy, "cobro_medio_s": round(float(m.cobro.mean()), 1), "cobros_usados": len(m.cobro), "barra_segun_comandas_min": round(m.barra_registrada[0], 2)},
+                     evaluo=evaluo, desaconseja=contra, falta=falta, azar={"semilla": 1000, "repeticiones": n}, version=v)
