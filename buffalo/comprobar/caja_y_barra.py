@@ -33,6 +33,8 @@ def mundo(ruta, k, primera=500, politica="igual que hoy"):
         r = np.random.default_rng(primera + k)
         c["semilla"] += primera - 400 + k
         fc, fb = r.uniform(.8, 1.3), r.uniform(.85, 1.15)
+        if primera >= 800 and k % 2 == 0:                    # la mitad con caja lenta y barra rápida: ahí mover a alguien sí puede convenir
+            fc, fb = r.uniform(1.4, 1.9), r.uniform(.55, .75)
         for t in c["turnos"]:
             t["ritmo"] = t.get("ritmo", 1) * (fc if t["puesto"] == "caja" else fb)
     for x in POLITICAS[politica]:
@@ -64,7 +66,11 @@ def una(args):
     for p in POLITICAS:
         campo = campo if p == "igual que hoy" else mundo(ruta, k, primera, p)[1]
         q = m.corre(p, limite=LIMITE)
-        out[p] = {a: {"modelo": q[a], "campo": round(float(campo[a]), 3), "dentro": bool(q[a][0] <= campo[a] <= q[a][2])} for a in q}
+        out[p] = {a: {"modelo": q[a], "campo": round(float(campo[a]), 3), "dentro": bool(q[a][0] <= campo[a] <= q[a][2])} for a in q if a in campo}
+        if p != "igual que hoy":
+            out["diferencia"], out["dice"] = q["diferencia"], cb.veredicto(q)
+            real = out[p]["total"]["campo"] - out["igual que hoy"]["total"]["campo"]
+            out["paso"] = "empeora" if real > 0 else "mejora"
     return out
 
 
@@ -77,13 +83,13 @@ def main():
     dentro = lambda x, p, e: p in x and x[p][e]["dentro"]
     bien = {p: [dentro(x, p, "caja") and dentro(x, p, "barra") for x in r] for p in POLITICAS}
     total = [dentro(x, cambio, "total") for x in r]
-    # «empeora» si el intervalo con el cambio queda por encima del de hoy; en el campo, si la espera real subió
-    veredicto = [cambio in x and (x[cambio]["total"]["modelo"][0] > x[hoy]["total"]["modelo"][2]) == (x[cambio]["total"]["campo"] > x[hoy]["total"]["campo"]) for x in r]
+    acierta = [x.get("dice") == x.get("paso") is not None for x in r]
+    al_reves = [x["caso"] for x in r if {x.get("dice"), x.get("paso")} == {"empeora", "mejora"}]
     ancho = lambda x: (x["modelo"][2] - x["modelo"][0]) / 2 / x["modelo"][1]
     medio = {p: {a: round(float(np.median([ancho(x[p][a]) for x in r if p in x])), 3) for a in ("caja", "barra")} for p in POLITICAS}
-    pasa = {"hoy": bool(bien[hoy][0] and sum(bien[hoy][1:]) >= 10 / 12 * n), "con_el_cambio": bool(all(veredicto) and total[0] and sum(total[1:]) >= 10 / 12 * n),
+    pasa = {"hoy": bool(bien[hoy][0] and sum(bien[hoy][1:]) >= 10 / 12 * n), "con_el_cambio": bool(not al_reves and acierta[0] and sum(acierta[1:]) >= 9 / 12 * n and total[0] and sum(total[1:]) >= 10 / 12 * n),
             "ancho": max(medio[hoy].values()) <= .20}
-    print(json.dumps({"pasa": pasa, "veredicto_del_cambio": f"{sum(veredicto)} de {len(r)}", "total_dentro_con_el_cambio": f"{sum(total[1:])} de {n}", "dentro_por_separado": {p: {"caso-01": bool(v[0]), "nuevas": f"{sum(v[1:])} de {n}"} for p, v in bien.items()},
+    print(json.dumps({"pasa": pasa, "veredicto_del_cambio": {"acierta": f"{sum(acierta[1:])} de {n}", "al_reves": al_reves, "paso_de_verdad": {q: sum(x.get("paso") == q for x in r[1:]) for q in ("empeora", "mejora")}}, "total_dentro_con_el_cambio": f"{sum(total[1:])} de {n}", "dentro_por_separado": {p: {"caso-01": bool(v[0]), "nuevas": f"{sum(v[1:])} de {n}"} for p, v in bien.items()},
                       "medio_ancho_relativo": medio,
                       "error_del_centro": {p: {a: round(float(np.median([x[p][a]["modelo"][1] / x[p][a]["campo"] - 1 for x in r if p in x])), 3) for a in ("caja", "barra")} for p in POLITICAS}, "casos": r}, ensure_ascii=False, indent=1))
 

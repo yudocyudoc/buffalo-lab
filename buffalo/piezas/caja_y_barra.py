@@ -265,31 +265,48 @@ class Modelo:
             return np.array(tarda)
         return np.array([(paga[i] - t0, entrega[i] - paga[i]) for i, t0 in enumerate(lleg) if t0 < MIDE_HASTA * 3600 and i in entrega]).reshape(-1, 2) / 60
 
-    def sorteo(self, rng, politica):
-        """Un juego de valores compatible con los registros: demanda, preparación, ritmo de quien cambia de puesto y cobro."""
+    def sorteo(self, rng):
+        """Un juego de valores compatible con los registros: demanda, preparación, ritmo de quien cambia de puesto, cobro y error del modelo."""
         medio, r, libres = self.demanda
-        return (np.exp(medio + r * rng.standard_t(libres)), max(self.escala_prep + self.error_prep * rng.normal(), .3),
-                1.0 if politica == "igual que hoy" else rng.uniform(*RITMO_EN_OTRO_PUESTO), 1 + self.error_cobro * rng.normal())
+        return (np.exp(medio + r * rng.standard_t(libres)), max(self.escala_prep + self.error_prep * rng.normal(), .3), rng.uniform(*RITMO_EN_OTRO_PUESTO),
+                1 + self.error_cobro * rng.normal(), np.exp(ERROR_DEL_MODELO_EN_BARRA * rng.normal()))
 
-    def corre(self, politica="igual que hoy", sorteos=200, limite=None, semilla=1000):
-        """Intervalo de 95 % del promedio de las cuatro semanas siguientes, por estación. `limite` en minutos: lo pone el dueño.
-
-        Cada sorteo toma unos valores compatibles con los registros y simula 24 días con ellos.
-        """
+    def _mide(self, politica, sorteos, limite, semilla):
         filas = []
         for k in range(sorteos):
-            rng = np.random.default_rng([semilla, k])
-            e = self.sorteo(rng, politica)
-            m = np.vstack([self.dia(rng, politica, *e) for _ in range(DIAS_QUE_PROYECTA)])
-            m[:, 1] *= np.exp(ERROR_DEL_MODELO_EN_BARRA * rng.normal())
+            *e, error = self.sorteo(np.random.default_rng([semilla, k]))
+            m = np.vstack([self.dia(np.random.default_rng([semilla, k, d]), politica, *e) for d in range(DIAS_QUE_PROYECTA)])
+            m[:, 1] *= error
             t = m.sum(1)
             f = {"caja": m[:, 0].mean(), "barra": m[:, 1].mean(), "total": t.mean(), "caja_9_de_10": np.quantile(m[:, 0], .9),
                  "barra_9_de_10": np.quantile(m[:, 1], .9), "total_9_de_10": np.quantile(t, .9)}
             if limite is not None:
                 f["sobre_el_limite"] = (t > limite).mean()
             filas.append(f)
-        d = pd.DataFrame(filas)
+        return pd.DataFrame(filas)
+
+    def corre(self, politica="igual que hoy", sorteos=200, limite=None, semilla=1000):
+        """Intervalo de 95 % del promedio de las cuatro semanas siguientes, por estación. `limite` en minutos: lo pone el dueño.
+
+        Cada sorteo toma unos valores compatibles con los registros y simula 24 días con ellos. Con otra política devuelve además
+        `diferencia`: lo que cambia la espera total con los mismos valores y las mismas llegadas. Comparar dos intervalos sueltos
+        esconde diferencias claras, porque los dos se mueven juntos.
+        """
+        clave = lambda p: (p, sorteos, limite, semilla)
+        self._hecho = getattr(self, "_hecho", {})
+        for p in {"igual que hoy", politica}:
+            if clave(p) not in self._hecho:
+                self._hecho[clave(p)] = self._mide(p, sorteos, limite, semilla)
+        d = self._hecho[clave(politica)]
+        if politica != "igual que hoy":
+            d = d.assign(diferencia=d.total - self._hecho[clave("igual que hoy")].total)
         return {k: tuple(round(float(v), 3) for v in np.percentile(d[k], [2.5, 50, 97.5])) for k in d}
+
+
+def veredicto(q):
+    """empeora, mejora o no_alcanza, según la diferencia con las mismas llegadas."""
+    a, _, z = q["diferencia"]
+    return "empeora" if a > 0 else "mejora" if z < 0 else "no_alcanza"
 
 
 ARCHIVOS = ("buffalo/piezas/caja_y_barra.py",)
@@ -321,16 +338,22 @@ def responde(ctx):
     try:
         q = m.corre(MOVER, sorteos=n, limite=limite)
         evaluo[MOVER] = {"espera": q}
-        if q["total"][0] > hoy["total"][2]:
+        v_cambio = veredicto(q)
+        evaluo[MOVER]["veredicto"] = v_cambio
+        if v_cambio == "empeora":
             contra.append(MOVER)
+        elif v_cambio == "mejora" and ctx.dueno.get("margen_ticket") is None:
+            falta.append(pregunta("margen_ticket", "saber si acortar la espera deja dinero", True, [MOVER]))
     except ValueError as e:
         falta.append(pregunta(f"otra forma de cubrir la caja ({e})", "evaluar el cambio de puesto", True, [MOVER], "medir"))
     if limite is None:
         falta.append(pregunta("espera_maxima_min", "decir qué parte de los clientes espera demasiado"))
     total = hoy["total"]
     dice = f"Hoy se esperan {total[1]:.1f} min de 7 a 13 h (entre {total[0]:.1f} y {total[2]:.1f}): {hoy['caja'][1]:.1f} para pagar y {hoy['barra'][1]:.1f} para recibir. Uno de cada diez espera más de {hoy['total_9_de_10'][1]:.1f} min"
-    if contra:
-        dice += f". Pasar a alguien de barra a caja lo subiría a {q['total'][1]:.1f} min (entre {q['total'][0]:.1f} y {q['total'][2]:.1f}) si siguiera viniendo la misma gente"
+    if MOVER in evaluo:
+        d = q["diferencia"]
+        dice += {"empeora": f". Pasar a alguien de barra a caja la alargaría {d[1]:.1f} min (entre {d[0]:.1f} y {d[2]:.1f})", "mejora": f". Pasar a alguien de barra a caja la acortaría {-d[1]:.1f} min (entre {-d[2]:.1f} y {-d[0]:.1f})",
+                 "no_alcanza": ". No se alcanza a ver si pasar a alguien de barra a caja la alarga o la acorta"}[v_cambio] + " si siguiera viniendo la misma gente"
     return Respuesta("caja_y_barra", True, dice + ".", [desde, fin], ctx.que_hizo(motivos), descuenta=["hora del día", "semanas con más y menos gente"],
                      no_descuenta=["lluvia", "clientes que se van o dejan de volver por la espera"],
                      datos={"hoy": hoy, "cobro_medio_s": round(float(m.cobro.mean()), 1), "cobros_usados": len(m.cobro), "barra_segun_comandas_min": round(m.barra_registrada[0], 2)},

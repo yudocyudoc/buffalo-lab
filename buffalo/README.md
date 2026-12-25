@@ -36,7 +36,7 @@ Los criterios están en `criterios/`, escritos antes de cada examen.
 
 ```powershell
 python -m unittest tests.test_buffalo_v0
-python -m buffalo.comprobar.caja_y_barra ..\sdsc 12 700
+python -m buffalo.comprobar.caja_y_barra ..\sdsc 12 800
 python -m buffalo.comprobar.programa ..\sdsc salida\pruebas
 ```
 
