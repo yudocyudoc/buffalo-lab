@@ -1,0 +1,49 @@
+{
+ "negocios": 400,
+ "pierden_3_por_ciento_o_mas": 324,
+ "donde_frena": {
+  "acierta": 0.84,
+  "acierta_si_la_diferencia_es_clara": 0.95,
+  "poca_afluencia": 0.81,
+  "mucha_afluencia": 0.87,
+  "gente_impaciente": 0.81,
+  "gente_paciente": 0.86
+ },
+ "si_se_pierde_gente": {
+  "orden_general": 0.75,
+  "poca_afluencia": 0.77,
+  "mucha_afluencia": 0.77,
+  "gente_impaciente": 0.84,
+  "gente_paciente": 0.85
+ },
+ "con_la_misma_fila": {
+  "0 a 2 esperando": {
+   "negocios": 17,
+   "se_pierde_entre": [
+    0.002,
+    0.125
+   ]
+  },
+  "2 a 4 esperando": {
+   "negocios": 94,
+   "se_pierde_entre": [
+    0.003,
+    0.276
+   ]
+  },
+  "4 a 8 esperando": {
+   "negocios": 138,
+   "se_pierde_entre": [
+    0.019,
+    0.26
+   ]
+  },
+  "8 a 16 esperando": {
+   "negocios": 112,
+   "se_pierde_entre": [
+    0.032,
+    0.247
+   ]
+  }
+ }
+}

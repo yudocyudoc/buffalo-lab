@@ -29,6 +29,7 @@ El documento rector es *Buffalo-MX — Arquitectura de investigación*. Este rep
 | `tests/test_ejecutor.py` | Criterios de aceptación D01 a D14 de SPEC-003 |
 | `tests/test_conformidad_pysd.py` | Conformidad temporal de PySD (requiere `pip install pysd`) |
 | `prototipos/inferencia/` | Prototipo de SPEC-010: biblioteca de piezas e inferencia inversa; requiere numpy y scipy |
+| `prototipos/contratacion/` | Primera investigación completa: ¿conviene contratar para las horas pico? Requiere numpy |
 | `scripts/validate.py` | Valida los ejemplos y ejecuta las pruebas del validador |
 
 ## Validar los ejemplos
