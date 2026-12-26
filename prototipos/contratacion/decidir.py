@@ -302,6 +302,12 @@ class _Camino:
     def elige(self, log_w, J, dias=0, actual=0):
         return _elige_bayes(log_w, J, self.permitidas)
 
+    def elige_firme(self, log_w, J, g, dias, actual=0):
+        """Acción que el ejecutor realmente aplicaría: solo cambia si es firme bajo `riesgo_posterior`."""
+        tolera = ALCANZA * self.turno * dias
+        a, peor = riesgo_posterior(J, g, log_w, self.permitidas, tolera, actual, K=RAZON_PREVIA)
+        return a if a == actual or peor[a] <= tolera else actual
+
     def _solo(self, a, dias):
         if (a, dias) not in self._hecho:
             self._hecho[a, dias] = total(self.c, [self.acciones[a]], dias)[:, 0]
@@ -365,18 +371,20 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
     g, J = grupos(camino.r, c.vivos), vale(c, acciones, H)
     log_p0 = log_peso_actual(c, g)
     _, pi_unif, _ = pesos_rivales(g, log_p0)
-    hoy, ideal = camino.elige(log_p0, J, H), np.where(permitidas, J, -np.inf).max(1)
-    a_probar = {hoy} | {int(np.where(permitidas, J[m].mean(0), -np.inf).argmax()) for m in g}
+    hoy, ideal = camino.elige_firme(log_p0, J, g, H), np.where(permitidas, J, -np.inf).max(1)
+    puede_probar = limites is None or "probar" in limites["fuentes"]
+    a_probar = [i for i in range(1, len(acciones)) if permitidas[i]] if puede_probar else []
     # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
     ve = [_sortea_en_rival(m, log_p0, por_rival, rng) for m in g]
     azar = [rng.normal(size=len(i)) for i in ve]
     ya = np.array([np.mean([ideal[i] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)])
-    filas = []
-    for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in sorted(a_probar) if i]).items():
+    filas, semilla_obs = [], int(rng.integers(2 ** 31))
+    for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in a_probar]).items():
         if nombre in usadas or demora >= H or demora > dias_obs or not avances:
             continue
         if limites and (nombre not in limites["fuentes"] and not prueba or prueba and "probar" not in limites["fuentes"]):
             continue
+        rng_obs = np.random.default_rng(semilla_obs)
         luego_dias = dias_obs - demora if avances > 1 else 0
         Jd = vale(c, acciones, H - demora)
         durante = DIAS_PRUEBA * c.valor(prueba, True) if prueba else np.zeros(len(c))
@@ -384,9 +392,9 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
         for q in zip(ve, azar):
             pierde = []
             for i, e in zip(*q):
-                y_obs = [y[i] + rng.normal(0, s[i]) for y, s in cols]
+                y_obs = [y[i] + rng_obs.normal(0, s[i]) for y, s in cols]
                 log_w = log_p0 + _log_verosimilitud(cols, y_obs)
-                a = camino.elige(log_w, Jd, H - demora)
+                a = camino.elige_firme(log_w, Jd, g, H - demora)
                 elige.append(a)
                 pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias)))
             luego.append(np.mean(pierde))

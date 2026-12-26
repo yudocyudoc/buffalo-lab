@@ -344,7 +344,7 @@ class Investigacion:
                                                     lambda c, si=dice == "sí": np.where((c.p["puestos_barra"] > tope) == si, 0.0, 9.0)))
                     self.anota("pregunta_al_dueno", pregunta=pregunta, respuesta=dice, sirvio=sirvio)
                     continue
-            f = decidir.valor_de_investigar(self.c, self.negocio, self.quedan_dias, self.acciones, self.permitidas, self.rng, self.usadas, self.dias_de_registro, limites=self.limites)
+            f = decidir.valor_de_investigar(self.c, self.negocio, self.quedan_dias, self.acciones, self.permitidas, np.random.default_rng(int(self.rng.integers(2 ** 31))), self.usadas, self.dias_de_registro, limites=self.limites)
             sigue = decidir.que_sigue(f)
             self.anota("seguir_o_parar", opciones=f, sigue=sigue and sigue["fuente"], quedan_dias=self.quedan_dias, limites=self.limites,
                        a_futuro=["contar hoy cuántos clientes regresan solo da una línea base: no dice si antes volvían más"])
@@ -406,7 +406,7 @@ class Investigacion:
 
     # 8
     def proyectar(self):
-        """Fija lo que se espera antes de cambiar nada: con prueba, si paga su costo; si no, se aplica y se sigue."""
+        """Fija lo que se espera antes de cambiar nada: solo ejecuta una prueba autorizada o un cambio en firme."""
         d, c, n = self.decision, self.c, self.negocio
         plan = {"conclusion": d["conclusion"], "accion": d["accion"], "supuestos": self.supuestos, "depende_de": d.get("depende_de", []), "piezas": d.get("piezas", [])}
         self.plan = None
@@ -415,7 +415,7 @@ class Investigacion:
         elif self.prueba:
             self.plan = {"accion": self.prueba, "dias": 2 * decidir.DIAS_PRUEBA, "alternar": True, "contar": True}
             self.n_con, self.n_sin = decidir.DIAS_PRUEBA, decidir.DIAS_PRUEBA
-        elif d["accion"] != "nada":
+        elif d["conclusion"] == "cambiar" and d["accion"] != "nada":
             lim = self.limites
             self.n_con, self.n_sin = min(decidir.DIAS_SEGUIMIENTO, self.quedan_dias, lim["dias"] if lim else 10 ** 6), self.dias_de_registro
             if self.n_con >= MINIMO_SEGUIMIENTO and (not lim or lim["avances"]):
@@ -593,7 +593,7 @@ class Investigacion:
         if era_prueba or not hecho:
             self.buscar_evidencia()
             self.proyectar()
-        elif self.decision["accion"] not in (None, "nada", self.puesto) and self.quedan_dias > (MINIMO_SEGUIMIENTO if self.limites else decidir.DIAS_SEGUIMIENTO):
+        elif self.decision["conclusion"] == "cambiar" and self.decision["accion"] not in (None, "nada", self.puesto) and self.quedan_dias > (MINIMO_SEGUIMIENTO if self.limites else decidir.DIAS_SEGUIMIENTO):
             self.proyectar()
         else:
             self.proyeccion = {}

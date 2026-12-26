@@ -216,6 +216,30 @@ class Decidir(unittest.TestCase):
         self.assertEqual(i3_f, 1)
         self.assertLessEqual(p3_f[1], tolera, "con evidencia 100:1 sigue siendo firme incluso bajo K=3")
 
+    def test_valor_de_investigar_evalua_todas_las_acciones_permitidas(self):
+        """La mejor acción económica en media no es necesariamente el mejor experimento: todas las permitidas se evalúan."""
+        x = investigar.Investigacion(casos.NegocioSintetico(8), 8)
+        x.empezar()
+        c, n = x.c, x.negocio
+        # Dos opciones de barra permitidas: una más barata (4 h) y otra más cara (6 h) con mayor ganancia media si barra es cierta
+        bar_base = n["personal"]["barra"]
+        pico = np.array(n["pico"], bool)
+        n["opciones"] = {
+            "contratar_barra_4h": {"personal": {**n["personal"], "barra_nuevo": pico.astype(float)}, "costo": n["costo_turno"]},
+            "contratar_barra_6h": {"personal": {**n["personal"], "barra_nuevo": pico.astype(float)}, "costo": 1.5 * n["costo_turno"]},
+        }
+        c.personal = modelos.acciones(n)
+        acciones = ["nada", "contratar_barra_4h", "contratar_barra_6h"]
+        permitidas = np.ones(len(acciones), bool)
+        filas = decidir.valor_de_investigar(c, n, 75, acciones, permitidas, np.random.default_rng(1),
+                                            usadas=("contar_fila", "contar_salidas", "cronometrar"), por_rival=10)
+        fuentes = {f["fuente"] for f in filas}
+        self.assertIn("probar:contratar_barra_4h", fuentes)
+        self.assertIn("probar:contratar_barra_6h", fuentes)
+        # Cuando ambas enseñan igual, la prueba de 4 h debe valer más por ser más barata
+        por_nombre = {f["fuente"]: f["vale"] for f in filas}
+        self.assertGreater(por_nombre["probar:contratar_barra_4h"], por_nombre["probar:contratar_barra_6h"])
+
 
 @unittest.skipIf(np is None, "requiere numpy")
 class Ciclo(unittest.TestCase):
@@ -271,7 +295,10 @@ class Ciclo(unittest.TestCase):
         self.assertNotIn("Conviene mantener", texto)
 
     def test_lo_que_cae_al_comparar_ya_no_sigue_en_pie(self):
-        x = investigar.hasta_proyectar(casos.NegocioSintetico(0), 0)
+        class Claro(casos.NegocioSintetico):
+            def probar(self, *a, **k):
+                return [{**d, "tickets_pico": d["tickets_pico"] + (12 if d["con"] else 0)} for d in super().probar(*a, **k)]
+        x = investigar.hasta_proyectar(Claro(0), 0)
         x.avanzar()
         c = next(d for d in x.diario if d["paso"] == "comparacion")
         caen = {k for k, q in c["por_rival"].items() if q["queda"] == "cae"}
@@ -524,6 +551,29 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             x.cierra()
             self.assertEqual(x.decision["conclusion"], "falta_evidencia")
             self.assertFalse(x.decision["alcanza_para_decidir"])
+
+    def test_proyectar_no_ejecuta_sin_decision_firme_ni_prueba_autorizada(self):
+        """Caso 3037/3009: si falta evidencia y no se autorizó prueba, proyectar() no despliega un cambio continuo."""
+        x = self.x
+        base_dec = {"conclusion": "falta_evidencia", "accion": "contratar_barra", "alcanza_para_decidir": False,
+                    "podria_perder": 9000, "plazo_dias": 75, "tabla": {}, "depende_de": [], "piezas": []}
+        # 1. falta_evidencia sin prueba autorizada -> no ejecuta nada
+        with mock.patch.multiple(x, create=True, decision=dict(base_dec), prueba=None):
+            x.proyectar()
+            self.assertIsNone(x.plan)
+        # 2. falta_evidencia CON prueba autorizada -> ejecuta la prueba alternada
+        with mock.patch.multiple(x, create=True, decision=dict(base_dec), prueba="contratar_barra"):
+            x.proyectar()
+            self.assertIsNotNone(x.plan)
+            self.assertTrue(x.plan["alternar"])
+            self.assertEqual(x.plan["accion"], "contratar_barra")
+        # 3. cambiar en firme sin prueba -> ejecuta el cambio continuo con seguimiento
+        firme_dec = {**base_dec, "conclusion": "cambiar", "podria_perder": 100}
+        with mock.patch.multiple(x, create=True, decision=firme_dec, prueba=None):
+            x.proyectar()
+            self.assertIsNotNone(x.plan)
+            self.assertFalse(x.plan["alternar"])
+            self.assertEqual(x.plan["accion"], "contratar_barra")
 
 
 if __name__ == "__main__":
