@@ -418,14 +418,17 @@ class Investigacion:
     def _cuantos_contar(self, accion):
         """Días en que alguien cuenta el pico después de aplicar. 0 si nadie lo contó antes.
 
+        Evalúa tanto el conteo breve (`DIAS_COMPROBAR`) como el completo (`DIAS_CONTAR`) y elige el que deja mayor valor neto positivo.
         Si el cambio se justifica por los clientes que volverían, se cuenta aunque sea poco: si la espera no baja, no hay por qué esperarlos.
         """
-        lim, dias = self.limites, min(DIAS_CONTAR, self.n_con)
+        lim, tope = self.limites, min(DIAS_CONTAR, self.n_con)
         if not self.negocio.get("contar_al_seguir") or "formados" not in self.contado or lim and "contar" not in lim["fuentes"]:
             return False
-        vale = decidir.valor_de_contar(self.c, self.quedan_dias, accion, self.acciones, self.permitidas, self.rng, self.n_sin,
-                                       (dias, self.contado["dias"]), self.n_con)
-        dias = dias if vale > 0 else min(DIAS_COMPROBAR, dias) if any(q["de"] in clientes.USADAS for q in self.decision.get("depende_de", [])) else 0
+        candidatos = sorted({min(DIAS_COMPROBAR, tope), tope})
+        evaluados = [(d, decidir.valor_de_contar(self.c, self.quedan_dias, accion, self.acciones, self.permitidas, self.rng, self.n_sin,
+                                                 (d, self.contado["dias"]), self.n_con)) for d in candidatos]
+        mejor_d, vale = max(evaluados, key=lambda q: (q[1], -q[0]))
+        dias = mejor_d if vale > 0 else min(DIAS_COMPROBAR, tope) if any(q["de"] in clientes.USADAS for q in self.decision.get("depende_de", [])) else 0
         self.anota("contar_al_seguir", dias=dias, vale=vale)
         return dias or False
 

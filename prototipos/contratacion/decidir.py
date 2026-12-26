@@ -162,11 +162,41 @@ def _fuentes(c, negocio, a_probar):
     return out
 
 
+def _log_prior(g, n):
+    """Peso previo igual por rival activo (sin probabilidades subjetivas entre rivales), uniforme dentro de cada rival."""
+    out = np.full(n, -np.inf)
+    for m in g:
+        out[m] = -np.log(len(g) * m.sum())
+    return out
+
+
+def _log_verosimilitud(cols, y_obs):
+    """Log-verosimilitud gaussiana exacta de observar `y_obs` bajo cada candidato."""
+    ll = np.zeros(len(cols[0][0]))
+    for (d, s), yk in zip(cols, y_obs):
+        s_segura = np.maximum(s, 1e-6)
+        ll += -0.5 * ((yk - d) / s_segura) ** 2 - np.log(s_segura)
+    return ll
+
+
+def _elige_bayes(log_w, J, permitidas):
+    """Acción permitida con menor arrepentimiento esperado (equivale a mayor pago esperado) bajo `log_w`."""
+    ok = np.isfinite(log_w)
+    if not ok.any():
+        return 0
+    lw = log_w[ok] - log_w[ok].max()
+    w = np.exp(lw)
+    w /= w.sum()
+    return int(np.where(permitidas, w @ J[ok], -np.inf).argmax())
+
+
 class _Camino:
     """Lo que daría aplicar una acción, seguirla con los tickets y corregir si no resulta, durante los días que queden.
 
     Actuar ya no es irrevocable: los tickets de los primeros días también enseñan, y no cuestan nada.
     `contados`: si además alguien cuenta el pico, días con el cambio y días que ya se contaron sin él.
+    Usa actualización bayesiana por verosimilitud gaussiana exacta sobre un peso previo igual por rival activo, para que
+    añadir evidencia nunca degrade de forma espuria la decisión simulada (valor bruto de la información no negativo).
     """
 
     def __init__(self, c, acciones, permitidas, turno, dias_registro, contados=None):
@@ -174,8 +204,8 @@ class _Camino:
         self.contados, self.medidas = contados, MEDIDAS if contados else ("tickets_pico",)
         self.r, self._hecho = c.rival(), {}
 
-    def elige(self, ok, J, dias, actual=0):
-        return mejor(J, grupos(self.r, ok), self.permitidas, ALCANZA * self.turno * dias, actual)[0]
+    def elige(self, log_w, J, dias=0, actual=0):
+        return _elige_bayes(log_w, J, self.permitidas)
 
     def _solo(self, a, dias):
         if (a, dias) not in self._hecho:
@@ -192,35 +222,33 @@ class _Camino:
             self._hecho[a, dias, seguir] = primeros, J, dias - s, [dif[k] for k in self.medidas]
         return self._hecho[a, dias, seguir]
 
-    def pesos(self, i, a, ok, dias, azar, seguir=DIAS_SEGUIMIENTO):
+    def pesos(self, i, a, log_w, dias, azar, seguir=DIAS_SEGUIMIENTO):
         """Si la verdad fuera el candidato i y se empezara por la acción a. `seguir`: días en que todavía se puede observar."""
         if a == 0:
             return 0.0
         if seguir <= 0:
             return self._solo(a, dias)[i]
         primeros, J, quedan, ve = self._tablas(a, dias, seguir)
-        ok, azar = ok.copy(), np.atleast_1d(azar)
-        for (d, s), e in zip(ve, azar):
-            ok &= np.abs(d - (d[i] + e * s[i])) <= Z * s
         if not quedan:
             return primeros[i]
-        if ok.any():
-            return primeros[i] + J[i, self.elige(ok, J, quedan, a)]
-        # sin modelo que lo explique, el cambio se queda solo si los tickets de más lo pagan
-        mas = ve[0][0][i] + azar[0] * ve[0][1][i]
-        return primeros[i] + J[i, a if mas * np.mean(self.c.negocio["margen_ticket"]) > cuesta(self.acciones[a], self.c.negocio) else 0]
+        azar = np.atleast_1d(azar)
+        y_obs = [d[i] + e * s[i] for (d, s), e in zip(ve, azar)]
+        post = log_w + _log_verosimilitud(ve, y_obs)
+        return primeros[i] + J[i, self.elige(post, J, quedan, a)]
 
 
 def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40):
     """Pesos que ahorra que alguien cuente el pico los primeros días después de aplicar un cambio, ya descontado su costo."""
     solo, con = (_Camino(c, acciones, permitidas, c.negocio["costo_turno"], dias_registro, q) for q in (None, contados))
     a, dif = acciones.index(accion), []
-    for m in grupos(solo.r, c.vivos):
+    g = grupos(solo.r, c.vivos)
+    log_p0 = _log_prior(g, len(c))
+    for m in g:
         i = rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False)
         azar = rng.normal(size=(len(i), len(con.medidas)))
-        dif.append([np.mean([k.pesos(j, a, c.vivos, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
+        dif.append([np.mean([k.pesos(j, a, log_p0, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
     dif, ideal = np.array(dif), np.where(permitidas, vale(c, acciones, H), -np.inf).max(1)
-    falta = np.array([ideal[m].mean() for m in grupos(solo.r, c.vivos)])[:, None] - dif
+    falta = np.array([ideal[m].mean() for m in g])[:, None] - dif
     return float(min(falta[:, 0].max() - falta[:, 1].max(), falta[:, 0].mean() - falta[:, 1].mean())) - contados[0] * c.negocio["costo_observar_dia"]
 
 
@@ -235,12 +263,13 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
     turno = negocio["costo_turno"]
     camino = _Camino(c, acciones, permitidas, turno, dias_registro)
     g, J = grupos(camino.r, c.vivos), vale(c, acciones, H)
-    hoy, ideal = camino.elige(c.vivos, J, H), np.where(permitidas, J, -np.inf).max(1)
+    log_p0 = _log_prior(g, len(c))
+    hoy, ideal = camino.elige(log_p0, J, H), np.where(permitidas, J, -np.inf).max(1)
     a_probar = {hoy} | {int(np.where(permitidas, J[m].mean(0), -np.inf).argmax()) for m in g}
     # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
     ve = [rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False) for m in g]
     azar = [rng.normal(size=len(i)) for i in ve]
-    ya = [np.mean([ideal[i] - camino.pesos(i, hoy, c.vivos, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)]
+    ya = [np.mean([ideal[i] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)]
     filas = []
     for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in sorted(a_probar) if i]).items():
         if nombre in usadas or demora >= H or demora > dias_obs or not avances:
@@ -254,12 +283,11 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
         for q in zip(ve, azar):
             pierde = []
             for i, e in zip(*q):
-                ok = c.vivos.copy()
-                for y, s in cols:
-                    ok &= np.abs(y - (y[i] + rng.normal(0, s[i]))) <= Z * s
-                a = camino.elige(ok, Jd, H - demora) if ok.any() else hoy
+                y_obs = [y[i] + rng.normal(0, s[i]) for y, s in cols]
+                log_w = log_p0 + _log_verosimilitud(cols, y_obs)
+                a = camino.elige(log_w, Jd, H - demora)
                 elige.append(a)
-                pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, ok if ok.any() else c.vivos, H - demora, e, luego_dias)))
+                pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias)))
             luego.append(np.mean(pierde))
         elige = np.array(elige)
         filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * cuesta(prueba, negocio) if prueba and prueba.startswith("contratar") else 0)),

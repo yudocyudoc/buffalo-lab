@@ -139,6 +139,64 @@ class Decidir(unittest.TestCase):
         self.assertEqual(medir.nota(r, "falta_evidencia", "nada"), "falta_evidencia")
         self.assertEqual(medir.nota(r, "conviene_mantener", "nada"), "exacta")
 
+    def test_actualizacion_bayesiana_es_invariante_ante_ruido_puro(self):
+        """Añadir una señal sin información (misma media y desvío para todos) no cambia ni la acción ni el pago esperado."""
+        J = np.array([[0.0, 20000.0]] * 20 + [[0.0, -15000.0]] * 40)
+        g = self.grupos(["barra"] * 20 + ["equipo"] * 40)
+        log_p0 = decidir._log_prior(g, len(J))
+        permitidas = np.ones(2, bool)
+        a0 = decidir._elige_bayes(log_p0, J, permitidas)
+        cols_ruido = [(np.zeros(len(J)), np.ones(len(J)))]
+        for y in (-3.0, 0.0, 4.2):
+            post = log_p0 + decidir._log_verosimilitud(cols_ruido, [y])
+            self.assertEqual(decidir._elige_bayes(post, J, permitidas), a0)
+
+    def test_valor_bruto_de_informacion_no_es_negativo_en_rival_puntual_vs_difuso(self):
+        """Replica el fallo de 2031 (equipo puntual en 0 vs barra difuso con cola alta): con Bayes exacto, añadir medidas no empeora."""
+        rng = np.random.default_rng(7)
+        n_b, n_e = 60, 100
+        N = n_b + n_e
+        # barra difuso: algunos candidatos moderados (+2k) y cola alta (+35k); equipo puntual (-16k)
+        J_b = np.concatenate([np.full(40, 2000.0), np.full(20, 35000.0)])
+        J = np.column_stack([np.zeros(N), np.concatenate([J_b, np.full(n_e, -16000.0)])])
+        g = self.grupos(["barra"] * n_b + ["equipo"] * n_e)
+        log_p0 = decidir._log_prior(g, N)
+        permitidas = np.ones(2, bool)
+        # Medida 1 (tickets): ruidosa y poco informativa; medidas 2..4 (cola): equipo=0 puntual, barra=-1.0..-0.2
+        d1 = np.concatenate([np.linspace(1.0, 3.0, n_b), np.zeros(n_e)])
+        s1 = np.full(N, 2.5)
+        d_extra = [np.concatenate([np.linspace(-0.2, -1.5, n_b), np.zeros(n_e)]) for _ in range(3)]
+        s_extra = [np.full(N, 0.35) for _ in range(3)]
+        ve_solo = [(d1, s1)]
+        ve_con = [(d1, s1), *zip(d_extra, s_extra)]
+        ideal = J.max(1)
+        reg_solo, reg_con = [], []
+        for m in g:
+            idx = np.flatnonzero(m)
+            eps = rng.normal(size=(len(idx), 4))
+            rs, rc = [], []
+            for j, e in zip(idx, eps):
+                y_con = [d[j] + ek * s[j] for (d, s), ek in zip(ve_con, e)]
+                a_s = decidir._elige_bayes(log_p0 + decidir._log_verosimilitud(ve_solo, y_con[:1]), J, permitidas)
+                a_c = decidir._elige_bayes(log_p0 + decidir._log_verosimilitud(ve_con, y_con), J, permitidas)
+                rs.append(ideal[j] - J[j, a_s])
+                rc.append(ideal[j] - J[j, a_c])
+            reg_solo.append(np.mean(rs))
+            reg_con.append(np.mean(rc))
+        self.assertGreaterEqual(np.mean(reg_solo) - np.mean(reg_con), 0.0)
+        self.assertGreater(np.mean(reg_solo) - np.mean(reg_con), 1000.0)
+
+    def test_cuantos_contar_elige_ventana_breve_si_supera_a_la_larga(self):
+        """Si contar 3 días tiene valor neto positivo y 6 días negativo, elige 3 días en vez de apagar el conteo."""
+        x = investigar.Investigacion(casos.NegocioSintetico(8), 8)
+        x.negocio["contar_al_seguir"] = True
+        x.contado = {"formados": 0.5, "pendientes": 0.8, "dias": 3}
+        x.acciones, x.permitidas, x.decision = ["nada", "contratar_barra"], np.ones(2, bool), {"depende_de": []}
+        x.c, x.n_con, x.n_sin = mock.MagicMock(), 24, 36
+        falso_vdc = lambda *a, **k: 600.0 if a[7][0] == investigar.DIAS_COMPROBAR else -50.0
+        with mock.patch.object(decidir, "valor_de_contar", side_effect=falso_vdc):
+            self.assertEqual(x._cuantos_contar("contratar_barra"), investigar.DIAS_COMPROBAR)
+
 
 @unittest.skipIf(np is None, "requiere numpy")
 class Ciclo(unittest.TestCase):
