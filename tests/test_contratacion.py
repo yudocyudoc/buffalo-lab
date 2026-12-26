@@ -334,6 +334,23 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         self.x.decision = self.x.recomienda()
         self.assertNotIn(self.x.decision["conclusion"], ("nada_compensa", "conviene_mantener"))
 
+    def test_no_se_sostiene_si_faltan_dias_de_sesion_o_conteo_de_espera(self):
+        x, caro = self.x, np.array([1e6, 0.0])
+        with mock.patch.multiple(x, puesto="contratar_barra", agenda=[("contratar_barra", 21)], acordado={"accion": "contratar_barra", "dia": 24, "tickets_de_mas_por_dia": 3.0},
+                                 visto={"tickets_pico": -1.0}):
+            self.assertFalse(x._espera_revision(caro), "sin conteo de espera no debe sostener a ciegas")
+            x.visto["pendientes"] = -0.3
+            with mock.patch.object(investigar.Investigacion, "limites", {"dias": 0, "avances": 2, "fuentes": []}):
+                self.assertFalse(x._espera_revision(caro), "no quedan días para llegar a la revisión acordada")
+            with mock.patch.object(investigar.Investigacion, "limites", {"dias": 10, "avances": 0, "fuentes": []}):
+                self.assertFalse(x._espera_revision(caro), "no quedan avances para llegar a la revisión acordada")
+            with mock.patch.object(investigar.Investigacion, "limites", {"dias": 3, "avances": 1, "fuentes": []}):
+                self.assertTrue(x._espera_revision(caro), "con días y avances suficientes sí sostiene hasta revisar")
+
+    def test_vale_cuenta_el_plazo_completo(self):
+        c = self.x.c
+        np.testing.assert_allclose(decidir.vale(c, self.x.acciones, 78), decidir.total(c, self.x.acciones, 78))
+
 
 if __name__ == "__main__":
     unittest.main()

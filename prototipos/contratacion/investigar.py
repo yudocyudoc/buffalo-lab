@@ -174,14 +174,18 @@ class Investigacion:
     def _espera_revision(self, peor, i=0):
         """¿Toca respetar la revisión acordada antes de quitar lo que está puesto, o de cambiarlo por la opción `i`?
 
-        Pocas semanas sin tickets de más no descartan a los clientes que tardan meses en volver. Antes del día acordado solo se quita
-        si alguien contó y la espera no bajó, o si quitarlo ya no puede costar más de lo que se tolera.
+        Pocas semanas sin tickets de más no descartan a los clientes que tardan meses en volver. Antes del día acordado solo se sostiene
+        si quedan días y avances para llegar a esa revisión, si se confirmó que la espera bajó y si quitarlo podría costar más de lo tolerado.
         """
         s = self.acordado
-        if not s or s["accion"] != self.puesto or self.puestas.get(self.puesto, 0) >= s["dia"] or peor[i] <= self.tolera:
+        lleva = self.puestas.get(self.puesto, 0)
+        if not s or s["accion"] != self.puesto or lleva >= s["dia"] or peor[i] <= self.tolera:
+            return False
+        lim = self.limites
+        if lim is not None and (not lim["avances"] or lim["dias"] < s["dia"] - lleva):
             return False
         bajo = [v for k, v in self.visto.items() if k != "tickets_pico"]
-        return not bajo or min(bajo) < 0
+        return bool(bajo) and min(bajo) < 0
 
     def _conviene(self, J):
         """La regla con que se decide, sobre cualquier cuenta de pesos (modelos, acciones)."""

@@ -88,8 +88,8 @@ def por_etapas(c, accion, dias, puestas=None):
 
 
 def vale(c, acciones, dias, puestas=None):
-    """Pesos de cada acción aplicada por etapas: (modelos, acciones)."""
-    return np.column_stack([por_etapas(c, a, dias, puestas)[0] for a in acciones])
+    """Pesos de cada acción en todo el plazo, sin descontar un corte futuro no validado: (modelos, acciones)."""
+    return total(c, acciones, dias, puestas)
 
 
 def grupos(r, vivos):
@@ -179,7 +179,7 @@ class _Camino:
 
     def _solo(self, a, dias):
         if (a, dias) not in self._hecho:
-            self._hecho[a, dias] = por_etapas(self.c, self.acciones[a], dias)[0]
+            self._hecho[a, dias] = total(self.c, [self.acciones[a]], dias)[:, 0]
         return self._hecho[a, dias]
 
     def _tablas(self, a, dias, seguir):
