@@ -50,18 +50,37 @@ def _lee(tabla, x):
 
 
 def curvas(c, accion):
-    """Tickets del día, tickets del pico y minutos por ticket según cuántos grupos lleguen: {nombre: (modelos, niveles)}."""
+    """Tickets y minutos por ticket en pico y resto del día según cuántos grupos lleguen: {nombre: (modelos, niveles)}."""
     if accion not in c._curva:
         p, filas = {**c.p, "ritmo_nuevo": np.ones(len(c))}, []
         for x in NIVELES:
             filas.append(c.efecto(accion) if x == 1 else c.resume(jo.simular(p, c.llegadas * x, c.personal[accion], c.negocio["lote"], remotos=c.remotos)))
-        c._curva[accion] = {k: np.column_stack([f[k] for f in filas]) for k in ("tickets_dia", "pagan", "minutos")}
+        c._curva[accion] = {k: np.column_stack([f[k] for f in filas]) for k in ("pagan", "tickets_resto", "minutos_pico", "minutos_resto")}
     return c._curva[accion]
+
+
+def _simula_cohorte(X, g, estable, dias, tab_tk, tab_min, hoy_min, apr_tk, apr_min, otras, nuevo):
+    """Evolución de clientes activos y tickets para una franja horaria (pico o resto)."""
+    N = len(hoy_min)
+    if not otras and np.allclose(tab_min[:, 1], hoy_min, rtol=1e-4) and np.allclose(apr_min, 0.0, atol=1e-4):
+        C = np.ones((N, dias))
+        tk = tab_tk[:, 1:2] + apr_tk[:, None] * nuevo
+        return tk, C, np.ones((N, dias))
+    espera = lambda C, d: np.maximum(_lee(tab_min, C) + (apr_min if d < APRENDIZAJE else 0), 0.05) / np.maximum(hoy_min, 0.05)
+    # la biblioteca calcula la espera con la carga; aquí la da la jornada, y de la suya queda lo que añadan otras piezas
+    s = pz.simular(X, {}, dias, lambda d, x: {"espera": espera(x["C"] / x["C0"], d) / np.maximum(x["C"] / x["C0"], 1e-3) ** g("curva_espera"), "salida": estable})
+    C, rinde = s["clientes_activos"], 1.0
+    if otras:
+        directa = np.column_stack([espera(C[:, d], d) for d in range(dias)])
+        rinde = (s["espera"] / directa) ** (-1 / g("curva_espera"))[:, None]
+    tk = rinde * _lee(tab_tk, C / rinde) + apr_tk[:, None] * nuevo
+    return tk, C, s["espera"]
 
 
 def trayectoria(c, accion, dias, reaccion=None, encendidas=None):
     """Día por día con la opción puesta: tickets, tickets del pico, clientes activos y espera frente a la de hoy, (modelos, días).
 
+    Separa dos cohortes horarias (pico y resto del día) para no diluir la mejora de espera del pico en las horas valle.
     `reaccion`: valores que sustituyen a los de cada modelo. `encendidas`: parámetros de otras piezas de la biblioteca.
     """
     N, r, otras = len(c), {**c.reaccion, **(reaccion or {})}, encendidas or {}
@@ -72,20 +91,18 @@ def trayectoria(c, accion, dias, reaccion=None, encendidas=None):
     for k, v in {**r, **otras}.items():
         pon(k, v * HABILES if PARAMETRO[k].unidad == "días" else v / HABILES if PARAMETRO[k].unidad == "1/día" else v)
     g = lambda k: X[:, pz.INDICE[k]]
-    t, hoy = curvas(c, accion), curvas(c, "nada")["minutos"][:, 1]
+    t, base = curvas(c, accion), curvas(c, "nada")
     empieza, ya = (c.efecto(accion, True), c.efecto(accion)) if accion.startswith("contratar") else (c.base, c.base)
     aprende = {k: empieza[k] - ya[k] for k in t}
     # los registros muestran un negocio estable: lo que entra por recomendación ya salía por otro lado
     estable = 1 + g(TASA) * (1 - 1 / g("rec_mercado")) * g("permanencia")
-    espera = lambda C, d: np.maximum(_lee(t["minutos"], C) + (aprende["minutos"] if d < APRENDIZAJE else 0), 0.05) / hoy
-    # la biblioteca calcula la espera con la carga; aquí la da la jornada, y de la suya queda lo que añadan otras piezas
-    s = pz.simular(X, {}, dias, lambda d, x: {"espera": espera(x["C"] / x["C0"], d) / np.maximum(x["C"] / x["C0"], 1e-3) ** g("curva_espera"), "salida": estable})
-    C, rinde = s["clientes_activos"], 1.0
-    if otras:
-        directa = np.column_stack([espera(C[:, d], d) for d in range(dias)])
-        rinde = (s["espera"] / directa) ** (-1 / g("curva_espera"))[:, None]
     nuevo = np.arange(dias) < APRENDIZAJE
-    return {**{k: rinde * _lee(t[k], C / rinde) + aprende[k][:, None] * nuevo for k in ("tickets_dia", "pagan")}, "clientes": C, "espera": s["espera"]}
+    tk_p, C_p, esp_p = _simula_cohorte(X, g, estable, dias, t["pagan"], t["minutos_pico"], base["minutos_pico"][:, 1], aprende["pagan"], aprende["minutos_pico"], otras, nuevo)
+    if (~c.pico).any():
+        tk_r, C_r, esp_r = _simula_cohorte(X, g, estable, dias, t["tickets_resto"], t["minutos_resto"], base["minutos_resto"][:, 1], aprende["tickets_resto"], aprende["minutos_resto"], otras, nuevo)
+        wp = (c.base["pagan"] / np.maximum(c.base["tickets_dia"], 1e-6))[:, None]
+        return {"tickets_dia": tk_p + tk_r, "pagan": tk_p, "clientes": wp * C_p + (1 - wp) * C_r, "espera": wp * esp_p + (1 - wp) * esp_r}
+    return {"tickets_dia": tk_p, "pagan": tk_p, "clientes": C_p, "espera": esp_p}
 
 
 def acumulado(c, accion, dias, costo, reaccion=None, encendidas=None):

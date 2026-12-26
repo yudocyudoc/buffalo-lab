@@ -32,6 +32,13 @@ class Jornada(unittest.TestCase):
         self.assertAlmostEqual(t["pedidos"], 1.4 * t["pagan"], places=6)
         self.assertAlmostEqual(t["pedidos"], t["entregan"] + s["quedan_pedidos"][0], places=6)
 
+    def test_desistimiento_y_abandono_no_son_excluyentes_y_conservan_grupos(self):
+        s = jornada.simular(parametros(cobro=1.6, miran=1.0, paciencia=8.0), self.llegan, personal())
+        t = {k: s[k].sum() for k in ("llegan", "no_entran", "abandonan", "pagan")}
+        self.assertGreater(t["no_entran"], 0.0)
+        self.assertGreater(t["abandonan"], 0.0, "mirar desde la puerta no impide abandonar si se entra a una fila larga")
+        self.assertAlmostEqual(t["llegan"], t["no_entran"] + t["abandonan"] + t["pagan"] + s["quedan_grupos"][0], places=6)
+
     def test_sin_llegadas_no_hay_fila_y_sin_barra_no_hay_entregas(self):
         s = jornada.simular(parametros(), np.zeros(B), personal())
         self.assertEqual(s["pagan"].sum(), 0)
@@ -295,10 +302,9 @@ class Ciclo(unittest.TestCase):
         self.assertNotIn("Conviene mantener", texto)
 
     def test_lo_que_cae_al_comparar_ya_no_sigue_en_pie(self):
-        class Claro(casos.NegocioSintetico):
-            def probar(self, *a, **k):
-                return [{**d, "tickets_pico": d["tickets_pico"] + (12 if d["con"] else 0)} for d in super().probar(*a, **k)]
-        x = investigar.hasta_proyectar(Claro(0), 0)
+        caso = casos.NegocioSintetico(0)
+        caso.negocio["contar_al_seguir"] = True
+        x = investigar.hasta_proyectar(caso, 0)
         x.avanzar()
         c = next(d for d in x.diario if d["paso"] == "comparacion")
         caen = {k for k, q in c["por_rival"].items() if q["queda"] == "cae"}
@@ -574,6 +580,24 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             self.assertIsNotNone(x.plan)
             self.assertFalse(x.plan["alternar"])
             self.assertEqual(x.plan["accion"], "contratar_barra")
+
+    def test_cohortes_pico_y_resto_no_diluyen_retorno_en_horas_valle(self):
+        """Cuando el refuerzo cubre solo el pico, el retorno se concentra en el pico sin inflar artificialmente el valle."""
+        c = self.x.c
+        a = "contratar_barra_solo_pico"
+        c.personal[a] = {**c.personal["nada"], "barra_nuevo": c.pico.astype(float)}
+        try:
+            reac = {clientes.SENSIBLE: np.full(len(c), 4.0), clientes.TASA: np.zeros(len(c)), "permanencia": np.full(len(c), 60.0), "esp_retardo": np.full(len(c), 10.0)}
+            q = clientes.trayectoria(c, a, 60, reaccion=reac)
+            rel_pico = ((q["pagan"][:, -1] - c.base["pagan"]) / np.maximum(c.base["pagan"], 1e-6)).mean()
+            rel_resto = (((q["tickets_dia"][:, -1] - q["pagan"][:, -1]) - c.base["tickets_resto"]) / np.maximum(c.base["tickets_resto"], 1e-6)).mean()
+            self.assertGreater(rel_pico, 0.15, "la cohorte del pico debe crecer al bajar su espera")
+            self.assertGreater(rel_pico, 2.0 * max(rel_resto, 0.0), "el retorno del pico supera con claridad al arrastre hacia el resto del día")
+        finally:
+            c.personal.pop(a, None)
+            c._curva.pop(a, None)
+            c._efecto.pop((a, False), None)
+            c._efecto.pop((a, True), None)
 
 
 if __name__ == "__main__":

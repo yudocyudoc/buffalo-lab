@@ -97,16 +97,24 @@ def sortear(n, negocio, rng, centro=None):
     return p
 
 
+def _minutos(s, M):
+    return jo.BLOQUE * (((s["formados"] + s["en_caja"]) * M).sum(1) / np.maximum((s["pagan"] * M).sum(1), 1e-6)
+                        + (s["pendientes"] * M).sum(1) / np.maximum((s["entregan"] * M).sum(1), 1e-6))
+
+
 def _resume(s, pico, negocio):
     P = pico[None]
     f = {k: (s[k] * P).sum(1) for k in ("llegan", "no_entran", "abandonan", "pagan", "pedidos", "entregan")}
     f.update({k: (s[k] * P).sum(1) / pico.sum() for k in ("formados", "pendientes", "en_cola", "uso_caja", "uso_barra")})
     f["tickets_dia"] = s["pagan"].sum(1)
+    f["tickets_resto"] = (s["pagan"] * (~P)).sum(1)
     f["espera_fila"] = f["formados"] * pico.sum() * jo.BLOQUE / np.maximum(f["pagan"], 1e-6)
     f["espera_barra"] = f["pendientes"] * pico.sum() * jo.BLOQUE / np.maximum(f["entregan"], 1e-6)
     f["espera"] = f["espera_fila"] + f["espera_barra"]
-    # lo que vive un cliente en todo el día, de llegar a recibir: es lo que recuerda al decidir si vuelve
-    f["minutos"] = jo.BLOQUE * ((s["formados"] + s["en_caja"]).sum(1) / np.maximum(s["pagan"].sum(1), 1e-6) + s["pendientes"].sum(1) / np.maximum(s["entregan"].sum(1), 1e-6))
+    # espera total vivida en el día y por franja (pico vs resto): quienes visitan en el pico recuerdan la espera del pico
+    f["minutos"] = _minutos(s, np.ones_like(P))
+    f["minutos_pico"] = _minutos(s, P)
+    f["minutos_resto"] = _minutos(s, ~P) if (~pico).any() else f["minutos_pico"]
     # lo que cuenta quien mira la barra: todos los pedidos sin entregar o solo los que nadie ha empezado
     f["pendientes_a_la_vista"] = f["en_cola"] if negocio.get("pendientes_sin_empezar") else f["pendientes"]
     return f
