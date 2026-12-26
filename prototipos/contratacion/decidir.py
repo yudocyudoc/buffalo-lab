@@ -162,12 +162,23 @@ def _fuentes(c, negocio, a_probar):
     return out
 
 
+RAZON_PREVIA = 3.0          # sensibilidad a los pesos previos entre rivales: cualquiera puede pesar hasta 3x más a priori
+PESO_MINIMO_RIVAL = 0.01    # un rival cae si su plausibilidad posterior (con pesos previos iguales) baja de 1 %
+
+
 def _log_prior(g, n):
     """Peso previo igual por rival activo (sin probabilidades subjetivas entre rivales), uniforme dentro de cada rival."""
     out = np.full(n, -np.inf)
     for m in g:
         out[m] = -np.log(len(g) * m.sum())
     return out
+
+
+def log_peso_actual(c, g):
+    """Log-pesos actuales de cada candidato vivo (acumulados si ya hubo evidencia experimental, o previo igual por rival)."""
+    if getattr(c, "log_peso", None) is not None:
+        return np.where(c.vivos, c.log_peso, -np.inf)
+    return _log_prior(g, len(c))
 
 
 def _log_verosimilitud(cols, y_obs):
@@ -179,6 +190,74 @@ def _log_verosimilitud(cols, y_obs):
     return ll
 
 
+def pesos_rivales(g, log_w):
+    """Devuelve `(log_W, pi_unif, bf)` por grupo en `g`, usando los pesos posteriores `log_w`."""
+    log_W = []
+    for m in g:
+        lm = log_w[m]
+        ok = np.isfinite(lm)
+        if not ok.any():
+            log_W.append(-np.inf)
+        else:
+            mx = float(lm[ok].max())
+            log_W.append(mx + float(np.log(np.exp(lm[ok] - mx).sum())))
+    log_W = np.array(log_W, float)
+    mx = float(np.max(log_W)) if len(log_W) and np.isfinite(log_W).any() else 0.0
+    bf = np.exp(log_W - mx) if np.isfinite(mx) else np.zeros_like(log_W)
+    s = float(bf.sum())
+    pi_unif = bf / s if s > 0 else np.full(len(g), 1.0 / max(len(g), 1))
+    return log_W, pi_unif, bf
+
+
+def riesgo_posterior(J, g, log_w, permitidas, tolera, actual=0, K=RAZON_PREVIA):
+    """Acción con menor arrepentimiento posterior robusto sobre el conjunto credal Pi_K (razón previa entre rivales <= K).
+
+    Con `K = 1` coincide con el arrepentimiento esperado bayesiano bajo pesos previos iguales por rival.
+    Con `K > 1` acota el peor arrepentimiento si cualquier subconjunto de rivales pesara hasta `K` veces más a priori.
+    Con `K = inf` coincide con minimax puro entre los rivales con masa finita.
+    Devuelve `(índice, arrepentimiento_por_acción)`.
+    """
+    falta = np.where(permitidas, J, -np.inf).max(1, keepdims=True) - J
+    log_W, _, bf = pesos_rivales(g, log_w)
+    activos = [k for k in range(len(g)) if np.isfinite(log_W[k])]
+    if not activos:
+        return mejor(J, g, permitidas, tolera, actual)
+    reg = []
+    for k in activos:
+        m = g[k]
+        lm = log_w[m]
+        ok = np.isfinite(lm)
+        ex = np.exp(lm[ok] - lm[ok].max())
+        wm = ex / ex.sum()
+        reg.append(wm @ falta[m][ok])
+    reg = np.array(reg)
+    wb = bf[activos]
+    M, A = reg.shape
+    if np.isinf(K):
+        peor = np.where(permitidas, reg.max(0), np.inf)
+    elif K <= 1.0:
+        p = wb / wb.sum()
+        peor = np.where(permitidas, p @ reg, np.inf)
+    else:
+        peor = np.full(A, np.inf)
+        for a in range(A):
+            if not permitidas[a]:
+                continue
+            r = reg[:, a]
+            orden = np.argsort(-r)
+            mejor_r = -np.inf
+            for s in range(M + 1):
+                mult = np.ones(M)
+                if s > 0:
+                    mult[orden[:s]] = K
+                wm = wb * mult
+                v = float((wm @ r) / wm.sum())
+                if v > mejor_r:
+                    mejor_r = v
+            peor[a] = mejor_r
+    return (actual if peor[actual] <= tolera else int(peor.argmin())), peor
+
+
 def _elige_bayes(log_w, J, permitidas):
     """Acción permitida con menor arrepentimiento esperado (equivale a mayor pago esperado) bajo `log_w`."""
     ok = np.isfinite(log_w)
@@ -188,6 +267,22 @@ def _elige_bayes(log_w, J, permitidas):
     w = np.exp(lw)
     w /= w.sum()
     return int(np.where(permitidas, w @ J[ok], -np.inf).argmax())
+
+
+def _sortea_en_rival(m, log_w, por_rival, rng):
+    """Sortea candidatos del rival `m` según sus pesos posteriores `log_w` (uniforme si todos pesan igual)."""
+    idx = np.flatnonzero(m)
+    lm = log_w[idx]
+    ok = np.isfinite(lm)
+    if not ok.any():
+        return rng.choice(idx, min(por_rival, len(idx)), replace=False)
+    idx, lm = idx[ok], lm[ok]
+    ex = np.exp(lm - lm.max())
+    p = ex / ex.sum()
+    n = min(por_rival, len(idx))
+    if np.allclose(p, p[0]):
+        return rng.choice(idx, n, replace=False)
+    return rng.choice(idx, n, replace=True, p=p)
 
 
 class _Camino:
@@ -240,36 +335,42 @@ class _Camino:
 def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40):
     """Pesos que ahorra que alguien cuente el pico los primeros días después de aplicar un cambio, ya descontado su costo."""
     solo, con = (_Camino(c, acciones, permitidas, c.negocio["costo_turno"], dias_registro, q) for q in (None, contados))
-    a, dif = acciones.index(accion), []
+    a, dif, ideal_m = acciones.index(accion), [], []
     g = grupos(solo.r, c.vivos)
-    log_p0 = _log_prior(g, len(c))
+    log_p0 = log_peso_actual(c, g)
+    _, pi_unif, _ = pesos_rivales(g, log_p0)
+    ideal = np.where(permitidas, vale(c, acciones, H), -np.inf).max(1)
     for m in g:
-        i = rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False)
+        i = _sortea_en_rival(m, log_p0, por_rival, rng)
         azar = rng.normal(size=(len(i), len(con.medidas)))
         dif.append([np.mean([k.pesos(j, a, log_p0, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
-    dif, ideal = np.array(dif), np.where(permitidas, vale(c, acciones, H), -np.inf).max(1)
-    falta = np.array([ideal[m].mean() for m in g])[:, None] - dif
-    return float(min(falta[:, 0].max() - falta[:, 1].max(), falta[:, 0].mean() - falta[:, 1].mean())) - contados[0] * c.negocio["costo_observar_dia"]
+        ideal_m.append(float(ideal[i].mean()))
+    falta = np.array(ideal_m)[:, None] - np.array(dif)
+    ahorro_max = float(falta[:, 0].max() - falta[:, 1].max())
+    ahorro_esp = float(pi_unif @ (falta[:, 0] - falta[:, 1]))
+    return min(ahorro_max, ahorro_esp) - contados[0] * c.negocio["costo_observar_dia"]
 
 
 def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40, limites=None):
     """Actuar ya frente a investigar primero con cada fuente, en pesos de los H días que quedan.
 
     `vale` es el menor de dos ahorros, ya descontados la fuente, la demora y los días de prueba: en el rival peor y en el
-    promedio de los rivales. Con el primero solo, se pagarían pruebas que casi siempre cuestan más de lo que evitan.
+    promedio ponderado por la plausibilidad actual de los rivales. Con el primero solo, se pagarían pruebas que casi siempre
+    cuestan más de lo que evitan.
     `limites`: {"dias", "avances", "fuentes"} que quedan para observar o aplicar, si el negocio los pone.
     """
     dias_obs, avances = (limites["dias"], limites["avances"]) if limites else (10 ** 6, 10 ** 6)
     turno = negocio["costo_turno"]
     camino = _Camino(c, acciones, permitidas, turno, dias_registro)
     g, J = grupos(camino.r, c.vivos), vale(c, acciones, H)
-    log_p0 = _log_prior(g, len(c))
+    log_p0 = log_peso_actual(c, g)
+    _, pi_unif, _ = pesos_rivales(g, log_p0)
     hoy, ideal = camino.elige(log_p0, J, H), np.where(permitidas, J, -np.inf).max(1)
     a_probar = {hoy} | {int(np.where(permitidas, J[m].mean(0), -np.inf).argmax()) for m in g}
     # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
-    ve = [rng.choice(np.flatnonzero(m), min(por_rival, m.sum()), replace=False) for m in g]
+    ve = [_sortea_en_rival(m, log_p0, por_rival, rng) for m in g]
     azar = [rng.normal(size=len(i)) for i in ve]
-    ya = [np.mean([ideal[i] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)]
+    ya = np.array([np.mean([ideal[i] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)])
     filas = []
     for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in sorted(a_probar) if i]).items():
         if nombre in usadas or demora >= H or demora > dias_obs or not avances:
@@ -289,11 +390,13 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
                 elige.append(a)
                 pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias)))
             luego.append(np.mean(pierde))
+        luego = np.array(luego)
         elige = np.array(elige)
+        ahorra_esp = float(pi_unif @ (ya - luego))
         filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * cuesta(prueba, negocio) if prueba and prueba.startswith("contratar") else 0)),
                       "dias": demora, "podria_perder_si_actua_ya": round(float(max(ya))), "podria_perder_si_investiga": round(float(max(luego))),
-                      "ahorra_en_promedio": round(float(np.mean(ya) - np.mean(luego))),
-                      "vale": round(float(min(max(ya) - max(luego), np.mean(ya) - np.mean(luego)))),
+                      "ahorra_en_promedio": round(ahorra_esp),
+                      "vale": round(float(min(float(max(ya) - max(luego)), ahorra_esp))),
                       "cambia_la_decision": round(float((elige != hoy).mean()), 2),
                       "si_sale": _si_sale(c, negocio, nombre, prueba, elige, np.concatenate(ve), acciones)})
     return sorted(filas, key=lambda f: -f["vale"])

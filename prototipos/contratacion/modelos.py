@@ -141,6 +141,7 @@ class Candidatos:
         self.base["ajuste"] = np.sqrt(((s["pagan"] - y[None]) ** 2).mean(1)) / y.mean()
         self.margen = rng.uniform(*negocio["margen_ticket"], len(i))
         self.distancia = np.zeros(len(i))
+        self.log_peso = None
         self.reaccion = clientes.sortear(len(i), rng)
         self._olvida()
 
@@ -166,6 +167,8 @@ class Candidatos:
         self._efecto, self._curva = ({a: {k: v[cuales] for k, v in e.items()} for a, e in x.items()} for x in (self._efecto, self._curva))
         self._pesos, self._de_mas, self._en_pico = ({a: v[cuales] for a, v in x.items()} for x in (self._pesos, self._de_mas, self._en_pico))
         self.llegadas, self.margen, self.distancia = self.llegadas[cuales], self.margen[cuales], self.distancia[cuales]
+        if self.log_peso is not None:
+            self.log_peso = self.log_peso[cuales]
         return self
 
     def suma(self, otro):
@@ -176,6 +179,7 @@ class Candidatos:
         self.llegadas = np.concatenate([self.llegadas, otro.llegadas])
         self.margen = np.concatenate([self.margen, otro.margen])
         self.distancia = np.concatenate([self.distancia, otro.distancia])
+        self.log_peso = None
         return self
 
     def efecto(self, accion, novato=False):

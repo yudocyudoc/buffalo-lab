@@ -197,6 +197,25 @@ class Decidir(unittest.TestCase):
         with mock.patch.object(decidir, "valor_de_contar", side_effect=falso_vdc):
             self.assertEqual(x._cuantos_contar("contratar_barra"), investigar.DIAS_COMPROBAR)
 
+    def test_riesgo_posterior_mide_sensibilidad_a_pesos_previos_y_riesgo_economico(self):
+        """Un factor de Bayes débil (3:1) no basta bajo K=3 si el riesgo económico es alto; uno fuerte (100:1) sí aguanta."""
+        J = np.array([[0.0, 20000.0]] * 20 + [[0.0, -20000.0]] * 20)
+        g = self.grupos(["barra"] * 20 + ["equipo"] * 20)
+        permitidas = np.ones(2, bool)
+        tolera = 6000.0
+        # Evidencia débil: barra 3x más verosímil que equipo (pi_unif = 0.75 vs 0.25)
+        lw_debil = decidir._log_prior(g, len(J)) + np.array([np.log(3.0)] * 20 + [0.0] * 20)
+        i1, p1 = decidir.riesgo_posterior(J, g, lw_debil, permitidas, tolera, K=1.0)
+        i3, p3 = decidir.riesgo_posterior(J, g, lw_debil, permitidas, tolera, K=decidir.RAZON_PREVIA)
+        self.assertEqual(i1, 1)
+        self.assertLessEqual(p1[1], tolera, "con pesos previos iguales parece suficiente (0.25 * 20k = 5k <= 6k)")
+        self.assertGreater(p3[1], tolera, "con razón previa 3x el riesgo sube a 0.50 * 20k = 10k > 6k: no es firme")
+        # Evidencia fuerte: barra 100x más verosímil que equipo
+        lw_fuerte = decidir._log_prior(g, len(J)) + np.array([np.log(100.0)] * 20 + [0.0] * 20)
+        i3_f, p3_f = decidir.riesgo_posterior(J, g, lw_fuerte, permitidas, tolera, K=decidir.RAZON_PREVIA)
+        self.assertEqual(i3_f, 1)
+        self.assertLessEqual(p3_f[1], tolera, "con evidencia 100:1 sigue siendo firme incluso bajo K=3")
+
 
 @unittest.skipIf(np is None, "requiere numpy")
 class Ciclo(unittest.TestCase):
@@ -488,6 +507,23 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         for nombre in ("fatiga", "encargado_ajusta"):
             fila = next(q for q in filas if q["pieza"] == nombre)
             self.assertEqual(fila["resultado"], revision.NO_CAMBIA)
+
+    def test_no_recomienda_cambiar_en_firme_si_depende_de_espera_aleja(self):
+        """Una reducción de espera no prueba rentabilidad futura: si cambiar depende de espera_aleja, baja a falta_evidencia."""
+        x = self.x
+        base_dec = {"conclusion": "cambiar", "accion": "contratar_barra", "alcanza_para_decidir": False,
+                    "podria_perder": 500, "plazo_dias": 54, "tabla": {}, "sostiene_hasta_revisar": False,
+                    "hoy_dirian": None, "perderia_hoy": None}
+        fila = {"pieza": "espera_aleja", "trato": revision.DENTRO, "por_que": "prueba",
+                "resultado": revision.CAMBIA, "convendria": "nada", "desde": {"valor": 0.0}}
+        with mock.patch.multiple(x, puesto="contratar_barra", visto={"tickets_pico": 1.0}, decision=dict(base_dec)), \
+                mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
+                mock.patch.object(revision, "piezas", lambda *_: [fila]), \
+                mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
+                mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+            x.cierra()
+            self.assertEqual(x.decision["conclusion"], "falta_evidencia")
+            self.assertFalse(x.decision["alcanza_para_decidir"])
 
 
 if __name__ == "__main__":

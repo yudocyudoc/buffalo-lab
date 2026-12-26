@@ -188,10 +188,15 @@ class Investigacion:
         return bool(bajo) and min(bajo) < 0
 
     def _conviene(self, J):
-        """La regla con que se decide, sobre cualquier cuenta de pesos (modelos, acciones)."""
+        """La regla con que se decide, sobre cualquier cuenta de pesos (modelos, acciones).
+
+        Usa el mismo peso posterior por verosimilitud que el planificador, evaluando robustez ante pesos previos entre rivales (`RAZON_PREVIA`).
+        """
         J = J.copy()
         J[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
-        return decidir.mejor(J, decidir.grupos(self.c.rival(), self.c.vivos), self.permitidas, self.tolera, self.acciones.index(self.puesto))
+        g = decidir.grupos(self.c.rival(), self.c.vivos)
+        log_w = decidir.log_peso_actual(self.c, g)
+        return decidir.riesgo_posterior(J, g, log_w, self.permitidas, self.tolera, self.acciones.index(self.puesto), K=decidir.RAZON_PREVIA)
 
     def recomienda(self):
         """Una conclusión y, si la hay, una acción. Quedarse sin modelo no es recomendar que todo siga igual.
@@ -209,7 +214,12 @@ class Investigacion:
         self.permitidas = np.array([a not in fuera for a in self.acciones])
         H, r, puestas = self.quedan_dias, c.rival(), self.puestas
         g, J = decidir.grupos(r, c.vivos), decidir.vale(c, self.acciones, H, puestas)
+        log_w = decidir.log_peso_actual(c, g)
+        _, pi_unif, _ = decidir.pesos_rivales(g, log_w)
         i, peor = self._conviene(J)
+        J_adj = J.copy()
+        J_adj[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
+        i_unif, peor_unif = decidir.riesgo_posterior(J_adj, g, log_w, self.permitidas, self.tolera, self.acciones.index(self.puesto), K=1.0)
         sostiene = self.acciones[i] != self.puesto and self._espera_revision(peor, i)
         if sostiene:                              # `hoy`: lo que dicen los modelos, mientras se espera la revisión
             hoy, i = self.acciones[i], self.acciones.index(self.puesto)
@@ -225,8 +235,16 @@ class Investigacion:
                 tabla[a]["pesos_por_dia_al_final_del_plazo"] = {str(r[m][0]): entre(mas[:, decidir.plazo(n)] - mas[:, decidir.plazo(n) - 1], m) for m in g}
             if a.startswith("contratar"):
                 tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre(c.valor(a, True), m) for m in g}
+        sensibilidad_previos = {
+            "razon_max": decidir.RAZON_PREVIA,
+            "accion_uniforme": self.acciones[i_unif],
+            "perder_uniforme": round(float(peor_unif[i])),
+            "perder_robusto": round(float(peor[i])),
+            "pesos_rivales": {str(r[m][0]): round(float(p), 3) for m, p in zip(g, pi_unif)},
+        }
         return {"conclusion": "cambiar" if i else "sin_cambio_provisional", "accion": self.acciones[i], "alcanza_para_decidir": False,
-                "podria_perder": round(float(peor[i])), "plazo_dias": H, "tabla": tabla, "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy, "perderia_hoy": round(float(peor[self.acciones.index(hoy)])) if hoy else None}
+                "podria_perder": round(float(peor[i])), "sensibilidad_previos": sensibilidad_previos, "plazo_dias": H, "tabla": tabla,
+                "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy, "perderia_hoy": round(float(peor[self.acciones.index(hoy)])) if hoy else None}
 
     def cierra(self):
         """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener».
@@ -265,10 +283,11 @@ class Investigacion:
             etapas = self.acordado if vigente else decidir.por_etapas(c, mira, H, puestas)[1]
             d["etapas"] = etapas and {**etapas, "lleva": lleva, "faltan": etapas["dia"] - lleva if vigente else etapas["dia"]}
         firme = d["podria_perder"] <= self.tolera
+        depende_clientes = any(q["de"] in clientes.USADAS for q in depende)
         d["alcanza_para_decidir"] = bool(firme and not depende)
         if d["conclusion"] == "sin_cambio_provisional":
             d["conclusion"] = "falta_evidencia" if depende or not firme else "conviene_mantener" if self.en_pie() == ["sin_perdida"] else "nada_compensa"
-        elif d["conclusion"] == "cambiar" and not firme:
+        elif d["conclusion"] == "cambiar" and (not firme or depende_clientes):
             d["conclusion"] = "falta_evidencia"
             if d["accion"] == self.puesto:
                 if d.get("sostiene_hasta_revisar"):
@@ -491,36 +510,64 @@ class Investigacion:
         antes = {**self.contado, "tickets_pico": siempre}
         visto = {k: float(media(True, k) - (media(False, k) if self.plan["alternar"] else antes[k])) for k in medidas}
         self.visto = {} if self.plan["alternar"] else visto
-        z, r = self._apartan(visto, medidas), self.c.rival()
+        plan, n_con, n_sin = dict(self.plan), self.n_con, self.n_sin
+        contados = None if plan["alternar"] or not plan["contar"] else (plan["contar"], self.contado["dias"])
+
+        def _evalua_actual():
+            dif_ = decidir.diferencia(self.c, plan["accion"], n_con, n_sin, contados, not plan["alternar"])
+            cols_ = [dif_[k] for k in medidas]
+            ll_ = decidir._log_verosimilitud(cols_, [visto[k] for k in medidas])
+            r_ = self.c.rival()
+            g_ = decidir.grupos(r_, self.c.vivos)
+            log_post_ = decidir.log_peso_actual(self.c, g_) + ll_
+            _, pi_, bf_ = decidir.pesos_rivales(g_, log_post_)
+            mapa_pi = {str(r_[m][0]): float(p) for m, p in zip(g_, pi_)}
+            mapa_bf = {str(r_[m][0]): float(b) for m, b in zip(g_, bf_)}
+            z_ = self._apartan(visto, medidas)
+            return z_, r_, log_post_, mapa_pi, mapa_bf
+
+        z, r, log_post, mapa_pi, mapa_bf = _evalua_actual()
+        nadie_encaja = not bool((z[self.c.vivos] <= decidir.Z).any())
         por_rival = {}
         for k, q in self.proyeccion["se_espera"].items():
             parte = float(np.mean(z[self.c.vivos & (r == k)] <= decidir.Z))
+            pi_k = mapa_pi.get(k, 0.0)
+            bf_k = mapa_bf.get(k, 0.0)
+            cae_k = nadie_encaja or parte == 0.0 or pi_k < decidir.PESO_MINIMO_RIVAL
             por_rival[k] = {"versiones_que_encajan": round(parte, 3), "deberian_ser_al_menos": q["parte_minima"],
-                            "queda": "se sostiene" if parte >= q["parte_minima"] and parte > 0 else "cae"}
-        # si el resultado sorprende a todas, no sirve para elegir entre ellas: siguen las versiones que sí lo reproducen, si las hay
-        sorpresa = all(q["queda"] == "cae" for q in por_rival.values())
-        if sorpresa:
+                            "peso_posterior": round(pi_k, 3), "factor_bayes": round(bf_k, 3),
+                            "queda": "cae" if cae_k else "se sostiene"}
+        sorpresa = nadie_encaja or all(q["queda"] == "cae" for q in por_rival.values())
+        if sorpresa and not nadie_encaja:
             for q in por_rival.values():
                 if q["versiones_que_encajan"] > 0:
                     q["queda"] = "se corrige"
         caen = [k for k, q in por_rival.items() if q["queda"] == "cae"]
         self.anota("comparacion", huella=huella(self.proyeccion), accion=self.plan["accion"], era_prueba=bool(self.prueba), observado=visto,
                    dias=len(dias), proyectado={k: q["bandas"] for k, q in self.proyeccion["se_espera"].items()}, por_rival=por_rival, sorprende_a_todas=sorpresa, sin_dato=list(self.negocio.get("sin_dato", [])))
-        plan, n_con, n_sin = dict(self.plan), self.n_con, self.n_sin
-        contados = None if plan["alternar"] or not plan["contar"] else (plan["contar"], self.contado["dias"])
-
-        def f(c):
-            d = decidir.diferencia(c, plan["accion"], n_con, n_sin, contados, not plan["alternar"])
-            z = np.max([np.abs(visto[k] - d[k][0]) / d[k][1] for k in medidas], 0) / decidir.Z
-            return np.where(np.isin(c.rival(), caen), 9.0, z)
-        nueva = Evidencia("lo que pasó al aplicarlo", f)
         if sorpresa and self.supuestos:
             # lo primero que se suelta es lo que alguien dijo y nadie comprobó
             self.anota("supuesto_retirado", cual=self.supuestos, motivo="con él, ninguna explicación esperaba lo que pasó")
             self.evidencias = [e for e in self.evidencias if "dueño" not in e.nombre]
             self.supuestos = []
             self.buscar()
-        self.aprende(nueva)
+            z, r, log_post, mapa_pi, mapa_bf = _evalua_actual()
+            nadie_encaja = not bool((z[self.c.vivos] <= decidir.Z).any())
+            caen = [k for k in self.en_pie() if nadie_encaja or mapa_pi.get(k, 0.0) < decidir.PESO_MINIMO_RIVAL or float(np.mean(z[self.c.vivos & (r == k)] <= decidir.Z)) == 0.0]
+        if nadie_encaja:
+            def f(c):
+                d = decidir.diferencia(c, plan["accion"], n_con, n_sin, contados, not plan["alternar"])
+                return np.max([np.abs(visto[k] - d[k][0]) / d[k][1] for k in medidas], 0) / decidir.Z
+            self.aprende(Evidencia("lo que pasó al aplicarlo", f))
+        else:
+            antes = self.en_pie()
+            for k in caen:
+                self.c.distancia[r == k] = 9.0
+                log_post[r == k] = -np.inf
+            self.c.log_peso = np.where(self.c.vivos, log_post, -np.inf)
+            for k in antes:
+                if k not in self.en_pie():
+                    self.descartados[k] = "no cuadra con lo que pasó al aplicarlo"
         if not self.prueba:
             self.puesto = self.plan["accion"]
         self.decision = self.recomienda()
