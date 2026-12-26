@@ -73,15 +73,22 @@ def _corte(e):
 
 
 def _que_la_movio(d, hacer):
-    """Las piezas y los avisos que cambian la respuesta, antes que ningún detalle."""
-    q = [x for x in d.get("depende_de", []) if x["resultado"] == "cambia"]
+    """Las piezas y los avisos que cambian la respuesta o impiden cerrarla, antes que ningún detalle."""
+    q = [x for x in d.get("depende_de", []) if x["resultado"] in ("cambia", "impide cerrar")]
     if not q:
         return ["Ninguna pieza de la biblioteca cambia la respuesta, encendida en todo su rango.", ""] if d.get("piezas") else []
     L, piezas = ["**Qué movió la decisión**", ""], {p["pieza"]: p for p in d.get("piezas", [])}
     for x in q:
-        apagada = x["de"] in piezas and not x["desde"]["valor"]
+        apagada = x["de"] in piezas and x.get("desde") and not x["desde"]["valor"]
         nombre = PIEZA[x["de"]] if x["de"] in piezas else _mayuscula(DE_QUE[x["de"]])
-        L.append(f"- {nombre}: {'sin esa pieza' if apagada else 'si pesa bastante' if x['de'] in piezas else 'según cuántos sean'}, convendría {hacer[x['convendria']]}.")
+        if x["resultado"] == "impide cerrar":
+            p = piezas.get(x["de"], {})
+            hasta = p.get("podria_perder_hasta")
+            riesgo = f"abre un riesgo de hasta {hasta:,} pesos" if hasta is not None else "abre un riesgo mayor al tolerado"
+            alt = f" (con la pieza al máximo se inclina por {hacer[x['convendria']]})" if x.get("convendria") else ""
+            L.append(f"- {nombre}: {'sin esa pieza' if apagada else 'si pesa bastante'}, {riesgo} y no permite cerrar en firme{alt}.")
+        else:
+            L.append(f"- {nombre}: {'sin esa pieza' if apagada else 'si pesa bastante' if x['de'] in piezas else 'según cuántos sean'}, convendría {hacer[x['convendria']]}.")
     return L + [""]
 
 
@@ -127,9 +134,12 @@ def _piezas(d, hacer):
     """Qué se usó de la biblioteca, qué se dejó fuera y por qué."""
     if not d.get("piezas"):
         return []
-    marca = {"no cambia": "No", "cambia": "**Sí**", "no se pudo evaluar": "**No se pudo evaluar**"}
+    marca = {"no cambia": "No", "cambia": "**Sí**", "impide cerrar": "**Impide cerrar**", "no se pudo evaluar": "**No se pudo evaluar**"}
 
     def cambia(q):
+        if q["resultado"] == "impide cerrar":
+            hasta = q.get("podria_perder_hasta")
+            return f"**Impide cerrar.** Riesgo de hasta {hasta:,} pesos" if hasta is not None else "**Impide cerrar**"
         if q["resultado"] != "cambia":
             return marca[q["resultado"]]
         return f"**Sí.** {'Sin ella' if not q['desde']['valor'] else 'Si pesa bastante'} convendría {hacer[q['convendria']]}"

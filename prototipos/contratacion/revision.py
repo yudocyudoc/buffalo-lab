@@ -12,7 +12,7 @@ from . import clientes, decidir
 from .modelos import cuesta
 
 DENTRO, SE_ENCIENDE, NO_LA_MUEVE = "dentro de la decisión", "se enciende para probar", "la opción no la mueve"
-NO_CAMBIA, CAMBIA, NO_SE_PUDO = "no cambia", "cambia", "no se pudo evaluar"
+NO_CAMBIA, CAMBIA, IMPIDE_CERRAR, NO_SE_PUDO = "no cambia", "cambia", "impide cerrar", "no se pudo evaluar"
 ESCALERA = (1 / 16, 1 / 8, 1 / 4, 1 / 2, 1.0)       # parte del máximo que admite la biblioteca
 
 # Toda pieza de la biblioteca tiene que estar aquí. Una que falte sale como «no se pudo evaluar» y bloquea el cierre.
@@ -63,7 +63,8 @@ def _prueba(c, pieza, acciones, dias, puestas, conviene):
 def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
     """Una fila por pieza de la biblioteca. `conviene(J)` decide con la misma regla: (índice, lo que se dejaría de ganar con cada acción).
 
-    Cambiar entre dos opciones que dan casi lo mismo no es cambiar la decisión: cuenta si seguir con lo decidido cuesta más de lo que se tolera.
+    Separa tres preguntas: si la pieza invierte la opción preferida (`cambia`), si hace que seguir con lo decidido rebase el riesgo
+    tolerado aunque siga siendo la opción menos mala (`impide cerrar`), o si permite cerrar en firme (`no cambia`).
     """
     otra_cosa = lambda x: x[0] != decidida and x[1][decidida] - x[1][x[0]] > tolera
     out = []
@@ -78,7 +79,8 @@ def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
             except (ValueError, KeyError, FloatingPointError) as e:
                 fila.update(resultado=NO_SE_PUDO, por_que=f"{por_que}; falló al encenderla: {e}")
             else:
-                otra = next(((e, x[0]) for e, x in [(0.0, apagada), *pasos] if otra_cosa(x)), None)
+                puntos = [(0.0, apagada), *pasos]
+                otra = next(((e, x[0]) for e, x in puntos if otra_cosa(x)), None)
                 intensidad = p.parametros[0]
                 fila.update(apagada=acciones[apagada[0]], encendida_del_todo=acciones[pasos[-1][1][0]])
                 if otra:
@@ -88,6 +90,17 @@ def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
                         q = clientes.trayectoria(c, a, dias, {clientes.TASA: np.zeros(len(c)), clientes.SENSIBLE: np.full(len(c), intensidad.maximo * otra[0])})
                         fila["desde"].update(visitas_de_mas_al_final=round(float(np.median((q["clientes"][:, -1] - 1)[c.vivos])), 3),
                                              tickets_de_mas_al_final=round(float(np.median((q["tickets_dia"][:, -1] - c.base["tickets_dia"])[c.vivos])), 1))
+                else:
+                    revisa = pasos if trato == SE_ENCIENDE else puntos
+                    base_peor = float(apagada[1][decidida]) if trato == SE_ENCIENDE else min(float(x[1][decidida]) for _, x in puntos)
+                    rompe = next(((e, x) for e, x in revisa if float(x[1][decidida]) > tolera and (base_peor <= tolera or float(x[1][decidida]) - base_peor > tolera)), None)
+                    if rompe:
+                        peor_max = max(float(x[1][decidida]) for _, x in revisa)
+                        fila.update(resultado=IMPIDE_CERRAR, podria_perder_hasta=round(peor_max),
+                                    desde={"parametro": intensidad.nombre, "valor": round(intensidad.maximo * rompe[0], 4)})
+                        alt = next((x[0] for _, x in revisa if x[0] != decidida and float(x[1][decidida]) > tolera), None)
+                        if alt is not None:
+                            fila["convendria"] = acciones[alt]
         out.append(fila)
     return out
 

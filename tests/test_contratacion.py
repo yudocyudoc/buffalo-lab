@@ -401,6 +401,36 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             self.assertEqual(x.decision["conclusion"], "cambiar")
             self.assertFalse(x.decision["alcanza_para_decidir"])
 
+    def test_una_pieza_que_rompe_la_firmeza_impide_cerrar_aunque_no_gane_otra_por_margen(self):
+        """Caso 2027: peor[nada] salta de 1,700 a 23,700 (> tolera), pero peor[contratar]=23,600; no puede salir nada_compensa en firme."""
+        hacer = {**informe.HACER, **self.x.diario[0]["opciones"]}
+
+        def empate_caro(c, pieza, acciones, *resto):
+            if pieza != "espera_aleja":
+                return (0, [1000.0, 20000.0]), [(e, (0, [1000.0, 20000.0])) for e in revision.ESCALERA]
+            # En e=0.5 sigue prefiriendo nada pero ya rebasa tolera; en e=1.0 cambia por 100 pesos (< tolera)
+            pasos = [(e, (0, [1700.0, 23000.0]) if e < 0.5 else (0, [12000.0, 23300.0]) if e < 1.0 else (1, [23700.0, 23600.0])) for e in revision.ESCALERA]
+            return (0, [1700.0, 23000.0]), pasos
+
+        with mock.patch.object(revision, "_prueba", empate_caro):
+            d = self.decide(0.0)
+        self.assertEqual(d["conclusion"], "falta_evidencia")
+        self.assertFalse(d["alcanza_para_decidir"])
+        q = next(q for q in d["depende_de"] if q["de"] == "espera_aleja")
+        self.assertEqual(q["resultado"], revision.IMPIDE_CERRAR)
+        self.assertEqual(q["convendria"], "contratar_barra")
+        self.assertIn("no permite cerrar en firme", "\n".join(informe._que_la_movio(d, hacer)))
+        self.assertIn("Impide cerrar", "\n".join(informe._piezas(d, hacer)))
+
+    def test_pieza_que_no_mueve_un_riesgo_previo_no_se_culpa_como_impide_cerrar(self):
+        """Si una pieza SE_ENCIENDE deja igual un arrepentimiento ya alto, sigue siendo NO_CAMBIA."""
+        plano = lambda c, p, acciones, *resto: ((0, [12000.0, 20000.0]), [(e, (0, [12000.0, 20000.0])) for e in revision.ESCALERA])
+        with mock.patch.object(revision, "_prueba", plano):
+            filas = revision.piezas(self.x.c, self.x.acciones, 75, {}, lambda J: (0, [0.0, 0.0]), 0, 5000.0)
+        for nombre in ("fatiga", "encargado_ajusta"):
+            fila = next(q for q in filas if q["pieza"] == nombre)
+            self.assertEqual(fila["resultado"], revision.NO_CAMBIA)
+
 
 if __name__ == "__main__":
     unittest.main()
