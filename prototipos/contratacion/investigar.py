@@ -283,7 +283,7 @@ class Investigacion:
             etapas = self.acordado if vigente else decidir.por_etapas(c, mira, H, puestas)[1]
             d["etapas"] = etapas and {**etapas, "lleva": lleva, "faltan": etapas["dia"] - lleva if vigente else etapas["dia"]}
         firme = d["podria_perder"] <= self.tolera
-        depende_clientes = any(q["de"] in clientes.USADAS for q in depende)
+        depende_clientes = any(q["de"] in clientes.USADAS and q.get("convendria") == "nada" for q in depende)
         d["alcanza_para_decidir"] = bool(firme and not depende)
         if d["conclusion"] == "sin_cambio_provisional":
             d["conclusion"] = "falta_evidencia" if depende or not firme else "conviene_mantener" if self.en_pie() == ["sin_perdida"] else "nada_compensa"
