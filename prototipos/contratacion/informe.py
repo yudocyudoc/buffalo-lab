@@ -46,6 +46,11 @@ def _respuesta(d, prueba, hacer):
     if not d["alcanza_para_decidir"]:
         riesgo = f" Es provisional: si la explicación equivocada fuera la cierta, dejarías de ganar hasta {d['podria_perder']:,} pesos en {d['plazo_dias']} días."
     antes = "" if not prueba else " Antes conviene probarlo dos semanas." if prueba == a else f" Antes conviene una prueba de dos semanas: {hacer[prueba]}."
+    if d["conclusion"] == "falta_evidencia" and a not in (None, "nada"):
+        deja = (f" El cambio que ya aplicaste dio {d['dio_por_dia']:+,} pesos por día: puedes dejarlo puesto de forma provisional mientras se revisa."
+                if d.get("dejar_puesto") and "dio_por_dia" in d else
+                f" Puedes mantener de forma provisional {hacer[a]} mientras se revisa." if d.get("dejar_puesto") else "")
+        return f"**Todavía no alcanza para recomendar en firme {hacer[a]}.**" + riesgo + deja + antes
     if d["conclusion"] == "falta_evidencia" and d.get("depende_de"):
         q = next((q for q in d["depende_de"] if q.get("convendria") not in (None, "nada")), None)
         return (f"**No lo doy por cerrado: depende de {_y(DE_QUE.get(q['de'], q['de']) for q in d['depende_de'])}.** Con lo que se sabe hoy, " +

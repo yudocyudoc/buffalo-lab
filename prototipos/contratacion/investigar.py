@@ -268,6 +268,15 @@ class Investigacion:
         d["alcanza_para_decidir"] = bool(firme and not depende)
         if d["conclusion"] == "sin_cambio_provisional":
             d["conclusion"] = "falta_evidencia" if depende or not firme else "conviene_mantener" if self.en_pie() == ["sin_perdida"] else "nada_compensa"
+        elif d["conclusion"] == "cambiar" and not firme:
+            d["conclusion"] = "falta_evidencia"
+            if d["accion"] == self.puesto:
+                if d.get("sostiene_hasta_revisar"):
+                    d["dejar_puesto"] = self.puesto
+                elif "tickets_pico" in self.visto:
+                    da = self.visto["tickets_pico"] * float(np.mean(self.negocio["margen_ticket"])) - cuesta(self.puesto, self.negocio)
+                    d["dejar_puesto"] = self.puesto if da > 0 else None
+                    d["dio_por_dia"] = round(da)
         self.anota("cierre", rivales=self.estado(), descartados=self.descartados, decision=d)
 
     def quienes_miran(self):

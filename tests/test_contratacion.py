@@ -351,6 +351,56 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         c = self.x.c
         np.testing.assert_allclose(decidir.vale(c, self.x.acciones, 78), decidir.total(c, self.x.acciones, 78))
 
+    def test_no_recomienda_cambiar_en_firme_si_podria_perder_supera_tolera(self):
+        x = self.x
+        hacer = {**informe.HACER, **x.diario[0]["opciones"]}
+        base_dec = {"conclusion": "cambiar", "accion": "contratar_barra", "alcanza_para_decidir": False,
+                    "podria_perder": 5000, "plazo_dias": 54, "tabla": {}, "sostiene_hasta_revisar": False,
+                    "hoy_dirian": None, "perderia_hoy": None}
+        # 1. Sin aplicar todavía: baja a falta_evidencia, pero mantiene accion para poder probar
+        with mock.patch.multiple(x, puesto="nada", visto={}, decision=dict(base_dec)), \
+                mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
+                mock.patch.object(revision, "piezas", lambda *_: []), \
+                mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
+                mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+            x.cierra()
+            self.assertEqual((x.decision["conclusion"], x.decision["accion"]), ("falta_evidencia", "contratar_barra"))
+            self.assertNotIn("dejar_puesto", x.decision)
+            self.assertIn("Todavía no alcanza para recomendar en firme", informe._respuesta(x.decision, None, hacer))
+        # 2. Ya aplicado y pagando su costo diario: falta_evidencia en firme, pero marca dejar_puesto provisional
+        with mock.patch.multiple(x, puesto="contratar_barra", visto={"tickets_pico": 50.0}, decision=dict(base_dec)), \
+                mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
+                mock.patch.object(revision, "piezas", lambda *_: []), \
+                mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
+                mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+            x.cierra()
+            self.assertEqual((x.decision["conclusion"], x.decision["dejar_puesto"]), ("falta_evidencia", "contratar_barra"))
+            self.assertIn("provisional", informe._respuesta(x.decision, None, hacer))
+        # 3. Ya aplicado y perdiendo dinero: falta_evidencia y dejar_puesto=None
+        with mock.patch.multiple(x, puesto="contratar_barra", visto={"tickets_pico": 0.0}, decision=dict(base_dec)), \
+                mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
+                mock.patch.object(revision, "piezas", lambda *_: []), \
+                mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
+                mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+            x.cierra()
+            self.assertEqual((x.decision["conclusion"], x.decision["dejar_puesto"]), ("falta_evidencia", None))
+
+    def test_si_recomienda_cambiar_cuando_es_firme_aunque_falten_quienes_miran(self):
+        x = self.x
+        base_dec = {"conclusion": "cambiar", "accion": "contratar_barra", "alcanza_para_decidir": False,
+                    "podria_perder": 500, "plazo_dias": 54, "tabla": {}, "sostiene_hasta_revisar": False,
+                    "hoy_dirian": None, "perderia_hoy": None}
+        qm_entry = {"paso": "quienes_miran", "cambia": True, "si_ninguno_comprara": "nada",
+                    "umbrales": [{"por_debajo": "nada", "por_encima": "contratar_barra"}]}
+        with mock.patch.multiple(x, puesto="contratar_barra", decision=dict(base_dec)), \
+                mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
+                mock.patch.object(revision, "piezas", lambda *_: []), \
+                mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: s.diario.append(qm_entry)), \
+                mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
+            x.cierra()
+            self.assertEqual(x.decision["conclusion"], "cambiar")
+            self.assertFalse(x.decision["alcanza_para_decidir"])
+
 
 if __name__ == "__main__":
     unittest.main()
