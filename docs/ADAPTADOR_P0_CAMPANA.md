@@ -56,15 +56,20 @@ Con `economia.json` real de CI (`convencion_devengo = "recepcion"`), `verificar_
 | `MedioSinRespaldo` (`+10 %`) | `+10,087.15` | `0.472` | `148.78` (`138.23`) | `+1,439.41` | **`13.82`** | `ΔJ = +10,087.15 - 2.36181·c_cafe - 9.69107·c_leche - 0.81882·c_avena - ΔB - ΔC_impl - ΔO` |
 | `Nulo` (control) | `0.00` | `—` | `0.00` (`0.00`) | `0.00` | `—` | `ΔJ = 0.00 - ΔB - ΔC_impl - ΔO` |
 
-### Hallazgos numéricos que aporta el adaptador P0
-1. **Efecto del inventario útil remanente en `MedioVida2`:** en `A1 vs A0`, el stock útil final de pan cae `13.75` piezas (`-13.75·c_pan`), y en `A1+pan vs A1` la diferencia neta de pan es `104.167 - 14.364 = 89.802` piezas, fijando **`c_pan* = 11.85 MXN/pieza`** (en vez de `10.21` si se ignorara `V_rem(I_T)`).
-2. **Acoplamiento residual en `MedioSinRespaldo` (`A1+pan vs A1`):** retirar el respaldo optimista sube `c_pan*` de `11.98` a `13.82 MXN/pieza`, y el adaptador detecta explícitamente que además cambian ligeramente café (`+0.062 kg`), leche (`-0.159 L`) y avena (`+0.001 L`) por el reordenamiento del reparto de café bajo escasez.
-3. **Techo no monótono en `Alto` (`+25 %`):** `c_pan*` baja a **`10.97 MXN/pieza`** (menor que `11.98` en `Medio`) porque la escasez de café (`407.54` bebidas incrementales no atendidas) limita el aprovechamiento del pan adicional.
-4. **Rangos descriptivos del diseño EMA (`es_probabilidad = False`):**
+### Qué señales aporta el contrato P0 que no proporciona directamente la simulación
+1. **Inversión de signo entre compras de caja (`Δcompras`) y costo económico neto (`Δcompras − Δstock`):** en las 4 realizaciones de `+10 %` (`Medio`, `MedioVida2`, `MedioCarga`, `MedioSinRespaldo`), `A1` compra **menos** leche que `A0` (`-1.62` a `-2.32 L`), lo que mirando solo compras parecería un ahorro; al aplicar $V_{\text{rem}}(I_T)$, `Δstock_leche = -11.32 L` invierte el signo y revela un costo neto real de **`+9.00` a `+9.69 L`**. Igual en `MedioVida2` con pan: `Δcompras_pan = 0`, pero `Δstock_pan = -13.75` piezas (`-13.75·c_pan`), corrigiendo `c_pan*` de `A1+pan vs A1` de `10.21` a **`11.85 MXN/pieza`**. Además, al día 28 `A0` deja `4.46 kg` de café en tránsito frente a `0.00 kg` en `A1` (`Medio`), señalando un efecto de borde de horizonte que hace indispensable fijar `convencion_devengo`.
+2. **Respuesta no monótona de la palanca `A1+pan` por saturación de café:** aunque en `Alto` (`+25 %`) faltan más panes que en `Medio` (`364` vs `99`), `c_pan*` **empeora** de `11.98` a **`10.97 MXN/pieza`** porque el desabasto de café (`9/28` días con faltante, `407.54` bebidas incrementales no atendidas) limita la conversión del pan adicional en paquetes.
+3. **Acoplamiento secundario en `MedioSinRespaldo` (`A1+pan vs A1`):** retirar el respaldo optimista sube `c_pan*` de `11.98` a **`13.82 MXN/pieza`**, y el contrato detecta además variaciones secundarias en café (`+0.062 kg`) y leche (`-0.159 L`) al cambiar el reparto de café bajo escasez.
+4. **Episodios diarios de `ΔR < 0` dentro de escenarios con acumulado positivo:** en el `trayectorias.csv` completo, `A1` vende **menos que `A0` en 6 de 28 días en `Medio`** (desde el día 2: `-491.6 MXN`, hasta el día 27: `-1,157.1 MXN`) y **en 7 de 28 días en `Alto`** (día 2: `-1,345.3 MXN`; día 27: `-3,175.7 MXN`) por desabastos inducidos de café (`7/28` y `9/28` días frente a `4/28` en `A0`). Esto advierte que evaluar la campaña en ventanas cortas sin cruzar faltantes de café confunde saturación operativa con fracaso comercial.
+5. **Bloqueo económico formal, separación negocio vs. API y blindaje contra probabilidades ficticias:** el contrato bloquea cualquier afirmación de rentabilidad mientras falten costos unitarios, pauta `B` y `O`; distingue admisibilidad comercial de admisibilidad API (`permitidas`); y preserva los rangos del diseño EMA como **descriptivos sin probabilidad** (`es_probabilidad = False`):
    - `ΔR (A1 vs A0)`: `[-745.62, +20,290.96] MXN`
    - `ΔR (A1+pan vs A0)`: `[-711.34, +21,434.08] MXN`
    - `ΔR (A1+pan vs A1)`: `[+34.28, +1,439.41] MXN`
    - `c_pan*` parcial: `[0.33, 13.82] MXN/pieza`
+
+### Conclusiones respaldadas vs. conclusiones bloqueadas
+- **Respaldadas hoy (verificadas sobre `1,412,250` filas de CI + 17 pruebas a mano):** consistencia física y balance exacto (`< 4 × 10⁻¹³`); nulidad exacta del control `Nulo` (`0.0`); identidades condicionales exactas `ΔJ(s, a)` y equilibrios parciales `c_pan*`; diagnóstico de que bajo `todo al 30 %` el techo dominante está en bebidas (café) más que en pan y genera `6–7/28` días con `ΔR < 0`; necesidad contable de $V_{\text{rem}}(I_T)$ para evitar inversiones de signo.
+- **Permanecen bloqueadas (no afirmables sin nuevos insumos):** utilidad neta definitiva `J` y recomendación entre `A0`, `A1` y `A1+pan` (faltan 9 parámetros de costos/pauta y `L_max`/`epsilon`); probabilidades sobre el conjunto de realizaciones (la respuesta comercial a pauta/descuento sigue siendo exógena no identificada); validación empírica de disponibilidad física de pan, espera/abandono causal y efecto comercial en SDSC (sin avances consumidos ni acción de campaña acreditada en la API).
 
 ---
 
