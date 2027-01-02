@@ -18,7 +18,11 @@ from .canales import (
     verificar_identificabilidad_empirica,
 )
 from .eig import CanalDiseno, comparar_disenos_eig, eig_experimento
-from .incertidumbre_profunda import evaluar_sin_W, frontera_binaria_contrato
+from .incertidumbre_profunda import (
+    cotas_simplex_contrato,
+    evaluar_sin_W,
+    frontera_binaria_contrato,
+)
 from .primitivas import (
     NU_VEROSIM,
     delta,
@@ -48,6 +52,7 @@ __all__ = [
     "auditar_canales",
     "calibrar_factor_sin_modelo",
     "comparar_disenos_eig",
+    "cotas_simplex_contrato",
     "delta",
     "delta_batch",
     "eig_experimento",

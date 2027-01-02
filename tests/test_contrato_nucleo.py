@@ -31,6 +31,7 @@ from buffalo.contrato import (
     auditar_canales,
     calibrar_factor_sin_modelo,
     comparar_disenos_eig,
+    cotas_simplex_contrato,
     delta,
     delta_batch,
     eig_experimento,
@@ -120,8 +121,10 @@ class TestCanalesOrtogonalesPunto2(unittest.TestCase):
     def _canales_c02_enero(self) -> list[CanalObservacion]:
         # Estructura real diagnosticada en C-02 enero 2025: 3 hipótesis [48 L, 52 L, 55 L],
         # donde 48 L y 52 L producen predicciones idénticas, `venta` y `dias_sin_leche` comparten
-        # fuente `pos`, `leche_perdida` es derivada algebraicamente y `entradas` es exógena.
+        # fuente `pos`, `leche_perdida` es derivada algebraicamente de (`compras_leche`, `venta`)
+        # y `entradas` es exógena.
         return [
+            CanalObservacion("compras_leche", 16.03, np.array([15.5, 15.5, 15.79]), 1.2, fuente="inventario"),
             CanalObservacion("venta", 1420.0, np.array([1400.0, 1400.0, 1425.0]), 35.0, fuente="pos"),
             CanalObservacion("dias_sin_leche", 0.0, np.array([2.5, 2.5, 0.2]), 1.0, fuente="pos"),
             CanalObservacion(
@@ -129,8 +132,8 @@ class TestCanalesOrtogonalesPunto2(unittest.TestCase):
                 12.0,
                 np.array([18.0, 18.0, 11.5]),
                 3.0,
-                fuente="inventario",
-                derivado_de=("venta",),
+                fuente="balance",
+                derivado_de=("compras_leche", "venta"),
             ),
             CanalObservacion(
                 "entradas_clientes",
@@ -142,12 +145,21 @@ class TestCanalesOrtogonalesPunto2(unittest.TestCase):
             ),
         ]
 
-    def test_bloquea_derivados_y_fuentes_compartidas_por_defecto(self):
+    def test_bloquea_derivados_solo_cuando_estan_todos_los_padres_y_fuentes_compartidas(self):
         canales = self._canales_c02_enero()
+        # Con ambos padres (`compras_leche`, `venta`) presentes, `leche_perdida` es redundante y bloquea
         with self.assertRaises(ErrorCanalesNoOrtogonales):
             auditar_canales(canales, modo_fuente_compartida="bloquear", permitir_derivados=False)
 
-        # Quitando el derivado todavía debe bloquear por fuente compartida `pos`
+        # Si falta uno de los padres (`compras_leche`), `leche_perdida` aporta información nueva (solo solapamiento parcial)
+        sin_compras_y_sin_dsl = [c for c in canales if c.nombre not in ("compras_leche", "dias_sin_leche")]
+        aud_parcial = auditar_canales(sin_compras_y_sin_dsl, modo_fuente_compartida="bloquear", permitir_derivados=False)
+        self.assertIn("leche_perdida", aud_parcial["canales_internos_activos"])
+        self.assertEqual(aud_parcial["canales_derivados_detectados"], [])
+        self.assertEqual(len(aud_parcial["canales_derivados_parciales"]), 1)
+        self.assertEqual(aud_parcial["canales_derivados_parciales"][0]["padres_faltantes"], ["compras_leche"])
+
+        # Quitando el derivado pero dejando `venta` + `dias_sin_leche` todavía bloquea por fuente compartida `pos`
         sin_derivado = [c for c in canales if c.nombre != "leche_perdida"]
         with self.assertRaises(ErrorCanalesNoOrtogonales):
             auditar_canales(sin_derivado, modo_fuente_compartida="bloquear")
@@ -171,10 +183,14 @@ class TestCanalesOrtogonalesPunto2(unittest.TestCase):
             nombres_hipotesis=["48L", "52L", "55L"],
         )
 
-        # `leche_perdida` excluido, `entradas_clientes` exógeno excluido, `pos` ponderado 0.5 + 0.5 = 1.0
-        self.assertEqual(res_bloque["auditoria_canales"]["canales_internos_activos"], ["venta", "dias_sin_leche"])
+        # `leche_perdida` excluido, `entradas_clientes` exógeno excluido, `inventario` (1.0) + `pos` (0.5 + 0.5) = 2.0
+        self.assertEqual(
+            res_bloque["auditoria_canales"]["canales_internos_activos"],
+            ["compras_leche", "venta", "dias_sin_leche"],
+        )
         self.assertEqual(res_bloque["auditoria_canales"]["canales_exogenos_excluidos"], ["entradas_clientes"])
-        self.assertAlmostEqual(res_bloque["auditoria_canales"]["k_efectivo"], 1.0, places=9)
+        self.assertAlmostEqual(res_bloque["auditoria_canales"]["k_efectivo"], 2.0, places=9)
+        self.assertAlmostEqual(res_bloque["auditoria_canales"]["pesos_efectivos"]["compras_leche"], 1.0, places=9)
         self.assertAlmostEqual(res_bloque["auditoria_canales"]["pesos_efectivos"]["venta"], 0.5, places=9)
         self.assertAlmostEqual(res_bloque["auditoria_canales"]["pesos_efectivos"]["dias_sin_leche"], 0.5, places=9)
 
@@ -196,28 +212,63 @@ class TestCanalesOrtogonalesPunto2(unittest.TestCase):
 
 
 class TestSinModeloPorAlcanceYDominioPunto4(unittest.TestCase):
-    """Punto 4: separación interno/exógeno y calibración explícita de `sin_modelo` por dominio."""
+    """Punto 4: Boole con len(activos), hook de refinamiento local, alcance interno/exógeno y calibración."""
+
+    def test_bonferroni_usa_len_activos_por_boole_y_no_k_efectivo_con_fuente_compartida(self):
+        canales = [
+            CanalObservacion("venta", 1420.0, np.array([1400.0, 1425.0]), 35.0, fuente="pos", alcance="interno"),
+            CanalObservacion("dias_sin_leche", 0.3, np.array([2.5, 0.2]), 0.8, fuente="pos", alcance="interno"),
+        ]
+        res = evaluar_sin_modelo(canales, modo_fuente_compartida="ponderar_bloque")
+        # k_efectivo = 1.0 por ponderación de bloque, pero Boole sobre max de 2 canales exige k_bonferroni = 2
+        self.assertAlmostEqual(res["k_efectivo"], 1.0, places=9)
+        self.assertEqual(res["k_bonferroni"], 2)
+        z_boole = umbral_sin_modelo_dominio(2.0, alpha=0.01, factor_calibracion=1.0)
+        z_kef = umbral_sin_modelo_dominio(1.0, alpha=0.01, factor_calibracion=1.0)
+        self.assertGreater(z_boole, z_kef)
+        self.assertAlmostEqual(res["umbral_z"], z_boole, places=12)
 
     def test_choque_exogeno_no_refuta_modelo_interno_y_reporta_alerta_aparte(self):
         canales = [
             CanalObservacion("dias_sin_leche", 0.3, np.array([0.2, 2.5]), 0.8, fuente="pos", alcance="interno"),
             CanalObservacion("entradas_diciembre", 40.0, np.array([100.0, 100.0]), 5.0, fuente="puerta", alcance="exogeno"),
         ]
-        res = evaluar_sin_modelo(canales, nombres_hipotesis=["al_cerrar", "al_inicio"])
+        llamado = []
+        res = evaluar_sin_modelo(
+            canales,
+            nombres_hipotesis=["al_cerrar", "al_inicio"],
+            refinar_hipotesis_fn=lambda act: llamado.append(len(act)) or 0.1,
+        )
         self.assertTrue(res["evaluable"])
         self.assertFalse(res["sin_modelo"])
+        # No debe invocar refinamiento local si la malla discreta ya pasa
+        self.assertEqual(llamado, [])
+        self.assertFalse(res["refinamiento_local"]["invocado"])
         self.assertEqual(res["estatus_calibracion"], "TEORICO_NO_CALIBRADO_EN_DOMINIO")
         self.assertFalse(res["calibrado_en_dominio"])
         self.assertEqual(len(res["alertas_exogenas"]), 1)
         self.assertTrue(res["alertas_exogenas"][0]["anomalia_exogena_detectada"])
         self.assertFalse(res["alertas_exogenas"][0]["refuta_modelo_interno"])
 
-    def test_fallo_interno_activa_sin_modelo_y_calibracion_en_dominio_controla_falsa_alarma(self):
+    def test_hook_refinamiento_local_rescata_malla_discreta_y_calibracion_en_dominio_controla_falsa_alarma(self):
         canales_rotos = [
             CanalObservacion("dias_sin_leche", 15.0, np.array([0.5, 1.0]), 1.0, fuente="pos", alcance="interno"),
         ]
         res_roto = evaluar_sin_modelo(canales_rotos, nombres_hipotesis=["M1", "M2"])
         self.assertTrue(res_roto["sin_modelo"])
+
+        # Si el refinamiento local encuentra una hipótesis continua con z = 1.2 <= umbral, rescata el modelo
+        res_rescatado = evaluar_sin_modelo(canales_rotos, refinar_hipotesis_fn=lambda _act: 1.2)
+        self.assertFalse(res_rescatado["sin_modelo"])
+        self.assertTrue(res_rescatado["refinamiento_local"]["invocado"])
+        self.assertTrue(res_rescatado["refinamiento_local"]["rescato_modelo"])
+        self.assertAlmostEqual(res_rescatado["z_min_sobre_hipotesis"], 1.2, places=9)
+
+        # Si el refinamiento local tampoco baja del umbral (z = 9.0), mantiene sin_modelo = True
+        res_persistente = evaluar_sin_modelo(canales_rotos, refinar_hipotesis_fn=lambda _act: 9.0)
+        self.assertTrue(res_persistente["sin_modelo"])
+        self.assertTrue(res_persistente["refinamiento_local"]["invocado"])
+        self.assertFalse(res_persistente["refinamiento_local"]["rescato_modelo"])
 
         # Calibración empírica del dominio sobre muestras nulas con ruido más grueso que t_10 puro
         rng = np.random.default_rng(123)
@@ -241,7 +292,26 @@ class TestSinModeloPorAlcanceYDominioPunto4(unittest.TestCase):
 
 
 class TestEIGEpistemicoPunto1(unittest.TestCase):
-    """Punto 1: EIG epistémico en bits sin costos, con marginalización de nuisance y anti-doble-conteo."""
+    """Punto 1: EIG epistémico coherente bayesianamente, sin costos y bloqueado si es_probabilidad=False."""
+
+    def test_eig_bloquea_es_probabilidad_false_y_fuentes_compartidas(self):
+        w = np.array([0.5, 0.5])
+        c_ok = [CanalDiseno("discriminador", np.array([0.0, 20.0]), 1.0, fuente="sensor_a")]
+        with self.assertRaises(ValueError):
+            eig_experimento(w, c_ok, S=256, es_probabilidad=False)
+        with self.assertRaises(ValueError):
+            comparar_disenos_eig(w, {"d1": c_ok}, S=256, es_probabilidad=False)
+
+        # Bloquea fuentes compartidas estrictamente (sin modo ponderar_bloque)
+        with self.assertRaises(ErrorCanalesNoOrtogonales):
+            eig_experimento(
+                w,
+                [
+                    CanalDiseno("venta", np.array([0.0, 5.0]), 1.0, fuente="pos"),
+                    CanalDiseno("dias_sin_leche", np.array([0.0, 3.0]), 1.0, fuente="pos"),
+                ],
+                S=256,
+            )
 
     def test_eig_es_cero_en_ruido_puro_y_cerca_de_un_bit_en_rivales_separados(self):
         w = np.array([0.5, 0.5])
@@ -252,15 +322,13 @@ class TestEIGEpistemicoPunto1(unittest.TestCase):
         res_fuerte = eig_experimento(w, c_fuerte, S=2048, semilla=11)
 
         self.assertFalse(res_nulo["es_valor_economico"])
+        self.assertTrue(res_nulo["es_probabilidad"])
         self.assertAlmostEqual(res_nulo["entropia_prior_bits"], 1.0, places=9)
         self.assertLess(res_nulo["eig_bits"], 1e-3)
         self.assertGreater(res_fuerte["eig_bits"], 0.99)
         self.assertLessEqual(res_fuerte["eig_bits"], 1.0 + 1e-9)
 
     def test_eig_con_grupos_mecanismo_marginaliza_nuisance_y_ordena_disenos(self):
-        # 2 mecanismos rivales (M_A, M_B), cada uno con 2 valores de parámetro de molestia `punto` (bajo, alto):
-        #   - Diseno `solo_nuisance` identifica `punto` perfectamente ([0, 20, 0, 20]), pero NO distingue M_A vs M_B -> EIG ~ 0 bits.
-        #   - Diseno `politica_030` separa M_A de M_B pese a variación en `punto` ([0.0, 0.5, 8.0, 9.0]) -> EIG ~ 1 bit.
         w = np.full(4, 0.25)
         grupos = ["M_A", "M_A", "M_B", "M_B"]
         disenos = {
@@ -273,7 +341,7 @@ class TestEIGEpistemicoPunto1(unittest.TestCase):
         self.assertLess(comp["detalle"]["solo_nuisance"]["eig_bits"], 0.02)
         self.assertGreater(comp["detalle"]["politica_030"]["eig_bits"], 0.90)
 
-        # Además debe bloquear canales derivados en modo estricto
+        # También bloquea derivados cuando todos los padres están presentes
         with self.assertRaises(ErrorCanalesNoOrtogonales):
             eig_experimento(
                 w,
@@ -287,9 +355,27 @@ class TestEIGEpistemicoPunto1(unittest.TestCase):
 
 
 class TestIncertidumbreProfundaSinWPunto3(unittest.TestCase):
-    """Punto 3: modo formal sin `W` defendible aplicado a las 6 realizaciones reales de CI de campaña."""
+    """Punto 3: modo formal sin `W`, costo_deshacer en Savage/argmax y cotas cerradas en Δ^{N-1}."""
 
-    def test_modo_sin_W_sobre_ci_campana_y_verificacion_region_veto_por_riesgo(self):
+    def test_costo_deshacer_se_aplica_en_argmax_y_savage_cuando_actual_no_es_cero(self):
+        # actual=1 (A1 ya puesta), costo_deshacer=500:
+        # En s1: J bruto = (10000, 9700), pero al descontar 500 a A0 -> J_neto = (9500, 9700) -> gana A1!
+        # En s2: J bruto = (10000, 9000) -> J_neto = (9500, 9000) -> gana A0 por 500 (regret de A1 = 500, no 1000).
+        J_map = {
+            "s1": {"A0": 10000.0, "A1": 9700.0},
+            "s2": {"A0": 10000.0, "A1": 9000.0},
+        }
+        res = evaluar_sin_W(J_map, ("A0", "A1"), l_max=1000.0, eps_cierre=250.0, actual=1, costo_deshacer=500.0)
+        self.assertEqual(res["por_realizacion"]["s1"]["argmax_J_permitida"], "A1")
+        self.assertEqual(res["por_realizacion"]["s1"]["delta_puntual"], "A1")
+        self.assertAlmostEqual(res["por_realizacion"]["s1"]["J_neto"]["A0"], 9500.0, places=9)
+        self.assertAlmostEqual(res["por_realizacion"]["s1"]["J_neto"]["A1"], 9700.0, places=9)
+        # Regret en s1: A0 tiene regret 200, A1 tiene 0. En s2: A0 tiene 0, A1 tiene 500.
+        self.assertAlmostEqual(res["savage_minimax_regret"]["arrepentimiento_max_por_accion"]["A0"], 200.0, places=9)
+        self.assertAlmostEqual(res["savage_minimax_regret"]["arrepentimiento_max_por_accion"]["A1"], 500.0, places=9)
+        self.assertEqual(res["savage_minimax_regret"]["accion"], "A0")
+
+    def test_modo_sin_W_y_cotas_simplex_sobre_ci_campana_verificadas_por_montecarlo(self):
         eco = _economia_hipotetica_completa(devengo="recepcion")
         eco["B"]["A1"]["valor"] = 10000.0
         eco["B"]["A1+pan"]["valor"] = 10000.0
@@ -311,13 +397,49 @@ class TestIncertidumbreProfundaSinWPunto3(unittest.TestCase):
         self.assertEqual(res["modo"], "INCERTIDUMBRE_PROFUNDA_SIN_W")
         self.assertFalse(res["es_probabilidad"])
         self.assertFalse(res["riesgo_D_activo_puntualmente"])
-        # Ninguna acción domina estrictamente a otra en todas las realizaciones
         self.assertEqual(res["dominancia"]["estricta"], [])
-        # Wald (maximin ΔJ) y Savage (minimax regret) eligen A0
         self.assertEqual(res["wald_maximin"]["accion"], "A0")
         self.assertEqual(res["savage_minimax_regret"]["accion"], "A0")
         self.assertAlmostEqual(res["savage_minimax_regret"]["arrepentimiento_max_por_accion"]["A0"], 8678.90, places=2)
         self.assertAlmostEqual(res["savage_minimax_regret"]["arrepentimiento_max_por_accion"]["A1"], 10745.62, places=2)
+
+        # Cotas cerradas sobre todo Δ^5 para A1
+        cs = res["cotas_simplex"]["A1"]
+        self.assertTrue(cs["factible_en_simplex"])
+        self.assertAlmostEqual(cs["p_favorable_necesaria_min"], 0.07641, places=4)
+        self.assertFalse(cs["suficiente_en_simplex"])  # MedioVida2 tiene +43.42 < eps=250
+        self.assertAlmostEqual(cs["p_material_suficiente_min"], 0.81388, places=4)
+        self.assertAlmostEqual(cs["p_adversa_max_suficiente"], 2000.0 / 10745.620990869851, places=6)
+
+        # Verificación Monte Carlo sobre 5,000 creencias aleatorias en Δ^5
+        rids = list(J_por_rid.keys())
+        d_vec = np.array([res["por_realizacion"][r]["delta_J_neto"]["A1"] for r in rids])
+        mask_fav = d_vec > 0.0
+        mask_mat = d_vec >= 250.0
+        rng = np.random.default_rng(2027)
+        W_mc = rng.dirichlet(np.ones(len(rids)), size=5000)
+        G_mc = W_mc @ d_vec
+        D_mc = W_mc @ np.maximum(0.0, -d_vec)
+        admisible_mc = (G_mc >= 250.0) & (D_mc <= 2000.0)
+        p_fav_mc = W_mc[:, mask_fav].sum(axis=1)
+        p_mat_mc = W_mc[:, mask_mat].sum(axis=1)
+
+        # 1) Cota necesaria: ningún punto con p_fav < p_favorable_necesaria_min es admisible
+        self.assertFalse(np.any(admisible_mc[p_fav_mc < cs["p_favorable_necesaria_min"] - 1e-12]))
+        # 2) Cota suficiente material: todo punto con p_mat >= p_material_suficiente_min es admisible
+        self.assertTrue(np.all(admisible_mc[p_mat_mc >= cs["p_material_suficiente_min"] + 1e-12]))
+
+        # También verificar un caso donde todos los favorables superan eps -> cota suficiente total válida
+        d_ej = np.array([-4000.0, -500.0, +1000.0, +3000.0])
+        cs_ej = cotas_simplex_contrato(d_ej, l_max=1000.0, eps_cierre=200.0)
+        self.assertTrue(cs_ej["suficiente_en_simplex"])
+        W_ej = rng.dirichlet(np.ones(4), size=4000)
+        G_ej = W_ej @ d_ej
+        D_ej = W_ej @ np.maximum(0.0, -d_ej)
+        adm_ej = (G_ej >= 200.0) & (D_ej <= 1000.0)
+        p_fav_ej = W_ej[:, 2:].sum(axis=1)
+        self.assertFalse(np.any(adm_ej[p_fav_ej < cs_ej["p_favorable_necesaria_min"] - 1e-12]))
+        self.assertTrue(np.all(adm_ej[p_fav_ej >= cs_ej["p_favorable_suficiente_min"] + 1e-12]))
 
         # Frontera binaria exacta para A1 entre Bajo (-10,745.62) y Alto (+8,678.90)
         pares_a1 = {
@@ -336,13 +458,11 @@ class TestIncertidumbreProfundaSinWPunto3(unittest.TestCase):
             [J_por_rid["Bajo"]["A0"], J_por_rid["Bajo"]["A1"]],
             [J_por_rid["Alto"]["A0"], J_por_rid["Alto"]["A1"]],
         ])
-        # p = 0.70 cae dentro de [p*_ganancia, p*_riesgo): G > 250 pero D > 2000 -> delta veta A1 y elige A0
         a_veto, G_veto, D_veto = delta(J_bin, np.array([0.30, 0.70]), np.array([True, True]), l_max=2000.0, eps_cierre=250.0)
         self.assertGreater(G_veto[1], 250.0)
         self.assertGreater(D_veto[1], 2000.0)
         self.assertEqual(a_veto, 0)
 
-        # p = 0.85 supera p*_contrato (~0.8139): G > 250 y D <= 2000 -> delta elige A1
         a_ok, G_ok, D_ok = delta(J_bin, np.array([0.15, 0.85]), np.array([True, True]), l_max=2000.0, eps_cierre=250.0)
         self.assertGreater(G_ok[1], 250.0)
         self.assertLessEqual(D_ok[1], 2000.0)

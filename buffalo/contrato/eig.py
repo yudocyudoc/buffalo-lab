@@ -78,13 +78,24 @@ def eig_experimento(
     grupos_mecanismo=None,
     S: int = 4096,
     semilla: int = 0,
-    modo_fuente_compartida: str = "bloquear",
-    permitir_derivados: bool = False,
+    es_probabilidad: bool = True,
 ) -> dict:
     """Estima la Ganancia Esperada de Información epistémica `I(M; Y | d)` en bits mediante Monte Carlo CRN.
 
-    No utiliza costos, márgenes ni utilidad neta `J` (`es_valor_economico = False`).
+    Invariantes de coherencia bayesiana (revisión Carbón):
+      - Exige `es_probabilidad=True`: bloquea ejecutar EIG sobre ensembles sin probabilidad defendible
+        (evita reintroducir `W = 1/N` por la puerta trasera).
+      - Exige estrictamente canales ortogonales (`modo_fuente_compartida="bloquear"` y `permitir_derivados=False`)
+        para que el generador predictivo independiente coincida exactamente con la verosimilitud (`omega_c = 1`)
+        y preserve la garantía teórica `EIG >= 0`.
+      - No utiliza costos, márgenes ni utilidad neta `J` (`es_valor_economico = False`).
     """
+    if not es_probabilidad:
+        raise ValueError(
+            "eig_experimento requiere una creencia probabilística defendible (`es_probabilidad=True`); "
+            "no ejecute EIG sobre realizaciones de diseño sin probabilidad (prohibido W = 1/N)."
+        )
+
     w = np.asarray(W_prior, dtype=float).reshape(-1)
     if w.size == 0 or np.any(w < 0) or float(w.sum()) <= 0:
         raise ValueError("W_prior debe ser un vector no negativo con suma positiva.")
@@ -94,8 +105,8 @@ def eig_experimento(
     dummies = [c.a_canal_observacion_dummy() for c in canales_diseno]
     aud = auditar_canales(
         dummies,
-        modo_fuente_compartida=modo_fuente_compartida,
-        permitir_derivados=permitir_derivados,
+        modo_fuente_compartida="bloquear",
+        permitir_derivados=False,
     )
     activos: list[CanalObservacion] = aud["_activos"]
     for c in activos:
@@ -109,6 +120,7 @@ def eig_experimento(
     if not activos or h_prior <= 1e-12:
         return {
             "es_valor_economico": False,
+            "es_probabilidad": True,
             "eig_bits": 0.0,
             "entropia_prior_bits": h_prior,
             "entropia_posterior_esperada_bits": h_prior,
@@ -127,12 +139,11 @@ def eig_experimento(
     for c in activos:
         mu_c = c.mu
         sig_c = c.sigma
-        peso = aud["pesos_efectivos"][c.nombre]
-        # Muestreo predictivo Student-t coherente con la verosimilitud del contrato
+        # Coherencia bayesiana exacta: omega_c == 1.0 garantizado por modo "bloquear"
         ruido_t = rng.standard_t(df=c.nu, size=int(S))
         y_sim = (mu_c[idx_s] + sig_c[idx_s] * ruido_t)[:, None]  # (S, 1)
         ll_c = log_t_batch(y_sim, mu_c[None, :], sig_c[None, :], nu=c.nu)  # (S, K)
-        lw_post = lw_post + peso * ll_c
+        lw_post = lw_post + ll_c
 
     W_post = normaliza_batch(lw_post)
     pi_post, _ = _agrupar_pesos(W_post, grupos_mecanismo)
@@ -146,6 +157,7 @@ def eig_experimento(
 
     return {
         "es_valor_economico": False,
+        "es_probabilidad": True,
         "eig_bits": eig,
         "entropia_prior_bits": h_prior,
         "entropia_posterior_esperada_bits": h_post_esp,
@@ -164,8 +176,7 @@ def comparar_disenos_eig(
     grupos_mecanismo=None,
     S: int = 4096,
     semilla: int = 0,
-    modo_fuente_compartida: str = "bloquear",
-    permitir_derivados: bool = False,
+    es_probabilidad: bool = True,
 ) -> dict:
     """Compara y ordena experimentos candidatos por su EIG epistémico en bits (usando CRN común)."""
     resultados = {}
@@ -176,12 +187,12 @@ def comparar_disenos_eig(
             grupos_mecanismo=grupos_mecanismo,
             S=S,
             semilla=semilla,
-            modo_fuente_compartida=modo_fuente_compartida,
-            permitir_derivados=permitir_derivados,
+            es_probabilidad=es_probabilidad,
         )
     ranking = sorted(resultados.keys(), key=lambda n: resultados[n]["eig_bits"], reverse=True)
     return {
         "es_valor_economico": False,
+        "es_probabilidad": True,
         "ranking": [
             {
                 "diseno": n,

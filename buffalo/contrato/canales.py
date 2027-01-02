@@ -96,18 +96,28 @@ def auditar_canales(
     nombres_internos = {c.nombre for c in internos}
 
     derivados_solapados = []
+    derivados_parciales = []
     internos_activos: list[CanalObservacion] = []
     for c in internos:
-        padres_presentes = [p for p in c.derivado_de if p in nombres_internos]
-        if padres_presentes:
-            derivados_solapados.append({"canal": c.nombre, "padres_presentes": padres_presentes})
-            if not permitir_derivados:
-                if modo_fuente_compartida == "bloquear":
-                    raise ErrorCanalesNoOrtogonales(
-                        f"Canal algebraicamente derivado '{c.nombre}' solapa con {padres_presentes}; "
-                        f"elimínelo para evitar doble conteo de evidencia."
-                    )
-                continue
+        if c.derivado_de:
+            padres_presentes = [p for p in c.derivado_de if p in nombres_internos]
+            padres_faltantes = [p for p in c.derivado_de if p not in nombres_internos]
+            if not padres_faltantes:
+                # Redundancia algebraica estricta: TODOS los padres están presentes
+                derivados_solapados.append({"canal": c.nombre, "padres_presentes": padres_presentes})
+                if not permitir_derivados:
+                    if modo_fuente_compartida == "bloquear":
+                        raise ErrorCanalesNoOrtogonales(
+                            f"Canal algebraicamente redundante '{c.nombre}': todos sus padres "
+                            f"{padres_presentes} ya están activos; elimínelo para evitar doble conteo."
+                        )
+                    continue
+            elif padres_presentes:
+                derivados_parciales.append({
+                    "canal": c.nombre,
+                    "padres_presentes": padres_presentes,
+                    "padres_faltantes": padres_faltantes,
+                })
         internos_activos.append(c)
 
     conteo_fuentes = Counter(c.fuente for c in internos_activos)
@@ -128,7 +138,12 @@ def auditar_canales(
     k_efectivo = float(sum(pesos_efectivos.values()))
     advertencias = []
     if derivados_solapados and permitir_derivados:
-        advertencias.append("Se permitieron canales derivados de forma explícita: riesgo de sobreconfianza posterior.")
+        advertencias.append("Se permitieron canales derivados redundantes de forma explícita: riesgo de sobreconfianza posterior.")
+    if derivados_parciales:
+        advertencias.append(
+            f"Canales con solapamiento parcial de padres ({[d['canal'] for d in derivados_parciales]}): "
+            f"aportan información del padre faltante, pero pueden correlacionarse con el padre presente."
+        )
     if fuentes_compartidas and modo_fuente_compartida == "permitir_explicito":
         advertencias.append(
             f"Fuentes compartidas sin ponderación de bloque ({fuentes_compartidas}): "
@@ -140,6 +155,7 @@ def auditar_canales(
         "canales_internos_activos": [c.nombre for c in internos_activos],
         "canales_exogenos_excluidos": [c.nombre for c in exogenos],
         "canales_derivados_detectados": derivados_solapados,
+        "canales_derivados_parciales": derivados_parciales,
         "fuentes_compartidas": fuentes_compartidas,
         "pesos_efectivos": pesos_efectivos,
         "k_canales_internos_brutos": len(internos),
