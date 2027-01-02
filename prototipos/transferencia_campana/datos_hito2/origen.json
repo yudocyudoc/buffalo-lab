@@ -1,0 +1,37 @@
+{
+  "repo": "yudocyudoc/buffalo-modelico",
+  "branch": "custodio-01-campana",
+  "commit": "5208001088b9b121998ed1481c3485e156e8acc9",
+  "ci_run_id": 53289103243,
+  "ci_commit": "a722e8315461d80634752ae6d96cdeb5026f27c2",
+  "ci_artifact_id": 18461763148,
+  "trayectorias_completas_sha256": "9037dafe63fb8020710b96907369d674d1b7b27de6b69335effa5a630149128c",
+  "trayectorias_completas_filas": 1412250,
+  "nota_bordes": "trayectorias_bordes.csv conserva exactamente t=0.0 y t=28.0 del artefacto CI completo (191 MB); la validación completa de los 1,345 pasos por corrida también se ejecutó sobre el archivo completo.",
+  "archivos": {
+    "contrato_ci/economia.json": {
+      "bytes": 3039,
+      "sha256": "794dbe425f765627d64dfbb5692eebd414e7565ec6ed9723d0c5a693ed960143"
+    },
+    "contrato_ci/escenarios.csv": {
+      "bytes": 11674,
+      "sha256": "3cd7066ac94f76a28f1e450c803e6d04ab507da512402110f68db348f11edd52"
+    },
+    "contrato_ci/trayectorias_bordes.csv": {
+      "bytes": 263477,
+      "sha256": "5a34b8ba1e01ffc9be394efb705fd0f279f993199343687316e93683da4b99a1"
+    },
+    "evidencia_resumen.json": {
+      "bytes": 3880,
+      "sha256": "ef7c2c4ad0f19538a8c849e8e16caa18c0551d8fbf32248e805017362874dc69"
+    },
+    "operativa_resumen.json": {
+      "bytes": 8396,
+      "sha256": "6363664fddcdf8eb0c04b9568f05d41543ec918fe4a23d7706102badcba10039"
+    },
+    "revision_neon_resumen.json": {
+      "bytes": 14396,
+      "sha256": "ac4961dd799f980bd726e6f2563e0b33c4d8c22d8d962ea587684884e05be828"
+    }
+  }
+}

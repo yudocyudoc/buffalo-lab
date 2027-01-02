@@ -1,0 +1,320 @@
+{
+  "validaciones": [
+    {
+      "caso": "Validacion",
+      "observado_pan_dia": 11.142857142857142,
+      "pred_pan_dia": 10.621802178161579,
+      "error_media_pan": 0.5210549646955636,
+      "mae_pan_dia": 1.9715731048729066,
+      "observado_cafe_dia": 107.21428571428571,
+      "pred_cafe_dia": 101.77671568314736,
+      "grupos": 736,
+      "sin_pago_obs": 0.09239130434782608,
+      "sin_pago_pred": 0.06963927971554859,
+      "error_pp": 2.2752024632277488,
+      "grupos_alta": 62,
+      "sin_pago_alta_obs": 0.22580645161290322,
+      "sin_pago_alta_pred": 0.230769230769,
+      "error_alta_pp": 0.4962779156096775,
+      "puerta_pan_media": true,
+      "puerta_grupos": true,
+      "puerta_alta": true,
+      "puerta_disp_pan": "NO EVALUABLE: no hay conteos de stock físico; merma no equivale a sobrante",
+      "recepciones": "observadas: no prueban capacidad predictiva de compra"
+    },
+    {
+      "caso": "ValidacionDosDias",
+      "observado_pan_dia": 11.142857142857142,
+      "pred_pan_dia": 10.621802178161579,
+      "error_media_pan": 0.5210549646955636,
+      "mae_pan_dia": 1.9715731048729066,
+      "observado_cafe_dia": 107.21428571428571,
+      "pred_cafe_dia": 101.77671568314736,
+      "grupos": 736,
+      "sin_pago_obs": 0.09239130434782608,
+      "sin_pago_pred": 0.06963927971554859,
+      "error_pp": 2.2752024632277488,
+      "grupos_alta": 62,
+      "sin_pago_alta_obs": 0.22580645161290322,
+      "sin_pago_alta_pred": 0.230769230769,
+      "error_alta_pp": 0.4962779156096775,
+      "puerta_pan_media": true,
+      "puerta_grupos": true,
+      "puerta_alta": true,
+      "puerta_disp_pan": "NO EVALUABLE: no hay conteos de stock físico; merma no equivale a sobrante",
+      "recepciones": "observadas: no prueban capacidad predictiva de compra"
+    }
+  ],
+  "comparaciones": [
+    {
+      "caso": "BajoA1",
+      "delta_entradas": 0,
+      "delta_ingreso": -745.620990869822,
+      "delta_ingreso_lineal": -783.1258537581016,
+      "delta_pan": 49.64266123786058,
+      "paquetes": 93.12086783357849,
+      "pan_no_atendido": 1.6287025456764,
+      "delta_compras": [
+        0,
+        7.105427357601002e-15,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        -49.64266123786042,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "caso": "BajoA1Pan",
+      "delta_entradas": 0,
+      "delta_ingreso": -711.3416526514047,
+      "delta_ingreso_lineal": -783.1258537581016,
+      "delta_pan": 51.27136378353708,
+      "paquetes": 93.72844025657373,
+      "pan_no_atendido": 0,
+      "delta_compras": [
+        104.16666666669994,
+        7.105427357601002e-15,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        52.895302883163225,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "caso": "MedioA1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10341.395875279297,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 90.02022528725388,
+      "paquetes": 157.8178228356542,
+      "pan_no_atendido": 99.35288392170082,
+      "delta_compras": [
+        0,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -90.02022528725394,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioA1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 11589.737206245394,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 161.1177164964244,
+      "paquetes": 194.6754647235391,
+      "pan_no_atendido": 28.25539271253013,
+      "delta_compras": [
+        104.16666666669994,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -56.95104982972464,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "AltoA1",
+      "delta_entradas": 860.1666666666601,
+      "delta_ingreso": 20290.957971442287,
+      "delta_ingreso_lineal": 52500.92261611039,
+      "delta_pan": 120.66132801207766,
+      "paquetes": 252.9849728468213,
+      "pan_no_atendido": 364.1458450057337,
+      "delta_compras": [
+        0,
+        5.763770313710452,
+        12.25833778369008,
+        -1.5341214285242444
+      ],
+      "delta_stock": [
+        0,
+        0.6816496350163836,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -120.66132801207772,
+        -0.8976603995313841,
+        7.045108864106069,
+        2.18329207870012
+      ]
+    },
+    {
+      "caso": "AltoA1Pan",
+      "delta_entradas": 860.1666666666601,
+      "delta_ingreso": 21434.077203344088,
+      "delta_ingreso_lineal": 52500.92261611039,
+      "delta_pan": 197.41852137346228,
+      "paquetes": 301.3014965526314,
+      "pan_no_atendido": 287.3886516443491,
+      "delta_compras": [
+        104.16666666669994,
+        5.763770313710452,
+        12.25833778369008,
+        -1.5341214285242444
+      ],
+      "delta_stock": [
+        0,
+        0.6816496350163836,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -93.25185470676215,
+        -0.8976603995313841,
+        7.045108864106069,
+        2.18329207870012
+      ]
+    },
+    {
+      "caso": "MedioVida2A1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10997.191557360406,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 128.25309954339917,
+      "paquetes": 178.2840955691237,
+      "pan_no_atendido": 61.12000966555529,
+      "delta_compras": [
+        0,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        -13.75,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -114.5030995433995,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioVida2A1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 12061.148021825706,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 188.15459713446728,
+      "paquetes": 208.829448205252,
+      "pan_no_atendido": 1.218512074487278,
+      "delta_compras": [
+        104.16666666669994,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0.6144813470846398,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -84.60241181485218,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioCargaA1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 9587.563745218591,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 89.64095384012256,
+      "paquetes": 158.1361313538653,
+      "pan_no_atendido": 97.57452360209359,
+      "delta_compras": [
+        0,
+        2.5384257630457157,
+        -2.319839591944856,
+        0.7433290223938798
+      ],
+      "delta_stock": [
+        0,
+        0.23374943521687408,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -89.64095384012262,
+        -0.34198200892294217,
+        -4.575979699956399,
+        0.2803698516504305
+      ]
+    },
+    {
+      "caso": "MedioCargaA1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10825.633245888777,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 160.0391511057469,
+      "paquetes": 194.5476487413028,
+      "pan_no_atendido": 27.17632633646906,
+      "delta_compras": [
+        104.16666666669994,
+        2.5384257630457157,
+        -2.319839591944856,
+        0.7433290223938798
+      ],
+      "delta_stock": [
+        0,
+        0.23374943521687408,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -55.872484439047184,
+        -0.34198200892294217,
+        -4.575979699956399,
+        0.2803698516504305
+      ]
+    }
+  ]
+}

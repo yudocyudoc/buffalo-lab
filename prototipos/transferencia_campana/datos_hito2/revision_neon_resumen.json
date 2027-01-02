@@ -1,0 +1,526 @@
+{
+  "validaciones": [
+    {
+      "caso": "Validacion",
+      "observado_pan_dia": 11.142857142857142,
+      "pred_pan_dia": 10.621802178161579,
+      "error_media_pan": 0.5210549646955636,
+      "mae_pan_dia": 1.9715731048729066,
+      "observado_cafe_dia": 107.21428571428571,
+      "pred_cafe_dia": 101.77671568314736,
+      "grupos": 736,
+      "sin_pago_obs": 0.09239130434782608,
+      "sin_pago_pred": 0.06963927971554859,
+      "error_pp": 2.2752024632277488,
+      "grupos_alta": 62,
+      "sin_pago_alta_obs": 0.22580645161290322,
+      "sin_pago_alta_pred": 0.230769230769,
+      "error_alta_pp": 0.4962779156096775,
+      "puerta_pan_media": true,
+      "puerta_grupos": true,
+      "puerta_alta": true,
+      "puerta_disp_pan": "NO EVALUABLE: no hay conteos de stock físico; merma no equivale a sobrante",
+      "recepciones": "observadas: no prueban capacidad predictiva de compra"
+    },
+    {
+      "caso": "ValidacionDosDias",
+      "observado_pan_dia": 11.142857142857142,
+      "pred_pan_dia": 10.621802178161579,
+      "error_media_pan": 0.5210549646955636,
+      "mae_pan_dia": 1.9715731048729066,
+      "observado_cafe_dia": 107.21428571428571,
+      "pred_cafe_dia": 101.77671568314736,
+      "grupos": 736,
+      "sin_pago_obs": 0.09239130434782608,
+      "sin_pago_pred": 0.06963927971554859,
+      "error_pp": 2.2752024632277488,
+      "grupos_alta": 62,
+      "sin_pago_alta_obs": 0.22580645161290322,
+      "sin_pago_alta_pred": 0.230769230769,
+      "error_alta_pp": 0.4962779156096775,
+      "puerta_pan_media": true,
+      "puerta_grupos": true,
+      "puerta_alta": true,
+      "puerta_disp_pan": "NO EVALUABLE: no hay conteos de stock físico; merma no equivale a sobrante",
+      "recepciones": "observadas: no prueban capacidad predictiva de compra"
+    }
+  ],
+  "comparaciones": [
+    {
+      "caso": "BajoA1",
+      "delta_entradas": 0,
+      "delta_ingreso": -745.620990869822,
+      "delta_ingreso_lineal": -783.1258537581016,
+      "delta_pan": 49.64266123786058,
+      "paquetes": 93.12086783357849,
+      "pan_no_atendido": 1.6287025456764,
+      "delta_bebidas_no_atendidas": 8.526512829121202e-14,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": -8.526512829121202e-14,
+        "bebidasPorFaltaLeche": 0,
+        "bebidasPorFaltaAvena": 0,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        7.105427357601002e-15,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        -49.64266123786042,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "caso": "BajoA1Pan",
+      "delta_entradas": 0,
+      "delta_ingreso": -711.3416526514047,
+      "delta_ingreso_lineal": -783.1258537581016,
+      "delta_pan": 51.27136378353708,
+      "paquetes": 93.72844025657373,
+      "pan_no_atendido": 0,
+      "delta_bebidas_no_atendidas": 8.526512829121202e-14,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": -8.526512829121202e-14,
+        "bebidasPorFaltaLeche": 0,
+        "bebidasPorFaltaAvena": 0,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        104.16666666669994,
+        7.105427357601002e-15,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        52.895302883163225,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "caso": "MedioA1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10341.395875279297,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 90.02022528725388,
+      "paquetes": 157.8178228356542,
+      "pan_no_atendido": 99.35288392170082,
+      "delta_bebidas_no_atendidas": 152.54085148979968,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 142.49173457541102,
+        "bebidasPorFaltaLeche": 3.684013441578335,
+        "bebidasPorFaltaAvena": 6.3651034728101195,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -90.02022528725394,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioA1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 11589.737206245394,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 161.1177164964244,
+      "paquetes": 194.6754647235391,
+      "pan_no_atendido": 28.25539271253013,
+      "delta_bebidas_no_atendidas": 152.54085148979968,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 142.49173457541102,
+        "bebidasPorFaltaLeche": 3.684013441578335,
+        "bebidasPorFaltaAvena": 6.3651034728101195,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        104.16666666669994,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -56.95104982972464,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "AltoA1",
+      "delta_entradas": 860.1666666666601,
+      "delta_ingreso": 20290.957971442287,
+      "delta_ingreso_lineal": 52500.92261611039,
+      "delta_pan": 120.66132801207766,
+      "paquetes": 252.9849728468213,
+      "pan_no_atendido": 364.1458450057337,
+      "delta_bebidas_no_atendidas": 455.46193580188435,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 407.53550462761723,
+        "bebidasPorFaltaLeche": 16.47909128437558,
+        "bebidasPorFaltaAvena": 31.447339889890543,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        5.763770313710452,
+        12.25833778369008,
+        -1.5341214285242444
+      ],
+      "delta_stock": [
+        0,
+        0.6816496350163836,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -120.66132801207772,
+        -0.8976603995313841,
+        7.045108864106069,
+        2.18329207870012
+      ]
+    },
+    {
+      "caso": "AltoA1Pan",
+      "delta_entradas": 860.1666666666601,
+      "delta_ingreso": 21434.077203344088,
+      "delta_ingreso_lineal": 52500.92261611039,
+      "delta_pan": 197.41852137346228,
+      "paquetes": 301.3014965526314,
+      "pan_no_atendido": 287.3886516443491,
+      "delta_bebidas_no_atendidas": 455.46193580188435,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 407.53550462761723,
+        "bebidasPorFaltaLeche": 16.47909128437558,
+        "bebidasPorFaltaAvena": 31.447339889890543,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        104.16666666669994,
+        5.763770313710452,
+        12.25833778369008,
+        -1.5341214285242444
+      ],
+      "delta_stock": [
+        0,
+        0.6816496350163836,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -93.25185470676215,
+        -0.8976603995313841,
+        7.045108864106069,
+        2.18329207870012
+      ]
+    },
+    {
+      "caso": "MedioVida2A1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10997.191557360406,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 128.25309954339917,
+      "paquetes": 178.2840955691237,
+      "pan_no_atendido": 61.12000966555529,
+      "delta_bebidas_no_atendidas": 152.54085148979968,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 142.49173457541102,
+        "bebidasPorFaltaLeche": 3.684013441578335,
+        "bebidasPorFaltaAvena": 6.3651034728101195,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        -13.75,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -114.5030995433995,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioVida2A1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 12061.148021825706,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 188.15459713446728,
+      "paquetes": 208.829448205252,
+      "pan_no_atendido": 1.218512074487278,
+      "delta_bebidas_no_atendidas": 152.54085148979968,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 142.49173457541102,
+        "bebidasPorFaltaLeche": 3.684013441578335,
+        "bebidasPorFaltaAvena": 6.3651034728101195,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        104.16666666669994,
+        2.7133667762753078,
+        -1.8853012796712392,
+        0.8253923146815652
+      ],
+      "delta_stock": [
+        0.6144813470846398,
+        0.263058371923242,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -84.60241181485218,
+        -0.36292534495192363,
+        -5.3093130598187415,
+        0.26910194813596
+      ]
+    },
+    {
+      "caso": "MedioCargaA1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 9587.563745218591,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 89.64095384012256,
+      "paquetes": 158.1361313538653,
+      "pan_no_atendido": 97.57452360209359,
+      "delta_bebidas_no_atendidas": 142.21400298710458,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 133.498362329115,
+        "bebidasPorFaltaLeche": 2.786986069443605,
+        "bebidasPorFaltaAvena": 5.928654588545967,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        2.5384257630457157,
+        -2.319839591944856,
+        0.7433290223938798
+      ],
+      "delta_stock": [
+        0,
+        0.23374943521687408,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -89.64095384012262,
+        -0.34198200892294217,
+        -4.575979699956399,
+        0.2803698516504305
+      ]
+    },
+    {
+      "caso": "MedioCargaA1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10825.633245888777,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 160.0391511057469,
+      "paquetes": 194.5476487413028,
+      "pan_no_atendido": 27.17632633646906,
+      "delta_bebidas_no_atendidas": 142.21400298710458,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 133.498362329115,
+        "bebidasPorFaltaLeche": 2.786986069443605,
+        "bebidasPorFaltaAvena": 5.928654588545967,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        104.16666666669994,
+        2.5384257630457157,
+        -2.319839591944856,
+        0.7433290223938798
+      ],
+      "delta_stock": [
+        0,
+        0.23374943521687408,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -55.872484439047184,
+        -0.34198200892294217,
+        -4.575979699956399,
+        0.2803698516504305
+      ]
+    },
+    {
+      "caso": "MedioSinRespaldoA1",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 10087.152092649892,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 90.10343730527518,
+      "paquetes": 157.9551285228883,
+      "pan_no_atendido": 99.67039825859429,
+      "delta_bebidas_no_atendidas": 158.3428488424764,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 138.2262198102159,
+        "bebidasPorFaltaLeche": 4.376295511177014,
+        "bebidasPorFaltaAvena": 6.175230024406574,
+        "paquetesRechazadosPan": 9.56510349667646
+      },
+      "delta_compras": [
+        0,
+        2.6218618299145717,
+        -1.6244065212411556,
+        0.8188196901801348
+      ],
+      "delta_stock": [
+        0,
+        0.26005230888896813,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -90.10343730527524,
+        -0.3465048326711653,
+        -5.450855743851768,
+        0.13213860767141128
+      ]
+    },
+    {
+      "caso": "MedioSinRespaldoA1Pan",
+      "delta_entradas": 344.0666666666548,
+      "delta_ingreso": 11526.56018140429,
+      "delta_ingreso_lineal": 21363.571884056204,
+      "delta_pan": 161.2010855211676,
+      "paquetes": 194.7450081478869,
+      "pan_no_atendido": 28.30752583509588,
+      "delta_bebidas_no_atendidas": 154.05517664079568,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 140.9606368846684,
+        "bebidasPorFaltaLeche": 4.056862032892726,
+        "bebidasPorFaltaAvena": 6.298458746612333,
+        "paquetesRechazadosPan": 2.739218976622023
+      },
+      "delta_compras": [
+        104.16666666669994,
+        2.689623247771607,
+        -1.782948068543817,
+        0.8200326995700351
+      ],
+      "delta_stock": [
+        0,
+        0.2660575254518762,
+        -11.3154787047132,
+        0
+      ],
+      "delta_merma": [
+        -57.034418854467816,
+        -0.3622839952555843,
+        -5.326608345856208,
+        0.21590712232138998
+      ]
+    },
+    {
+      "caso": "NuloA1",
+      "delta_entradas": 0,
+      "delta_ingreso": 0,
+      "delta_ingreso_lineal": 0,
+      "delta_pan": 0,
+      "paquetes": 0,
+      "pan_no_atendido": 0,
+      "delta_bebidas_no_atendidas": 0,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 0,
+        "bebidasPorFaltaLeche": 0,
+        "bebidasPorFaltaAvena": 0,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "caso": "NuloA1Pan",
+      "delta_entradas": 0,
+      "delta_ingreso": 0,
+      "delta_ingreso_lineal": 0,
+      "delta_pan": 0,
+      "paquetes": 0,
+      "pan_no_atendido": 0,
+      "delta_bebidas_no_atendidas": 0,
+      "delta_faltantes": {
+        "bebidasPorFaltaCafe": 0,
+        "bebidasPorFaltaLeche": 0,
+        "bebidasPorFaltaAvena": 0,
+        "paquetesRechazadosPan": 0
+      },
+      "delta_compras": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_stock": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "delta_merma": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

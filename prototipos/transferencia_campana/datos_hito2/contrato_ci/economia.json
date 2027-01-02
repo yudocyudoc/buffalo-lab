@@ -1,0 +1,122 @@
+{
+  "moneda": "MXN",
+  "convencion_devengo": "recepcion",
+  "convencion_ingreso": "precio cobrado, sin tratamiento fiscal identificado",
+  "precios": {
+    "americano": {
+      "valor": 50.0,
+      "unidad": "MXN/pieza",
+      "estatus": "observado_promedio_entrenamiento",
+      "fuente": "POS enero 5–14"
+    },
+    "pan": {
+      "valor": 30.0,
+      "unidad": "MXN/pieza",
+      "estatus": "observado_promedio_entrenamiento",
+      "fuente": "POS enero 5–14"
+    },
+    "otros_cafe": {
+      "valor": 45.1123595505618,
+      "unidad": "MXN/pieza",
+      "estatus": "observado_promedio_entrenamiento",
+      "fuente": "POS enero 5–14"
+    },
+    "lacteos": {
+      "valor": 62.508278145695364,
+      "unidad": "MXN/pieza",
+      "estatus": "observado_promedio_entrenamiento",
+      "fuente": "POS enero 5–14"
+    },
+    "avena": {
+      "valor": 80.0,
+      "unidad": "MXN/pieza",
+      "estatus": "observado_promedio_entrenamiento",
+      "fuente": "POS enero 5–14"
+    },
+    "paquete": {
+      "valor": 56,
+      "unidad": "MXN/paquete",
+      "estatus": "hipotetico",
+      "base": 80,
+      "descuento": 0.3
+    }
+  },
+  "costo_unitario": {
+    "pan": {
+      "valor": null,
+      "unidad": "MXN/pieza",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    },
+    "cafe": {
+      "valor": null,
+      "unidad": "MXN/kg",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    },
+    "leche": {
+      "valor": null,
+      "unidad": "MXN/L",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    },
+    "avena": {
+      "valor": null,
+      "unidad": "MXN/L",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    }
+  },
+  "valor_inventario": "coste de adquisicion del inventario util; vida remanente segun escenario",
+  "costos_variables_otros": {
+    "valor": null,
+    "unidad": "MXN",
+    "estatus": "faltante",
+    "fuente": "requiere dueño"
+  },
+  "B": {
+    "A0": {
+      "valor": 0,
+      "estatus": "sin campaña"
+    },
+    "A1": {
+      "valor": null,
+      "unidad": "MXN",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    },
+    "A1+pan": {
+      "valor": null,
+      "unidad": "MXN",
+      "estatus": "faltante",
+      "fuente": "requiere dueño"
+    }
+  },
+  "costo_implementacion": {
+    "valor": null,
+    "unidad": "MXN",
+    "estatus": "faltante",
+    "fuente": "requiere dueño"
+  },
+  "costo_reversion": {
+    "valor": null,
+    "unidad": "MXN",
+    "estatus": "faltante",
+    "fuente": "requiere dueño"
+  },
+  "objetivo": "contribucion incremental 28 dias",
+  "L_max": {
+    "valor": null,
+    "unidad": "MXN",
+    "estatus": "faltante",
+    "fuente": "requiere dueño"
+  },
+  "epsilon": {
+    "valor": null,
+    "unidad": "MXN",
+    "estatus": "faltante",
+    "fuente": "requiere dueño"
+  },
+  "estado": "bloqueado para resultado economico definitivo; no imputar cero",
+  "notas": "Control Nulo desactiva descuento (precio 80), respuesta comercial y ajuste de pan. A0 repetidos son comparadores, no evidencia independiente."
+}

@@ -1,0 +1,138 @@
+{
+  "2024": {
+    "dias": 366,
+    "totales": {
+      "compra": 5655.0,
+      "venta": 4083,
+      "merma": 1348,
+      "fila_compra": 366,
+      "fila_merma": 215,
+      "fila_conteo": 0,
+      "filas_pos": 40409,
+      "residual": 224.0,
+      "folios_bebida_pan": 3197,
+      "importe_total_folios_bebida_pan": 411257,
+      "importe_bebida_pan": 382627,
+      "folios_americano_pan": 1238,
+      "pares_americano_pan": 1242,
+      "folios_americano_solo": 4075
+    },
+    "media_diaria": {
+      "compra": 15.450819672131148,
+      "venta": 11.155737704918034,
+      "merma": 3.6830601092896176,
+      "residual": 0.6120218579234973,
+      "folios_bebida_pan": 8.734972677595628,
+      "pares_americano_pan": 3.3934426229508197,
+      "folios_americano_solo": 11.133879781420765
+    },
+    "dias_sin_merma_registrada": 151,
+    "dias_compra_igual_venta": 110,
+    "dias_residual_positivo": 44,
+    "dias_residual_negativo": 0,
+    "dias_conteo_pan": 0,
+    "importe_medio_folio_bebida_pan": 128.6384110103222,
+    "importe_medio_lineas_bebida_pan": 119.68314044416641
+  },
+  "enero_politica": {
+    "dias": 26,
+    "totales": {
+      "compra": 385.0,
+      "venta": 277,
+      "merma": 70,
+      "fila_compra": 26,
+      "fila_merma": 14,
+      "fila_conteo": 0,
+      "filas_pos": 3204,
+      "residual": 38.0,
+      "folios_bebida_pan": 254,
+      "importe_total_folios_bebida_pan": 34219,
+      "importe_bebida_pan": 31965,
+      "folios_americano_pan": 82,
+      "pares_americano_pan": 82,
+      "folios_americano_solo": 233
+    },
+    "media_diaria": {
+      "compra": 14.807692307692308,
+      "venta": 10.653846153846153,
+      "merma": 2.6923076923076925,
+      "residual": 1.4615384615384615,
+      "folios_bebida_pan": 9.76923076923077,
+      "pares_americano_pan": 3.1538461538461537,
+      "folios_americano_solo": 8.961538461538462
+    },
+    "dias_sin_merma_registrada": 12,
+    "dias_compra_igual_venta": 6,
+    "dias_residual_positivo": 6,
+    "dias_residual_negativo": 0,
+    "dias_conteo_pan": 0,
+    "importe_medio_folio_bebida_pan": 134.7204724409449,
+    "importe_medio_lineas_bebida_pan": 125.84645669291339
+  },
+  "muestra": [
+    {
+      "tramo": "0–6",
+      "grupos": 619,
+      "sin_pago": 51,
+      "fraccion_sin_pago": 0.08239095315024232,
+      "espera_media_compradores_min": 4.388908450704226
+    },
+    {
+      "tramo": "7–10",
+      "grupos": 433,
+      "sin_pago": 36,
+      "fraccion_sin_pago": 0.08314087759815242,
+      "espera_media_compradores_min": 4.788161209068011
+    },
+    {
+      "tramo": "11–15",
+      "grupos": 313,
+      "sin_pago": 41,
+      "fraccion_sin_pago": 0.13099041533546327,
+      "espera_media_compradores_min": 5.201102941176471
+    },
+    {
+      "tramo": "16+",
+      "grupos": 96,
+      "sin_pago": 23,
+      "fraccion_sin_pago": 0.23958333333333334,
+      "espera_media_compradores_min": 5.5561643835616445
+    }
+  ],
+  "surtido_pan": {
+    "enero_muestra": {
+      "grupos_muestreados": 1304,
+      "grupos_con_pan_agotado_registrado": 10,
+      "dias_con_pan_agotado_registrado": {
+        "2025-01-01": 2,
+        "2025-01-18": 8
+      },
+      "grupos_con_pan_agotado_sin_pago_observado": 0
+    },
+    "politica_muestra": {
+      "grupos_muestreados": 1073,
+      "grupos_con_pan_agotado_registrado": 8,
+      "dias_con_pan_agotado_registrado": {
+        "2025-01-18": 8
+      },
+      "grupos_con_pan_agotado_sin_pago_observado": 0
+    }
+  },
+  "entrevista": [
+    {
+      "pregunta": "abandono",
+      "respuesta": "Nunca lo hemos contado.",
+      "calidad": "desconocido"
+    },
+    {
+      "pregunta": "grupos",
+      "respuesta": "Creo que alrededor de la mitad viene sin compañía.",
+      "calidad": "estimacion"
+    },
+    {
+      "pregunta": "puerta",
+      "respuesta": "El sensor cuenta personas, no grupos. Los repartidores recogen fuera.",
+      "calidad": "procedimiento"
+    }
+  ]
+}
