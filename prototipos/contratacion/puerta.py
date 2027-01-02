@@ -26,21 +26,23 @@ def _recupera(c, accion):
 
 
 def _decide(c, J, vivos, permitidas, tolera, actual):
-    w_op = c.pesos_op()
-    g = [m for m in decidir.grupos(c.rival(), vivos, w_op) if m.sum() >= PARTE_POR_RIVAL * vivos.sum()]
-    if not g:
-        g = decidir.grupos(c.rival(), vivos, w_op) or [vivos]
-    return decidir.mejor(J, g, permitidas, tolera, actual)[0]
+    W = c.pesos()
+    Wm = np.where(vivos[:, None], W, 0.0) if W.ndim == 2 else np.where(vivos, W, 0.0)
+    if float(Wm.sum()) <= 0:
+        Wm = np.where(vivos[:, None], np.broadcast_to(c.pesos_q[None, :], W.shape), 0.0) if W.ndim == 2 else vivos.astype(float)
+    eps = decidir.epsilon_cierre(c.negocio)
+    return decidir.delta(J, Wm, permitidas, tolera, eps, actual=actual)[0]
 
 
-def sensibilidad(c, acciones, permitidas, H, tolera, puesto, n_con, n_sin, puestas=None):
+def sensibilidad(c, acciones, permitidas, H, tolera, puesto, n_con, n_sin, puestas=None, estado_inicial=None):
     """Tabla por tramos, umbral si lo hay y qué lo comprobaría. `n_con`, `n_sin`: días para compararlo en las ventas."""
     n, m, entre = c.negocio, c.base["no_entran"], lambda x, k=1: [round(float(q), k) for q in np.percentile(x, [5, 95])]
-    J, actual = decidir.vale(c, acciones, H, puestas), acciones.index(puesto)
-    J[..., [a != puesto for a in acciones]] -= decidir.deshacer(puesto, n)
-    w_op = c.pesos_op()
-    g_all = decidir.grupos(c.rival(), c.vivos, w_op) or [c.vivos]
-    decidida = decidir.mejor(J, g_all, permitidas, tolera, actual)[0]
+    J, actual = decidir.vale(c, acciones, H, puestas, estado_inicial=estado_inicial), acciones.index(puesto)
+    c_des = decidir.deshacer(puesto, n)
+    J[..., [a != puesto for a in acciones]] -= c_des
+    W = c.pesos()
+    eps = decidir.epsilon_cierre(n)
+    decidida = decidir.delta(J, W, permitidas, tolera, eps, actual=actual)[0]
     vivos = np.flatnonzero(c.vivos)
     orden = vivos[np.argsort(m[vivos])]
     partes = [q for q in np.array_split(orden, min(TRAMOS, max(len(orden) // MINIMO, 1)))]

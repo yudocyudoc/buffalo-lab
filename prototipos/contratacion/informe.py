@@ -14,7 +14,18 @@ FUENTE = {"contar_fila": "Contar la fila, tres picos", "contar_salidas": "Contar
 def _fuente(f, hacer):
     if f.startswith("medir_"):
         return f"Contar el pico y cronometrar, {f[6:]} días"
-    return FUENTE.get(f) or f"Probar dos semanas: {hacer[f[7:]]}"
+    if f.startswith("contar_"):
+        return f"Contar el pico, {f[7:]} días"
+    if f.startswith("etapa:"):
+        partes = f.split(":")
+        acc = partes[1]
+        nc = int(partes[2]) if len(partes) > 2 else 0
+        extra = f" y contar {nc} días" if nc else ""
+        return f"Etapa reversible (12 días): {hacer.get(acc, acc)}{extra}"
+    if f.startswith("probar:"):
+        acc = f[7:]
+        return f"Probar dos semanas: {hacer.get(acc, acc)}"
+    return FUENTE.get(f, f)
 
 
 def _mayuscula(x):

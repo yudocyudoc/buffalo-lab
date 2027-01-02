@@ -54,7 +54,7 @@ class Adaptador(unittest.TestCase):
         s = self.abre()
         caso = self.caso(s)
         caso.registros()
-        self.assertEqual(caso.limites(), {"dias": 24, "avances": 4, "fuentes": ["medir_3", "medir_6", "contar", "probar"], "puntos": 10})
+        self.assertEqual(caso.limites(), {"dias": 24, "avances": 4, "fuentes": ["contar_3", "medir_3", "medir_6", "contar", "probar"], "puntos": 10})
         x = caso.observar("medir_3", 3)
         self.assertEqual(len(x["contar_fila"]), 3)
         self.assertTrue(all(d["miran"] is None for d in x["contar_salidas"]))

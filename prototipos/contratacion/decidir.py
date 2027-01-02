@@ -36,9 +36,31 @@ RUIDO = 1.25                # lo que varían los tickets de un día a otro, en v
 # qué se puede medir: qué enseña cada fuente, cuántos días tarda y cuántas personas observan
 FUENTES = {k: {"da": [k], "dias": DEMORA[k], "observadores": 1} for k in ("contar_fila", "contar_salidas", "cronometrar")}
 
+BETA_RIESGO = 0.20          # presupuesto de pérdida esperada frente a no actuar: L_max = 0.20 * c_turno * H_0
+EPS_CIERRE_TURNOS = 1.5     # umbral mínimo de materialidad: epsilon_cierre = 1.5 * c_turno
+TOPE_ETAPA_TURNOS = 16.0    # tope duro de desembolso de etapa independiente de W_t: 16 * c_turno
+DIAS_ETAPA = 12             # duración estándar de una etapa reversible
+CONTEOS_ETAPA = (0, 3, 6)   # días contados en etapa continua
+S_EXT_ETAPA = 64            # sorteos externos CRN para valoración de etapas reversibles
+S_EXT_OBS = 48              # sorteos externos CRN para VOI de observaciones en 2 pasos
+S_INT_OBS = 16              # sorteos internos CRN para triaje a etapa en VOI de 2 pasos
+BASES_EXCLUYENTES = frozenset(("contar_3", "medir_3", "medir_6"))
+
 
 def plazo(negocio):
     return negocio.get("dias_en_juego", DIAS_EN_JUEGO)
+
+
+def limite_perdida(negocio):
+    """Único parámetro de riesgo del sistema: constante en toda la sesión (usa H_0 = plazo(negocio))."""
+    if negocio.get("perdida_maxima_aceptable") is not None:
+        return float(negocio["perdida_maxima_aceptable"])
+    return float(BETA_RIESGO * negocio["costo_turno"] * plazo(negocio))
+
+
+def epsilon_cierre(negocio):
+    """Umbral mínimo de materialidad para no cambiar por ruido numérico."""
+    return float(EPS_CIERRE_TURNOS * negocio["costo_turno"])
 
 
 def deshacer(accion, negocio):
@@ -556,92 +578,544 @@ class _Camino:
         return p_i + j_val
 
 
-def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40):
-    """Pesos que ahorra que alguien cuente el pico los primeros días después de aplicar un cambio, ya descontado su costo."""
-    solo, con = (_Camino(c, acciones, permitidas, c.negocio["costo_turno"], dias_registro, q) for q in (None, contados))
-    a, dif, ideal_m = acciones.index(accion), [], []
-    w_op = c.pesos_op()
-    g = grupos(solo.r, c.vivos, w_op)
-    log_p0 = log_peso_actual(c, g)
-    _, pi_unif, _ = pesos_rivales(g, log_p0)
-    J_H = vale(c, acciones, H)
-    ideal = np.where(permitidas, J_H, -np.inf).max(-1)
-    Q = len(c.pesos_q)
-    for m in g:
-        i = _sortea_en_rival(m, log_p0, por_rival, rng)
-        qs = rng.choice(Q, size=len(i), p=c.pesos_q)
-        azar = rng.normal(size=(len(i), len(con.medidas)))
-        dif.append([np.mean([k.pesos(j, a, log_p0, H, e, seguir, q_idx=q) for j, q, e in zip(i, qs, azar)]) for k in (solo, con)])
-        ideal_m.append(float(np.mean([ideal[j, q] for j, q in zip(i, qs)])))
-    falta = np.array(ideal_m)[:, None] - np.array(dif)
-    ahorro_max = float(falta[:, 0].max() - falta[:, 1].max())
-    ahorro_esp = float(pi_unif @ (falta[:, 0] - falta[:, 1]))
-    return min(ahorro_max, ahorro_esp) - contados[0] * c.negocio["costo_observar_dia"]
+def evalua_terminal(J, W, actual=0, costo_deshacer=0.0):
+    """Ganancia esperada G(a; W) y daño esperado D(a; W) frente al statu quo seguro 'nada' (índice 0).
+
+    Si `actual != 0`, retirarse a 'nada' o cambiar de acción paga `costo_deshacer`, mientras conservar `actual`
+    lo evita. Así retirar una etapa reversible a 'nada' siempre tiene D('nada') = 0 y nunca queda bloqueado.
+    """
+    J = np.asarray(J, float)
+    W = np.asarray(W, float)
+    if J.ndim == 3:
+        M, Q, A = J.shape
+        J2 = J.reshape(M * Q, A)
+        W2 = W.reshape(M * Q) if W.ndim == 2 else np.repeat(W, Q)
+    else:
+        J2 = J
+        W2 = W.sum(axis=1) if W.ndim == 2 else W
+    sw = float(W2.sum())
+    w = W2 / sw if sw > 0 else np.full(len(W2), 1.0 / max(len(W2), 1))
+    if costo_deshacer and actual != 0:
+        cambia = np.arange(J2.shape[1]) != actual
+        J_net = J2 - np.where(cambia, float(costo_deshacer), 0.0)[None, :]
+    else:
+        J_net = J2
+    dJ = J_net - J_net[:, 0:1]
+    G = w @ dJ
+    D = w @ np.maximum(0.0, -dJ)
+    return G, D
 
 
-def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40, limites=None):
-    """Actuar ya frente a investigar primero con cada fuente, en pesos de los H días que quedan."""
+def delta(J, W, permitidas, l_max, eps_cierre=0.0, actual=0, costo_deshacer=0.0):
+    """Regla terminal única (§2.1): argmax_{a in A_ok} G(a; W), con D(a; W) <= l_max y G(a; W) >= umbral."""
+    G, D = evalua_terminal(J, W, actual=actual, costo_deshacer=costo_deshacer)
+    perm = np.asarray(permitidas, bool)
+    umbral = np.full(len(G), float(eps_cierre))
+    umbral[0] = 0.0
+    if actual != 0:
+        umbral[actual] = 0.0
+    ok = perm & (D <= l_max) & (G >= umbral)
+    ok[0] = True
+    a_star = int(np.where(ok, G, -np.inf).argmax())
+    return a_star, G, D
+
+
+def _delta_batch(dJ_flat, neg_dJ_flat, W_batch, permitidas, l_max, eps_cierre, actual=0):
+    """Evaluación vectorizada de `delta` sobre un lote de `S` creencias `W_batch` `(S, K)`."""
+    G = W_batch @ dJ_flat
+    D = W_batch @ neg_dJ_flat
+    perm = np.asarray(permitidas, bool)
+    umbral = np.full(dJ_flat.shape[1], float(eps_cierre))
+    umbral[0] = 0.0
+    if actual != 0:
+        umbral[actual] = 0.0
+    ok = perm[None, :] & (D <= l_max) & (G >= umbral[None, :])
+    ok[:, 0] = True
+    a_star = np.where(ok, G, -np.inf).argmax(axis=1)
+    return a_star, G, D
+
+
+def ganancia_max_rival(c, J, W, permitidas, actual=0, costo_deshacer=0.0, masa_min=0.05):
+    """G_max^+ = max_{a != 0, perm[a]} max_{r : pi(r) >= masa_min} E_W[Delta J(m, q, a) | r]."""
+    r = c.rival()
+    w_op = W.sum(axis=1) if W.ndim == 2 else W
+    perm = np.asarray(permitidas, bool)
+    cands = [a for a in range(J.shape[-1]) if a != 0 and perm[a]]
+    if not cands:
+        return 0.0
+    mejor_g = 0.0
+    hay_rival = False
+    for rv in RIVALES:
+        m = c.vivos & (r == rv)
+        if not m.any():
+            continue
+        pi_r = float(w_op[m].sum())
+        if pi_r < masa_min:
+            continue
+        hay_rival = True
+        Gr, _ = evalua_terminal(J[m], W[m], actual=actual, costo_deshacer=costo_deshacer)
+        mejor_g = max(mejor_g, float(np.max(Gr[cands])))
+    if not hay_rival:
+        G_all, _ = evalua_terminal(J, W, actual=actual, costo_deshacer=costo_deshacer)
+        mejor_g = max(0.0, float(np.max(G_all[cands])))
+    return mejor_g
+
+
+def _log_t_batch(y_obs, mu, sigma, nu=NU_VEROSIM):
+    """Log-verosimilitud t-Student (nu=10) en lote: `y_obs` `(S, 1)`, `mu`/`sigma` `(1, K)` -> `(S, K)`."""
+    s = np.maximum(sigma, 1e-6)
+    z = (y_obs - mu) / s
+    return -0.5 * (nu + 1.0) * np.log1p((z * z) / nu) - np.log(s)
+
+
+def _normaliza_batch(lw_batch):
+    """Normaliza filas de log-pesos `(S, K)` a pesos `(S, K)` que suman 1 sin producir NaN."""
+    ok = np.isfinite(lw_batch)
+    mx = np.where(ok, lw_batch, -np.inf).max(axis=1, keepdims=True)
+    mx_safe = np.where(np.isfinite(mx), mx, 0.0)
+    w = np.where(ok, np.exp(np.where(ok, lw_batch - mx_safe, -np.inf)), 0.0)
+    s = w.sum(axis=1, keepdims=True)
+    return np.where(s > 0, w / np.where(s > 0, s, 1.0), 1.0 / max(lw_batch.shape[1], 1))
+
+
+def _dJ_y_neg(J_mq, actual, costo_deshacer):
+    """Precalcula `(dJ_flat, neg_dJ_flat)` de forma `(K, A)` frente al statu quo seguro 'nada' (índice 0)."""
+    M, Q, A = J_mq.shape
+    J2 = J_mq.reshape(M * Q, A)
+    if costo_deshacer and actual != 0:
+        cambia = np.arange(A) != actual
+        J_net = J2 - np.where(cambia, float(costo_deshacer), 0.0)[None, :]
+    else:
+        J_net = J2
+    dJ = J_net - J_net[:, 0:1]
+    return dJ, np.maximum(0.0, -dJ)
+
+
+def _canales_etapa_continua(c, negocio, accion_e, R, n_c, dias_registro, q1):
+    """Canales de observación simulados en una etapa continua `(a, R, n_c)` sin doble conteo de línea base."""
+    M, Q = len(c), len(c.pesos_q)
+    base_p = c.base["pagan"][:, None, None]
+    mu_tk = (q1["pagan"] - base_p).mean(axis=-1)
+    if mu_tk.ndim == 1:
+        mu_tk = np.broadcast_to(mu_tk[:, None], (M, Q))
+    y0 = np.maximum(c.base["pagan"], 1.0)[:, None]
+    y1 = np.maximum(y0 + mu_tk, 1.0)
+    ruido = float(negocio.get("ruido_tickets", RUIDO))
+    deriva = float(negocio.get("cambio_de_demanda", 0.0))
+    sig_tk = np.hypot(ruido * np.sqrt(y1 / max(R, 1) + y0 / max(dias_registro, 1)), deriva * y0)
+    canales_mq = [(mu_tk.reshape(-1), sig_tk.reshape(-1))]
+    canales_op = []
+    if n_c > 0:
+        ef = c.efecto(accion_e, True)
+        sig_f = np.full(M, np.hypot(ERROR_FILA / np.sqrt(n_c), ERROR_MODELO))
+        canales_op.append((np.log(np.maximum(ef["formados"], 0.0) + 0.5), sig_f))
+        canales_op.append((np.log(np.maximum(ef["pendientes_a_la_vista"], 0.0) + 0.5), sig_f))
+        mu_sv, sig_sv = _salidas_anscombe(ef["abandonan"], n_c, negocio.get("cobertura_salidas", 1.0))
+        canales_op.append((mu_sv, sig_sv))
+        if not negocio.get("no_mide_desistir"):
+            mu_mr, sig_mr = _salidas_anscombe(ef["no_entran"], n_c, 1.0)
+            canales_op.append((mu_mr, sig_mr))
+    return canales_mq, canales_op
+
+
+def _simula_ll_etapa(canales_mq, canales_op, idx_s, m_s, M, Q, rng, act_m=None):
+    """Simula observaciones `Y_e` desde `(idx_s, m_s)` con ruido t_10 y devuelve `ll_batch` `(S, M_act*Q)`."""
+    S = len(idx_s)
+    if act_m is None:
+        K = M * Q
+        ll = np.zeros((S, K), float)
+        for mu_k, sig_k in canales_mq:
+            y = mu_k[idx_s] + sig_k[idx_s] * rng.standard_t(NU_VEROSIM, size=S)
+            ll += _log_t_batch(y[:, None], mu_k[None, :], sig_k[None, :])
+        if canales_op:
+            ll_op = np.zeros((S, M), float)
+            for mu_m, sig_m in canales_op:
+                y = mu_m[m_s] + sig_m[m_s] * rng.standard_t(NU_VEROSIM, size=S)
+                ll_op += _log_t_batch(y[:, None], mu_m[None, :], sig_m[None, :])
+            ll += np.repeat(ll_op, Q, axis=1)
+        return ll
+    # Soporte activo de partículas operativas (exacto hasta 1e-7, 5-10x más rápido tras observaciones)
+    n_act = len(act_m)
+    K_act = n_act * Q
+    ll = np.zeros((S, K_act), float)
+    for mu_k, sig_k in canales_mq:
+        y = mu_k[idx_s] + sig_k[idx_s] * rng.standard_t(NU_VEROSIM, size=S)
+        mu_sub = mu_k.reshape(M, Q)[act_m].reshape(K_act)
+        sig_sub = sig_k.reshape(M, Q)[act_m].reshape(K_act)
+        ll += _log_t_batch(y[:, None], mu_sub[None, :], sig_sub[None, :])
+    if canales_op:
+        ll_op = np.zeros((S, n_act), float)
+        for mu_m, sig_m in canales_op:
+            y = mu_m[m_s] + sig_m[m_s] * rng.standard_t(NU_VEROSIM, size=S)
+            ll_op += _log_t_batch(y[:, None], mu_m[act_m][None, :], sig_m[act_m][None, :])
+        ll += np.repeat(ll_op, Q, axis=1)
+    return ll
+
+
+def _construye_etapas_menu(c, negocio, acciones, permitidas, H, dias_registro, puestas, estado_inicial, actual,
+                           puede_contar=True, puede_probar=True, conteos=CONTEOS_ETAPA, incluir_alt=True,
+                           cache_cont=None, J_rem_alt=None, H_max=None):
+    """Construye el menú de etapas reversibles `E(B)` filtradas por tope duro `L_peor_etapa <= 16 * c_turno`."""
+    M, Q = len(c), len(c.pesos_q)
+    R = DIAS_ETAPA
+    if H <= R:
+        return []
+    H_ref = max(H, H_max or H)
+    turno = float(negocio["costo_turno"])
+    tope_duro = TOPE_ETAPA_TURNOS * turno
+    dia_obs = float(negocio["costo_observar_dia"])
+    c_des_act = float(deshacer(acciones[actual], negocio))
+    base_tk = c.base["tickets_dia"][:, None, None]
+    margen = c.margen[:, None, None]
+    J_R_act = np.zeros((M, Q), float) if (actual == 0 and estado_inicial is None) else total(c, [acciones[actual]], R, puestas, estado_inicial=estado_inicial)[..., 0]
+    if cache_cont is None:
+        cache_cont = {}
+    if incluir_alt and puede_probar and J_rem_alt is None:
+        J_rem_alt = vale(c, acciones, H - R, puestas, estado_inicial=estado_inicial)
+    menu = []
+    for idx_a in range(1, len(acciones)):
+        if not permitidas[idx_a]:
+            continue
+        acc = acciones[idx_a]
+        c_des_e = float(deshacer(acc, negocio))
+        # 1. Etapas continuas: simular trayectorias acumuladas UNA vez hasta H_ref - R y cortar en H - R
+        if acc not in cache_cont:
+            dias_ya_1 = (puestas or {}).get(acc, 0)
+            q1 = clientes.trayectoria(c, acc, R, estado_inicial=estado_inicial, dias_ya_trabajados=dias_ya_1)
+            J_R = np.sum((q1["tickets_dia"] - base_tk) * margen - cuesta(acc, negocio), axis=-1)
+            if J_R.ndim == 1:
+                J_R = np.broadcast_to(J_R[:, None], (M, Q))
+            x_R = q1["estado_final"]
+            d_rem_max = H_ref - R
+            cum_list = []
+            for a2 in acciones:
+                if a2 == acc and estado_inicial is None:
+                    # Por semigrupo exacto, continuar con acc reutiliza el acumulado ya cacheado en c._pesos[acc]
+                    ac = clientes.acumulado(c, acc, max(plazo(negocio), dias_ya_1 + R + d_rem_max), cuesta(acc, negocio))
+                    c2 = ac[..., dias_ya_1 + R:dias_ya_1 + R + d_rem_max + 1] - ac[..., dias_ya_1 + R:dias_ya_1 + R + 1]
+                else:
+                    ya2 = (dias_ya_1 + R) if a2 == acc else 0
+                    c2 = clientes.acumulado(c, a2, d_rem_max, cuesta(a2, negocio), estado_inicial=x_R, dias_ya_trabajados=ya2)
+                if c2.ndim == 2:
+                    c2 = np.broadcast_to(c2[:, None, :], (M, Q, d_rem_max + 1))
+                cum_list.append(c2)
+            cache_cont[acc] = (q1, J_R, np.stack(cum_list, axis=-1))
+        q1, J_R, cum_rem = cache_cont[acc]
+        J_rem = cum_rem[:, :, H - R, :]
+        dJ_rem, neg_dJ_rem = _dJ_y_neg(J_rem, idx_a, c_des_e)
+        for nc in conteos:
+            if nc > 0 and not puede_contar:
+                continue
+            c_obs = nc * dia_obs
+            peor = float(np.max(-(J_R - J_R_act) + c_obs + c_des_e))
+            if peor > tope_duro:
+                continue
+            ch_mq, ch_op = _canales_etapa_continua(c, negocio, acc, R, nc, dias_registro, q1)
+            menu.append({
+                "fuente": f"etapa:{acc}:{nc}", "tipo": "etapa", "accion": acc, "alternar": False,
+                "contar": nc, "dias": R, "c_obs": c_obs, "costo_visible": c_obs,
+                "J_R_flat": J_R.reshape(-1), "J_rem_flat": J_rem.reshape(M * Q, len(acciones)),
+                "dJ_rem": dJ_rem, "neg_dJ_rem": neg_dJ_rem,
+                "a_puesto_idx": idx_a, "c_des_post": c_des_e, "c_des_init": c_des_act if idx_a != actual else 0.0,
+                "ch_mq": ch_mq, "ch_op": ch_op,
+            })
+        # 2. Prueba alternada (6+6 días, n_c=12)
+        if incluir_alt and puede_probar and puede_contar:
+            R_alt = 2 * DIAS_PRUEBA
+            if H > R_alt:
+                c_obs_alt = R_alt * dia_obs
+                J_R_alt = np.broadcast_to((DIAS_PRUEBA * c.valor(acc, True))[:, None], (M, Q))
+                peor_alt = float(np.max(-J_R_alt + c_obs_alt + c_des_e))
+                if peor_alt <= tope_duro:
+                    dif = diferencia(c, acc, DIAS_PRUEBA, DIAS_PRUEBA, contados=None, registros=False)
+                    dJ_alt, neg_dJ_alt = _dJ_y_neg(J_rem_alt, actual, c_des_act)
+                    menu.append({
+                        "fuente": f"probar:{acc}", "tipo": "probar", "accion": acc, "alternar": True,
+                        "contar": R_alt, "dias": R_alt, "c_obs": c_obs_alt,
+                        "costo_visible": c_obs_alt + (DIAS_PRUEBA * cuesta(acc, negocio) if acc.startswith("contratar") else 0.0),
+                        "J_R_flat": J_R_alt.reshape(-1), "J_rem_flat": J_rem_alt.reshape(M * Q, len(acciones)),
+                        "dJ_rem": dJ_alt, "neg_dJ_rem": neg_dJ_alt,
+                        "a_puesto_idx": actual, "c_des_post": c_des_act, "c_des_init": 0.0,
+                        "ch_mq": [], "ch_op": [dif[k] for k in MEDIDAS],
+                    })
+    return menu
+
+
+def _evalua_etapa_crn(etapa, lw_flat, J_H_act_flat, Pi_cerrar_s, idx_s, m_s, M, Q, permitidas, l_max, eps, V_cerrar, rng):
+    """Evalúa una etapa reversible `e` por CRN sobre `(idx_s, m_s)` devolviendo `V_etapa`, `vale`, `D_camp`, `admisible`, `a2`."""
+    ll = _simula_ll_etapa(etapa["ch_mq"], etapa["ch_op"], idx_s, m_s, M, Q, rng)
+    W_post = _normaliza_batch(lw_flat[None, :] + ll)
+    a2, _, _ = _delta_batch(etapa["dJ_rem"], etapa["neg_dJ_rem"], W_post, permitidas, l_max, eps, actual=etapa["a_puesto_idx"])
+    des_post = np.where(a2 != etapa["a_puesto_idx"], etapa["c_des_post"], 0.0)
+    Pi_s = (etapa["J_R_flat"][idx_s] - etapa["c_obs"] - etapa["c_des_init"]
+            + etapa["J_rem_flat"][idx_s, a2] - des_post - J_H_act_flat[idx_s])
+    D_camp = float(np.mean(np.maximum(0.0, -Pi_s)))
+    vale_crn = float(np.mean(Pi_s - Pi_cerrar_s))
+    return {"V": V_cerrar + vale_crn, "vale": vale_crn, "D_camp": D_camp, "admisible": D_camp <= l_max, "a2": a2}
+
+
+def _evalua_etapa_en_creencia(etapa, lw_row, W_row, J_H1_act_flat, M, Q, permitidas, l_max, eps, rng, S_int=S_INT_OBS):
+    """Estima `(V_pred, admisible)` de lanzar `etapa` bajo una creencia post-observación `(lw_row, W_row)`."""
+    K = M * Q
+    cdf = np.cumsum(W_row)
+    cdf[-1] = 1.0
+    u = (np.arange(S_int) + rng.random(S_int)) / S_int
+    idx_int = np.minimum(np.searchsorted(cdf, u), K - 1)
+    m_int = idx_int // Q
+    # Restringir cálculo de log-verosimilitud al soporte activo de partículas operativas (w_op > 1e-6)
+    w_op_row = W_row.reshape(M, Q).sum(axis=1)
+    act_m = np.flatnonzero(w_op_row > 1e-6)
+    if len(act_m) == 0 or len(act_m) >= int(0.8 * M):
+        ll = _simula_ll_etapa(etapa["ch_mq"], etapa["ch_op"], idx_int, m_int, M, Q, rng)
+        W_post = _normaliza_batch(lw_row[None, :] + ll)
+        a2, _, _ = _delta_batch(etapa["dJ_rem"], etapa["neg_dJ_rem"], W_post, permitidas, l_max, eps, actual=etapa["a_puesto_idx"])
+    else:
+        A = etapa["dJ_rem"].shape[1]
+        ll = _simula_ll_etapa(etapa["ch_mq"], etapa["ch_op"], idx_int, m_int, M, Q, rng, act_m=act_m)
+        lw_sub = lw_row.reshape(M, Q)[act_m].reshape(-1)
+        W_post = _normaliza_batch(lw_sub[None, :] + ll)
+        dJ_sub = etapa["dJ_rem"].reshape(M, Q, A)[act_m].reshape(-1, A)
+        neg_sub = etapa["neg_dJ_rem"].reshape(M, Q, A)[act_m].reshape(-1, A)
+        a2, _, _ = _delta_batch(dJ_sub, neg_sub, W_post, permitidas, l_max, eps, actual=etapa["a_puesto_idx"])
+    des_post = np.where(a2 != etapa["a_puesto_idx"], etapa["c_des_post"], 0.0)
+    Pi_int = (etapa["J_R_flat"][idx_int] - etapa["c_obs"] - etapa["c_des_init"]
+              + etapa["J_rem_flat"][idx_int, a2] - des_post - J_H1_act_flat[idx_int])
+    D_pred = float(np.mean(np.maximum(0.0, -Pi_int)))
+    return float(np.mean(Pi_int)), D_pred <= l_max
+
+
+def _sortea_estados_crn(W_flat, S, rng):
+    """Sortea `S` índices de estado `(m_s, q_s)` con muestreo sistemático estratificado desde `W_flat`."""
+    cdf = np.cumsum(W_flat)
+    cdf[-1] = 1.0
+    u = (np.arange(S) + rng.random()) / S
+    idx = np.minimum(np.searchsorted(cdf, u), len(W_flat) - 1)
+    return idx
+
+
+def _observacion_bloqueada(nombre, usadas, fuentes_dict):
+    """Exclusión mutua de observaciones de línea base (§2.2.1): evita repetir canales base ya medidos."""
+    if nombre in usadas:
+        return True
+    if nombre in BASES_EXCLUYENTES and any(u in BASES_EXCLUYENTES for u in usadas):
+        return True
+    bases_usadas = {b for u in usadas if u in fuentes_dict for b in fuentes_dict[u]["da"]}
+    if bases_usadas and set(fuentes_dict[nombre]["da"]).issubset(bases_usadas):
+        return True
+    return False
+
+
+def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40,
+                    puestas=None, estado_inicial=None, actual=0):
+    """Pesos netos esperados que agrega contar el pico durante `contados[0]` días al iniciar `accion`, ya descontado su costo."""
+    M, Q = len(c), len(c.pesos_q)
+    n_c = int(contados[0])
+    R = min(int(seguir), max(H - 1, 1))
+    if R <= 0 or H <= R or n_c <= 0:
+        return -n_c * float(c.negocio["costo_observar_dia"])
+    W = c.pesos()
+    W_flat = W.reshape(-1)
+    lw_flat = log_peso_actual(c).reshape(-1)
+    l_max = limite_perdida(c.negocio)
+    eps = epsilon_cierre(c.negocio)
+    J_H = vale(c, acciones, H, puestas, estado_inicial=estado_inicial)
+    J_H_act_flat = J_H[..., actual].reshape(-1)
+    idx_s = _sortea_estados_crn(W_flat, S_EXT_ETAPA, rng)
+    m_s = idx_s // Q
+    # Comparar exactamente etapa_cont(accion, R, n_c) vs etapa_cont(accion, R, 0) por CRN
+    c_des_e = float(deshacer(accion, c.negocio))
+    idx_a = acciones.index(accion)
+    dias_ya_1 = (puestas or {}).get(accion, 0)
+    base_tk = c.base["tickets_dia"][:, None, None]
+    margen = c.margen[:, None, None]
+    q1 = clientes.trayectoria(c, accion, R, estado_inicial=estado_inicial, dias_ya_trabajados=dias_ya_1)
+    J_R = np.sum((q1["tickets_dia"] - base_tk) * margen - cuesta(accion, c.negocio), axis=-1)
+    if J_R.ndim == 1:
+        J_R = np.broadcast_to(J_R[:, None], (M, Q))
+    x_R = q1["estado_final"]
+    J_rem_list = []
+    for a2 in acciones:
+        q2 = clientes.trayectoria(c, a2, H - R, estado_inicial=x_R, dias_ya_trabajados=(dias_ya_1 + R) if a2 == accion else 0)
+        p2 = np.sum((q2["tickets_dia"] - base_tk) * margen - cuesta(a2, c.negocio), axis=-1)
+        if p2.ndim == 1:
+            p2 = np.broadcast_to(p2[:, None], (M, Q))
+        J_rem_list.append(p2)
+    J_rem = np.stack(J_rem_list, axis=-1)
+    dJ_rem, neg_dJ_rem = _dJ_y_neg(J_rem, idx_a, c_des_e)
+    seed_crn = int(rng.integers(2 ** 31))
+    vals = []
+    for nc_try in (0, n_c):
+        ch_mq, ch_op = _canales_etapa_continua(c, c.negocio, accion, R, nc_try, dias_registro, q1)
+        et = {
+            "c_obs": nc_try * float(c.negocio["costo_observar_dia"]),
+            "J_R_flat": J_R.reshape(-1), "J_rem_flat": J_rem.reshape(M * Q, len(acciones)),
+            "dJ_rem": dJ_rem, "neg_dJ_rem": neg_dJ_rem,
+            "a_puesto_idx": idx_a, "c_des_post": c_des_e, "c_des_init": 0.0,
+            "ch_mq": ch_mq, "ch_op": ch_op,
+        }
+        res = _evalua_etapa_crn(et, lw_flat, J_H_act_flat, np.zeros(len(idx_s)), idx_s, m_s, M, Q,
+                                permitidas, l_max, eps, 0.0, np.random.default_rng(seed_crn))
+        vals.append(res["V"])
+    return float(vals[1] - vals[0])
+
+
+def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40,
+                        limites=None, puestas=None, estado_inicial=None, puesto="nada", incluir_etapas=True,
+                        s_ext_etapa=S_EXT_ETAPA, s_ext_obs=S_EXT_OBS, s_int_obs=S_INT_OBS):
+    """Valoración acoplada de observaciones (VOI en 2 pasos con triaje) y etapas reversibles frente a cerrar hoy."""
     dias_obs, avances = (limites["dias"], limites["avances"]) if limites else (10 ** 6, 10 ** 6)
-    turno = negocio["costo_turno"]
-    camino = _Camino(c, acciones, permitidas, turno, dias_registro)
-    w_op = c.pesos_op()
-    g, J = grupos(camino.r, c.vivos, w_op), vale(c, acciones, H)
-    log_p0 = log_peso_actual(c, g)
-    _, pi_unif, _ = pesos_rivales(g, log_p0)
-    hoy, ideal = camino.elige_firme(log_p0, J, g, H), np.where(permitidas, J, -np.inf).max(-1)
+    puntos = limites.get("puntos") if limites else None
+    M, Q = len(c), len(c.pesos_q)
+    K = M * Q
+    actual = acciones.index(puesto) if puesto in acciones else 0
+    l_max = limite_perdida(negocio)
+    eps = epsilon_cierre(negocio)
+    c_des_act = float(deshacer(acciones[actual], negocio))
+
+    W = c.pesos()
+    W_flat = W.reshape(-1)
+    lw_flat = log_peso_actual(c).reshape(-1)
+    J_H = vale(c, acciones, H, puestas, estado_inicial=estado_inicial)
+    dJ_H_flat, neg_dJ_H_flat = _dJ_y_neg(J_H, actual, c_des_act)
+    J_H_act_flat = J_H[..., actual].reshape(-1)
+    a_cerrar, G_cerrar, D_cerrar = delta(J_H, W, permitidas, l_max, eps, actual=actual, costo_deshacer=c_des_act)
+    V_cerrar = float(G_cerrar[a_cerrar])
+    puede_contar = limites is None or "contar" in limites["fuentes"]
     puede_probar = limites is None or "probar" in limites["fuentes"]
-    a_probar = [i for i in range(1, len(acciones)) if permitidas[i]] if puede_probar else []
-    Q = len(c.pesos_q)
-    ve = [_sortea_en_rival(m, log_p0, por_rival, rng) for m in g]
-    ve_q = [rng.choice(Q, size=len(i), p=c.pesos_q) for i in ve]
-    azar = [rng.normal(size=len(i)) for i in ve]
-    ya = np.array([np.mean([ideal[i, q] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0, q_idx=q)
-                            for i, q, e in zip(iv, qv, ev)]) for iv, qv, ev in zip(ve, ve_q, azar)])
-    filas, semilla_obs = [], int(rng.integers(2 ** 31))
-    lw0_op = _logsumexp_q(log_p0)
-    for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in a_probar]).items():
-        if nombre in usadas or demora >= H or demora > dias_obs or not avances:
+
+    filas = []
+    cache_cont = {}
+    semilla_base = int(rng.integers(2 ** 31))
+
+    # 1. Etapas reversibles E(B_t): continuas (R=12, n_c in {0, 3, 6}) y prueba alternada (6+6)
+    if incluir_etapas and avances >= 1 and dias_obs >= DIAS_ETAPA and H > DIAS_ETAPA:
+        idx_e = _sortea_estados_crn(W_flat, s_ext_etapa, np.random.default_rng(semilla_base + 1))
+        m_e = idx_e // Q
+        Pi_cerrar_e = dJ_H_flat[idx_e, a_cerrar]
+        etapas_now = _construye_etapas_menu(
+            c, negocio, acciones, permitidas, H, dias_registro, puestas, estado_inicial, actual,
+            puede_contar=puede_contar, puede_probar=puede_probar, conteos=CONTEOS_ETAPA,
+            incluir_alt=True, cache_cont=cache_cont, H_max=H,
+        )
+        for et in etapas_now:
+            if et["fuente"] in usadas:
+                continue
+            res = _evalua_etapa_crn(et, lw_flat, J_H_act_flat, Pi_cerrar_e, idx_e, m_e, M, Q,
+                                    permitidas, l_max, eps, V_cerrar, np.random.default_rng(semilla_base + 101))
+            filas.append({
+                "fuente": et["fuente"], "tipo": et["tipo"], "accion": et["accion"],
+                "alternar": et["alternar"], "contar": et["contar"],
+                "costo": round(et["costo_visible"]), "dias": et["dias"],
+                "V": round(res["V"]), "V_cerrar": round(V_cerrar), "D_camp": round(res["D_camp"]),
+                "admisible": bool(res["admisible"]),
+                "vale": round(res["vale"]),
+                "cambia_la_decision": round(float((res["a2"] != a_cerrar).mean()), 2),
+                "si_sale": _si_sale(c, negocio, et["fuente"], et["accion"], res["a2"], m_e, acciones),
+            })
+
+    # 2. Observaciones O(B_t): VOI en 2 pasos con triaje a cerrar vs mejor etapa admisible en E(B_t - b_o)
+    fuentes_dict = negocio.get("fuentes", FUENTES)
+    obs_cols = _fuentes(c, negocio, [])
+    idx_o = _sortea_estados_crn(W_flat, s_ext_obs, np.random.default_rng(semilla_base + 2))
+    m_o = idx_o // Q
+    Pi_cerrar_o = dJ_H_flat[idx_o, a_cerrar]
+    cache_H1 = {}
+
+    for nombre, (cols, costo, demora, _) in obs_cols.items():
+        if _observacion_bloqueada(nombre, usadas, fuentes_dict) or demora >= H or demora > dias_obs or avances < 1:
             continue
-        if limites and (nombre not in limites["fuentes"] and not prueba or prueba and "probar" not in limites["fuentes"]):
+        if limites and nombre not in limites["fuentes"]:
             continue
-        rng_obs = np.random.default_rng(semilla_obs)
-        luego_dias = dias_obs - demora if avances > 1 else 0
-        Jd = vale(c, acciones, H - demora)
-        falta_op = _espera_q(np.where(permitidas, Jd, -np.inf).max(-1, keepdims=True) - Jd, log_p0)
-        tol_d = ALCANZA * turno * (H - demora)
-        durante = DIAS_PRUEBA * c.valor(prueba, True) if prueba else np.zeros(len(c))
-        luego, elige = [], []
-        for iv, qv, ev in zip(ve, ve_q, azar):
-            pierde = []
-            for i, q, e in zip(iv, qv, ev):
-                y_obs = [y[i] + rng_obs.normal(0, s[i]) for y, s in cols]
-                ll_op = _log_verosimilitud(cols, y_obs)
-                lw_op = lw0_op + ll_op
-                a_cand, peor_cand = riesgo_posterior(Jd, g, lw_op, permitidas, tol_d, 0, K=RAZON_PREVIA, falta_pre=falta_op)
-                a = a_cand if a_cand == 0 or peor_cand[a_cand] <= tol_d else 0
-                elige.append(a)
-                log_w = log_p0 + (ll_op[:, None] if log_p0.ndim == 2 else ll_op)
-                pierde.append(ideal[i, q] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias, q_idx=q)))
-            luego.append(np.mean(pierde))
-        luego = np.array(luego)
-        elige = np.array(elige)
-        ahorra_esp = float(pi_unif @ (ya - luego))
-        filas.append({"fuente": nombre, "costo": round(costo + (DIAS_PRUEBA * cuesta(prueba, negocio) if prueba and prueba.startswith("contratar") else 0)),
-                      "dias": demora, "podria_perder_si_actua_ya": round(float(max(ya))), "podria_perder_si_investiga": round(float(max(luego))),
-                      "ahorra_en_promedio": round(ahorra_esp),
-                      "vale": round(float(min(float(max(ya) - max(luego)), ahorra_esp))),
-                      "cambia_la_decision": round(float((elige != hoy).mean()), 2),
-                      "si_sale": _si_sale(c, negocio, nombre, prueba, elige, np.concatenate(ve), acciones)})
+        rng_o = np.random.default_rng(semilla_base + 202)
+        H1 = H - demora
+        # Simular Y_o para los S_ext estados externos
+        ll_op = np.zeros((s_ext_obs, M), float)
+        for mu_m, sig_m in cols:
+            y = mu_m[m_o] + sig_m[m_o] * rng_o.standard_t(NU_VEROSIM, size=s_ext_obs)
+            ll_op += _log_t_batch(y[:, None], mu_m[None, :], sig_m[None, :])
+        lw_post = lw_flat[None, :] + np.repeat(ll_op, Q, axis=1)
+        W_post = _normaliza_batch(lw_post)
+
+        # Opción 0 en t + d_o: cerrar con delta(W_{t+d_o}, H1)
+        if H1 not in cache_H1:
+            J_H1 = vale(c, acciones, H1, puestas, estado_inicial=estado_inicial)
+            dJ_H1, neg_dJ_H1 = _dJ_y_neg(J_H1, actual, c_des_act)
+            cache_H1[H1] = (J_H1, dJ_H1, neg_dJ_H1, J_H1[..., actual].reshape(-1))
+        J_H1, dJ_H1, neg_dJ_H1, J_H1_act_flat = cache_H1[H1]
+        a1_close, G1_close, _ = _delta_batch(dJ_H1, neg_dJ_H1, W_post, permitidas, l_max, eps, actual=actual)
+        V1_close_pred = G1_close[np.arange(s_ext_obs), a1_close]
+        J_d0_act = np.zeros(K, float) if (actual == 0 and estado_inicial is None) else total(c, [acciones[actual]], demora, puestas, estado_inicial=estado_inicial)[..., 0].reshape(-1)
+        Pi_real = (J_d0_act[idx_o] - costo + J_H1.reshape(K, len(acciones))[idx_o, a1_close]
+                   - np.where(a1_close != actual, c_des_act, 0.0) - J_H_act_flat[idx_o])
+        elige_vis = a1_close.copy()
+
+        # Triaje de 2do paso: ¿en t + d_o conviene lanzar alguna etapa continua e in E(B_t - b_o)?
+        dias_rem = dias_obs - demora
+        av_rem = avances - 1
+        pts_o = fuentes_dict[nombre].get("puntos", 0)
+        pts_rem = None if puntos is None else (puntos - pts_o)
+        puede_cont_1 = (limites is None) or ("contar" in limites["fuentes"] and (pts_rem is None or pts_rem >= 3))
+        if incluir_etapas and av_rem >= 1 and dias_rem >= DIAS_ETAPA and H1 > DIAS_ETAPA:
+            nc_triage = (6,) if puede_cont_1 else (0,)
+            etapas_1 = _construye_etapas_menu(
+                c, negocio, acciones, permitidas, H1, dias_registro, puestas, estado_inicial, actual,
+                puede_contar=puede_cont_1, puede_probar=False, conteos=nc_triage,
+                incluir_alt=False, cache_cont=cache_cont, H_max=H,
+            )
+            if etapas_1:
+                pos_upside = np.maximum(0.0, dJ_H1)
+                max_up_s = W_post @ pos_upside
+                for s in range(s_ext_obs):
+                    mejor_V = float(V1_close_pred[s])
+                    mejor_et = None
+                    # Evaluar primero la acción con mayor potencial bajo W_post[s]
+                    cands_s = [et for et in etapas_1 if float(max_up_s[s, acciones.index(et["accion"])]) - et["c_obs"] > mejor_V + eps]
+                    cands_s.sort(key=lambda et: -float(max_up_s[s, acciones.index(et["accion"])]))
+                    for et in cands_s[:2]:
+                        V_et, ok_et = _evalua_etapa_en_creencia(
+                            et, lw_post[s], W_post[s], J_H1_act_flat, M, Q, permitidas, l_max, eps,
+                            np.random.default_rng(semilla_base + 3000 + s), S_int=s_int_obs,
+                        )
+                        if ok_et and V_et > mejor_V:
+                            mejor_V = V_et
+                            mejor_et = et
+                    if mejor_et is not None:
+                        ll_real = _simula_ll_etapa(mejor_et["ch_mq"], mejor_et["ch_op"],
+                                                   idx_o[s:s + 1], m_o[s:s + 1], M, Q,
+                                                   np.random.default_rng(semilla_base + 9000 + s))
+                        W_post2 = _normaliza_batch(lw_post[s:s + 1] + ll_real)
+                        a2_real, _, _ = _delta_batch(mejor_et["dJ_rem"], mejor_et["neg_dJ_rem"], W_post2,
+                                                     permitidas, l_max, eps, actual=mejor_et["a_puesto_idx"])
+                        a2_i = int(a2_real[0])
+                        des_p = mejor_et["c_des_post"] if a2_i != mejor_et["a_puesto_idx"] else 0.0
+                        Pi_real[s] = (J_d0_act[idx_o[s]] - costo
+                                      + mejor_et["J_R_flat"][idx_o[s]] - mejor_et["c_obs"] - mejor_et["c_des_init"]
+                                      + mejor_et["J_rem_flat"][idx_o[s], a2_i] - des_p - J_H_act_flat[idx_o[s]])
+                        elige_vis[s] = a2_i
+
+        vale_crn = float(np.mean(Pi_real - Pi_cerrar_o))
+        filas.append({
+            "fuente": nombre, "tipo": "observar", "costo": round(costo), "dias": demora,
+            "V": round(V_cerrar + vale_crn), "V_cerrar": round(V_cerrar), "admisible": True,
+            "vale": round(vale_crn),
+            "cambia_la_decision": round(float((elige_vis != a_cerrar).mean()), 2),
+            "si_sale": _si_sale(c, negocio, nombre, None, elige_vis, m_o, acciones),
+        })
+
     return sorted(filas, key=lambda f: -f["vale"])
 
 
 def que_sigue(filas):
-    """La observación que más valga; si ninguna paga lo que cuesta, la prueba que lo haga. None: dejar de investigar.
+    """Regla de avance / parada (§2.2.3): elige f* in O U E admisible de mayor V(f) - V_cerrar > 0.
 
-    Observar va antes porque no toca la operación, tarda poco y lo que enseñe puede volver innecesaria la prueba.
+    Mantiene compatibilidad con pruebas unitarias legadas que pasan filas sin la clave `tipo`.
     """
-    pagan = [f for f in filas if f["vale"] > 0]
-    return next((f for f in pagan if not f["fuente"].startswith("probar:")), pagan[0] if pagan else None)
+    pagan = [f for f in filas if f["vale"] > 0 and f.get("admisible", True)]
+    if not pagan:
+        return None
+    if any("tipo" in f for f in pagan):
+        return max(pagan, key=lambda f: f["vale"])
+    return next((f for f in pagan if not f["fuente"].startswith("probar:")), pagan[0])
 
 
 def _si_sale(c, negocio, nombre, prueba, elige, ve, acciones):

@@ -60,9 +60,24 @@ def _prueba(c, pieza, acciones, dias, puestas, conviene):
     return conviene(_pesos(c, acciones, dias, puestas, **como(0.0))), [(e, conviene(_pesos(c, acciones, dias, puestas, **como(e)))) for e in ESCALERA]
 
 
-def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
-    """Una fila por pieza de la biblioteca. `conviene(J)` decide con la misma regla: (índice, lo que se dejaría de ganar con cada acción)."""
-    otra_cosa = lambda x: x[0] != decidida and x[1][decidida] - x[1][x[0]] > tolera
+def piezas(c, acciones, dias, puestas, conviene, decidida, tolera, eps_cierre=None):
+    """Una fila por pieza de la biblioteca. `conviene(J)` devuelve `(índice, D, G)` (Fase 2) o `(índice, peor)` (legado)."""
+    eps = decidir.epsilon_cierre(c.negocio) if eps_cierre is None else float(eps_cierre)
+
+    def _otra_cosa(x):
+        if len(x) >= 3:
+            return x[0] != decidida
+        return x[0] != decidida and x[1][decidida] - x[1][x[0]] > tolera
+
+    def _riesgo_de(x):
+        if len(x) >= 3:
+            # Si decidida != 0, el riesgo es D[decidida]; si decidida == 0, la máxima ganancia positiva G[k] dejada sobre la mesa
+            if decidida != 0:
+                return float(x[1][decidida])
+            G = x[2]
+            return max([0.0] + [float(G[k]) for k in range(len(G)) if k != decidida])
+        return float(x[1][decidida])
+
     out = []
     for p in pz.BIBLIOTECA:
         trato, por_que = TRATO.get(p.nombre, (None, "nadie ha dicho cómo tratar esta pieza al contratar"))
@@ -76,7 +91,7 @@ def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
                 fila.update(resultado=NO_SE_PUDO, por_que=f"{por_que}; falló al encenderla: {e}")
             else:
                 puntos = [(0.0, apagada), *pasos]
-                otra = next(((e, x[0]) for e, x in puntos if otra_cosa(x)), None)
+                otra = next(((e, x[0]) for e, x in puntos if _otra_cosa(x)), None)
                 intensidad = p.parametros[0]
                 fila.update(apagada=acciones[apagada[0]], encendida_del_todo=acciones[pasos[-1][1][0]])
                 if otra:
@@ -88,13 +103,14 @@ def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
                                              tickets_de_mas_al_final=round(float(np.median((q["tickets_dia"][:, -1] - c.base["tickets_dia"])[c.vivos])), 1))
                 else:
                     revisa = pasos if trato == SE_ENCIENDE else puntos
-                    base_peor = float(apagada[1][decidida]) if trato == SE_ENCIENDE else min(float(x[1][decidida]) for _, x in puntos)
-                    rompe = next(((e, x) for e, x in revisa if float(x[1][decidida]) > tolera and (base_peor <= tolera or float(x[1][decidida]) - base_peor > tolera)), None)
+                    umbral = (eps if decidida == 0 else tolera) if len(apagada) >= 3 else tolera
+                    base_peor = _riesgo_de(apagada) if trato == SE_ENCIENDE else min(_riesgo_de(x) for _, x in puntos)
+                    rompe = next(((e, x) for e, x in revisa if _riesgo_de(x) > umbral and (base_peor <= umbral or _riesgo_de(x) - base_peor > umbral)), None)
                     if rompe:
-                        peor_max = max(float(x[1][decidida]) for _, x in revisa)
+                        peor_max = max(_riesgo_de(x) for _, x in revisa)
                         fila.update(resultado=IMPIDE_CERRAR, podria_perder_hasta=round(peor_max),
                                     desde={"parametro": intensidad.nombre, "valor": round(intensidad.maximo * rompe[0], 4)})
-                        alt = next((x[0] for _, x in revisa if x[0] != decidida and float(x[1][decidida]) > tolera), None)
+                        alt = next((x[0] for _, x in revisa if x[0] != decidida and _riesgo_de(x) > umbral), None)
                         if alt is not None:
                             fila["convendria"] = acciones[alt]
         out.append(fila)

@@ -112,8 +112,12 @@ class NegocioSDSC:
             "espera_extra_aceptable": float("inf") if n.get("espera_extra_aceptable") is None else float(n["espera_extra_aceptable"]),
             "dias_en_juego": int(n.get("dias_en_juego") or 78),
             "opciones": self._opciones(p["opciones"], turnos, personal, self._por_hora(p)),
-            # una sola persona cuenta y cronometra el mismo día
-            "fuentes": {f"medir_{d}": {"da": ["contar_fila", "contar_salidas", "cronometrar"], "dias": d, "observadores": 1} for d in (3, 6)},
+            # una sola persona cuenta y cronometra el mismo día; contar_3 permite triaje sin gastar cronómetro
+            "fuentes": {
+                "contar_3": {"da": ["contar_fila", "contar_salidas"], "dias": 3, "observadores": 1, "puntos": PUNTOS_CONTAR},
+                "medir_3": {"da": ["contar_fila", "contar_salidas", "cronometrar"], "dias": 3, "observadores": 1, "puntos": PUNTOS_MEDIR},
+                "medir_6": {"da": ["contar_fila", "contar_salidas", "cronometrar"], "dias": 6, "observadores": 1, "puntos": PUNTOS_MEDIR},
+            },
             "contar_al_seguir": True, "pendientes_sin_empezar": True, "no_mide_desistir": True,
             "cambio_de_demanda": CAMBIO_DE_DEMANDA,
             "cobertura_salidas": FOTOS_POR_HORA * FOTO / 60,          # se corrige con las que lleguen
@@ -163,7 +167,7 @@ class NegocioSDSC:
         e, d = self.estado, dia(self.estado["hasta"])
         dias = sum((d + timedelta(i + 1)).weekday() < 6 for i in range(int(e["dias_restantes"])))
         puntos = e["saldo"]
-        fuentes = [k for k in self.negocio["fuentes"] if puntos >= PUNTOS_MEDIR + PUNTOS_CONTAR]
+        fuentes = [k for k, q in self.negocio["fuentes"].items() if puntos >= q.get("puntos", PUNTOS_MEDIR) + PUNTOS_CONTAR]
         fuentes += ["contar", "probar"] if puntos >= PUNTOS_CONTAR else []
         return {"dias": dias, "avances": int(e["cupo"]), "fuentes": fuentes, "puntos": puntos}
 
@@ -324,16 +328,17 @@ class NegocioSDSC:
         return out
 
     def observar(self, fuente, dias=3):
-        """`contar`: solo el pico. Lo demás: el pico y el cronómetro los mismos días, con la misma persona."""
+        """`contar` / `contar_3`: solo el pico. Lo demás: el pico y el cronómetro los mismos días, con la misma persona."""
         fechas, natural = self._proximos(dias)
         self._programa("pico", fechas, natural)
-        if fuente != "contar":
+        solo_contar = fuente.startswith("contar")
+        if not solo_contar:
             self._programa("cronometro", fechas, natural)
         self._exige(self.s.avanzar({"accion": "observar", "dias": natural, "prediccion": "Operación de siempre: se mide el pico sin cambiar nada."}))
         c = self._conteos(fechas)
         fila = [q for q in c.values() if q["formados"] is not None and q["pendientes"] is not None]
         return {"contar_fila": fila if len(fila) > 1 else None, "contar_salidas": [q for q in c.values() if q["se_van"] is not None] or None,
-                "cronometrar": self._tiempos(fechas) or None if fuente != "contar" else None}
+                "cronometrar": self._tiempos(fechas) or None if not solo_contar else None}
 
     def _nomina(self, accion, vino):
         """Lo que de verdad costó la hora del refuerzo, para lo que queda por decidir."""

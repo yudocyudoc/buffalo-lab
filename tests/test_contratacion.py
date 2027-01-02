@@ -224,24 +224,46 @@ class Decidir(unittest.TestCase):
         with mock.patch.object(decidir, "valor_de_contar", side_effect=falso_vdc):
             self.assertEqual(x._cuantos_contar("contratar_barra"), investigar.DIAS_COMPROBAR)
 
-    def test_riesgo_posterior_mide_sensibilidad_a_pesos_previos_y_riesgo_economico(self):
-        """Un factor de Bayes débil (3:1) no basta bajo K=3 si el riesgo económico es alto; uno fuerte (100:1) sí aguanta."""
-        J = np.array([[0.0, 20000.0]] * 20 + [[0.0, -20000.0]] * 20)
-        g = self.grupos(["barra"] * 20 + ["equipo"] * 20)
+    def test_regla_delta_rechaza_mezcla_50_50_y_acepta_barra_95_con_perdida_en_q0(self):
+        """Reemplaza prueba credal legada (§3.2): D(a; W) <= L_max rechaza 50% equipo/sin_perdida y acepta 95% barra aunque q=0 pierda 0.45 turnos/día."""
+        c_turno, H0 = 300.0, 78
+        l_max = decidir.BETA_RIESGO * c_turno * H0           # 0.20 * 300 * 78 = 4,680
+        eps = decidir.EPS_CIERRE_TURNOS * c_turno            # 450
         permitidas = np.ones(2, bool)
-        tolera = 6000.0
-        # Evidencia débil: barra 3x más verosímil que equipo (pi_unif = 0.75 vs 0.25)
-        lw_debil = decidir._log_prior(g, len(J)) + np.array([np.log(3.0)] * 20 + [0.0] * 20)
-        i1, p1 = decidir.riesgo_posterior(J, g, lw_debil, permitidas, tolera, K=1.0)
-        i3, p3 = decidir.riesgo_posterior(J, g, lw_debil, permitidas, tolera, K=decidir.RAZON_PREVIA)
-        self.assertEqual(i1, 1)
-        self.assertLessEqual(p1[1], tolera, "con pesos previos iguales parece suficiente (0.25 * 20k = 5k <= 6k)")
-        self.assertGreater(p3[1], tolera, "con razón previa 3x el riesgo sube a 0.50 * 20k = 10k > 6k: no es firme")
-        # Evidencia fuerte: barra 100x más verosímil que equipo
-        lw_fuerte = decidir._log_prior(g, len(J)) + np.array([np.log(100.0)] * 20 + [0.0] * 20)
-        i3_f, p3_f = decidir.riesgo_posterior(J, g, lw_fuerte, permitidas, tolera, K=decidir.RAZON_PREVIA)
-        self.assertEqual(i3_f, 1)
-        self.assertLessEqual(p3_f[1], tolera, "con evidencia 100:1 sigue siendo firme incluso bajo K=3")
+        # 2 partículas operativas (0: barra, 1: equipo/sin_perdida) x Q=9 nodos (w_0=1/3, w_1..8=1/12)
+        pesos_q = clientes.PESOS_Q
+        # En barra: q=0 pierde 0.45 turnos/día (-10,530); q=1..8 ganan +25,000. En equipo: todos pierden 1 turno/día (-23,400)
+        J = np.zeros((2, 9, 2), float)
+        J[0, 0, 1] = -0.45 * c_turno * H0
+        J[0, 1:, 1] = 25000.0
+        J[1, :, 1] = -1.0 * c_turno * H0
+        # 1. Mezcla 50 % barra / 50 % equipo -> D > L_max -> elige "nada"
+        W_50 = np.vstack([0.50 * pesos_q, 0.50 * pesos_q])
+        a50, G50, D50 = decidir.delta(J, W_50, permitidas, l_max, eps)
+        self.assertEqual(a50, 0)
+        self.assertGreater(D50[1], l_max)
+        # 2. Barra 95 % / equipo 5 % -> D = 0.05*23400 + 0.95*(1/3)*10530 = 4,504.5 <= 4,680 y G > 0 -> acepta contratar
+        W_95 = np.vstack([0.95 * pesos_q, 0.05 * pesos_q])
+        a95, G95, D95 = decidir.delta(J, W_95, permitidas, l_max, eps)
+        self.assertEqual(a95, 1)
+        self.assertLessEqual(D95[1], l_max)
+        self.assertGreater(G95[1], eps)
+
+    def test_ausencia_de_paradoja_oracular(self):
+        """Si contratar_4h es elegida por delta frente a 'nada', agregar contratar_8h de alta varianza nunca revierte a 'nada'."""
+        c_turno, H0 = 300.0, 78
+        l_max = decidir.BETA_RIESGO * c_turno * H0
+        eps = decidir.EPS_CIERRE_TURNOS * c_turno
+        W = np.array([0.5, 0.5], float)
+        # Menú 1: [nada, contratar_4h] -> contratar_4h gana +12,000 con D=0 <= L_max
+        J_2 = np.array([[0.0, 10000.0], [0.0, 14000.0]])
+        a_2, _, _ = decidir.delta(J_2, W, np.ones(2, bool), l_max, eps)
+        self.assertEqual(a_2, 1)
+        # Menú 2: agregar contratar_8h con varianza extrema (+100,000 / -80,000 -> D = 40,000 >> L_max)
+        J_3 = np.column_stack([J_2, np.array([100000.0, -80000.0])])
+        a_3, _, _ = decidir.delta(J_3, W, np.ones(3, bool), l_max, eps)
+        self.assertNotEqual(a_3, 0, "agregar una opción riesgosa nunca debe revertir a 'nada'")
+        self.assertEqual(a_3, 1)
 
     def test_valor_de_investigar_evalua_todas_las_acciones_permitidas(self):
         """La mejor acción económica en media no es necesariamente el mejor experimento: todas las permitidas se evalúan."""
@@ -322,10 +344,10 @@ class Ciclo(unittest.TestCase):
         self.assertNotIn("Conviene mantener", texto)
 
     def test_lo_que_cae_al_comparar_ya_no_sigue_en_pie(self):
-        caso = casos.NegocioSintetico(7)
+        caso = casos.NegocioSintetico(8)
         caso._cabe = "no sé"
         caso.negocio["contar_al_seguir"] = True
-        x = investigar.hasta_proyectar(caso, 7)
+        x = investigar.hasta_proyectar(caso, 8)
         x.avanzar()
         c = next(d for d in x.diario if d["paso"] == "comparacion")
         caen = {k for k, q in c["por_rival"].items() if q["queda"] == "cae"}
@@ -563,22 +585,24 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             fila = next(q for q in filas if q["pieza"] == nombre)
             self.assertEqual(fila["resultado"], revision.NO_CAMBIA)
 
-    def test_no_recomienda_cambiar_en_firme_si_depende_de_espera_aleja(self):
-        """Una reducción de espera no prueba rentabilidad futura: si cambiar depende de espera_aleja, baja a falta_evidencia."""
+    def test_recomienda_cambiar_con_etapas_y_alcanza_falso_si_depende_de_espera_aleja(self):
+        """Reemplaza prueba legada (§3.2): si cambiar es firme (D <= L_max) pero depende de espera_aleja, mantiene cambiar con etapas y alcanza_para_decidir=False."""
         x = self.x
         base_dec = {"conclusion": "cambiar", "accion": "contratar_barra", "alcanza_para_decidir": False,
                     "podria_perder": 500, "plazo_dias": 54, "tabla": {}, "sostiene_hasta_revisar": False,
                     "hoy_dirian": None, "perderia_hoy": None}
         fila = {"pieza": "espera_aleja", "trato": revision.DENTRO, "por_que": "prueba",
                 "resultado": revision.CAMBIA, "convendria": "nada", "desde": {"valor": 0.0}}
-        with mock.patch.multiple(x, puesto="contratar_barra", visto={"tickets_pico": 1.0}, decision=dict(base_dec)), \
+        with mock.patch.multiple(x, create=True, puesto="contratar_barra", visto={"tickets_pico": 1.0}, decision=dict(base_dec)), \
                 mock.patch.object(investigar.Investigacion, "tolera", 3000.0), \
-                mock.patch.object(revision, "piezas", lambda *_: [fila]), \
+                mock.patch.object(revision, "piezas", lambda *a, **k: [fila]), \
                 mock.patch.object(investigar.Investigacion, "quienes_miran", lambda s: None), \
                 mock.patch.dict(x.cuenta, pico_segunda_mitad_contra_primera={"fuera_de_lo_habitual": False}):
             x.cierra()
-            self.assertEqual(x.decision["conclusion"], "falta_evidencia")
+            self.assertEqual(x.decision["conclusion"], "cambiar")
             self.assertFalse(x.decision["alcanza_para_decidir"])
+            self.assertIn("espera_aleja", [q["de"] for q in x.decision["depende_de"]])
+            self.assertIsNotNone(x.decision.get("etapas"))
 
     def test_proyectar_no_ejecuta_sin_decision_firme_ni_prueba_autorizada(self):
         """Caso 3037/3009: si falta evidencia y no se autorizó prueba, proyectar() no despliega un cambio continuo."""
@@ -759,6 +783,137 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         x._agrega_canales([("etapa_tickets", {"accion": "contratar_barra", "R": 12, "n_sin": 36, "delta_y": 500.0, "y0": 100.0, "y1": 600.0})])
         self.assertFalse(x.hay_modelo)
         self.assertEqual(x.recomienda()["conclusion"], "sin_modelo")
+
+    @staticmethod
+    def _mezcla_sintetica(semilla, pesos_rival, n_por_rival=24, costo_obs=150.0, clonar_equipo=False):
+        """Construye una población compacta con pesos exactos por rival para pruebas limpias de etapas y VOI."""
+        caso = casos.NegocioSintetico(semilla)
+        x = investigar.Investigacion(caso, semilla)
+        x.empezar()
+        c = x.c
+        r = c.rival()
+        manos_b = float(np.array(c.negocio["personal"]["barra"])[c.pico].min())
+        sel, log_w = [], []
+        idx_barra = None
+        for rv, masa in pesos_rival.items():
+            if rv == "equipo" and clonar_equipo and idx_barra is not None:
+                continue
+            idx = np.flatnonzero(r == rv)
+            if rv == "barra":
+                j_b = decidir.vale(c, ["nada", "contratar_barra"], 78)[idx, :, 1] @ c.pesos_q
+                # Candidatos barra rentables (cuartil superior sin extremos)
+                orden = idx[np.argsort(-j_b)]
+                toma = orden[min(10, len(orden) // 4):min(10, len(orden) // 4) + n_por_rival]
+                idx_barra = toma
+            elif rv == "equipo":
+                j_e = decidir.vale(c, ["nada", "contratar_barra"], 78)[idx, :, 1] @ c.pesos_q
+                toma = idx[np.argsort(j_e)][:n_por_rival]
+            elif rv == "sin_perdida":
+                toma = idx[np.argsort(c.base["pendientes_a_la_vista"][idx] + c.base["formados"][idx])][:n_por_rival]
+            else:
+                toma = idx[:n_por_rival]
+            assert len(toma) >= 5, f"faltan candidatos del rival {rv}"
+            sel.append(toma)
+            log_w.append(np.full(len(toma), np.log(masa / len(toma))))
+        if clonar_equipo and "equipo" in pesos_rival and idx_barra is not None:
+            # Clonar exactamente los candidatos `barra` pero con puestos_barra = manos (idénticos en línea base, solo difieren al contratar)
+            sel.append(idx_barra)
+            log_w.append(np.full(len(idx_barra), np.log(pesos_rival["equipo"] / len(idx_barra))))
+        idx_all = np.concatenate(sel)
+        c.quedan(idx_all)
+        if clonar_equipo and "equipo" in pesos_rival and idx_barra is not None:
+            c.p["puestos_barra"][-len(idx_barra):] = manos_b
+            c._olvida()
+        c.distancia = np.zeros(len(c))
+        lw_op = np.concatenate(log_w)
+        c.log_peso_base = lw_op
+        c.log_peso = lw_op[:, None] + np.log(c.pesos_q)[None, :]
+        x.negocio["costo_observar_dia"] = costo_obs
+        c.negocio["costo_observar_dia"] = costo_obs
+        return x
+
+    def test_etapa_reversible_supera_compromiso_irrevocable_bajo_duda_equipo(self):
+        """Con mezcla 55 % barra / 45 % equipo, cerrar hoy elige 'nada' (D > L_max), pero la etapa continua de 12 días es admisible y V_etapa > 0."""
+        x = self._mezcla_sintetica(4, {"barra": 0.55, "equipo": 0.45}, n_por_rival=25, clonar_equipo=True)
+        c, n = x.c, x.negocio
+        acciones = ["nada", "contratar_barra"]
+        permitidas = np.ones(2, bool)
+        H = decidir.plazo(n)
+        J = decidir.vale(c, acciones, H)
+        l_max, eps = decidir.limite_perdida(n), decidir.epsilon_cierre(n)
+        a0, G0, D0 = decidir.delta(J, c.pesos(), permitidas, l_max, eps)
+        self.assertEqual(a0, 0, "cerrar hoy debe elegir 'nada' por duda de equipo (D > L_max)")
+        self.assertGreater(D0[1], l_max)
+        filas = decidir.valor_de_investigar(
+            c, n, H, acciones, permitidas, np.random.default_rng(11),
+            usadas=("contar_fila", "contar_salidas", "cronometrar"), dias_registro=36,
+        )
+        etapas_cont = [f for f in filas if f["tipo"] == "etapa" and f["accion"] == "contratar_barra"]
+        self.assertTrue(etapas_cont, "debe evaluar etapas continuas de 12 días")
+        mejor_et = max(etapas_cont, key=lambda f: f["vale"])
+        self.assertTrue(mejor_et["admisible"], f"la etapa continua debe ser admisible (D_camp={mejor_et['D_camp']} vs L_max={l_max:.0f})")
+        self.assertGreater(mejor_et["vale"], 0, f"V_etapa - V_cerrar debe ser > 0, salió {mejor_et}")
+
+    def test_voi_dos_etapas_captura_triaje_de_contar_3(self):
+        """En mezcla 55 % sin_perdida / 25 % barra / 20 % equipo, el VOI a 2 pasos de contar_3 es > 0 aunque en 1 paso no baste para contratar."""
+        x = self._mezcla_sintetica(4, {"sin_perdida": 0.55, "barra": 0.25, "equipo": 0.20}, n_por_rival=25, clonar_equipo=True)
+        c, n = x.c, x.negocio
+        n["fuentes"] = {"contar_3": {"da": ["contar_fila", "contar_salidas"], "dias": 3, "observadores": 1, "puntos": 3}}
+        acciones = ["nada", "contratar_barra"]
+        permitidas = np.ones(2, bool)
+        H = decidir.plazo(n)
+        lim = {"dias": 24, "avances": 4, "fuentes": ["contar_3", "contar", "probar"], "puntos": 10}
+        # 1 paso sin etapa posterior: separar sin_perdida deja 55/45 barra/equipo que aún no contrata en firme
+        f_1paso = decidir.valor_de_investigar(
+            c, n, H, acciones, permitidas, np.random.default_rng(19), dias_registro=36,
+            limites=lim, incluir_etapas=False,
+        )
+        c3_1 = next(f for f in f_1paso if f["fuente"] == "contar_3")
+        self.assertLessEqual(c3_1["vale"], 0, f"sin etapa posterior contar_3 no debe bastar para contratar: {c3_1}")
+        # 2 pasos con triaje a etapa de 12 días: contar_3 descarta sin_perdida y habilita etapa en barra/equipo -> VOI > 0
+        f_2pasos = decidir.valor_de_investigar(
+            c, n, H, acciones, permitidas, np.random.default_rng(19), dias_registro=36,
+            limites=lim, incluir_etapas=True,
+        )
+        c3_2 = next(f for f in f_2pasos if f["fuente"] == "contar_3")
+        self.assertGreater(c3_2["vale"], 0, f"con triaje a 2 pasos el VOI de contar_3 debe ser > 0: {c3_2}")
+
+    def test_voi_bruto_no_negativo_empirico(self):
+        """Con costo_observar_dia=0 y demora=0, V_obs(o) >= V_cerrar - tol_mc en batería de escenarios (puntual vs difuso, cerca de L_max)."""
+        escenarios = [
+            {"barra": 0.55, "equipo": 0.45},
+            {"barra": 0.85, "equipo": 0.15},
+            {"sin_perdida": 0.55, "barra": 0.25, "equipo": 0.20},
+            {"caja": 0.50, "barra": 0.50},
+        ]
+        tol_mc = 450.0
+        for idx_e, mez in enumerate(escenarios):
+            x = self._mezcla_sintetica(1, mez, n_por_rival=20, costo_obs=0.0)
+            c, n = x.c, x.negocio
+            n["fuentes"] = {
+                "contar_0": {"da": ["contar_fila", "contar_salidas"], "dias": 0, "observadores": 1},
+                "crono_0": {"da": ["cronometrar"], "dias": 0, "observadores": 1},
+            }
+            # Para dias=0 en observación instantánea usar ruido equivalente a 3 días con demora 0
+            n["fuentes"]["contar_0"]["dias"] = 3
+            n["fuentes"]["crono_0"]["dias"] = 1
+            acciones = ["nada", "contratar_barra", "contratar_caja"]
+            permitidas = np.ones(3, bool)
+            # Evaluar con demora efectiva 0 parcheando solo el descuento de horizonte en _fuentes
+            orig_f = decidir._fuentes
+
+            def sin_demora(c_, n_, a_p):
+                out = orig_f(c_, n_, a_p)
+                return {k: (cols, 0.0, 0, pr) for k, (cols, _, _, pr) in out.items()}
+
+            with mock.patch.object(decidir, "_fuentes", side_effect=sin_demora):
+                filas = decidir.valor_de_investigar(
+                    c, n, decidir.plazo(n), acciones, permitidas, np.random.default_rng(30 + idx_e),
+                    dias_registro=36, incluir_etapas=False, s_ext_obs=96,
+                )
+            for f in filas:
+                if f["tipo"] == "observar":
+                    self.assertGreaterEqual(f["vale"], -tol_mc, f"VOI bruto negativo en escenario {mez} ({f['fuente']}): {f['vale']}")
 
 
 if __name__ == "__main__":
