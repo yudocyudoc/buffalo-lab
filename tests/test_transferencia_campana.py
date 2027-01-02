@@ -344,6 +344,47 @@ class TestIntegracionCIRealCampana(unittest.TestCase):
         for t in rep_hip["tripletas"]:
             self.assertEqual(t["evaluacion_economica_puntual"]["evaluacion_decidir_api"]["accion_elegida"], "A0")
 
+    def test_experimento_dueno_sintetico_seis_realizaciones_y_contraste_argmax_J(self):
+        """Reproduce y verifica exactamente docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md (sin probabilidades)."""
+        eco = _economia_hipotetica_completa(devengo="recepcion")
+        eco["B"]["A1"]["valor"] = 10000.0
+        eco["B"]["A1+pan"]["valor"] = 10000.0
+        rep = evaluar_p0(DATOS_HITO2_DIR / "contrato_ci", economia_override=eco)
+
+        esperado = {
+            "Bajo":             (-10745.62, -11961.34, "A0", "A0", "A0"),
+            "Medio":            (-447.38,   -449.04,   "A0", "A0", "A0"),
+            "Alto":             (+8678.90,  +8572.02,  "A1", "A1", "A0"),
+            "MedioVida2":       (+43.42,    +29.75,    "A1", "A0", "A0"),
+            "MedioCarga":       (-1156.47,  -1168.40,  "A0", "A0", "A0"),
+            "MedioSinRespaldo": (-690.95,   -509.51,   "A0", "A0", "A0"),
+        }
+
+        por_rid = {t["realization_id"]: t for t in rep["tripletas"] if not t["es_control_nulo"]}
+        self.assertEqual(set(por_rid.keys()), set(esperado.keys()))
+
+        for rid, (dj_a1, dj_ap, argmax_esp, neg_esp, api_esp) in esperado.items():
+            ev = por_rid[rid]["evaluacion_economica_puntual"]
+            J = ev["J"]
+            dn = ev["evaluacion_decidir_negocio"]
+            da = ev["evaluacion_decidir_api"]
+
+            self.assertAlmostEqual(ev["delta_J_vs_A0"]["A1"], dj_a1, places=2)
+            self.assertAlmostEqual(ev["delta_J_vs_A0"]["A1+pan"], dj_ap, places=2)
+
+            argmax_j = max(("A0", "A1", "A1+pan"), key=lambda a: J[a])
+            self.assertEqual(argmax_j, argmax_esp)
+            self.assertEqual(dn["accion_elegida"], neg_esp)
+            self.assertEqual(da["accion_elegida"], api_esp)
+
+            # Propiedad matemática exacta bajo W = [1.0]: G(a) = ΔJ(a) y D(a) = max(0, -ΔJ(a))
+            for a in ("A0", "A1", "A1+pan"):
+                dj = ev["delta_J_vs_A0"][a]
+                self.assertAlmostEqual(dn["G"][a], dj, places=9)
+                self.assertAlmostEqual(dn["D"][a], max(0.0, -dj), places=9)
+                if dj > 0:
+                    self.assertEqual(dn["D"][a], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

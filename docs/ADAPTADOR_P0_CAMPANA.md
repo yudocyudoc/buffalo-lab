@@ -8,7 +8,8 @@
 - [`prototipos/transferencia_campana/economia.py`](../prototipos/transferencia_campana/economia.py) — identidad contable en flujos físicos, bloqueo económico y puente directo a `decidir.py`
 - [`prototipos/transferencia_campana/evaluador.py`](../prototipos/transferencia_campana/evaluador.py) — evaluador P0 de incertidumbre profunda sobre tripletas `(A0, A1, A1+pan)`
 - [`prototipos/transferencia_campana/evaluar_p0.py`](../prototipos/transferencia_campana/evaluar_p0.py) — CLI ejecutable
-- [`tests/test_transferencia_campana.py`](../tests/test_transferencia_campana.py) — 17 pruebas de aceptación P0 calculables a mano y de integración con CI
+- [`tests/test_transferencia_campana.py`](../tests/test_transferencia_campana.py) — pruebas de aceptación P0 calculables a mano, integración CI y contraste con dueño sintético
+- [`docs/EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md`](EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md) — ejercicio posterior con dueño sintético (`evalua_terminal`, `delta` vs `argmax J` en las 6 realizaciones, sin probabilidades)
 
 ---
 
@@ -73,14 +74,14 @@ Con `economia.json` real de CI (`convencion_devengo = "recepcion"`), `verificar_
 
 ---
 
-## 4. Batería de pruebas verificada (`tests/test_transferencia_campana.py` — 17/17 OK)
+## 4. Batería de pruebas verificada (`tests/test_transferencia_campana.py` — 18/18 OK)
 
 - **Validador P0 (7 pruebas):** rechazo de alternativa faltante en tripleta, parametrización duplicada, unidades incompatibles, stock físico negativo, balance imposible, fallo de control nulo y `costo_turno` en `economia.json`.
 - **Contabilidad a mano y `decidir.py` (6 pruebas):** importación directa (`is`) de `evalua_terminal`/`delta`; caso a mano `80 → 56` con costo físico `32` (`J = 24`, no `33.6`); migración americano solo `50 → 56` (`ΔJ = 6 − c_pan`); compras/merma/stock sin doble conteo y devengo `recepcion` vs `pedido`; bloqueo económico sin imputar cero; `permitidas` (negocio vs API) y aplicación única de `costo_reversion`.
-- **Integración con artefacto CI real (4 pruebas):** invariantes físicos y control nulo, bloqueo económico y rangos no probabilísticos, reconciliación exacta de identidades con `revision_neon_resumen.json`, y etiquetado estricto en evaluación hipotética (`es_recomendacion_real = False`).
+- **Integración con artefacto CI real y dueño sintético (5 pruebas):** invariantes físicos y control nulo, bloqueo económico y rangos no probabilísticos, reconciliación exacta de identidades con `revision_neon_resumen.json`, etiquetado estricto en evaluación hipotética (`es_recomendacion_real = False`) y reproducción exacta de `J`, `G`, `D`, `delta` vs. `argmax J` en las 6 realizaciones ([`EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md`](EXPERIMENTO_DUENO_SINTETICO_CAMPANA.md)).
 
 ### Regresiones preservadas sin cambios
-- `tests.test_transferencia_campana`: **17/17 OK** (0 warnings)
+- `tests.test_transferencia_campana`: **18/18 OK** (0 warnings)
 - `tests.test_transferencia_abasto`: **14/14 OK**
 - `tests.test_buffalo_v0`: **12/12 OK**
 - `prototipos/contratacion/` y `tests/test_contratacion*.py`: **0 líneas modificadas** (101/101 pruebas verificadas en commit base `43d4220`).
