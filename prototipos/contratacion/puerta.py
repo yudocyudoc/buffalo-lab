@@ -26,7 +26,10 @@ def _recupera(c, accion):
 
 
 def _decide(c, J, vivos, permitidas, tolera, actual):
-    g = [m for m in decidir.grupos(c.rival(), vivos) if m.sum() >= PARTE_POR_RIVAL * vivos.sum()]
+    w_op = c.pesos_op()
+    g = [m for m in decidir.grupos(c.rival(), vivos, w_op) if m.sum() >= PARTE_POR_RIVAL * vivos.sum()]
+    if not g:
+        g = decidir.grupos(c.rival(), vivos, w_op) or [vivos]
     return decidir.mejor(J, g, permitidas, tolera, actual)[0]
 
 
@@ -34,27 +37,28 @@ def sensibilidad(c, acciones, permitidas, H, tolera, puesto, n_con, n_sin, puest
     """Tabla por tramos, umbral si lo hay y qué lo comprobaría. `n_con`, `n_sin`: días para compararlo en las ventas."""
     n, m, entre = c.negocio, c.base["no_entran"], lambda x, k=1: [round(float(q), k) for q in np.percentile(x, [5, 95])]
     J, actual = decidir.vale(c, acciones, H, puestas), acciones.index(puesto)
-    J[:, [a != puesto for a in acciones]] -= decidir.deshacer(puesto, n)
-    decidida = decidir.mejor(J, decidir.grupos(c.rival(), c.vivos), permitidas, tolera, actual)[0]
+    J[..., [a != puesto for a in acciones]] -= decidir.deshacer(puesto, n)
+    w_op = c.pesos_op()
+    g_all = decidir.grupos(c.rival(), c.vivos, w_op) or [c.vivos]
+    decidida = decidir.mejor(J, g_all, permitidas, tolera, actual)[0]
     vivos = np.flatnonzero(c.vivos)
     orden = vivos[np.argsort(m[vivos])]
     partes = [q for q in np.array_split(orden, min(TRAMOS, max(len(orden) // MINIMO, 1)))]
     en = lambda q: np.isin(np.arange(len(m)), q)
     elige = [_decide(c, J, en(q), permitidas, tolera, actual) for q in partes]
-    # la acción que se examina: la recomendada o, si es no hacer nada, la que más daría donde más gente mira y sigue
     puede = [j for j, a in enumerate(acciones) if permitidas[j] and a != "nada"]
     if not puede:
         return {"insumos_que_faltan": ["una opción que respete la espera que acepta el dueño"], "tramos": []}
-    examina = decidida or next((j for j in elige if j), max(puede, key=lambda j: J[partes[-1], j].mean()))
+    examina = decidida or next((j for j in elige if j), max(puede, key=lambda j: J[partes[-1], ..., j].mean()))
     a = acciones[examina]
     r, costo = _recupera(c, a), cuesta(a, n)
-    # el otro extremo: que ninguno de los que miran llegara a comprar
     sin = J.copy()
     for j in puede:
-        sin[:, j] -= _recupera(c, acciones[j])["de_los_que_miran"] * c.margen * H
+        quita = _recupera(c, acciones[j])["de_los_que_miran"] * c.margen * H
+        sin[..., j] -= quita[:, None] if sin.ndim == 3 else quita
     tramos = [{"miran_y_siguen_por_pico": [round(float(m[q].min()), 1), round(float(m[q].max()), 1)], "decision": acciones[j],
                "tickets_por_pico": {k: round(float(np.median(v[q])), 1) + 0.0 for k, v in r.items()},
-               "pesos_por_dia": entre(c.valor(a)[q], 0), "pesos_en_el_plazo": round(float(J[q, examina].mean()))} for q, j in zip(partes, elige)]
+               "pesos_por_dia": entre(c.valor(a)[q], 0), "pesos_en_el_plazo": round(float(J[q, ..., examina].mean()))} for q, j in zip(partes, elige)]
     cambia = [i for i in range(1, len(partes)) if elige[i] != elige[i - 1]]
     out = {"es": "cálculo del modelo; nadie contó a quienes miran y siguen", "accion_examinada": a, "decision": acciones[decidida],
            "intervalo_que_permiten_los_datos": entre(m[c.vivos]), "plazo_dias": H,

@@ -15,12 +15,12 @@ from typing import Callable
 
 import numpy as np
 
-from . import clientes, cuenta, decidir, informe, puerta, revision
+from . import clientes, cuenta, decidir, informe, modelos, puerta, revision
 from .modelos import CAE_SI, RIVALES, Candidatos, cuesta
 
-CANDIDATOS = 1000
-MINIMO_EN_PIE = 150
-BUSQUEDAS = 5                # veces que busca alrededor de lo que mejor encaja antes de decir que nada encaja
+CANDIDATOS = 2048
+MINIMO_EN_PIE = 512          # umbral ESS_op < M_op / 4 para rejuvenecimiento SMC
+BUSQUEDAS = 5                # compatibilidad histórica
 MINIMO_SEGUIMIENTO = 6       # con menos días, los tickets no enseñan nada y el cambio solo se recomienda
 DIAS_CONTAR = 6              # días de conteo después de aplicar, si pagan lo que cuestan
 DIAS_COMPROBAR = 3           # los que hacen falta, aunque no lo paguen, para ver si la espera bajó
@@ -33,7 +33,7 @@ FUENTES = {
 
 @dataclass
 class Evidencia:
-    """Algo que los modelos tienen que reproducir. `distancia` da, por candidato, cuánto se aparta: encaja si es 1 o menos."""
+    """Compatibilidad para inyectar evidencia externa en pruebas unitarias."""
     nombre: str
     distancia: Callable
 
@@ -51,6 +51,20 @@ def _limpio(x):
     return x
 
 
+def _cuantil_w(vals, weights, qs):
+    """Cuantiles ponderados por `weights` (0..100). Fallback a percentiles uniformes si el peso total es 0."""
+    v = np.asarray(vals, float).reshape(-1)
+    w = np.asarray(weights, float).reshape(-1)
+    sw = float(w.sum())
+    if sw <= 0 or not len(v):
+        return [float(q) for q in np.percentile(v, qs)] if len(v) else [0.0 for _ in qs]
+    w = w / sw
+    idx = np.argsort(v)
+    vs, ws = v[idx], w[idx]
+    cdf = np.cumsum(ws) - 0.5 * ws
+    return [float(np.interp(q / 100.0, cdf, vs)) for q in qs]
+
+
 def huella(proyeccion):
     return hashlib.sha256(json.dumps(proyeccion, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
@@ -62,8 +76,11 @@ class Investigacion:
         self.caso, self.rng = caso, np.random.default_rng([31, semilla])
         self.negocio = dict(caso.negocio)
         self.diario, self.evidencias, self.supuestos, self.descartados, self.gastos = [], [], [], {}, []
-        self.puesto = "nada"                               # cómo se opera ahora
-        self.contado = {}                                 # lo contado en el pico con la operación de siempre
+        self.canales_observados = []               # historial único de canales para rejuvenecimiento SMC sin doble conteo
+        self._sin_modelo, self._no_cuadra = False, []
+        self._mide_miran = False
+        self.puesto = "nada"                       # cómo se opera ahora
+        self.contado = {}                          # lo contado en el pico con la operación de siempre
         self.usadas, self.agenda = [], []          # agenda: (cómo se operó, días), en orden
         self.acordado, self.visto = None, {}       # revisión que se fijó al aplicar un cambio, y lo que se vio con él puesto
 
@@ -91,46 +108,87 @@ class Investigacion:
         # qué se espera de cada día de la semana en el pico, si se sabe qué día es cada registro
         en_pico, dia = r["tickets"][:, np.array(n["pico"], bool)].sum(1), r.get("dia_semana")
         self.de_ese_dia = {} if dia is None else {int(k): float(en_pico[dia == k].mean()) for k in np.unique(dia)}
-        self.evidencias.append(Evidencia("los tickets de cada cuarto de hora", lambda c: c.base["ajuste"] / 0.08))
-        if "entradas" in self.medias:
-            medio, ancho = np.log(0.85 * 1.4) / 2, np.log(1.4 / 0.85) / 2
-            self.evidencias.append(Evidencia("la gente que entra", lambda c: np.abs(np.log(c.p["personas_pico"]) - medio) / ancho))
-        self.buscar()
+        self.c = Candidatos(CANDIDATOS, self.negocio, self.medias, self.rng)
+        self.cerca = self.c
+        self.canales_observados = [("pos_base", {"con_entradas": "entradas" in self.medias})]
+        self._recalcula_pesos(permitir_rejuvenecer=False)
         self.acciones = [a for a in self.c.personal if not (self.cuenta["cierra"] and a.startswith("contratar"))]
 
-    # 4 y 5
-    def _mide(self, c):
-        c.distancia = np.max([e.distancia(c) for e in self.evidencias], 0)
-        return c
+    # 4 y 5: actualización bayesiana unificada, SMC Balance Heuristic y compuerta sin_modelo calibrada
+    def _recalcula_pesos(self, permitir_rejuvenecer=True):
+        """Recalcula `log_peso` completo desde `log_peso_base + sum_c ell_c`, rejuvenece si ESS_op < M_op/4 y evalúa sin_modelo."""
+        ll_tot, z_max, z_por_canal, k_obs = decidir.evaluar_canales(self.c, self.canales_observados)
+        self.c.log_peso = self.c.log_peso_base[:, None] + np.log(self.c.pesos_q)[None, :] + ll_tot
+        if permitir_rejuvenecer and len(self.c) >= 64 and self.c.ess_op() < len(self.c) / 4.0:
+            self.c = modelos.rejuvenecer(
+                self.c, self.medias, self.rng,
+                eval_canales=lambda cand: decidir.evaluar_canales(cand, self.canales_observados)[0],
+                mide_miran=self._mide_miran, n_objetivo=CANDIDATOS,
+            )
+            _, z_max, z_por_canal, k_obs = decidir.evaluar_canales(self.c, self.canales_observados)
+        self._verifica_sin_modelo(z_max, z_por_canal, k_obs)
 
-    def buscar(self, centro=None):
-        """Reúne candidatos que encajen con toda la evidencia. Si no salen, se acerca por pasos a los que menos se apartan."""
-        c = self._mide(Candidatos(CANDIDATOS, self.negocio, self.medias, self.rng, centro))
-        for _ in range(BUSQUEDAS):
-            if c.vivos.sum() >= MINIMO_EN_PIE:
-                break
-            nuevo = self._mide(Candidatos(CANDIDATOS, self.negocio, self.medias, self.rng, c.centro()))
-            c = c.quedan(np.argsort(c.distancia)[:CANDIDATOS]).suma(nuevo)
-        self.cerca = c
-        if c.vivos.any():
-            c = c.quedan(np.flatnonzero(c.vivos)[:CANDIDATOS])
-        self.c = c
+    def _verifica_sin_modelo(self, z_max, z_por_canal, k_obs):
+        """Compuerta sin_modelo calibrada (§1.3 #8) con guarda obligatoria de refinamiento local."""
+        self.cerca = self.c
+        if k_obs == 0 or not z_max.size:
+            self._sin_modelo, self._no_cuadra = False, []
+            return
+        z_adm = decidir.umbral_sin_modelo(k_obs)
+        d_min = float(z_max.min())
+        if d_min > z_adm and len(self.c) >= 32:
+            # Guarda anti-escasez: 1 paso de refinamiento local alrededor de las 32 partículas de menor discrepancia
+            z_op = z_max.min(axis=1)
+            foco = np.argsort(z_op)[:min(32, len(self.c))]
+            ref = modelos.rejuvenecer(
+                self.c, self.medias, self.rng,
+                eval_canales=lambda cand: decidir.evaluar_canales(cand, self.canales_observados)[0],
+                mide_miran=self._mide_miran, foco_idx=foco, n_objetivo=max(len(self.c), CANDIDATOS),
+            )
+            _, z_max_r, z_por_r, k_obs_r = decidir.evaluar_canales(ref, self.canales_observados)
+            d_min_r = float(z_max_r.min())
+            if d_min_r < d_min:
+                self.c = ref
+                self.cerca = ref
+                z_max, z_por_canal, k_obs, d_min = z_max_r, z_por_r, k_obs_r, d_min_r
+                z_adm = decidir.umbral_sin_modelo(k_obs)
+        if d_min > z_adm:
+            self._sin_modelo = True
+            idx_best = np.unravel_index(int(np.argmin(z_max)), z_max.shape)
+            no_c = [nombre for nombre, z_arr in z_por_canal if float(z_arr[idx_best]) > z_adm]
+            self._no_cuadra = list(dict.fromkeys(no_c)) or [z_por_canal[-1][0]]
+        else:
+            self._sin_modelo, self._no_cuadra = False, []
+
+    def _agrega_canales(self, canales_nuevos, nombre_resumen=None):
+        """Incorpora canales nuevos a `log_peso` sin re-evaluar canales previos salvo si rejuvenece."""
+        antes = self.en_pie()
+        ess_antes = max(self.c.ess_op(), 1.0)
+        for canal in canales_nuevos:
+            self.canales_observados.append(canal)
+            ll_c, _ = decidir.evaluar_canal(self.c, canal)
+            self.c.log_peso = self.c.log_peso + ll_c
+        ess_despues = self.c.ess_op()
+        fuera = max(0.0, 1.0 - ess_despues / ess_antes)
+        if len(self.c) >= 64 and ess_despues < len(self.c) / 4.0:
+            self.c = modelos.rejuvenecer(
+                self.c, self.medias, self.rng,
+                eval_canales=lambda cand: decidir.evaluar_canales(cand, self.canales_observados)[0],
+                mide_miran=self._mide_miran, n_objetivo=CANDIDATOS,
+            )
+        _, z_max, z_por_canal, k_obs = decidir.evaluar_canales(self.c, self.canales_observados)
+        self._verifica_sin_modelo(z_max, z_por_canal, k_obs)
+        despues = self.en_pie()
+        caidos = [k for k in antes if k not in despues]
+        if nombre_resumen:
+            for k in caidos:
+                self.descartados[k] = "no cuadra con " + nombre_resumen
+        return {"modelos_que_dejo_fuera": round(float(fuera), 2), "explicaciones_que_cayeron": caidos}
 
     def aprende(self, evidencia):
-        """Suma una evidencia. Devuelve para qué sirvió: qué parte de los modelos dejó fuera y qué explicaciones cayeron con ella."""
-        antes, habia = self.en_pie(), max(self.c.vivos.sum(), 1)
+        """Compatibilidad para inyectar una Evidencia directa en pruebas unitarias."""
         self.evidencias.append(evidencia)
-        mejores = self.c.centro()
-        self._mide(self.c)
-        fuera = 1 - self.c.vivos.sum() / habia
-        if self.c.vivos.sum() < MINIMO_EN_PIE:
-            self.buscar(mejores)
-        else:
-            self.c.quedan(self.c.vivos)
-        for k in antes:
-            if k not in self.en_pie():
-                self.descartados[k] = "no cuadra con " + evidencia.nombre
-        return {"modelos_que_dejo_fuera": round(float(fuera), 2), "explicaciones_que_cayeron": [k for k in antes if k not in self.en_pie()]}
+        return self._agrega_canales([("evidencia_distancia", {"nombre": evidencia.nombre, "fn": evidencia.distancia})], evidencia.nombre)
 
     @property
     def quedan_dias(self):
@@ -158,25 +216,29 @@ class Investigacion:
 
     @property
     def hay_modelo(self):
-        return bool(self.c.vivos.any())
+        return (not self._sin_modelo) and bool(self.c.vivos.any())
 
     def en_pie(self):
-        r = self.c.rival()
-        return [str(r[m][0]) for m in decidir.grupos(r, self.c.vivos)] if self.hay_modelo else []
+        if not self.hay_modelo:
+            return []
+        r, w_op = self.c.rival(), self.c.pesos_op()
+        return [str(r[m][0]) for m in decidir.grupos(r, self.c.vivos, w_op)]
 
     def estado(self):
-        c, r = self.c, self.c.rival()
+        c, r, w_op = self.c, self.c.rival(), self.c.pesos_op()
         pierde = c.base["llegan"] - c.base["pagan"]
-        return {k: {"dice": RIVALES[k], "cae_si": CAE_SI[k],
-                    "miran_y_siguen_por_dia": [round(float(q), 1) for q in np.percentile(c.base["no_entran"][c.vivos & (r == k)], [5, 95])],
-                    "se_pierden_por_dia": [round(float(q), 1) for q in np.percentile(pierde[c.vivos & (r == k)], [5, 95])]} for k in self.en_pie()}
+        out = {}
+        for k in self.en_pie():
+            m = c.vivos & (r == k)
+            out[k] = {
+                "dice": RIVALES[k], "cae_si": CAE_SI[k],
+                "miran_y_siguen_por_dia": [round(q, 1) for q in _cuantil_w(c.base["no_entran"][m], w_op[m], [5, 95])],
+                "se_pierden_por_dia": [round(q, 1) for q in _cuantil_w(pierde[m], w_op[m], [5, 95])],
+            }
+        return out
 
     def _espera_revision(self, peor, i=0):
-        """¿Toca respetar la revisión acordada antes de quitar lo que está puesto, o de cambiarlo por la opción `i`?
-
-        Pocas semanas sin tickets de más no descartan a los clientes que tardan meses en volver. Antes del día acordado solo se sostiene
-        si quedan días y avances para llegar a esa revisión, si se confirmó que la espera bajó y si quitarlo podría costar más de lo tolerado.
-        """
+        """¿Toca respetar la revisión acordada antes de quitar lo que está puesto, o de cambiarlo por la opción `i`?"""
         s = self.acordado
         lleva = self.puestas.get(self.puesto, 0)
         if not s or s["accion"] != self.puesto or lleva >= s["dia"] or peor[i] <= self.tolera:
@@ -188,53 +250,53 @@ class Investigacion:
         return bool(bajo) and min(bajo) < 0
 
     def _conviene(self, J):
-        """La regla con que se decide, sobre cualquier cuenta de pesos (modelos, acciones).
-
-        Usa el mismo peso posterior por verosimilitud que el planificador, evaluando robustez ante pesos previos entre rivales (`RAZON_PREVIA`).
-        """
+        """La regla con que se decide, sobre cualquier cuenta de pesos `(M_op, Q, A)` o `(M_op, A)`."""
         J = J.copy()
-        J[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
-        g = decidir.grupos(self.c.rival(), self.c.vivos)
+        J[..., [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
+        w_op = self.c.pesos_op()
+        g = decidir.grupos(self.c.rival(), self.c.vivos, w_op)
         log_w = decidir.log_peso_actual(self.c, g)
         return decidir.riesgo_posterior(J, g, log_w, self.permitidas, self.tolera, self.acciones.index(self.puesto), K=decidir.RAZON_PREVIA)
 
     def recomienda(self):
-        """Una conclusión y, si la hay, una acción. Quedarse sin modelo no es recomendar que todo siga igual.
-
-        Aquí solo sale una conclusión provisional si es no cambiar nada. `cierra` es quien puede hacerla firme.
-        """
+        """Una conclusión y, si la hay, una acción. Quedarse sin modelo no es recomendar que todo siga igual."""
         c, n = self.c, self.negocio
         if not self.hay_modelo:
-            i = int(np.argmin(self.cerca.distancia))
-            aparta = {e.nombre: float(e.distancia(self.cerca)[i]) for e in self.evidencias}
             return {"conclusion": "sin_modelo", "accion": None, "alcanza_para_decidir": False,
-                    "no_cuadra": [k for k, v in aparta.items() if v > 1], "tabla": {}}
+                    "no_cuadra": list(self._no_cuadra), "tabla": {}}
         hoy = None
         fuera = decidir.vetadas(c, self.acciones, n["espera_extra_aceptable"])
         self.permitidas = np.array([a not in fuera for a in self.acciones])
         H, r, puestas = self.quedan_dias, c.rival(), self.puestas
-        g, J = decidir.grupos(r, c.vivos), decidir.vale(c, self.acciones, H, puestas)
+        W, w_op = c.pesos(), c.pesos_op()
+        g, J = decidir.grupos(r, c.vivos, w_op), decidir.vale(c, self.acciones, H, puestas)
         log_w = decidir.log_peso_actual(c, g)
         _, pi_unif, _ = decidir.pesos_rivales(g, log_w)
         i, peor = self._conviene(J)
         J_adj = J.copy()
-        J_adj[:, [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
+        J_adj[..., [a != self.puesto for a in self.acciones]] -= decidir.deshacer(self.puesto, self.negocio)
         i_unif, peor_unif = decidir.riesgo_posterior(J_adj, g, log_w, self.permitidas, self.tolera, self.acciones.index(self.puesto), K=1.0)
         sostiene = self.acciones[i] != self.puesto and self._espera_revision(peor, i)
-        if sostiene:                              # `hoy`: lo que dicen los modelos, mientras se espera la revisión
+        if sostiene:
             hoy, i = self.acciones[i], self.acciones.index(self.puesto)
-        tabla, entre = {}, lambda x, m: [round(float(q)) for q in np.percentile(x[m], [5, 50, 95])]
+        tabla = {}
+        entre_op = lambda x, m: [round(q) for q in _cuantil_w(x[m], w_op[m], [5, 50, 95])]
+        entre_mq = lambda x, m: [round(q) for q in _cuantil_w(x[m], W[m], [5, 50, 95])]
         for j, a in enumerate(self.acciones):
             dia = c.valor(a)
-            tabla[a] = {"pesos_por_dia": {str(r[m][0]): entre(dia, m) for m in g},
-                        "pesos_en_el_plazo": [round(float(q)) for q in np.percentile(J[c.vivos, j], [5, 95])],
-                        "cambio_en_espera_min": round(float(np.median((c.efecto(a)["espera"] - c.base["espera"])[c.vivos])), 1),
-                        "vetada": a in fuera}
+            dw = c.efecto(a)["espera"] - c.base["espera"]
+            tabla[a] = {
+                "pesos_por_dia": {str(r[m][0]): entre_op(dia, m) for m in g},
+                "pesos_en_el_plazo": [round(q) for q in _cuantil_w(J[..., j], W, [5, 95])],
+                "cambio_en_espera_min": round(_cuantil_w(dw, w_op, [50])[0], 1),
+                "vetada": a in fuera,
+            }
             if a != "nada":
                 mas = clientes.acumulado(c, a, decidir.plazo(n), cuesta(a, n))
-                tabla[a]["pesos_por_dia_al_final_del_plazo"] = {str(r[m][0]): entre(mas[:, decidir.plazo(n)] - mas[:, decidir.plazo(n) - 1], m) for m in g}
+                ult = mas[..., decidir.plazo(n)] - mas[..., decidir.plazo(n) - 1]
+                tabla[a]["pesos_por_dia_al_final_del_plazo"] = {str(r[m][0]): entre_mq(ult, m) for m in g}
             if a.startswith("contratar"):
-                tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre(c.valor(a, True), m) for m in g}
+                tabla[a]["pesos_por_dia_al_empezar"] = {str(r[m][0]): entre_op(c.valor(a, True), m) for m in g}
         sensibilidad_previos = {
             "razon_max": decidir.RAZON_PREVIA,
             "accion_uniforme": self.acciones[i_unif],
@@ -247,11 +309,7 @@ class Investigacion:
                 "sostiene_hasta_revisar": sostiene, "hoy_dirian": hoy, "perderia_hoy": round(float(peor[self.acciones.index(hoy)])) if hoy else None}
 
     def cierra(self):
-        """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener».
-
-        Junta todo lo que Buffalo sabe que podría invertir la decisión: las piezas de la biblioteca, quienes miran y siguen de largo y un
-        cambio de la demanda en los registros. Si algo la cambia o no se pudo evaluar, la conclusión lo dice.
-        """
+        """Revisión obligatoria. Solo aquí puede salir en firme «nada compensa» o «conviene mantener»."""
         d = self.decision
         if not self.hay_modelo:
             self.quienes_miran()
@@ -271,9 +329,8 @@ class Investigacion:
         if cambio["fuera_de_lo_habitual"]:
             depende.append({"de": "cambio_entorno", "resultado": revision.NO_SE_PUDO, "por_que": "los registros muestran que el pico está cambiando por su cuenta, y la cuenta supone que sigue como hoy"})
         d["depende_de"] = depende
-        if d["hoy_dirian"] and not depende:       # nada de lo que falta por ver cambiaría la decisión: esperar no serviría
+        if d["hoy_dirian"] and not depende:
             d.update(accion=hoy, conclusion="sin_cambio_provisional" if hoy == "nada" else "cambiar", podria_perder=d["perderia_hoy"], sostiene_hasta_revisar=False, hoy_dirian=None)
-        # lo que se examina: lo recomendado o, si es no cambiar nada, lo que convendría si alguna de esas cosas fuera cierta
         mira = d["accion"] if d["accion"] != "nada" else next((q["convendria"] for q in depende if q.get("convendria") not in (None, "nada")), None)
         if mira and mira != "nada":
             d["haria_falta"] = revision.que_haria_falta(c, mira, H, puestas)
@@ -315,8 +372,9 @@ class Investigacion:
     def _pregunta_util(self):
         """¿Cambiaría la decisión saber si cabe otra persona en la barra? Solo entonces se pregunta."""
         c, cabe = self.c, self.c.p["puestos_barra"] > max(self.negocio["personal"]["barra"])
-        J, r = decidir.vale(c, self.acciones, self.quedan_dias), c.rival()
-        partes = [decidir.grupos(r, c.vivos & m) for m in (cabe, ~cabe) if (c.vivos & m).any()]
+        J, r, w_op = decidir.vale(c, self.acciones, self.quedan_dias), c.rival(), c.pesos_op()
+        partes = [decidir.grupos(r, c.vivos & m, w_op) for m in (cabe, ~cabe) if (c.vivos & m).any()]
+        partes = [g for g in partes if g]
         return len({decidir.mejor(J, g, self.permitidas, self.tolera)[0] for g in partes}) > 1
 
     def buscar_evidencia(self):
@@ -338,10 +396,8 @@ class Investigacion:
                 if dice not in ("sí", "no"):
                     self.anota("pregunta_al_dueno", pregunta=pregunta, respuesta=dice)
                 else:
-                    tope = max(self.negocio["personal"]["barra"])
                     self.supuestos.append(f"El dueño dice que en la barra {'sí' if dice == 'sí' else 'no'} cabe otra persona. Nadie lo ha comprobado.")
-                    sirvio = self.aprende(Evidencia("lo que dice el dueño sobre la barra",
-                                                    lambda c, si=dice == "sí": np.where((c.p["puestos_barra"] > tope) == si, 0.0, 9.0)))
+                    sirvio = self._agrega_canales([("pregunta_dueno", {"cabe": dice == "sí"})], "lo que dice el dueño sobre la barra")
                     self.anota("pregunta_al_dueno", pregunta=pregunta, respuesta=dice, sirvio=sirvio)
                     continue
             f = decidir.valor_de_investigar(self.c, self.negocio, self.quedan_dias, self.acciones, self.permitidas, np.random.default_rng(int(self.rng.integers(2 ** 31))), self.usadas, self.dias_de_registro, limites=self.limites)
@@ -373,35 +429,36 @@ class Investigacion:
                 self.anota("dato_no_disponible", fuente=base)
 
     def _incorpora(self, fuente, base, x):
-        """Convierte lo que se midió en evidencia que los modelos tienen que reproducir."""
-        L, n, neg = lambda v: np.log(np.asarray(v) + 0.5), len(x), self.negocio
+        """Convierte lo medido en un canal unificado t-Student (sin cajas duras ni doble conteo)."""
+        n = len(x)
         if base == "cronometrar":
-            error = {"cobro": 0.05, "preparacion": 0.05, **neg.get("error_cronometro", {})}
-            m = {k: (float(np.mean(v)), float(np.hypot(np.std(v) / np.sqrt(len(v)) / np.mean(v), error[k]))) for k, v in x.items() if len(v)}
-            visto = {k: round(v[0], 2) for k, v in m.items()}
-            f = lambda c: np.max([np.abs(np.log(c.p[k] / v)) / (decidir.Z * e) for k, (v, e) in m.items()], 0)
+            datos = {}
+            for k, v in x.items():
+                if len(v):
+                    arr = np.asarray(v, float)
+                    mu = float(arr.mean())
+                    se_rel = float(arr.std() / np.sqrt(len(arr)) / max(mu, 1e-6))
+                    datos[k] = (mu, se_rel)
+            visto = {k: round(v[0], 2) for k, v in datos.items()}
+            canal = ("cronometrar", datos)
         elif base == "contar_fila":
-            m = {k: np.array([d[k] for d in x]) for k in ("formados", "pendientes")}
+            m = {k: np.array([d[k] for d in x], float) for k in ("formados", "pendientes")}
             visto = {k: round(float(v.mean()), 2) for k, v in m.items()}
             self.contado.update({k: float(v.mean()) for k, v in m.items()}, dias=n)
-            s = {k: np.hypot(max(v.std(ddof=1) / max(v.mean(), 0.5), decidir.ERROR_FILA) / np.sqrt(n), decidir.ERROR_MODELO) for k, v in m.items()}
-            f = lambda c: np.max([np.abs(L(c.base[decidir.CAMPO[k]]) - L(v.mean())) / (decidir.Z * s[k]) for k, v in m.items()], 0)
+            datos = {"dias": n, "accion": None}
+            for k, v in m.items():
+                s_emp = float(v.std(ddof=1) / max(float(v.mean()), 0.5)) if len(v) > 1 else decidir.ERROR_FILA
+                datos[k] = (float(v.mean()), s_emp)
+            canal = ("contar_fila", datos)
         else:
-            m = {k: sum(d[k] for d in x) for k in ("se_van", "miran") if all(d.get(k) is not None for d in x)}
+            m = {k: float(sum(d[k] for d in x)) for k in ("se_van", "miran") if all(d.get(k) is not None for d in x)}
             visto = {k: round(v / n, 1) for k, v in m.items()}
-            cubre = {"se_van": neg.get("cobertura_salidas", 1), "miran": 1}
             if "se_van" in m:
                 self.contado["se_van"] = m["se_van"] / n
-
-            def f(c):
-                # quien observa solo nota una parte; además, el azar de contar y el error del modelo
-                out, (bajo, alto) = [], decidir.SE_VE_IRSE
-                for k, v in m.items():
-                    y = c.base["abandonan" if k == "se_van" else "no_entran"] * n * cubre[k]
-                    s = np.hypot(np.sqrt(y + 1), decidir.ERROR_MODELO * y)
-                    out.append(np.maximum(np.maximum(bajo * y - v, v - alto * y), 0) / (2 * s))
-                return np.max(out, 0) if out else np.zeros(len(c))
-        sirvio = self.aprende(Evidencia(FUENTES[base], f))
+            if "miran" in m:
+                self._mide_miran = True
+            canal = ("contar_salidas", {"dias": n, "accion": None, **m})
+        sirvio = self._agrega_canales([canal], FUENTES[base])
         self.anota("dato_recibido", fuente=fuente, que=base, visto=visto, sirvio=sirvio, detalle=x if base != "cronometrar" else None)
 
     # 8
@@ -435,11 +492,7 @@ class Investigacion:
         self.anota("proyeccion_fijada", huella=huella(self.proyeccion))
 
     def _cuantos_contar(self, accion):
-        """Días en que alguien cuenta el pico después de aplicar. 0 si nadie lo contó antes.
-
-        Evalúa tanto el conteo breve (`DIAS_COMPROBAR`) como el completo (`DIAS_CONTAR`) y elige el que deja mayor valor neto positivo.
-        Si el cambio se justifica por los clientes que volverían, se cuenta aunque sea poco: si la espera no baja, no hay por qué esperarlos.
-        """
+        """Días en que alguien cuenta el pico después de aplicar. 0 si nadie lo contó antes."""
         lim, tope = self.limites, min(DIAS_CONTAR, self.n_con)
         if not self.negocio.get("contar_al_seguir") or "formados" not in self.contado or lim and "contar" not in lim["fuentes"]:
             return False
@@ -464,16 +517,15 @@ class Investigacion:
         return np.max([np.abs(y[k] - d[k][0]) / d[k][1] for k in medidas], 0)
 
     def _esperado(self, sorteos=200):
-        """Por rival: bandas para leer y, para juzgar, qué parte de sus versiones debería encajar si fuera cierto.
-
-        Se sortean resultados desde el propio rival. En el 95 % de ellos encaja al menos `parte_minima` de sus versiones.
-        Un rival cae si con el resultado real encajan menos y a otro no le pasa. El mismo criterio quita luego los candidatos.
-        """
-        c, r, out = self.c, self.c.rival(), {}
+        """Por rival: bandas para leer y parte mínima esperada de encaje."""
+        c, r, w_op, out = self.c, self.c.rival(), self.c.pesos_op(), {}
         dif = self._diferencia(c)
         rng = np.random.default_rng(1)
-        for m in decidir.grupos(r, c.vivos):
-            i = rng.choice(np.flatnonzero(m), sorteos)
+        for m in decidir.grupos(r, c.vivos, w_op):
+            idx = np.flatnonzero(m)
+            wm = w_op[idx]
+            p = wm / wm.sum() if wm.sum() > 0 else np.full(len(idx), 1.0 / len(idx))
+            i = rng.choice(idx, sorteos, p=p)
             y = {k: d[i] + s[i] * rng.normal(size=sorteos) for k, (d, s) in dif.items()}
             partes = [np.mean(self._apartan({k: v[q] for k, v in y.items()}, self._medidas())[m] <= decidir.Z) for q in range(sorteos)]
             out[str(r[m][0])] = {"bandas": {k: [round(float(q), 1) for q in np.percentile(y[k], [2.5, 97.5])] for k in self._medidas()},
@@ -481,10 +533,39 @@ class Investigacion:
         return out
 
     # 9 a 11
+    def _canales_de_etapa(self, plan, dias, con, n_sin, siempre, medidas, visto):
+        """Construye los canales nuevos independientes de una etapa continua o prueba alternada (sin doble conteo)."""
+        acc = plan["accion"]
+        if plan["alternar"]:
+            return [("prueba_alternada", {"accion": acc, "n_con": con, "n_sin": n_sin, "visto": dict(visto), "medidas": list(medidas)})]
+        # Etapa continua: tickets como cambio sobre histórico + fila/salidas como NIVEL CRUDO TRATADO (sin restar base)
+        canales = []
+        tk_vals = [d["tickets_pico"] for d in dias if d["con"] and d.get("tickets_pico") is not None]
+        if tk_vals:
+            y1 = float(np.mean(tk_vals))
+            canales.append(("etapa_tickets", {"accion": acc, "R": len(tk_vals), "n_sin": n_sin, "delta_y": y1 - siempre, "y0": siempre, "y1": y1}))
+        fila_dias = [d for d in dias if d["con"] and d.get("formados") is not None and d.get("pendientes") is not None]
+        if fila_dias and plan["contar"]:
+            n_f = len(fila_dias)
+            df = {"dias": n_f, "accion": acc, "novato": True, "nombre": "lo que pasó al aplicarlo"}
+            for k in ("formados", "pendientes"):
+                arr = np.array([d[k] for d in fila_dias], float)
+                s_emp = float(arr.std(ddof=1) / max(float(arr.mean()), 0.5)) if n_f > 1 else decidir.ERROR_FILA
+                df[k] = (float(arr.mean()), s_emp)
+            canales.append(("contar_fila", df))
+        sal_dias = [d for d in dias if d["con"] and d.get("se_van") is not None]
+        if sal_dias and plan["contar"]:
+            ds = {"dias": len(sal_dias), "accion": acc, "novato": True, "se_van": float(sum(d["se_van"] for d in sal_dias)), "nombre": "lo que pasó al aplicarlo"}
+            if all(d.get("miran") is not None for d in sal_dias):
+                ds["miran"] = float(sum(d["miran"] for d in sal_dias))
+                self._mide_miran = True
+            canales.append(("contar_salidas", ds))
+        return canales
+
     def aplicar_y_revisar(self):
-        """Compara lo ocurrido con lo fijado y actualiza los modelos con el mismo criterio. False si el dueño no aceptó el cambio."""
+        """Compara lo ocurrido con lo fijado y actualiza los modelos sin doble conteo de línea base."""
         dias = self.caso.probar(self.plan["accion"], self.c.personal[self.plan["accion"]], self.plan["dias"], self.plan["alternar"], self.plan["contar"])
-        self.negocio.update(self.caso.negocio)           # lo que cuesta de verdad quien se contrató, si el negocio lo informa
+        self.negocio.update(self.caso.negocio)
         if dias is None:
             self.anota("cambio_no_aceptado", accion=self.plan["accion"], era_prueba=bool(self.prueba))
             if not self.prueba:
@@ -496,85 +577,65 @@ class Investigacion:
         elif self.plan["contar"]:
             self.gastos.append({"fuente": "contar_al_seguir", "pesos": self.plan["contar"] * self.negocio["costo_observar_dia"], "dias": 0})
         self.agenda.append((self.plan["accion"], self.n_con))
-        # el ruido se cuenta con los días que hubo de verdad: quien se contrata puede faltar
         con = sum(bool(d["con"]) for d in dias)
         self.n_con, self.n_sin = con, len(dias) - con if self.plan["alternar"] else self.n_sin
         siempre = float(self.medias["tickets"][np.array(self.negocio["pico"])].sum())
         for d in dias:
-            # cada día se compara con los del mismo día de la semana
             if d.get("dia_semana") in self.de_ese_dia:
                 d["tickets_pico"] += siempre - self.de_ese_dia[d["dia_semana"]]
-        media = lambda con, k: np.mean([d[k] for d in dias if d["con"] == con and d.get(k) is not None])
+        media = lambda c_flag, k: np.mean([d[k] for d in dias if d["con"] == c_flag and d.get(k) is not None])
         hay = lambda k: any(d["con"] and d.get(k) is not None for d in dias) if not self.plan["alternar"] else all(d.get(k) is not None for d in dias)
         medidas = [k for k in self._medidas() if hay(k) and (self.plan["alternar"] or k == "tickets_pico" or k in self.contado)]
         antes = {**self.contado, "tickets_pico": siempre}
         visto = {k: float(media(True, k) - (media(False, k) if self.plan["alternar"] else antes[k])) for k in medidas}
         self.visto = {} if self.plan["alternar"] else visto
-        plan, n_con, n_sin = dict(self.plan), self.n_con, self.n_sin
-        contados = None if plan["alternar"] or not plan["contar"] else (plan["contar"], self.contado["dias"])
+        plan = dict(self.plan)
+        canales_etapa = self._canales_de_etapa(plan, dias, con, self.n_sin, siempre, medidas, visto)
 
-        def _evalua_actual():
-            dif_ = decidir.diferencia(self.c, plan["accion"], n_con, n_sin, contados, not plan["alternar"])
-            cols_ = [dif_[k] for k in medidas]
-            ll_ = decidir._log_verosimilitud(cols_, [visto[k] for k in medidas])
-            r_ = self.c.rival()
-            g_ = decidir.grupos(r_, self.c.vivos)
-            log_post_ = decidir.log_peso_actual(self.c, g_) + ll_
-            _, pi_, bf_ = decidir.pesos_rivales(g_, log_post_)
-            mapa_pi = {str(r_[m][0]): float(p) for m, p in zip(g_, pi_)}
-            mapa_bf = {str(r_[m][0]): float(b) for m, b in zip(g_, bf_)}
-            z_ = self._apartan(visto, medidas)
-            return z_, r_, log_post_, mapa_pi, mapa_bf
+        # Evaluar impacto de los canales nuevos sobre la población actual para el registro de `comparacion`
+        ll_etapa, z_etapa, _, k_etapa = decidir.evaluar_canales(self.c, canales_etapa)
+        r = self.c.rival()
+        g_antes = decidir.grupos(r, self.c.vivos, self.c.pesos_op())
+        log_post = decidir.log_peso_actual(self.c, g_antes) + ll_etapa
+        _, pi_, bf_ = decidir.pesos_rivales(g_antes, log_post)
+        mapa_pi = {str(r[m][0]): float(p) for m, p in zip(g_antes, pi_)}
+        mapa_bf = {str(r[m][0]): float(b) for m, b in zip(g_antes, bf_)}
 
-        z, r, log_post, mapa_pi, mapa_bf = _evalua_actual()
-        nadie_encaja = not bool((z[self.c.vivos] <= decidir.Z).any())
+        # Incorporar los canales de la etapa (con SMC + guarda de refinamiento local para sin_modelo)
+        antes_en_pie = self.en_pie()
+        self._agrega_canales(canales_etapa, "lo que pasó al aplicarlo")
+        if self._sin_modelo and self.supuestos:
+            # Si con lo dicho por el dueño ninguna explicación encaja, soltar primero ese supuesto no comprobado
+            self.anota("supuesto_retirado", cual=self.supuestos, motivo="con él, ninguna explicación esperaba lo que pasó")
+            self.canales_observados = [ch for ch in self.canales_observados if ch[0] != "pregunta_dueno"]
+            self.supuestos = []
+            self._recalcula_pesos(permitir_rejuvenecer=True)
+
+        masas_post = self.c.masas_rivales() if self.hay_modelo else {}
+        bf_max = max(masas_post.values()) if masas_post else 0.0
+        z_adm_et = decidir.umbral_sin_modelo(max(k_etapa, 1))
         por_rival = {}
         for k, q in self.proyeccion["se_espera"].items():
-            parte = float(np.mean(z[self.c.vivos & (r == k)] <= decidir.Z))
-            pi_k = mapa_pi.get(k, 0.0)
-            bf_k = mapa_bf.get(k, 0.0)
-            cae_k = nadie_encaja or parte == 0.0 or pi_k < decidir.PESO_MINIMO_RIVAL
+            m_k = self.c.vivos & (r == k)
+            parte = float(np.mean(z_etapa[m_k].min(axis=1) <= z_adm_et)) if len(r) == len(self.c) and m_k.any() else (1.0 if masas_post.get(k, 0.0) >= decidir.PESO_MINIMO_RIVAL else 0.0)
+            pi_k = masas_post.get(k, mapa_pi.get(k, 0.0)) if self.hay_modelo else 0.0
+            bf_k = (pi_k / bf_max) if bf_max > 0 else mapa_bf.get(k, 0.0)
+            cae_k = (not self.hay_modelo) or (pi_k < decidir.PESO_MINIMO_RIVAL)
             por_rival[k] = {"versiones_que_encajan": round(parte, 3), "deberian_ser_al_menos": q["parte_minima"],
                             "peso_posterior": round(pi_k, 3), "factor_bayes": round(bf_k, 3),
                             "queda": "cae" if cae_k else "se sostiene"}
-        sorpresa = nadie_encaja or all(q["queda"] == "cae" for q in por_rival.values())
-        if sorpresa and not nadie_encaja:
-            for q in por_rival.values():
-                if q["versiones_que_encajan"] > 0:
-                    q["queda"] = "se corrige"
-        caen = [k for k, q in por_rival.items() if q["queda"] == "cae"]
+        sorpresa = (not self.hay_modelo) or all(q["queda"] == "cae" for q in por_rival.values())
         self.anota("comparacion", huella=huella(self.proyeccion), accion=self.plan["accion"], era_prueba=bool(self.prueba), observado=visto,
                    dias=len(dias), proyectado={k: q["bandas"] for k, q in self.proyeccion["se_espera"].items()}, por_rival=por_rival, sorprende_a_todas=sorpresa, sin_dato=list(self.negocio.get("sin_dato", [])))
-        if sorpresa and self.supuestos:
-            # lo primero que se suelta es lo que alguien dijo y nadie comprobó
-            self.anota("supuesto_retirado", cual=self.supuestos, motivo="con él, ninguna explicación esperaba lo que pasó")
-            self.evidencias = [e for e in self.evidencias if "dueño" not in e.nombre]
-            self.supuestos = []
-            self.buscar()
-            z, r, log_post, mapa_pi, mapa_bf = _evalua_actual()
-            nadie_encaja = not bool((z[self.c.vivos] <= decidir.Z).any())
-            caen = [k for k in self.en_pie() if nadie_encaja or mapa_pi.get(k, 0.0) < decidir.PESO_MINIMO_RIVAL or float(np.mean(z[self.c.vivos & (r == k)] <= decidir.Z)) == 0.0]
-        if nadie_encaja:
-            def f(c):
-                d = decidir.diferencia(c, plan["accion"], n_con, n_sin, contados, not plan["alternar"])
-                return np.max([np.abs(visto[k] - d[k][0]) / d[k][1] for k in medidas], 0) / decidir.Z
-            self.aprende(Evidencia("lo que pasó al aplicarlo", f))
-        else:
-            antes = self.en_pie()
-            for k in caen:
-                self.c.distancia[r == k] = 9.0
-                log_post[r == k] = -np.inf
-            self.c.log_peso = np.where(self.c.vivos, log_post, -np.inf)
-            for k in antes:
-                if k not in self.en_pie():
-                    self.descartados[k] = "no cuadra con lo que pasó al aplicarlo"
+        for k in antes_en_pie:
+            if k not in self.en_pie():
+                self.descartados[k] = "no cuadra con lo que pasó al aplicarlo"
         if not self.prueba:
             self.puesto = self.plan["accion"]
         self.decision = self.recomienda()
         if not self.prueba:
             self.cierra()
         if not self.hay_modelo and not self.plan["alternar"]:
-            # sin modelo que lo explique, lo observado basta para no deshacer un cambio que está dando dinero
             da = visto["tickets_pico"] * float(np.mean(self.negocio["margen_ticket"])) - cuesta(self.plan["accion"], self.negocio)
             self.decision["dejar_puesto"] = self.plan["accion"] if da > 0 else None
             self.decision["dio_por_dia"] = round(da)
@@ -582,11 +643,7 @@ class Investigacion:
         return True
 
     def avanzar(self):
-        """Aplica lo fijado y, si hace falta, fija lo siguiente.
-
-        Tras una prueba, o si el dueño no aceptó, vuelve a decidir si sigue investigando. Tras aplicar un cambio, si lo ocurrido
-        lleva a otro distinto, ese también se proyecta y se sigue: nada queda puesto sin compararlo con lo que pasó.
-        """
+        """Aplica lo fijado y, si hace falta, fija lo siguiente."""
         era_prueba = self.prueba
         hecho = self.aplicar_y_revisar()
         self.plan = self.prueba = None

@@ -433,7 +433,8 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         c = self.x.c
         q = clientes.trayectoria(c, "nada", 78)
         np.testing.assert_allclose(q["clientes"], 1, atol=1e-6)
-        np.testing.assert_allclose(q["tickets_dia"][:, -1], c.base["tickets_dia"], rtol=1e-6)
+        base_tk = c.base["tickets_dia"][:, None] if q["tickets_dia"].ndim == 3 else c.base["tickets_dia"]
+        np.testing.assert_allclose(q["tickets_dia"][..., -1], np.broadcast_to(base_tk, q["tickets_dia"][..., -1].shape), rtol=1e-6)
 
     def test_unas_semanas_sin_ventas_de_mas_no_adelantan_la_revision_acordada(self):
         x, caro = self.x, np.array([1e6, 0.0])            # quitarlo podría costar mucho
@@ -681,6 +682,83 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
         _, arrastre_cero = clientes.flujo_dos_tramos(c, a, 12, "nada", 66, costo, 0.0, reaccion=reac_cero)
         self.assertTrue(np.all(arrastre_pos > 0.0), f"se esperaba arrastre > 0 en todos los candidatos, min={arrastre_pos.min()}")
         np.testing.assert_allclose(arrastre_cero, 0.0, atol=1e-8)
+
+    def test_verosimilitud_secuencial_no_cuenta_doble_linea_base(self):
+        """En un modelo analítico con Y_0 en base y Y_1 en etapa continua, _incorpora(Y_0) + etapa(Y_1) coincide con la posterior conjunta exacta p(theta | Y_0, Y_1) y difiere de restar Y_1 - Y_0."""
+        c = self.x.c
+        a = "contratar_barra"
+        n0, n1 = 3, 6
+        f0, p0 = 1.2, 2.4
+        f1, p1 = 0.8, 0.7
+        ch_base = ("contar_fila", {"dias": n0, "accion": None, "formados": (f0, decidir.ERROR_FILA), "pendientes": (p0, decidir.ERROR_FILA)})
+        ch_etapa = ("contar_fila", {"dias": n1, "accion": a, "novato": True, "formados": (f1, decidir.ERROR_FILA), "pendientes": (p1, decidir.ERROR_FILA)})
+        # Posterior secuencial exacta (canales independientes: Y_0 en base + nivel crudo Y_1 en etapa)
+        ll0, _ = decidir.evaluar_canal(c, ch_base)
+        ll1, _ = decidir.evaluar_canal(c, ch_etapa)
+        lw_seq = c.log_peso_base[:, None] + np.log(c.pesos_q)[None, :] + ll0 + ll1
+        # Posterior conjunta exacta evaluada de golpe
+        ll_joint, _, _, _ = decidir.evaluar_canales(c, [ch_base, ch_etapa])
+        lw_joint = c.log_peso_base[:, None] + np.log(c.pesos_q)[None, :] + ll_joint
+        norm = lambda lw: np.exp(lw - lw.max()) / np.exp(lw - lw.max()).sum()
+        w_seq, w_joint = norm(lw_seq), norm(lw_joint)
+        np.testing.assert_allclose(w_seq, w_joint, rtol=1e-12, atol=1e-12)
+        # Comparar contra la posterior sesgada que usaría Y_0 y (Y_1 - Y_0) como independientes
+        dif = decidir.diferencia(c, a, n1, n0, contados=(n1, n0), registros=True)
+        ll_sesgada = decidir._log_verosimilitud([dif["formados"], dif["pendientes"]], [f1 - f0, p1 - p0])[:, None]
+        w_sesgada = norm(c.log_peso_base[:, None] + np.log(c.pesos_q)[None, :] + ll0 + ll_sesgada)
+        self.assertGreater(float(np.abs(w_seq - w_sesgada).sum()), 0.05)
+
+    def test_smc_balance_heuristic_imparcial_con_asignacion_desigual(self):
+        """Al rejuvenecer con asignación 1800 / 124 / 124 entre 3 rivales, las masas pi_t(r) y la marginal de miran (no medida) permanecen sin sesgo (< 0.03)."""
+        caso = casos.NegocioSintetico(1)
+        x = investigar.Investigacion(caso, 1)
+        x.empezar()
+        c0 = x.c
+        masas0 = c0.masas_rivales()
+        miran0 = float(c0.pesos_op() @ c0.p["miran"])
+        activos = sorted([k for k, v in masas0.items() if v > 0.05], key=lambda k: -masas0[k])[:3]
+        self.assertEqual(len(activos), 3)
+        asig = {activos[0]: 1800, activos[1]: 124, activos[2]: 124}
+        eval_fn = lambda cand: decidir.evaluar_canales(cand, x.canales_observados)[0]
+        c1 = modelos.rejuvenecer(c0, x.medias, np.random.default_rng(42), eval_canales=eval_fn, mide_miran=False, asignacion=asig)
+        masas1 = c1.masas_rivales()
+        miran1 = float(c1.pesos_op() @ c1.p["miran"])
+        for rv in activos:
+            self.assertLess(abs(masas1[rv] - masas0[rv]), 0.03, f"sesgo en masa de {rv}: {masas0[rv]:.4f} vs {masas1[rv]:.4f}")
+        self.assertLess(abs(miran1 - miran0), 0.03, f"sesgo en marginal de miran: {miran0:.4f} vs {miran1:.4f}")
+
+    def test_calibracion_tasa_falso_sin_modelo_y_guarda_particulas(self):
+        """En 200 corridas sintéticas propias (M_op=2048), falso sin_modelo <= 1.5 % (<= 3/200); ante salto imposible (+500 tickets) declara sin_modelo tras refinamiento local."""
+        caso = casos.NegocioSintetico(1)
+        x = investigar.Investigacion(caso, 1)
+        x.empezar()
+        c0 = x.c
+        rng = np.random.default_rng(77)
+        idx_true = rng.choice(len(c0), size=200, p=c0.pesos_op())
+        n_obs, df_t = 3, decidir.NU_VEROSIM
+        sig_fila = float(np.hypot(decidir.ERROR_FILA / np.sqrt(n_obs), decidir.ERROR_MODELO))
+        falsos = 0
+        for idx in idx_true:
+            cob = float(c0.p["cobro"][idx] * np.exp(rng.standard_t(df_t) * np.hypot(0.05, 0.05)))
+            prep = float(c0.p["preparacion"][idx] * np.exp(rng.standard_t(df_t) * np.hypot(0.05, 0.05)))
+            fm = float(max(np.exp(np.log(c0.base["formados"][idx] + 0.5) + rng.standard_t(df_t) * sig_fila) - 0.5, 0.0))
+            pm = float(max(np.exp(np.log(c0.base["pendientes_a_la_vista"][idx] + 0.5) + rng.standard_t(df_t) * sig_fila) - 0.5, 0.0))
+            mu_sv, sig_sv = decidir._salidas_anscombe(c0.base["abandonan"][idx], n_obs, c0.negocio.get("cobertura_salidas", 1.0))
+            sv = max(float(max(mu_sv + rng.standard_t(df_t) * sig_sv, np.sqrt(0.375))) ** 2 - 0.375, 0.0)
+            ch = [
+                ("pos_base", {"con_entradas": "entradas" in x.medias}),
+                ("cronometrar", {"cobro": (cob, 0.05), "preparacion": (prep, 0.05)}),
+                ("contar_fila", {"dias": n_obs, "accion": None, "formados": (fm, decidir.ERROR_FILA), "pendientes": (pm, decidir.ERROR_FILA)}),
+                ("contar_salidas", {"dias": n_obs, "accion": None, "se_van": sv}),
+            ]
+            _, z_max, _, k_obs = decidir.evaluar_canales(c0, ch)
+            if float(z_max.min()) > decidir.umbral_sin_modelo(k_obs):
+                falsos += 1
+        self.assertLessEqual(falsos, 3, f"demasiados falsos sin_modelo: {falsos}/200")
+        # Ante salto físicamente imposible (+500 tickets) debe declarar sin_modelo tras ejecutar el refinamiento local
+        x._agrega_canales([("etapa_tickets", {"accion": "contratar_barra", "R": 12, "n_sin": 36, "delta_y": 500.0, "y0": 100.0, "y1": 600.0})])
+        self.assertFalse(x.hay_modelo)
+        self.assertEqual(x.recomienda()["conclusion"], "sin_modelo")
 
 
 if __name__ == "__main__":

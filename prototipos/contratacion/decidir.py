@@ -8,6 +8,7 @@ El arrepentimiento es lo que se dejaría de ganar en ese plazo frente a haber sa
 dentro de cada rival y se toma el rival peor: ninguno se ignora por ser poco frecuente. No son probabilidades.
 """
 import numpy as np
+from scipy.stats import t as student_t
 
 from . import clientes
 from .clientes import APRENDIZAJE
@@ -24,7 +25,11 @@ DEMORA = {"cronometrar": 1, "contar_fila": 3, "contar_salidas": 3}
 
 ERROR_FILA, ERROR_MODELO = 0.35, 0.25      # entre días, al contar la fila; del modelo frente a eventos discretos
 SE_VE_IRSE = (0.5, 1.0)     # de los que se van, cuántos alcanza a notar quien observa
-Z = 2.5                     # cuatro medidas a la vez: con 2.5 desviaciones, la verdad queda dentro cerca del 95 % de las veces
+Z = 2.5                     # referencia histórica para compatibilidad
+NU_VEROSIM = 10.0           # grados de libertad del núcleo t-Student (colas robustas sin inflar cuantiles extremos)
+KAPPA_CAL = 1.0             # calibración empírica de la compuerta sin_modelo (<= 1.5% falsos positivos)
+EPS_DUENO = 0.10            # canal suave para la entrevista al dueño
+SIGMA_AJUSTE_POS = 0.04     # desviación del ajuste histórico de tickets por cuarto de hora
 MEDIDAS = ("tickets_pico", "se_van", "formados", "pendientes")
 CAMPO = dict(zip(MEDIDAS, ("pagan", "abandonan", "formados", "pendientes_a_la_vista")))
 RUIDO = 1.25                # lo que varían los tickets de un día a otro, en veces la raíz de su media
@@ -41,17 +46,152 @@ def deshacer(accion, negocio):
     return negocio.get("costo_deshacer", 0) if accion.startswith("contratar") else 0
 
 
-def total(c, acciones, dias, puestas=None):
-    """Pesos en los próximos `dias` por acción, dejándola puesta: (modelos, acciones). Cuenta a los clientes que vuelven o dejan de volver.
+def umbral_sin_modelo(k_obs, nu=NU_VEROSIM, kappa=KAPPA_CAL):
+    """Umbral calibrado Z_adm(K_obs) = F_{t_nu}^{-1}(1 - 0.01 / (2 * K_obs)) * kappa."""
+    k = max(int(k_obs), 1)
+    return float(student_t.ppf(1.0 - 0.01 / (2.0 * k), nu) * kappa)
 
-    `puestas`: {acción: días que ya lleva}. Lo que ya estaba puesto sigue donde iba; lo demás empieza con los clientes de hoy.
+
+def log_verosimilitud_t(g_obs, mu, sigma, nu=NU_VEROSIM):
+    """Log-verosimilitud t-Student (nu=10) vectorizada. Devuelve (ll, |z|)."""
+    s = np.maximum(np.asarray(sigma, float), 1e-6)
+    z = (np.asarray(g_obs, float) - np.asarray(mu, float)) / s
+    ll = -0.5 * (nu + 1.0) * np.log1p((z * z) / nu) - np.log(s)
+    return ll, np.abs(z)
+
+
+def _salidas_anscombe(rate, dias, cubre=1.0):
+    """Media y desviación en raíz de Anscombe para conteos de salidas con visibilidad gamma ~ U(0.5, 1.0)."""
+    lam = np.maximum(np.asarray(rate, float) * dias * cubre, 0.0)
+    mu = np.sqrt(0.75 * lam + 0.375)
+    var_factor = (0.5 ** 2 / 12.0 + (ERROR_MODELO ** 2) * (0.75 ** 2)) / 0.75
+    sigma = 0.5 * np.sqrt(1.0 + lam * var_factor)
+    return mu, sigma
+
+
+def evaluar_canal(c, canal):
+    """Evalúa un canal único sobre `c` devolviendo `(ll_mq, lista_z_continuos)` sin doble conteo de línea base.
+
+    `ll_mq`: array de forma `(M_op, Q)`.
+    `lista_z_continuos`: lista de `(nombre_legible, z_abs_mq)` para la compuerta `sin_modelo`.
+    """
+    tipo, datos = canal
+    M, Q = len(c), len(c.pesos_q)
+    ll = np.zeros((M, Q), float)
+    zs = []
+
+    def _suma_op(nombre, g_obs, mu_op, sig_op):
+        nonlocal ll
+        l1, z1 = log_verosimilitud_t(g_obs, mu_op, sig_op)
+        ll = ll + l1[:, None]
+        zs.append((nombre, np.broadcast_to(z1[:, None], (M, Q))))
+
+    def _suma_mq(nombre, g_obs, mu_mq, sig_mq):
+        nonlocal ll
+        l2, z2 = log_verosimilitud_t(g_obs, mu_mq, sig_mq)
+        ll = ll + l2
+        zs.append((nombre, z2))
+
+    if tipo == "pos_base":
+        _suma_op("los tickets de cada cuarto de hora", 0.0, c.base["ajuste"], np.full(M, SIGMA_AJUSTE_POS))
+        if datos.get("con_entradas") and "personas_pico" in c.p:
+            medio = np.log(0.85 * 1.4) / 2.0
+            sig = np.log(1.4 / 0.85) / 4.0
+            _suma_op("la gente que entra", medio, np.log(np.maximum(c.p["personas_pico"], 1e-6)), np.full(M, sig))
+    elif tipo == "cronometrar":
+        error = {"cobro": 0.05, "preparacion": 0.05, **c.negocio.get("error_cronometro", {})}
+        for k, (val, se_rel) in datos.items():
+            sig = float(np.hypot(se_rel, error[k]))
+            _suma_op("cronometrar 40 cobros y 40 preparaciones", np.log(max(val, 1e-6)), np.log(np.maximum(c.p[k], 1e-6)), np.full(M, sig))
+    elif tipo == "contar_fila":
+        acc = datos.get("accion")
+        pred = c.base if acc is None else c.efecto(acc, datos.get("novato", False))
+        n = max(int(datos["dias"]), 1)
+        nombre = datos.get("nombre", "contar cada 5 minutos, tres picos, los grupos formados y los pedidos pendientes")
+        for k in ("formados", "pendientes"):
+            if k in datos:
+                val, s_emp = datos[k]
+                sig = float(np.hypot(max(s_emp, ERROR_FILA) / np.sqrt(n), ERROR_MODELO))
+                _suma_op(nombre, np.log(max(val, 0.0) + 0.5), np.log(np.maximum(pred[CAMPO[k]], 0.0) + 0.5), np.full(M, sig))
+    elif tipo == "contar_salidas":
+        acc = datos.get("accion")
+        pred = c.base if acc is None else c.efecto(acc, datos.get("novato", False))
+        n = max(int(datos["dias"]), 1)
+        cubre = {"se_van": c.negocio.get("cobertura_salidas", 1.0), "miran": 1.0}
+        nombre = datos.get("nombre", "contar en tres picos los grupos que dejan la fila y los que miran desde la puerta y siguen de largo")
+        for k, campo in (("se_van", "abandonan"), ("miran", "no_entran")):
+            if datos.get(k) is not None:
+                v = max(float(datos[k]), 0.0)
+                mu, sig = _salidas_anscombe(pred[campo], n, cubre[k])
+                _suma_op(nombre, np.sqrt(v + 0.375), mu, sig)
+    elif tipo == "pregunta_dueno":
+        si = bool(datos["cabe"])
+        tope = max(c.negocio["personal"]["barra"])
+        l_disc = np.where((c.p["puestos_barra"] > tope) == si, np.log(1.0 - EPS_DUENO), np.log(EPS_DUENO))
+        ll = ll + l_disc[:, None]
+    elif tipo == "etapa_tickets":
+        acc, R, n_sin = datos["accion"], max(int(datos["R"]), 1), max(int(datos["n_sin"]), 1)
+        y0, y1, delta_y = float(datos["y0"]), float(datos["y1"]), float(datos["delta_y"])
+        ruido = float(c.negocio.get("ruido_tickets", RUIDO))
+        deriva = float(c.negocio.get("cambio_de_demanda", 0.0))
+        mu_mq = clientes.de_mas_en_pico(c, acc, R).mean(axis=-1)
+        if mu_mq.ndim == 1:
+            mu_mq = np.broadcast_to(mu_mq[:, None], (M, Q))
+        sig = float(np.hypot(ruido * np.sqrt(max(y1, 1.0) / R + max(y0, 1.0) / n_sin), deriva * max(y0, 1.0)))
+        _suma_mq("lo que pasó al aplicarlo", delta_y, mu_mq, np.full((M, Q), sig))
+    elif tipo == "prueba_alternada":
+        acc, n_con, n_sin = datos["accion"], max(int(datos["n_con"]), 1), max(int(datos["n_sin"]), 1)
+        dif = diferencia(c, acc, n_con, n_sin, contados=None, registros=False)
+        for k in datos["medidas"]:
+            if k in datos["visto"]:
+                d_op, s_op = dif[k]
+                _suma_op("lo que pasó al aplicarlo", float(datos["visto"][k]), d_op, s_op)
+    elif tipo == "evidencia_distancia":
+        # Compatibilidad para pruebas unitarias que inyectan Evidencia directa
+        dist = np.asarray(datos["fn"](c), float)
+        z_arr = np.abs(dist) * 4.0
+        l1 = -0.5 * (NU_VEROSIM + 1.0) * np.log1p((z_arr * z_arr) / NU_VEROSIM)
+        ll = ll + l1[:, None]
+        zs.append((datos["nombre"], np.broadcast_to(z_arr[:, None], (M, Q))))
+    else:
+        raise ValueError(f"Tipo de canal desconocido: {tipo}")
+    return ll, zs
+
+
+def evaluar_canales(c, canales):
+    """Evalúa todos los canales acumulados sobre `c`.
+
+    Devuelve `(ll_total_mq, z_max_mq, z_por_canal, k_continuos)`.
+    """
+    M, Q = len(c), len(c.pesos_q)
+    ll_tot = np.zeros((M, Q), float)
+    z_por_canal = []
+    for canal in canales:
+        ll_c, zs_c = evaluar_canal(c, canal)
+        ll_tot += ll_c
+        z_por_canal.extend(zs_c)
+    if z_por_canal:
+        z_max = np.max([z for _, z in z_por_canal], axis=0)
+    else:
+        z_max = np.zeros((M, Q), float)
+    return ll_tot, z_max, z_por_canal, len(z_por_canal)
+
+
+def total(c, acciones, dias, puestas=None, estado_inicial=None):
+    """Pesos en los próximos `dias` por acción, dejándola puesta: `(M_op, Q, A)`.
+
+    `puestas`: {acción: días que ya lleva}. Si se pasa `estado_inicial`, integra desde ese estado.
     """
     out = []
     for a in acciones:
         ya = (puestas or {}).get(a, 0)
-        x = clientes.acumulado(c, a, max(plazo(c.negocio), ya + dias), cuesta(a, c.negocio))
-        out.append(x[:, ya + dias] - x[:, ya])
-    return np.column_stack(out)
+        if estado_inicial is not None:
+            x = clientes.acumulado(c, a, dias, cuesta(a, c.negocio), estado_inicial=estado_inicial, dias_ya_trabajados=ya)
+            out.append(x[..., dias])
+        else:
+            x = clientes.acumulado(c, a, max(plazo(c.negocio), ya + dias), cuesta(a, c.negocio))
+            out.append(x[..., ya + dias] - x[..., ya])
+    return np.stack(out, axis=-1)
 
 
 def ruido_diario(c, dias):
@@ -65,50 +205,82 @@ def _sigue(x, corte, ruido):
     return 1 / (1 + np.exp(np.clip(-1.702 * (x - corte) / ruido, -50, 50)))
 
 
-def por_etapas(c, accion, dias, puestas=None):
-    """Pesos de aplicar, revisar un día y quitar el cambio si los tickets no crecieron lo suficiente. Devuelve (modelos,) y el plan.
+def _aplana_mq(arr, Q=None):
+    """Aplana tensores `(M_op, Q, ...)` a `(M_op * Q, ...)` para integradores/reglas planas."""
+    arr = np.asarray(arr, float)
+    if arr.ndim == 3:
+        return arr.reshape(-1, arr.shape[-1])
+    if arr.ndim == 2 and Q is not None:
+        return arr.reshape(-1)
+    return arr
 
-    El día y el corte son los que menos dejan perder en el rival peor. Sin días para revisar, es dejarlo puesto.
-    """
-    J, costo, ya = total(c, [accion], dias, puestas)[:, 0], cuesta(accion, c.negocio), (puestas or {}).get(accion, 0)
+
+def por_etapas(c, accion, dias, puestas=None):
+    """Pesos de aplicar, revisar un día y quitar el cambio si los tickets no crecieron lo suficiente. Devuelve (modelos, Q) y el plan."""
+    J_mq = total(c, [accion], dias, puestas)[..., 0]
+    costo, ya = cuesta(accion, c.negocio), (puestas or {}).get(accion, 0)
     if accion == "nada" or dias < 2 * VENTANA:
-        return J, None
+        return J_mq, None
+    Q = len(c.pesos_q)
     pesos = clientes.acumulado(c, accion, max(plazo(c.negocio), ya + dias), costo)
-    mas, ruido, g = clientes.de_mas(c, accion, max(plazo(c.negocio), ya + dias), costo), ruido_diario(c, VENTANA), grupos(c.rival(), c.vivos)
+    mas = clientes.de_mas(c, accion, max(plazo(c.negocio), ya + dias), costo)
+    ruido = ruido_diario(c, VENTANA)[:, None] if J_mq.ndim == 2 else ruido_diario(c, VENTANA)
+    W = c.pesos()
+    W_use = W if J_mq.ndim == 2 else W.sum(axis=1)
+    r = c.rival()
+    g = grupos(r, c.vivos, W.sum(1))
     paga, mejor_, plan = costo / np.mean(c.negocio["margen_ticket"]), None, None
     for R in range(VENTANA, dias - 11, 12):
-        lleva, visto = pesos[:, ya + R] - pesos[:, ya], mas[:, ya + R - VENTANA:ya + R].mean(1)
+        lleva = pesos[..., ya + R] - pesos[..., ya]
+        visto = mas[..., ya + R - VENTANA:ya + R].mean(-1)
         for u in UMBRALES if paga else (0.0,):
             p = _sigue(visto, u * paga, ruido)
-            V = p * J + (1 - p) * (lleva - deshacer(accion, c.negocio))
-            pierde = max((np.maximum(J, 0) - V)[m].mean() for m in g) if g else 0
+            V = p * J_mq + (1 - p) * (lleva - deshacer(accion, c.negocio))
+            if g:
+                pierde = max(float((W_use[m] * np.maximum(J_mq[m], 0) - W_use[m] * V[m]).sum() / max(W_use[m].sum(), 1e-12)) for m in g)
+            else:
+                pierde = 0.0
             if mejor_ is None or pierde < mejor_:
                 mejor_, plan = pierde, (V, {"dia": R, "tickets_de_mas_por_dia": round(float(u * paga), 1)})
     return plan
 
 
-def vale(c, acciones, dias, puestas=None):
-    """Pesos de cada acción en todo el plazo, sin descontar un corte futuro no validado: (modelos, acciones)."""
-    return total(c, acciones, dias, puestas)
+def vale(c, acciones, dias, puestas=None, estado_inicial=None):
+    """Pesos de cada acción en todo el plazo: `(M_op, Q, A)`."""
+    return total(c, acciones, dias, puestas, estado_inicial=estado_inicial)
 
 
-def grupos(r, vivos):
-    """Candidatos en pie de cada rival que sigue en pie."""
+def grupos(r, vivos, w_op=None):
+    """Candidatos en pie de cada rival que sigue en pie (por masa posterior si se pasa `w_op`, o por conteo)."""
+    if w_op is not None and float(np.sum(w_op[vivos])) > 0:
+        tot = float(np.sum(w_op[vivos]))
+        return [m for m in ((vivos & (r == k)) for k in RIVALES) if m.any() and float(w_op[m].sum()) > MINIMO_POR_RIVAL * tot]
     return [m for m in ((vivos & (r == k)) for k in RIVALES) if m.sum() > MINIMO_POR_RIVAL * vivos.sum()]
 
 
 def vetadas(c, acciones, tope):
-    """Acciones que empeoran la espera completa más de lo que el dueño acepta en la mitad o más de algún rival."""
-    g = grupos(c.rival(), c.vivos)
-    return {a for a in acciones if any((c.efecto(a)["espera"] - c.base["espera"] > tope)[m].mean() >= 0.5 for m in g)}
+    """Acciones que empeoran la espera completa más de lo que el dueño acepta en >= 50 % de la masa posterior o de algún rival vivo."""
+    w_op = c.pesos_op()
+    r = c.rival()
+    g = [m for m in ((c.vivos & (r == k)) for k in RIVALES) if m.any() and float(w_op[m].sum()) >= 0.05]
+    if not g:
+        g = grupos(r, c.vivos, w_op)
+    out = set()
+    for a in acciones:
+        if a == "nada":
+            continue
+        empeora = (c.efecto(a)["espera"] - c.base["espera"]) > tope
+        if float(w_op[empeora].sum()) >= 0.50 or any(float(w_op[m & empeora].sum()) / max(float(w_op[m].sum()), 1e-12) >= 0.50 for m in g):
+            out.add(a)
+    return out
 
 
 def mejor(J, g, permitidas, tolera, actual=0):
-    """Acción con menor arrepentimiento en el peor rival. J: (candidatos, acciones); la primera es no hacer nada.
-
-    Si seguir como se opera ahora cuesta menos de lo que se tolera, gana: cambiar algo tiene que justificarse.
-    Devuelve (índice, arrepentimiento por acción).
-    """
+    """Acción con menor arrepentimiento en el peor rival. J: (candidatos, acciones) o (M_op, Q, acciones)."""
+    if J.ndim == 3:
+        Q = J.shape[1]
+        J = J.reshape(-1, J.shape[-1])
+        g = [np.repeat(m, Q) for m in g]
     falta = np.where(permitidas, J, -np.inf).max(1, keepdims=True) - J
     peor = np.where(permitidas, np.max([falta[m].mean(0) for m in g], 0), np.inf)
     return (actual if peor[actual] <= tolera else int(peor.argmin())), peor
@@ -117,26 +289,27 @@ def mejor(J, g, permitidas, tolera, actual=0):
 def diferencia(c, accion, n_con, n_sin, contados=None, registros=False):
     """Lo que mostraría la acción en cada candidato y su desviación típica: {medida: (diferencia, desviación)}.
 
-    Es la única definición de ruido: con ella se planea la prueba, se fija la proyección y se compara el resultado.
-    `contados`: días con y sin el cambio en que alguien contó, si no son los mismos que los de los tickets.
-    `registros`: se compara con días de antes, no con días alternos, y la demanda pudo cambiar mientras tanto.
+    Es la única definición de ruido para ensayos alternados y bandas proyectadas.
     """
     b, e, out = c.base, c.efecto(accion, True), {}
     dias, ruido, cubre = (n_con, n_sin), c.negocio.get("ruido_tickets", RUIDO), c.negocio.get("cobertura_salidas", 1)
     for k, campo in CAMPO.items():
         x, y = b[campo], e[campo]
-        n_con, n_sin = dias if k == "tickets_pico" else contados or dias
+        n_c, n_s = dias if k == "tickets_pico" else contados or dias
         if k == "se_van":
             x, y = x * cubre, y * cubre
         if k == "tickets_pico" and registros:
-            y = x + clientes.de_mas_en_pico(c, accion, n_con).mean(1)       # días seguidos: ya puede haber vuelto alguien
+            dm = clientes.de_mas_en_pico(c, accion, n_c).mean(-1)
+            # Promedio ponderado por pesos_q sobre Q para bandas 1D operativas
+            dm_op = dm @ c.pesos_q if dm.ndim == 2 else dm
+            y = x + dm_op
         d = y - x
         if k == "tickets_pico":
-            s = np.hypot(ruido * np.sqrt(x / n_sin + y / n_con), c.negocio.get("cambio_de_demanda", 0) * x if registros else 0)
+            s = np.hypot(ruido * np.sqrt(x / n_s + y / n_c), c.negocio.get("cambio_de_demanda", 0) * x if registros else 0)
         elif k == "se_van":
-            s = np.sqrt((x + 0.15) / n_sin + (y + 0.15) / n_con) + ERROR_MODELO * np.abs(d)
+            s = np.sqrt((x + 0.15) / n_s + (y + 0.15) / n_c) + ERROR_MODELO * np.abs(d)
         else:
-            s = np.sqrt((ERROR_FILA * x) ** 2 / n_sin + (ERROR_FILA * y) ** 2 / n_con + 0.01) + ERROR_MODELO * np.abs(d)
+            s = np.sqrt((ERROR_FILA * x) ** 2 / n_s + (ERROR_FILA * y) ** 2 / n_c + 0.01) + ERROR_MODELO * np.abs(d)
         out[k] = d, s
     return out
 
@@ -145,15 +318,16 @@ def _fuentes(c, negocio, a_probar):
     """Lo que mostraría cada fuente en cada candidato: columnas (valor, desviación), costo en pesos y días de demora."""
     fuentes = negocio.get("fuentes", FUENTES)
     b, L, dia, out = c.base, lambda x: np.log(x + 0.5), negocio["costo_observar_dia"], {}
-    ve = np.mean(SE_VE_IRSE)
     error = {"cobro": 0.1, "preparacion": 0.1, **{k: float(np.hypot(0.087, v)) for k, v in negocio.get("error_cronometro", {}).items()}}
     for nombre, q in fuentes.items():
         n = q["dias"]
         fila = np.full(len(c), np.hypot(ERROR_FILA / np.sqrt(n), ERROR_MODELO))
-        van, mir = ve * b["abandonan"] * n * negocio.get("cobertura_salidas", 1), ve * b["no_entran"] * n
+        cubre = negocio.get("cobertura_salidas", 1.0)
+        mu_van, sig_van = _salidas_anscombe(b["abandonan"], n, cubre)
+        mu_mir, sig_mir = _salidas_anscombe(b["no_entran"], n, 1.0)
         cols = {
             "contar_fila": [(L(b["formados"]), fila), (L(b["pendientes_a_la_vista"]), fila)],
-            "contar_salidas": [(np.sqrt(v + 0.4), 0.5 + np.sqrt(v) * 0.5 * (ERROR_MODELO + 0.3)) for v in ((van,) if negocio.get("no_mide_desistir") else (van, mir))],
+            "contar_salidas": [(mu_van, sig_van)] if negocio.get("no_mide_desistir") else [(mu_van, sig_van), (mu_mir, sig_mir)],
             "cronometrar": [(np.log(c.p[k]), np.full(len(c), error[k])) for k in ("cobro", "preparacion")],
         }
         out[nombre] = [col for base in q["da"] for col in cols[base]], n * q["observadores"] * dia, n, None
@@ -162,36 +336,35 @@ def _fuentes(c, negocio, a_probar):
     return out
 
 
-RAZON_PREVIA = 3.0          # sensibilidad a los pesos previos entre rivales: cualquiera puede pesar hasta 3x más a priori
-PESO_MINIMO_RIVAL = 0.01    # un rival cae si su plausibilidad posterior (con pesos previos iguales) baja de 1 %
+RAZON_PREVIA = 3.0          # sensibilidad a los pesos previos entre rivales (se reemplaza por D<=L_max en Fase 2)
+PESO_MINIMO_RIVAL = 0.01    # un rival cae si su plausibilidad posterior baja de 1 %
 
 
 def _log_prior(g, n):
-    """Peso previo igual por rival activo (sin probabilidades subjetivas entre rivales), uniforme dentro de cada rival."""
+    """Peso previo igual por rival activo, uniforme dentro de cada rival."""
     out = np.full(n, -np.inf)
     for m in g:
         out[m] = -np.log(len(g) * m.sum())
     return out
 
 
-def log_peso_actual(c, g):
-    """Log-pesos actuales de cada candidato vivo (acumulados si ya hubo evidencia experimental, o previo igual por rival)."""
-    if getattr(c, "log_peso", None) is not None:
-        return np.where(c.vivos, c.log_peso, -np.inf)
-    return _log_prior(g, len(c))
+def log_peso_actual(c, g=None):
+    """Log-pesos actuales de forma `(M_op, Q)` (siempre finitos para vivos, nunca None)."""
+    lw = np.where((c.distancia <= 1)[:, None], c.log_peso, -np.inf)
+    return lw
 
 
 def _log_verosimilitud(cols, y_obs):
-    """Log-verosimilitud gaussiana exacta de observar `y_obs` bajo cada candidato."""
+    """Log-verosimilitud t-Student (nu=10) de observar `y_obs` bajo cada candidato."""
     ll = np.zeros(len(cols[0][0]))
     for (d, s), yk in zip(cols, y_obs):
-        s_segura = np.maximum(s, 1e-6)
-        ll += -0.5 * ((yk - d) / s_segura) ** 2 - np.log(s_segura)
+        l1, _ = log_verosimilitud_t(yk, d, s)
+        ll += l1
     return ll
 
 
 def pesos_rivales(g, log_w):
-    """Devuelve `(log_W, pi_unif, bf)` por grupo en `g`, usando los pesos posteriores `log_w`."""
+    """Devuelve `(log_W, pi_unif, bf)` por grupo en `g`, usando `log_w` (1D o 2D `(M_op, Q)`)."""
     log_W = []
     for m in g:
         lm = log_w[m]
@@ -209,15 +382,38 @@ def pesos_rivales(g, log_w):
     return log_W, pi_unif, bf
 
 
-def riesgo_posterior(J, g, log_w, permitidas, tolera, actual=0, K=RAZON_PREVIA):
-    """Acción con menor arrepentimiento posterior robusto sobre el conjunto credal Pi_K (razón previa entre rivales <= K).
+def _logsumexp_q(log_w):
+    """Marginaliza log_w `(M_op, Q)` sobre `Q` devolviendo `(M_op,)`."""
+    if log_w.ndim == 1:
+        return log_w
+    ok = np.isfinite(log_w)
+    out = np.full(log_w.shape[0], -np.inf)
+    hay = ok.any(axis=1)
+    if hay.any():
+        lm = log_w[hay]
+        mx = np.where(np.isfinite(lm), lm, -np.inf).max(axis=1, keepdims=True)
+        out[hay] = mx[:, 0] + np.log(np.where(np.isfinite(lm), np.exp(np.where(np.isfinite(lm), lm - mx, -np.inf)), 0.0).sum(axis=1))
+    return out
 
-    Con `K = 1` coincide con el arrepentimiento esperado bayesiano bajo pesos previos iguales por rival.
-    Con `K > 1` acota el peor arrepentimiento si cualquier subconjunto de rivales pesara hasta `K` veces más a priori.
-    Con `K = inf` coincide con minimax puro entre los rivales con masa finita.
-    Devuelve `(índice, arrepentimiento_por_acción)`.
-    """
-    falta = np.where(permitidas, J, -np.inf).max(1, keepdims=True) - J
+
+def riesgo_posterior(J, g, log_w, permitidas, tolera, actual=0, K=RAZON_PREVIA, falta_pre=None):
+    """Acción con menor arrepentimiento posterior robusto sobre el conjunto credal Pi_K (soporta 2D y 3D `(M_op, Q, A)`)."""
+    if falta_pre is not None:
+        falta = falta_pre
+        if log_w.ndim == 2:
+            log_w = _logsumexp_q(log_w)
+    else:
+        if J.ndim == 3:
+            M_op, Q, A = J.shape
+            J = J.reshape(M_op * Q, A)
+            if log_w.ndim == 2:
+                log_w = log_w.reshape(M_op * Q)
+            else:
+                log_w = np.repeat(log_w, Q)
+            g = [np.repeat(m, Q) for m in g]
+        elif log_w.ndim == 2:
+            log_w = _logsumexp_q(log_w)
+        falta = np.where(permitidas, J, -np.inf).max(1, keepdims=True) - J
     log_W, _, bf = pesos_rivales(g, log_w)
     activos = [k for k in range(len(g)) if np.isfinite(log_W[k])]
     if not activos:
@@ -259,7 +455,13 @@ def riesgo_posterior(J, g, log_w, permitidas, tolera, actual=0, K=RAZON_PREVIA):
 
 
 def _elige_bayes(log_w, J, permitidas):
-    """Acción permitida con menor arrepentimiento esperado (equivale a mayor pago esperado) bajo `log_w`."""
+    """Acción permitida con mayor pago esperado bajo `log_w` (soporta 2D y 3D `(M_op, Q, A)`)."""
+    if J.ndim == 3:
+        M_op, Q, A = J.shape
+        J = J.reshape(M_op * Q, A)
+        log_w = log_w.reshape(M_op * Q) if log_w.ndim == 2 else np.repeat(log_w, Q)
+    elif log_w.ndim == 2:
+        log_w = _logsumexp_q(log_w)
     ok = np.isfinite(log_w)
     if not ok.any():
         return 0
@@ -270,9 +472,10 @@ def _elige_bayes(log_w, J, permitidas):
 
 
 def _sortea_en_rival(m, log_w, por_rival, rng):
-    """Sortea candidatos del rival `m` según sus pesos posteriores `log_w` (uniforme si todos pesan igual)."""
+    """Sortea índices operativos del rival `m` según sus pesos posteriores `log_w`."""
+    lw_op = _logsumexp_q(log_w)
     idx = np.flatnonzero(m)
-    lm = log_w[idx]
+    lm = lw_op[idx]
     ok = np.isfinite(lm)
     if not ok.any():
         return rng.choice(idx, min(por_rival, len(idx)), replace=False)
@@ -285,14 +488,23 @@ def _sortea_en_rival(m, log_w, por_rival, rng):
     return rng.choice(idx, n, replace=True, p=p)
 
 
-class _Camino:
-    """Lo que daría aplicar una acción, seguirla con los tickets y corregir si no resulta, durante los días que queden.
+def _espera_q(J_mq, log_w_mq):
+    """Marginaliza `J` `(M_op, Q, ...)` sobre `Q` usando los pesos condicionales `W(q | m)`."""
+    ok = np.isfinite(log_w_mq)
+    mx = np.where(ok, log_w_mq, -np.inf).max(axis=1, keepdims=True)
+    mx_safe = np.where(np.isfinite(mx), mx, 0.0)
+    w = np.where(ok, np.exp(np.where(ok, log_w_mq - mx_safe, -np.inf)), 0.0)
+    s = w.sum(axis=1, keepdims=True)
+    wq = np.where(s > 0, w / np.where(s > 0, s, 1.0), 1.0 / J_mq.shape[1])
+    if J_mq.ndim == 2 and log_w_mq.ndim == 2 and J_mq.shape == log_w_mq.shape:
+        return (J_mq * wq).sum(axis=1)
+    if J_mq.ndim == 3:
+        return (J_mq * wq[:, :, None]).sum(axis=1)
+    return J_mq
 
-    Actuar ya no es irrevocable: los tickets de los primeros días también enseñan, y no cuestan nada.
-    `contados`: si además alguien cuenta el pico, días con el cambio y días que ya se contaron sin él.
-    Usa actualización bayesiana por verosimilitud gaussiana exacta sobre un peso previo igual por rival activo, para que
-    añadir evidencia nunca degrade de forma espuria la decisión simulada (valor bruto de la información no negativo).
-    """
+
+class _Camino:
+    """Lo que daría aplicar una acción, seguirla con los tickets y corregir si no resulta, durante los días que queden."""
 
     def __init__(self, c, acciones, permitidas, turno, dias_registro, contados=None):
         self.c, self.acciones, self.permitidas, self.turno, self.n_sin = c, acciones, permitidas, turno, dias_registro
@@ -310,47 +522,57 @@ class _Camino:
 
     def _solo(self, a, dias):
         if (a, dias) not in self._hecho:
-            self._hecho[a, dias] = total(self.c, [self.acciones[a]], dias)[:, 0]
+            self._hecho[a, dias] = total(self.c, [self.acciones[a]], dias)[..., 0]
         return self._hecho[a, dias]
 
     def _tablas(self, a, dias, seguir):
         if (a, dias, seguir) not in self._hecho:
             c, accion, s = self.c, self.acciones[a], min(DIAS_SEGUIMIENTO, dias, seguir)
             J = vale(c, self.acciones, dias - s, {accion: s})
-            J[:, np.arange(len(self.acciones)) != a] -= deshacer(accion, c.negocio)
-            primeros = total(c, [accion], s)[:, 0]
+            J[..., np.arange(len(self.acciones)) != a] -= deshacer(accion, c.negocio)
+            J_op = _espera_q(J, log_peso_actual(c)) if J.ndim == 3 else J
+            primeros = total(c, [accion], s)[..., 0]
             dif = diferencia(c, accion, s, self.n_sin, self.contados, True)
-            self._hecho[a, dias, seguir] = primeros, J, dias - s, [dif[k] for k in self.medidas]
+            self._hecho[a, dias, seguir] = primeros, J, J_op, dias - s, [dif[k] for k in self.medidas]
         return self._hecho[a, dias, seguir]
 
-    def pesos(self, i, a, log_w, dias, azar, seguir=DIAS_SEGUIMIENTO):
-        """Si la verdad fuera el candidato i y se empezara por la acción a. `seguir`: días en que todavía se puede observar."""
+    def pesos(self, i, a, log_w, dias, azar, seguir=DIAS_SEGUIMIENTO, q_idx=None):
+        """Si la verdad fuera el candidato `(i, q_idx)` y se empezara por la acción a."""
         if a == 0:
             return 0.0
         if seguir <= 0:
-            return self._solo(a, dias)[i]
-        primeros, J, quedan, ve = self._tablas(a, dias, seguir)
+            val = self._solo(a, dias)
+            return float(val[i, q_idx] if val.ndim == 2 else val[i])
+        primeros, J, J_op, quedan, ve = self._tablas(a, dias, seguir)
+        p_i = float(primeros[i, q_idx] if primeros.ndim == 2 else primeros[i])
         if not quedan:
-            return primeros[i]
+            return p_i
         azar = np.atleast_1d(azar)
         y_obs = [d[i] + e * s[i] for (d, s), e in zip(ve, azar)]
-        post = log_w + _log_verosimilitud(ve, y_obs)
-        return primeros[i] + J[i, self.elige(post, J, quedan, a)]
+        ll_op = _log_verosimilitud(ve, y_obs)
+        lw_op = _logsumexp_q(log_w) if log_w.ndim == 2 else log_w
+        a_next = self.elige(lw_op + ll_op, J_op, quedan, a)
+        j_val = float(J[i, q_idx, a_next] if J.ndim == 3 else J[i, a_next])
+        return p_i + j_val
 
 
 def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, contados, seguir, por_rival=40):
     """Pesos que ahorra que alguien cuente el pico los primeros días después de aplicar un cambio, ya descontado su costo."""
     solo, con = (_Camino(c, acciones, permitidas, c.negocio["costo_turno"], dias_registro, q) for q in (None, contados))
     a, dif, ideal_m = acciones.index(accion), [], []
-    g = grupos(solo.r, c.vivos)
+    w_op = c.pesos_op()
+    g = grupos(solo.r, c.vivos, w_op)
     log_p0 = log_peso_actual(c, g)
     _, pi_unif, _ = pesos_rivales(g, log_p0)
-    ideal = np.where(permitidas, vale(c, acciones, H), -np.inf).max(1)
+    J_H = vale(c, acciones, H)
+    ideal = np.where(permitidas, J_H, -np.inf).max(-1)
+    Q = len(c.pesos_q)
     for m in g:
         i = _sortea_en_rival(m, log_p0, por_rival, rng)
+        qs = rng.choice(Q, size=len(i), p=c.pesos_q)
         azar = rng.normal(size=(len(i), len(con.medidas)))
-        dif.append([np.mean([k.pesos(j, a, log_p0, H, e, seguir) for j, e in zip(i, azar)]) for k in (solo, con)])
-        ideal_m.append(float(ideal[i].mean()))
+        dif.append([np.mean([k.pesos(j, a, log_p0, H, e, seguir, q_idx=q) for j, q, e in zip(i, qs, azar)]) for k in (solo, con)])
+        ideal_m.append(float(np.mean([ideal[j, q] for j, q in zip(i, qs)])))
     falta = np.array(ideal_m)[:, None] - np.array(dif)
     ahorro_max = float(falta[:, 0].max() - falta[:, 1].max())
     ahorro_esp = float(pi_unif @ (falta[:, 0] - falta[:, 1]))
@@ -358,27 +580,25 @@ def valor_de_contar(c, H, accion, acciones, permitidas, rng, dias_registro, cont
 
 
 def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dias_registro=36, por_rival=40, limites=None):
-    """Actuar ya frente a investigar primero con cada fuente, en pesos de los H días que quedan.
-
-    `vale` es el menor de dos ahorros, ya descontados la fuente, la demora y los días de prueba: en el rival peor y en el
-    promedio ponderado por la plausibilidad actual de los rivales. Con el primero solo, se pagarían pruebas que casi siempre
-    cuestan más de lo que evitan.
-    `limites`: {"dias", "avances", "fuentes"} que quedan para observar o aplicar, si el negocio los pone.
-    """
+    """Actuar ya frente a investigar primero con cada fuente, en pesos de los H días que quedan."""
     dias_obs, avances = (limites["dias"], limites["avances"]) if limites else (10 ** 6, 10 ** 6)
     turno = negocio["costo_turno"]
     camino = _Camino(c, acciones, permitidas, turno, dias_registro)
-    g, J = grupos(camino.r, c.vivos), vale(c, acciones, H)
+    w_op = c.pesos_op()
+    g, J = grupos(camino.r, c.vivos, w_op), vale(c, acciones, H)
     log_p0 = log_peso_actual(c, g)
     _, pi_unif, _ = pesos_rivales(g, log_p0)
-    hoy, ideal = camino.elige_firme(log_p0, J, g, H), np.where(permitidas, J, -np.inf).max(1)
+    hoy, ideal = camino.elige_firme(log_p0, J, g, H), np.where(permitidas, J, -np.inf).max(-1)
     puede_probar = limites is None or "probar" in limites["fuentes"]
     a_probar = [i for i in range(1, len(acciones)) if permitidas[i]] if puede_probar else []
-    # las mismas verdades posibles, y el mismo azar al seguir, para todas las fuentes
+    Q = len(c.pesos_q)
     ve = [_sortea_en_rival(m, log_p0, por_rival, rng) for m in g]
+    ve_q = [rng.choice(Q, size=len(i), p=c.pesos_q) for i in ve]
     azar = [rng.normal(size=len(i)) for i in ve]
-    ya = np.array([np.mean([ideal[i] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0) for i, e in zip(*q)]) for q in zip(ve, azar)])
+    ya = np.array([np.mean([ideal[i, q] - camino.pesos(i, hoy, log_p0, H, e, dias_obs if avances else 0, q_idx=q)
+                            for i, q, e in zip(iv, qv, ev)]) for iv, qv, ev in zip(ve, ve_q, azar)])
     filas, semilla_obs = [], int(rng.integers(2 ** 31))
+    lw0_op = _logsumexp_q(log_p0)
     for nombre, (cols, costo, demora, prueba) in _fuentes(c, negocio, [acciones[i] for i in a_probar]).items():
         if nombre in usadas or demora >= H or demora > dias_obs or not avances:
             continue
@@ -387,16 +607,21 @@ def valor_de_investigar(c, negocio, H, acciones, permitidas, rng, usadas=(), dia
         rng_obs = np.random.default_rng(semilla_obs)
         luego_dias = dias_obs - demora if avances > 1 else 0
         Jd = vale(c, acciones, H - demora)
+        falta_op = _espera_q(np.where(permitidas, Jd, -np.inf).max(-1, keepdims=True) - Jd, log_p0)
+        tol_d = ALCANZA * turno * (H - demora)
         durante = DIAS_PRUEBA * c.valor(prueba, True) if prueba else np.zeros(len(c))
         luego, elige = [], []
-        for q in zip(ve, azar):
+        for iv, qv, ev in zip(ve, ve_q, azar):
             pierde = []
-            for i, e in zip(*q):
+            for i, q, e in zip(iv, qv, ev):
                 y_obs = [y[i] + rng_obs.normal(0, s[i]) for y, s in cols]
-                log_w = log_p0 + _log_verosimilitud(cols, y_obs)
-                a = camino.elige_firme(log_w, Jd, g, H - demora)
+                ll_op = _log_verosimilitud(cols, y_obs)
+                lw_op = lw0_op + ll_op
+                a_cand, peor_cand = riesgo_posterior(Jd, g, lw_op, permitidas, tol_d, 0, K=RAZON_PREVIA, falta_pre=falta_op)
+                a = a_cand if a_cand == 0 or peor_cand[a_cand] <= tol_d else 0
                 elige.append(a)
-                pierde.append(ideal[i] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias)))
+                log_w = log_p0 + (ll_op[:, None] if log_p0.ndim == 2 else ll_op)
+                pierde.append(ideal[i, q] - (durante[i] - costo + camino.pesos(i, a, log_w, H - demora, e, luego_dias, q_idx=q)))
             luego.append(np.mean(pierde))
         luego = np.array(luego)
         elige = np.array(elige)

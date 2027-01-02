@@ -42,8 +42,8 @@ def _pesos(c, acciones, dias, puestas, **como):
     for a in acciones:
         ya = (puestas or {}).get(a, 0)
         x = clientes.acumulado(c, a, ya + dias, cuesta(a, c.negocio), **como)
-        out.append(x[:, ya + dias] - x[:, ya])
-    return np.column_stack(out)
+        out.append(x[..., ya + dias] - x[..., ya])
+    return np.stack(out, axis=-1)
 
 
 def _prueba(c, pieza, acciones, dias, puestas, conviene):
@@ -61,11 +61,7 @@ def _prueba(c, pieza, acciones, dias, puestas, conviene):
 
 
 def piezas(c, acciones, dias, puestas, conviene, decidida, tolera):
-    """Una fila por pieza de la biblioteca. `conviene(J)` decide con la misma regla: (índice, lo que se dejaría de ganar con cada acción).
-
-    Separa tres preguntas: si la pieza invierte la opción preferida (`cambia`), si hace que seguir con lo decidido rebase el riesgo
-    tolerado aunque siga siendo la opción menos mala (`impide cerrar`), o si permite cerrar en firme (`no cambia`).
-    """
+    """Una fila por pieza de la biblioteca. `conviene(J)` decide con la misma regla: (índice, lo que se dejaría de ganar con cada acción)."""
     otra_cosa = lambda x: x[0] != decidida and x[1][decidida] - x[1][x[0]] > tolera
     out = []
     for p in pz.BIBLIOTECA:
@@ -110,12 +106,19 @@ def que_haria_falta(c, accion, dias, puestas=None):
     paga = cuesta(accion, c.negocio) / np.mean(c.negocio["margen_ticket"])
     ya = np.median((c.efecto(accion)["tickets_dia"] - c.base["tickets_dia"])[c.vivos])
     entre = lambda x: [round(float(q), 1) for q in np.percentile(x[c.vivos], [5, 95])]
-    tipo = np.where(c.reaccion[clientes.SENSIBLE] == 0, 0, np.where(c.reaccion[clientes.TASA] == 0, 1, 2))
     mas = clientes.de_mas(c, accion, decidir.plazo(c.negocio), cuesta(accion, c.negocio))
-    final = mas[:, dias - decidir.VENTANA:dias].mean(1) if dias >= decidir.VENTANA else mas[:, :dias].mean(1)
+    final = mas[..., dias - decidir.VENTANA:dias].mean(-1) if dias >= decidir.VENTANA else mas[..., :dias].mean(-1)
+    if final.ndim == 2:
+        # Estratos de la cuadratura Q=9: q=0 (sin retorno), q=1..4 (espera_aleja), q=5..8 (espera_aleja + recomendacion)
+        tramos_q = (slice(0, 1), slice(1, 5), slice(5, 9))
+        al_final = {k: entre_o_nada(final[c.vivos, sl].reshape(-1)) for k, sl in zip(
+            ("nadie cambia sus visitas", "la espera aleja", "la espera aleja y se recomiendan"), tramos_q)}
+    else:
+        tipo = np.where(c.reaccion[clientes.SENSIBLE] == 0, 0, np.where(c.reaccion[clientes.TASA] == 0, 1, 2))
+        al_final = {k: entre_o_nada(final[c.vivos & (tipo == i)]) for i, k in enumerate(("nadie cambia sus visitas", "la espera aleja", "la espera aleja y se recomiendan"))}
     return {"accion": accion, "tickets_de_mas_por_dia_para_pagarla": round(float(paga), 1), "con_los_clientes_de_hoy": entre(c.efecto(accion)["tickets_dia"] - c.base["tickets_dia"]),
             "tendrian_que_venir_de_los_que_vuelven": round(float(max(paga - ya, 0)), 1), "en_promedio_durante_dias": dias,
-            "al_final_del_plazo": {k: entre_o_nada(final[c.vivos & (tipo == i)]) for i, k in enumerate(("nadie cambia sus visitas", "la espera aleja", "la espera aleja y se recomiendan"))}}
+            "al_final_del_plazo": al_final}
 
 
 def entre_o_nada(x):
@@ -123,27 +126,32 @@ def entre_o_nada(x):
 
 
 def que_lo_distinguiria(c, accion, dias, puestas=None):
-    """Con la opción puesta y mirando los tickets: ¿cuándo se separa un negocio donde la espera afecta el regreso de otro donde no?
-
-    Compara los mismos modelos sin reacción y con ella. Se separan cuando la diferencia pasa de 2.5 desviaciones en los últimos 24 días.
-    """
+    """Con la opción puesta y mirando los tickets: ¿cuándo se separa un negocio donde la espera afecta el regreso de otro donde no?"""
     costo = cuesta(accion, c.negocio)
     H, V, vivos = decidir.plazo(c.negocio), decidir.VENTANA, c.vivos
     nadie = {clientes.SENSIBLE: np.zeros(len(c)), clientes.TASA: np.zeros(len(c))}
     q0 = clientes.trayectoria(c, accion, H, nadie)["tickets_dia"] - c.base["tickets_dia"][:, None]
-    # la reacción que haría pagar la opción: es la que importa distinguir
-    J = clientes.acumulado(c, accion, H, costo)[:, H]
-    paga = vivos & (J > 0) & (c.reaccion[clientes.SENSIBLE] > 0)
-    out = {"accion": accion, "que": "los tickets de todo el día con la opción puesta, frente a los registros de antes", "modelos_en_que_paga_por_los_que_vuelven": round(float(paga.sum() / max(vivos.sum(), 1)), 2)}
-    if paga.sum() < 10:
+    J_mq = clientes.acumulado(c, accion, H, costo)[..., H]
+    W = c.pesos()
+    if J_mq.ndim == 2:
+        sens_q = c.cuadratura[clientes.SENSIBLE][None, :] > 0
+        paga = vivos[:, None] & (J_mq > 0) & sens_q
+        parte_paga = float(W[paga].sum())
+    else:
+        paga = vivos & (J_mq > 0) & (c.reaccion[clientes.SENSIBLE] > 0)
+        parte_paga = float(paga.sum() / max(vivos.sum(), 1))
+    out = {"accion": accion, "que": "los tickets de todo el día con la opción puesta, frente a los registros de antes", "modelos_en_que_paga_por_los_que_vuelven": round(parte_paga, 2)}
+    if int(paga.sum()) < 10:
         return {**out, "se_distingue": None, "por_que": "en casi ningún modelo el regreso de clientes alcanza a pagarla"}
     mas = clientes.de_mas(c, accion, H, costo)
     ruido, dia = decidir.ruido_diario(c, V), None
+    q0_b = q0[:, None, :] if mas.ndim == 3 else q0
+    ruido_b = np.broadcast_to(ruido[:, None], paga.shape) if mas.ndim == 3 else ruido
     for R in range(V, H + 1, 6):
-        separa = np.median((mas[:, R - V:R].mean(1) - q0[:, R - V:R].mean(1))[paga] / ruido[paga])
+        separa = np.median(((mas[..., R - V:R].mean(-1) - q0_b[..., R - V:R].mean(-1)) / ruido_b)[paga])
         if separa >= decidir.Z:
             dia = R
             break
     pierde = lambda n: round(float(-np.median((np.cumsum(q0 * c.margen[:, None] - costo, 1)[:, n - 1])[vivos])))
-    return {**out, "dia": dia, "se_distingue": dia is not None, "desviaciones_al_final": round(float(np.median((mas[:, H - V:H].mean(1) - q0[:, H - V:H].mean(1))[paga] / ruido[paga])), 1),
+    return {**out, "dia": dia, "se_distingue": dia is not None, "desviaciones_al_final": round(float(np.median(((mas[..., H - V:H].mean(-1) - q0_b[..., H - V:H].mean(-1)) / ruido_b)[paga])), 1),
             "costaria_si_nadie_vuelve": pierde(dia or H), "en_dias": dia or H}
