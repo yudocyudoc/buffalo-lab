@@ -8,7 +8,18 @@ El arrepentimiento es lo que se dejaría de ganar en ese plazo frente a haber sa
 dentro de cada rival y se toma el rival peor: ninguno se ignora por ser poco frecuente. No son probabilidades.
 """
 import numpy as np
-from scipy.stats import t as student_t
+
+from buffalo.contrato.primitivas import (
+    NU_VEROSIM,
+    delta,
+    delta_batch as _delta_batch,
+    evalua_terminal,
+    log_t_batch as _log_t_batch,
+    log_verosimilitud_t,
+    normaliza_batch as _normaliza_batch,
+    sortea_estados_crn as _sortea_estados_crn,
+)
+from buffalo.contrato.sin_modelo import umbral_sin_modelo_dominio
 
 from . import clientes
 from .clientes import APRENDIZAJE
@@ -26,7 +37,6 @@ DEMORA = {"cronometrar": 1, "contar_fila": 3, "contar_salidas": 3}
 ERROR_FILA, ERROR_MODELO = 0.35, 0.25      # entre días, al contar la fila; del modelo frente a eventos discretos
 SE_VE_IRSE = (0.5, 1.0)     # de los que se van, cuántos alcanza a notar quien observa
 Z = 2.5                     # referencia histórica para compatibilidad
-NU_VEROSIM = 10.0           # grados de libertad del núcleo t-Student (colas robustas sin inflar cuantiles extremos)
 KAPPA_CAL = 1.0             # calibración empírica de la compuerta sin_modelo (<= 1.5% falsos positivos)
 EPS_DUENO = 0.10            # canal suave para la entrevista al dueño
 SIGMA_AJUSTE_POS = 0.04     # desviación del ajuste histórico de tickets por cuarto de hora
@@ -70,16 +80,7 @@ def deshacer(accion, negocio):
 
 def umbral_sin_modelo(k_obs, nu=NU_VEROSIM, kappa=KAPPA_CAL):
     """Umbral calibrado Z_adm(K_obs) = F_{t_nu}^{-1}(1 - 0.01 / (2 * K_obs)) * kappa."""
-    k = max(int(k_obs), 1)
-    return float(student_t.ppf(1.0 - 0.01 / (2.0 * k), nu) * kappa)
-
-
-def log_verosimilitud_t(g_obs, mu, sigma, nu=NU_VEROSIM):
-    """Log-verosimilitud t-Student (nu=10) vectorizada. Devuelve (ll, |z|)."""
-    s = np.maximum(np.asarray(sigma, float), 1e-6)
-    z = (np.asarray(g_obs, float) - np.asarray(mu, float)) / s
-    ll = -0.5 * (nu + 1.0) * np.log1p((z * z) / nu) - np.log(s)
-    return ll, np.abs(z)
+    return umbral_sin_modelo_dominio(max(int(k_obs), 1), nu=nu, alpha=0.01, factor_calibracion=kappa)
 
 
 def _salidas_anscombe(rate, dias, cubre=1.0):
@@ -578,63 +579,6 @@ class _Camino:
         return p_i + j_val
 
 
-def evalua_terminal(J, W, actual=0, costo_deshacer=0.0):
-    """Ganancia esperada G(a; W) y daño esperado D(a; W) frente al statu quo seguro 'nada' (índice 0).
-
-    Si `actual != 0`, retirarse a 'nada' o cambiar de acción paga `costo_deshacer`, mientras conservar `actual`
-    lo evita. Así retirar una etapa reversible a 'nada' siempre tiene D('nada') = 0 y nunca queda bloqueado.
-    """
-    J = np.asarray(J, float)
-    W = np.asarray(W, float)
-    if J.ndim == 3:
-        M, Q, A = J.shape
-        J2 = J.reshape(M * Q, A)
-        W2 = W.reshape(M * Q) if W.ndim == 2 else np.repeat(W, Q)
-    else:
-        J2 = J
-        W2 = W.sum(axis=1) if W.ndim == 2 else W
-    sw = float(W2.sum())
-    w = W2 / sw if sw > 0 else np.full(len(W2), 1.0 / max(len(W2), 1))
-    if costo_deshacer and actual != 0:
-        cambia = np.arange(J2.shape[1]) != actual
-        J_net = J2 - np.where(cambia, float(costo_deshacer), 0.0)[None, :]
-    else:
-        J_net = J2
-    dJ = J_net - J_net[:, 0:1]
-    G = w @ dJ
-    D = w @ np.maximum(0.0, -dJ)
-    return G, D
-
-
-def delta(J, W, permitidas, l_max, eps_cierre=0.0, actual=0, costo_deshacer=0.0):
-    """Regla terminal única (§2.1): argmax_{a in A_ok} G(a; W), con D(a; W) <= l_max y G(a; W) >= umbral."""
-    G, D = evalua_terminal(J, W, actual=actual, costo_deshacer=costo_deshacer)
-    perm = np.asarray(permitidas, bool)
-    umbral = np.full(len(G), float(eps_cierre))
-    umbral[0] = 0.0
-    if actual != 0:
-        umbral[actual] = 0.0
-    ok = perm & (D <= l_max) & (G >= umbral)
-    ok[0] = True
-    a_star = int(np.where(ok, G, -np.inf).argmax())
-    return a_star, G, D
-
-
-def _delta_batch(dJ_flat, neg_dJ_flat, W_batch, permitidas, l_max, eps_cierre, actual=0):
-    """Evaluación vectorizada de `delta` sobre un lote de `S` creencias `W_batch` `(S, K)`."""
-    G = W_batch @ dJ_flat
-    D = W_batch @ neg_dJ_flat
-    perm = np.asarray(permitidas, bool)
-    umbral = np.full(dJ_flat.shape[1], float(eps_cierre))
-    umbral[0] = 0.0
-    if actual != 0:
-        umbral[actual] = 0.0
-    ok = perm[None, :] & (D <= l_max) & (G >= umbral[None, :])
-    ok[:, 0] = True
-    a_star = np.where(ok, G, -np.inf).argmax(axis=1)
-    return a_star, G, D
-
-
 def ganancia_max_rival(c, J, W, permitidas, actual=0, costo_deshacer=0.0, masa_min=0.05):
     """G_max^+ = max_{a != 0, perm[a]} max_{r : pi(r) >= masa_min} E_W[Delta J(m, q, a) | r]."""
     r = c.rival()
@@ -659,23 +603,6 @@ def ganancia_max_rival(c, J, W, permitidas, actual=0, costo_deshacer=0.0, masa_m
         G_all, _ = evalua_terminal(J, W, actual=actual, costo_deshacer=costo_deshacer)
         mejor_g = max(0.0, float(np.max(G_all[cands])))
     return mejor_g
-
-
-def _log_t_batch(y_obs, mu, sigma, nu=NU_VEROSIM):
-    """Log-verosimilitud t-Student (nu=10) en lote: `y_obs` `(S, 1)`, `mu`/`sigma` `(1, K)` -> `(S, K)`."""
-    s = np.maximum(sigma, 1e-6)
-    z = (y_obs - mu) / s
-    return -0.5 * (nu + 1.0) * np.log1p((z * z) / nu) - np.log(s)
-
-
-def _normaliza_batch(lw_batch):
-    """Normaliza filas de log-pesos `(S, K)` a pesos `(S, K)` que suman 1 sin producir NaN."""
-    ok = np.isfinite(lw_batch)
-    mx = np.where(ok, lw_batch, -np.inf).max(axis=1, keepdims=True)
-    mx_safe = np.where(np.isfinite(mx), mx, 0.0)
-    w = np.where(ok, np.exp(np.where(ok, lw_batch - mx_safe, -np.inf)), 0.0)
-    s = w.sum(axis=1, keepdims=True)
-    return np.where(s > 0, w / np.where(s > 0, s, 1.0), 1.0 / max(lw_batch.shape[1], 1))
 
 
 def _dJ_y_neg(J_mq, actual, costo_deshacer):
@@ -882,15 +809,6 @@ def _evalua_etapa_en_creencia(etapa, lw_row, W_row, J_H1_act_flat, M, Q, permiti
               + etapa["J_rem_flat"][idx_int, a2] - des_post - J_H1_act_flat[idx_int])
     D_pred = float(np.mean(np.maximum(0.0, -Pi_int)))
     return float(np.mean(Pi_int)), D_pred <= l_max
-
-
-def _sortea_estados_crn(W_flat, S, rng):
-    """Sortea `S` índices de estado `(m_s, q_s)` con muestreo sistemático estratificado desde `W_flat`."""
-    cdf = np.cumsum(W_flat)
-    cdf[-1] = 1.0
-    u = (np.arange(S) + rng.random()) / S
-    idx = np.minimum(np.searchsorted(cdf, u), len(W_flat) - 1)
-    return idx
 
 
 def _observacion_bloqueada(nombre, usadas, fuentes_dict):
