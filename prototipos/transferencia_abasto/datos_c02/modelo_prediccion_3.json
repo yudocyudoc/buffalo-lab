@@ -1,0 +1,94 @@
+{
+ "caso": "custodio-01",
+ "numero": 3,
+ "estado": "CONGELADA, SIN EJECUTAR",
+ "escrita": "2027-01-01",
+ "corte_de_los_datos": "2025-01-30",
+ "accion": {
+  "dias": 28,
+  "accion": "abasto",
+  "plan": {
+   "punto_factor": 0.4,
+   "meta_factor": 0.4
+  }
+ },
+ "del": "2025-01-31",
+ "al": "2025-02-27",
+ "modelo": "casos/custodio-01/modelo/Abasto.mo",
+ "modelo_sha256": "d89adcee1084d82f492eee71b1e68a0843319c16e9f5d56887e3f02eadb35e6d",
+ "parametros_medidos_en": "enero a junio de 2024, salvo los puntos de leche y avena, acotados con enero de 2025",
+ "punto_leche_L": [
+  48.3,
+  55.0
+ ],
+ "punto_avena_L": [
+  8.3,
+  10.0
+ ],
+ "gente": "la de los últimos 28 días, por 0.85, 1 y 1.15",
+ "venta": "rango del modelo por lo que se han apartado los registros en tramos de 28 días de 2024: 0.979 a 1.051",
+ "prediccion": {
+  "Días con leche en cero al cerrar": [
+   1.0,
+   3.0
+  ],
+  "Días sin una sola bebida con leche": [
+   1.0,
+   3.0
+  ],
+  "Días con café en cero al cerrar": [
+   1.0,
+   5.0
+  ],
+  "Días con avena en cero al cerrar": [
+   10.0,
+   12.0
+  ],
+  "Leche comprada, L por día": [
+   16.1,
+   18.8
+  ],
+  "Leche perdida, L por día": [
+   5.2,
+   6.8
+  ],
+  "Venta por persona que entra, MXN": [
+   55.2,
+   65.7
+  ]
+ },
+ "si_se_siguiera_en_0.3": {
+  "Días con leche en cero al cerrar": [
+   0.0,
+   1.0
+  ],
+  "Días sin una sola bebida con leche": [
+   0.0,
+   1.0
+  ],
+  "Días con café en cero al cerrar": [
+   5.0,
+   8.0
+  ],
+  "Días con avena en cero al cerrar": [
+   11.0,
+   17.0
+  ],
+  "Leche comprada, L por día": [
+   13.5,
+   15.8
+  ],
+  "Leche perdida, L por día": [
+   2.6,
+   3.8
+  ],
+  "Venta por persona que entra, MXN": [
+   53.8,
+   64.4
+  ]
+ },
+ "falla_si": [
+  "cualquier renglón de la predicción queda fuera de su rango",
+  "en particular: si la leche llega a cero en 6 días o más, la regla de pedido o la caducidad del modelo están mal"
+ ]
+}

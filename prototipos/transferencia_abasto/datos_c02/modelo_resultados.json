@@ -1,0 +1,285 @@
+{
+ "historia": {
+  "Registros": {
+   "Días sin leche, %": 33.14285714285714,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.020640229335882,
+   "Leche al cerrar cuando hay, L": 90.64102564102564,
+   "Días sin avena, %": 51.41242937853108,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 21,
+   "Café al cerrar, kg": 15.234090909090908,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 2,
+   "Venta por día, MXN": 6113.847826086957,
+   "Venta en día con leche, MXN": 7171.78125,
+   "Venta en día sin leche, MXN": 3695.714285714286
+  },
+  "OpenModelica": {
+   "Días sin leche, %": 33.15217391304348,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.30197712929606,
+   "Leche al cerrar cuando hay, L": 91.38175150201687,
+   "Días sin avena, %": 50.0,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 20.0,
+   "Café al cerrar, kg": 15.879593953294588,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 2.0,
+   "Venta por día, MXN": 5965.377120341585,
+   "Venta en día con leche, MXN": 7121.33910848924,
+   "Venta en día sin leche, MXN": 3634.502947519266
+  }
+ },
+ "rivales_historia": {
+  "Registros": {
+   "Días sin leche, %": 33.14285714285714,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.020640229335882,
+   "Leche al cerrar cuando hay, L": 90.64102564102564,
+   "Días sin avena, %": 51.41242937853108,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 21,
+   "Café al cerrar, kg": 15.234090909090908,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 2,
+   "Venta por día, MXN": 6113.847826086957,
+   "Venta en día con leche, MXN": 7171.78125,
+   "Venta en día sin leche, MXN": 3695.714285714286
+  },
+  "Por edad, pide al cerrar": {
+   "Días sin leche, %": 33.15217391304348,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.30197712929606,
+   "Leche al cerrar cuando hay, L": 91.38175150201687,
+   "Días sin avena, %": 50.0,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 20.0,
+   "Café al cerrar, kg": 15.879593953294588,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 2.0,
+   "Venta por día, MXN": 5965.377120341585,
+   "Venta en día con leche, MXN": 7121.33910848924,
+   "Venta en día sin leche, MXN": 3634.502947519266
+  },
+  "Por edad, pide al abrir": {
+   "Días sin leche, %": 33.15217391304348,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.301977129296052,
+   "Leche al cerrar cuando hay, L": 91.38175150201687,
+   "Días sin avena, %": 50.0,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 20.0,
+   "Café al cerrar, kg": 14.24434005575598,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 3.0,
+   "Venta por día, MXN": 5965.3771203416045,
+   "Venta en día con leche, MXN": 7121.33910848931,
+   "Venta en día sin leche, MXN": 3634.5029475191823
+  },
+  "Por edad, pide cada 3 días": {
+   "Días sin leche, %": 33.15217391304348,
+   "Leche comprada, L por día": 36.46739130434783,
+   "Leche perdida, L por día": 28.30197712929606,
+   "Leche al cerrar cuando hay, L": 91.38175150201687,
+   "Días sin avena, %": 50.0,
+   "Avena comprada, L por día": 5.5,
+   "Pedidos de café": 20.0,
+   "Café al cerrar, kg": 15.879593953294588,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 2.0,
+   "Venta por día, MXN": 5965.377120341585,
+   "Venta en día con leche, MXN": 7121.33910848924,
+   "Venta en día sin leche, MXN": 3634.502947519266
+  },
+  "Merma proporcional, pide al cerrar": {
+   "Días sin leche, %": 0.0,
+   "Leche comprada, L por día": 24.109739279886842,
+   "Leche perdida, L por día": 11.63010350588246,
+   "Leche al cerrar cuando hay, L": 53.9501586531348,
+   "Días sin avena, %": 11.41304347826087,
+   "Avena comprada, L por día": 4.34460625609541,
+   "Pedidos de café": 26.0,
+   "Café al cerrar, kg": 14.846455750246022,
+   "Días sin café, %": 0.0,
+   "Pedidos de vasos": 4.0,
+   "Venta por día, MXN": 7706.649155948391,
+   "Venta en día con leche, MXN": 7706.649155948391,
+   "Venta en día sin leche, MXN": NaN
+  }
+ },
+ "contraste": {
+  "Registros": {
+   "Días sin leche, %": 0.0,
+   "Leche comprada, L por día": 16.028846153846153,
+   "Leche perdida, L por día": 3.196217244294168,
+   "Leche al cerrar cuando hay, L": 13.14,
+   "Días sin avena, %": 46.15384615384615,
+   "Avena comprada, L por día": 2.2053846153846157,
+   "Pedidos de café": 7,
+   "Café al cerrar, kg": 3.857692307692308,
+   "Días sin café, %": 7.6923076923076925,
+   "Pedidos de vasos": 1,
+   "Venta por día, MXN": 7476.615384615385,
+   "Venta en día con leche, MXN": 7476.615384615385,
+   "Venta en día sin leche, MXN": NaN
+  },
+  "Leche 48 L, avena 8.4 L": {
+   "Días sin leche, %": 3.8461538461538463,
+   "Leche comprada, L por día": 15.333850116016528,
+   "Leche perdida, L por día": 2.7429443998930414,
+   "Leche al cerrar cuando hay, L": 13.191455143463813,
+   "Días sin avena, %": 46.15384615384615,
+   "Avena comprada, L por día": 2.1547057905140017,
+   "Pedidos de café": 8.0,
+   "Café al cerrar, kg": 3.7116336472912583,
+   "Días sin café, %": 11.538461538461538,
+   "Pedidos de vasos": 1.0,
+   "Venta por día, MXN": 7319.789241467817,
+   "Venta en día con leche, MXN": 7477.709554886092,
+   "Venta en día sin leche, MXN": 3371.7814060109667
+  },
+  "Leche 52 L, avena 9.2 L": {
+   "Días sin leche, %": 3.8461538461538463,
+   "Leche comprada, L por día": 15.333850116016528,
+   "Leche perdida, L por día": 2.7429443998930414,
+   "Leche al cerrar cuando hay, L": 13.191455143463813,
+   "Días sin avena, %": 46.15384615384615,
+   "Avena comprada, L por día": 2.1547057905140017,
+   "Pedidos de café": 8.0,
+   "Café al cerrar, kg": 3.7116336472912583,
+   "Días sin café, %": 11.538461538461538,
+   "Pedidos de vasos": 1.0,
+   "Venta por día, MXN": 7319.789241467817,
+   "Venta en día con leche, MXN": 7477.709554886092,
+   "Venta en día sin leche, MXN": 3371.7814060109667
+  },
+  "Leche 55 L, avena 10.0 L": {
+   "Días sin leche, %": 0.0,
+   "Leche comprada, L por día": 15.793621145953834,
+   "Leche perdida, L por día": 3.107285568357628,
+   "Leche al cerrar cuando hay, L": 13.483727219906333,
+   "Días sin avena, %": 50.0,
+   "Avena comprada, L por día": 2.2002602636535777,
+   "Pedidos de café": 8.0,
+   "Café al cerrar, kg": 3.557683598430269,
+   "Días sin café, %": 11.538461538461538,
+   "Pedidos de vasos": 1.0,
+   "Venta por día, MXN": 7371.88531469842,
+   "Venta en día con leche, MXN": 7371.88531469842,
+   "Venta en día sin leche, MXN": NaN
+  }
+ },
+ "contraste28": {
+  "modelo": {
+   "Días con leche en cero al cerrar": [
+    1.0,
+    2.0
+   ],
+   "Días sin una sola bebida con leche": [
+    1.0,
+    2.0
+   ],
+   "Días con café en cero al cerrar": [
+    2.0,
+    5.0
+   ],
+   "Días con avena en cero al cerrar": [
+    13.0,
+    15.0
+   ],
+   "Leche comprada, L por día": [
+    14.666382491769204,
+    15.137745285780708
+   ],
+   "Leche perdida, L por día": [
+    5.62871600424915,
+    5.8191678523379995
+   ],
+   "Venta por persona que entra, MXN": [
+    59.07782552655654,
+    61.07629674447225
+   ]
+  },
+  "registros": {
+   "Días con leche en cero al cerrar": 1.0,
+   "Días sin una sola bebida con leche": 1.0,
+   "Días con café en cero al cerrar": 2.0,
+   "Días con avena en cero al cerrar": 12.0,
+   "Leche comprada, L por día": 14.883928571428571,
+   "Leche perdida, L por día": 2.340757456828886,
+   "Venta por persona que entra, MXN": 60.90509461426492
+  }
+ },
+ "parametros": {
+  "quiereLeche": 0.5234600577478344,
+  "quiereAvena": 0.08933384674624567,
+  "quiereSolas": 0.2812142265029803,
+  "quiereComida": 0.22500296056527058,
+  "lechePorBebida": 0.20659340659340658,
+  "avenaPorBebida": 0.2835820895522388,
+  "cafePorBebida": 0.02159171513689885,
+  "vasosPorBebida": 0.34799134936758636,
+  "precioLeche": 62.67110702802021,
+  "precioAvena": 80.0,
+  "precioSolas": 48.41479505895564,
+  "precioComida": 53.217543859649126,
+  "aparte": 0.0
+ },
+ "reglas": {
+  "leche": [
+   110.0,
+   0.0,
+   69.0
+  ],
+  "avena": [
+   22.0,
+   0.0,
+   11.0
+  ],
+  "cafe": [
+   26.0595,
+   11.084999999999999,
+   11.3
+  ],
+  "vasos": [
+   2507.0,
+   690.0,
+   700.0
+  ]
+ },
+ "demoras": {
+  "leche": 1,
+  "avena": 2,
+  "cafe": 2,
+  "vasos": 2
+ },
+ "punto_leche": [
+  48.333333333333336,
+  55.0
+ ],
+ "punto_avena": [
+  8.333333333333334,
+  10.0
+ ],
+ "venta_registros_entre_modelo": [
+  1.0102202006268695,
+  1.0065287893877275,
+  0.9831044494689568,
+  0.9791071280610947,
+  1.0052759195952212,
+  1.007115902486788,
+  1.029913492791564,
+  1.0354522789483467,
+  1.0507244095262522,
+  1.016477329017611,
+  1.0119544667744889,
+  1.0163313669473455,
+  1.0216636807442039
+ ],
+ "corridas": {
+  "396": 3753,
+  "28": 35
+ },
+ "descuadre_maximo": 5.384208634495735e-10
+}

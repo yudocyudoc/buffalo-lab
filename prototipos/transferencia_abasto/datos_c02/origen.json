@@ -1,0 +1,29 @@
+{
+  "repo": "yudocyudoc/buffalo-modelico",
+  "branch": "c-02-abasto",
+  "commit": "f0688de834cda60bcd73e7c5d581cd1e2561d27f",
+  "commit_message": "Corrida nativa de C-02 sobre 9d76327",
+  "ruta_caso": "casos/custodio-01",
+  "archivos": {
+    "estado_final.json": {
+      "bytes": 3305,
+      "sha256": "cc1751ad1faea1b7f712637db364bc9e4396ed5e9d1e5ef71109ea0e8d2eb5c7"
+    },
+    "modelo_politicas.csv": {
+      "bytes": 37974,
+      "sha256": "ee0b1cd31746e5e9f483f123b7aa36a5496ed266d7bd7ced04d8759c1d2fcc09"
+    },
+    "modelo_prediccion_3.json": {
+      "bytes": 1895,
+      "sha256": "b30710f2cd52a7d8de9abc13f2c0a2c4bdb0432af95d58ee1010ceee9c95dbb8"
+    },
+    "modelo_resultados.json": {
+      "bytes": 8846,
+      "sha256": "d9b0f8b70c33bb9f8d3772a2a4aa8e84f3ff944c343e89a7b519c8896660f0ba"
+    },
+    "resultados_resultados.json": {
+      "bytes": 3715,
+      "sha256": "20f3b7f0a28eb59275a58ad82c2af2534c8feb8410a3758850ec4f0aacd2f3c3"
+    }
+  }
+}
