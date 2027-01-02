@@ -91,13 +91,14 @@ def simular(p, llegan, personal, lote=1.4, curva="azar", serie=False, dt=DT, rem
     nuevo, azar = p.get("ritmo_nuevo", np.ones(N)), p.get("azar", np.ones(N))
     G, Q = np.zeros(N), np.zeros(N)       # stocks: grupos en caja (formados y pagando) y pedidos en barra
     nombres = ("llegan", "no_entran", "abandonan", "pagan", "pedidos", "entregan", "formados", "en_caja", "pendientes",
-               "en_cola", "espera_fila", "espera_barra", "uso_caja", "uso_barra")
+               "en_cola", "espera_fila", "espera_barra", "uso_caja", "uso_barra", "manos_barra")
     out = {k: np.zeros((N, B)) for k in nombres}
     traza = {"grupos": [], "pedidos": []} if serie else None
     tablas = {}
     for j in range(B):
         c = personal["caja"][j] + personal.get("caja_nuevo", nada)[j] * nuevo
         b = np.minimum(personal["barra"][j] + personal.get("barra_nuevo", nada)[j] * nuevo, p["puestos_barra"])
+        out["manos_barra"][:, j] = b
         clave = (personal["caja"][j], personal["barra"][j], personal.get("caja_nuevo", nada)[j], personal.get("barra_nuevo", nada)[j])
         if clave not in tablas:
             tablas[clave] = (_tabla(np.maximum(c, 1e-6), azar * VAR_COBRO),

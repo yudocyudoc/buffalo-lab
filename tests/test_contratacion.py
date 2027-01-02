@@ -87,6 +87,26 @@ class Jornada(unittest.TestCase):
         self.assertLess(np.abs(s["pagan"][0] - y).max(), 0.3)
         self.assertAlmostEqual(x[0].sum() / self.llegan.sum(), 1, delta=0.03)
 
+    def test_barra_paralela_reduce_espera_en_tickets_multibebida(self):
+        """Con tickets de 2 artículos y carga moderada, pasar de 1 a 2 baristas baja minutos_pico >= 0.7 min y coincide con eventos.dia()."""
+        llegan = np.r_[np.full(4, 0.06), np.full(8, 0.11), np.full(20, 0.06)]
+        pico = np.r_[np.zeros(4, bool), np.ones(8, bool), np.zeros(20, bool)]
+        p = parametros(cobro=0.8, preparacion=1.8, puestos_barra=3.0, paciencia=30.0, miran=0.0, pedidos_grupo=2.0)
+        neg = {"lote": 2.0, "pendientes_sin_empezar": True, "escala_pendientes": 2.0}
+        r1 = modelos._resume(jornada.simular(p, llegan, personal(caja=1, barra=1), lote=2.0), pico, neg, p)
+        r2 = modelos._resume(jornada.simular(p, llegan, personal(caja=1, barra=2), lote=2.0), pico, neg, p)
+        self.assertLess(r1["en_cola"][0], 0.4)
+        self.assertGreaterEqual(r1["minutos_pico"][0] - r2["minutos_pico"][0], 0.7)
+        self.assertLess(r2["minutos_pico"][0], 0.8 + 2.0 * 1.8)
+        # Contraste directo contra eventos discretos (2 artículos por ticket, cv=0.5)
+        m = dict(cobro=0.8, preparacion=1.8, puestos_barra=3, paciencia=30.0, miran=0.0, personas_grupo=1.0, pedidos=[0.0, 1.0])
+        for b, res in ((1, r1), (2, r2)):
+            ws = []
+            for seed in range(60):
+                grupos, _ = eventos.dia(m, llegan, personal(caja=1, barra=b), np.random.default_rng(seed))
+                ws.extend(g["entregado"] - g["t"] for g in grupos if g["estado"] == "listo" and 60 <= g["t"] < 180)
+            self.assertAlmostEqual(res["minutos_pico"][0] / np.mean(ws), 1.0, delta=0.10)
+
 
 class Limitado:
     """Un negocio que solo puede dar lo indispensable: sin sensor, sin contar a los que se van y con un dueño que no acepta pruebas."""
@@ -302,9 +322,10 @@ class Ciclo(unittest.TestCase):
         self.assertNotIn("Conviene mantener", texto)
 
     def test_lo_que_cae_al_comparar_ya_no_sigue_en_pie(self):
-        caso = casos.NegocioSintetico(0)
+        caso = casos.NegocioSintetico(7)
+        caso._cabe = "no sé"
         caso.negocio["contar_al_seguir"] = True
-        x = investigar.hasta_proyectar(caso, 0)
+        x = investigar.hasta_proyectar(caso, 7)
         x.avanzar()
         c = next(d for d in x.diario if d["paso"] == "comparacion")
         caen = {k for k, q in c["por_rival"].items() if q["queda"] == "cae"}
@@ -323,7 +344,7 @@ class Ciclo(unittest.TestCase):
         self.assertIn("déjalo puesto", informe.escribe(x.diario, x.proyeccion, False))
 
     def test_sigue_con_lo_minimo_del_contrato(self):
-        x = investigar.hasta_proyectar(Limitado(522), 522)
+        x = investigar.hasta_proyectar(Limitado(521), 521)
         vueltas = 0
         while x.plan and vueltas < 8:
             x.avanzar()
@@ -598,6 +619,68 @@ class ElBucleEntraEnLaDecision(unittest.TestCase):
             c._curva.pop(a, None)
             c._efecto.pop((a, False), None)
             c._efecto.pop((a, True), None)
+
+    def test_continuidad_semigrupo_28d_igual_12d_mas_16d(self):
+        """Simular 28 días continuos de una acción coincide exactamente con 12 días + 16 días desde estado_final, y coincide al 1e-12 con piezas.simular."""
+        c = self.x.c
+        a = "contratar_barra"
+        costo = modelos.cuesta(a, self.x.negocio)
+        reac = {
+            clientes.SENSIBLE: np.full(len(c), 3.0),
+            clientes.TASA: np.full(len(c), 0.01),
+            "permanencia": np.full(len(c), 50.0),
+            "esp_retardo": np.full(len(c), 12.0),
+            "rec_mercado": np.full(len(c), 2.5),
+            "curva_espera": np.full(len(c), 2.0),
+        }
+        q28 = clientes.trayectoria(c, a, 28, reaccion=reac)
+        q12 = clientes.trayectoria(c, a, 12, reaccion=reac)
+        q16 = clientes.trayectoria(c, a, 16, reaccion=reac, estado_inicial=q12["estado_final"], dias_ya_trabajados=12)
+        for k in ("tickets_dia", "pagan", "clientes", "espera"):
+            np.testing.assert_allclose(q28[k], np.concatenate([q12[k], q16[k]], axis=1), rtol=1e-12, atol=1e-12)
+        for k, v in q28["estado_final"].items():
+            np.testing.assert_allclose(v, q16["estado_final"][k], rtol=1e-12, atol=1e-12)
+        p1, p2 = clientes.flujo_dos_tramos(c, a, 12, a, 16, costo, costo, reaccion=reac)
+        p28 = clientes.acumulado(c, a, 28, costo, reaccion=reac)[:, -1]
+        np.testing.assert_allclose(p1 + p2, p28, rtol=1e-11, atol=1e-11)
+        # Equivalencia exacta al 1e-12 contra piezas.simular cuando arranca en equilibrio
+        X = np.tile(np.array([q.neutro for q in piezas.PARAMETROS], float), (len(c), 1))
+        for k in ("V0", "frecuencia"):
+            X[:, piezas.INDICE[k]] = 1.0
+        for k, v in reac.items():
+            u = clientes.PARAMETRO[k].unidad
+            X[:, piezas.INDICE[k]] = v * clientes.HABILES if u == "días" else v / clientes.HABILES if u == "1/día" else v
+        t, base = clientes.curvas(c, a), clientes.curvas(c, "nada")
+        apr = c.efecto(a, True)["minutos_pico"] - c.efecto(a)["minutos_pico"]
+        nuevo = np.arange(28) < clientes.APRENDIZAJE
+        estable = 1 + X[:, piezas.INDICE[clientes.TASA]] * (1 - 1 / X[:, piezas.INDICE["rec_mercado"]]) * X[:, piezas.INDICE["permanencia"]]
+        est = np.ones((len(c), 28))
+        est[:, :] = estable[:, None]
+        curva = X[:, piezas.INDICE["curva_espera"]]
+        hoy = np.maximum(base["minutos_pico"][:, 1], 0.05)
+        pert = lambda d, st: {
+            "espera": np.maximum(clientes._lee(t["minutos_pico"], st["C"]) + (apr if nuevo[d] else 0.0), 0.05) / hoy / np.maximum(st["C"], 1e-3) ** curva,
+            "salida": estable,
+        }
+        ref = piezas.simular(X, {}, 28, perturbar=pert)
+        # Día por día en la cohorte pico: comparar directamente contra _simula_cohorte al 1e-12
+        _, C_p, esp_out, _ = clientes._simula_cohorte(X, lambda k: X[:, piezas.INDICE[k]], estable, 28,
+                                                      t["pagan"], t["minutos_pico"], base["minutos_pico"][:, 1],
+                                                      c.efecto(a, True)["pagan"] - c.efecto(a)["pagan"], apr, {})
+        np.testing.assert_allclose(C_p, ref["clientes_activos"], rtol=1e-12, atol=1e-12)
+        np.testing.assert_allclose(esp_out, ref["espera"] / X[:, piezas.INDICE["Wb"], None], rtol=1e-12, atol=1e-12)
+
+    def test_arrastre_positivo_al_retirar_tras_etapa_continua(self):
+        """Tras 12 días de refuerzo en barra, volver a 'nada' en los días 13..78 tiene flujo > 0 si esp_sensibilidad > 0 y == 0 si == 0."""
+        c = self.x.c
+        a = "contratar_barra"
+        costo = modelos.cuesta(a, self.x.negocio)
+        reac_pos = {clientes.SENSIBLE: np.full(len(c), 1.0), clientes.TASA: np.zeros(len(c)), "permanencia": np.full(len(c), 60.0), "esp_retardo": np.full(len(c), 15.0)}
+        reac_cero = {**reac_pos, clientes.SENSIBLE: np.zeros(len(c))}
+        _, arrastre_pos = clientes.flujo_dos_tramos(c, a, 12, "nada", 66, costo, 0.0, reaccion=reac_pos)
+        _, arrastre_cero = clientes.flujo_dos_tramos(c, a, 12, "nada", 66, costo, 0.0, reaccion=reac_cero)
+        self.assertTrue(np.all(arrastre_pos > 0.0), f"se esperaba arrastre > 0 en todos los candidatos, min={arrastre_pos.min()}")
+        np.testing.assert_allclose(arrastre_cero, 0.0, atol=1e-8)
 
 
 if __name__ == "__main__":

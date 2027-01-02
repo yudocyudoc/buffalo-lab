@@ -208,13 +208,15 @@ class NegocioSDSC:
         presencial, app = (np.array([articulos[k] for k, (d, _) in folios.items() if d in en_uso and (k in por_app) == es], float) for es in (False, True))
         q = np.r_[presencial, app]
         self.por_ticket = float(q.mean())
-        # lo que varía el tiempo de barra de un ticket a otro por llevar más o menos artículos, puesto en tickets
-        self.negocio["pedidos_grupo"], self.negocio["lote"] = float(presencial.mean()) / self.por_ticket, float(((q ** 2).mean() / q.mean() + 0.25) / q.mean() - 0.25)
+        # la barra opera en artículos individuales; `pendientes` del servidor viene en tickets sin empezar
+        self.negocio["pedidos_grupo"] = float(presencial.mean())
+        self.negocio["lote"] = float((presencial ** 2).mean() / presencial.mean())
+        self.negocio["escala_pendientes"] = self.por_ticket
         self.remotos_pico = 0.0
         if len(app):
             remotos, pico = np.mean([R[d] for d in usados], 0), np.array(self.negocio["pico"])
             self.remotos_pico = float(remotos[pico].sum())
-            self.negocio["remotos"] = (remotos * float(app.mean()) / self.por_ticket).tolist()
+            self.negocio["remotos"] = (remotos * float(app.mean())).tolist()
             self.negocio["remotos_pico"] = round(self.remotos_pico, 1)
             self._avisa(f"{len(app) / len(q):.0%} de los tickets son pedidos por app. Pasan por la barra y no por la caja, la fila ni el sensor. Se supone que `hora` es cuando entran a la barra, "
                         "y que ninguno se pierde ni se gana por lo que se cambie.")
@@ -308,7 +310,7 @@ class NegocioSDSC:
         return out
 
     def _tiempos(self, fechas):
-        """Minutos de una persona por ticket. La preparación llega por lotes de artículos: se pasa a tickets con los artículos por ticket."""
+        """Minutos por cobro (ticket) y por preparación (artículo). Los lotes de varios artículos se expresan en minutos por artículo."""
         x = [f for f in self.s.datos("cronometro") if dia(f["fecha"]) in set(fechas) and f["minutos"]]
         cobro = [f["minutos"] for f in x if f["actividad"] == "cobro"]
         lotes = [(f["minutos"], f["unidades"]) for f in x if f["actividad"] == "preparacion" and f["unidades"]]
@@ -318,7 +320,7 @@ class NegocioSDSC:
         if len(lotes) >= 5:
             por_articulo = sum(m for m, _ in lotes) / sum(u for _, u in lotes)
             medio = np.mean([m / u for m, u in lotes])
-            out["preparacion"] = [m / u * por_articulo / medio * self.por_ticket for m, u in lotes]
+            out["preparacion"] = [m / u * por_articulo / medio for m, u in lotes]
         return out
 
     def observar(self, fuente, dias=3):

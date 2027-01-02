@@ -9,7 +9,8 @@ from . import clientes
 from . import jornada as jo
 
 MOLESTIA = 0.1            # lo que cuesta cambiar un puesto o un turno, como parte del costo de contratar; juicio, el dueño puede fijarlo
-PERDIDA_MINIMA = 0.03     # por debajo, la pérdida por espera se trata como «casi nada»
+PERDIDA_MINIMA = 0.03     # por debajo, la pérdida inmediata por espera se trata como «casi nada»
+BAJA_ESPERA_MINIMA = 0.25 # minutos mínimos de alivio en pico para no etiquetar como «sin_perdida»
 
 RIVALES = {
     "caja": "Se van clientes por la espera y lo que frena es el cobro.",
@@ -97,26 +98,40 @@ def sortear(n, negocio, rng, centro=None):
     return p
 
 
-def _minutos(s, M):
-    return jo.BLOQUE * (((s["formados"] + s["en_caja"]) * M).sum(1) / np.maximum((s["pagan"] * M).sum(1), 1e-6)
-                        + (s["pendientes"] * M).sum(1) / np.maximum((s["entregan"] * M).sum(1), 1e-6))
+def _espera_barra(s, M, p):
+    """Tiempo medio en barra de un ticket completo (media k artículos) con paralelismo entre manos efectivas."""
+    wq = jo.BLOQUE * (s["en_cola"] * M).sum(1) / np.maximum((s["entregan"] * M).sum(1), 1e-6)
+    pagan_M = s["pagan"] * M
+    pagan_tot = pagan_M.sum(1)
+    b_flujo = (s["manos_barra"] * pagan_M).sum(1) / np.maximum(pagan_tot, 1e-6)
+    b_prom = (s["manos_barra"] * M).sum(1) / max(int(M.sum()), 1)
+    b_ef = np.where(pagan_tot > 1e-6, b_flujo, b_prom)
+    k = np.asarray(p["pedidos_grupo"], float)
+    return wq + p["preparacion"] * (1.0 + np.maximum(k - 1.0, 0.0) / np.maximum(b_ef, 1e-6))
 
 
-def _resume(s, pico, negocio):
+def _minutos(s, M, p):
+    w_caja = jo.BLOQUE * ((s["formados"] + s["en_caja"]) * M).sum(1) / np.maximum((s["pagan"] * M).sum(1), 1e-6)
+    return w_caja + _espera_barra(s, M, p)
+
+
+def _resume(s, pico, negocio, p):
     P = pico[None]
     f = {k: (s[k] * P).sum(1) for k in ("llegan", "no_entran", "abandonan", "pagan", "pedidos", "entregan")}
     f.update({k: (s[k] * P).sum(1) / pico.sum() for k in ("formados", "pendientes", "en_cola", "uso_caja", "uso_barra")})
     f["tickets_dia"] = s["pagan"].sum(1)
     f["tickets_resto"] = (s["pagan"] * (~P)).sum(1)
     f["espera_fila"] = f["formados"] * pico.sum() * jo.BLOQUE / np.maximum(f["pagan"], 1e-6)
-    f["espera_barra"] = f["pendientes"] * pico.sum() * jo.BLOQUE / np.maximum(f["entregan"], 1e-6)
+    f["espera_barra"] = _espera_barra(s, P, p)
     f["espera"] = f["espera_fila"] + f["espera_barra"]
     # espera total vivida en el día y por franja (pico vs resto): quienes visitan en el pico recuerdan la espera del pico
-    f["minutos"] = _minutos(s, np.ones_like(P))
-    f["minutos_pico"] = _minutos(s, P)
-    f["minutos_resto"] = _minutos(s, ~P) if (~pico).any() else f["minutos_pico"]
-    # lo que cuenta quien mira la barra: todos los pedidos sin entregar o solo los que nadie ha empezado
-    f["pendientes_a_la_vista"] = f["en_cola"] if negocio.get("pendientes_sin_empezar") else f["pendientes"]
+    f["minutos"] = _minutos(s, np.ones_like(P), p)
+    f["minutos_pico"] = _minutos(s, P, p)
+    f["minutos_resto"] = _minutos(s, ~P, p) if (~pico).any() else f["minutos_pico"]
+    # lo que cuenta quien mira la barra: en artículos o escalado a tickets si el servidor reporta tickets sin empezar
+    escala_pend = float(negocio.get("escala_pendientes", 1.0))
+    base_pend = f["en_cola"] if negocio.get("pendientes_sin_empezar") else f["pendientes"]
+    f["pendientes_a_la_vista"] = base_pend / escala_pend
     return f
 
 
@@ -145,8 +160,17 @@ class Candidatos:
             p["personas_grupo"] = entradas[valle].sum() / dentro[:, valle].sum(1)
             p["personas_pico"] = entradas[self.pico].sum() / dentro[:, self.pico].sum(1) / p["personas_grupo"]
         self.p = p
-        self.base = _resume(s, self.pico, negocio)
+        self.base = _resume(s, self.pico, negocio, p)
         self.base["ajuste"] = np.sqrt(((s["pagan"] - y[None]) ** 2).mean(1)) / y.mean()
+        # alivio potencial de espera en pico con +1 mano en caja o en barra libre (para clasificar cuello de botella)
+        base_per = self.personal["nada"]
+        pico_f = self.pico.astype(float)
+        p_exp = {**p, "ritmo_nuevo": np.ones(len(i))}
+        p_barra_libre = {**p_exp, "puestos_barra": np.maximum(p["puestos_barra"], base_per["barra"].max() + 1.0)}
+        s_c = jo.simular(p_exp, self.llegadas, {**base_per, "caja": base_per["caja"] + pico_f}, negocio["lote"], remotos=self.remotos)
+        s_b = jo.simular(p_barra_libre, self.llegadas, {**base_per, "barra": base_per["barra"] + pico_f}, negocio["lote"], remotos=self.remotos)
+        self.base["baja_espera_caja"] = np.maximum(self.base["minutos_pico"] - _resume(s_c, self.pico, negocio, p_exp)["minutos_pico"], 0.0)
+        self.base["baja_espera_barra"] = np.maximum(self.base["minutos_pico"] - _resume(s_b, self.pico, negocio, p_barra_libre)["minutos_pico"], 0.0)
         self.margen = rng.uniform(*negocio["margen_ticket"], len(i))
         self.distancia = np.zeros(len(i))
         self.log_peso = None
@@ -160,8 +184,8 @@ class Candidatos:
         """Borra lo simulado por acción; se vuelve a calcular cuando haga falta."""
         self._efecto, self._curva, self._pesos, self._de_mas, self._en_pico = {}, {}, {}, {}, {}
 
-    def resume(self, s):
-        return _resume(s, self.pico, self.negocio)
+    def resume(self, s, p=None):
+        return _resume(s, self.pico, self.negocio, self.p if p is None else p)
 
     @property
     def vivos(self):
@@ -197,16 +221,19 @@ class Candidatos:
         clave = (accion, novato and accion.startswith("contratar"))
         if clave not in self._efecto:
             p = self.p if clave[1] else {**self.p, "ritmo_nuevo": np.ones(len(self))}
-            self._efecto[clave] = self.resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"], remotos=self.remotos))
+            self._efecto[clave] = self.resume(jo.simular(p, self.llegadas, self.personal[accion], self.negocio["lote"], remotos=self.remotos), p)
         return self._efecto[clave]
 
     def rival(self):
-        """Qué explicación representa cada candidato."""
+        """Qué explicación representa cada candidato (separa cuello de botella de abandono inmediato)."""
         perdida = 1 - self.base["pagan"] / np.maximum(self.base["llegan"], 1e-9)
+        dW_c, dW_b = self.base["baja_espera_caja"], self.base["baja_espera_barra"]
+        sin_alivio = np.maximum(dW_c, dW_b) < BAJA_ESPERA_MINIMA
         en_barra = self.base["uso_barra"] >= self.base["uso_caja"]
+        en_caja = (dW_c > dW_b) | ((perdida >= PERDIDA_MINIMA) & (~en_barra))
         cabe = self.p["puestos_barra"] >= max(self.negocio["personal"]["barra"]) + 1
-        return np.where(perdida < PERDIDA_MINIMA, "sin_perdida",
-                        np.where(~en_barra, "caja", np.where(cabe, "barra", "equipo")))
+        return np.where((perdida < PERDIDA_MINIMA) & sin_alivio, "sin_perdida",
+                        np.where(en_caja, "caja", np.where(cabe, "barra", "equipo")))
 
     def valor(self, accion, novato=False):
         """Pesos por día frente a no hacer nada con los clientes de hoy. Lo que se decide usa `decidir.total`, que cuenta a los que vuelven."""

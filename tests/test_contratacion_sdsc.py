@@ -62,14 +62,14 @@ class Adaptador(unittest.TestCase):
         pico, crono = s.negocio.planes
         self.assertEqual(pico["fechas"], crono["fechas"])
 
-    def test_los_tiempos_pasan_de_lote_a_ticket(self):
+    def test_los_tiempos_pasan_de_lote_a_articulo(self):
         caso = self.caso(self.abre())
         caso.por_ticket = 1.5
         filas = [{"fecha": "2027-07-05", "actividad": "preparacion", "minutos": m, "unidades": u} for m, u in [(2, 1), (4, 2), (6, 3)] * 2]
         with mock.patch.object(caso.s, "datos", return_value=filas):
             t = caso._tiempos([adaptador.dia("2027-07-05")])
         self.assertNotIn("cobro", t)
-        self.assertAlmostEqual(np.mean(t["preparacion"]), 3.0)
+        self.assertAlmostEqual(np.mean(t["preparacion"]), 2.0)
 
     def test_alterna_todos_los_dias_de_la_semana_y_descuenta_las_faltas(self):
         s = self.abre()
@@ -179,14 +179,14 @@ class LoQueContestoGPT(unittest.TestCase):
             self.assertAlmostEqual(q["costo"], 1.5 * antes[a], delta=0.05 * antes[a])
         self.assertTrue(any("El refuerzo costó" in q for q in caso.avisos))
 
-    def test_un_lote_de_varios_articulos_no_infla_ni_encoge_el_tiempo_por_ticket(self):
+    def test_un_lote_de_varios_articulos_no_infla_ni_encoge_el_tiempo_por_articulo(self):
         s = self.abre(8, lote_maximo=3)
         caso = self.caso(s)
         caso.registros()
         t = caso.observar("medir_3", 3)["cronometrar"]["preparacion"]
         lotes = [f for f in s.negocio.filas["cronometro"] if f["actividad"] == "preparacion"]
         self.assertGreater(max(f["unidades"] for f in lotes), 1)
-        self.assertAlmostEqual(np.mean(t), sum(f["minutos"] for f in lotes) / sum(f["unidades"] for f in lotes) * caso.por_ticket)
+        self.assertAlmostEqual(np.mean(t), sum(f["minutos"] for f in lotes) / sum(f["unidades"] for f in lotes))
 
     def test_una_nomina_vacia_es_un_dato_que_falta_y_no_una_inasistencia(self):
         s = self.abre(13)
@@ -229,9 +229,10 @@ class LoQueContestoGPT(unittest.TestCase):
         n, pico = caso.negocio, np.array(caso.negocio["pico"])
         self.assertTrue((r["tickets"].sum(1) == 25).all())                       # solo los que pasan por la caja
         self.assertEqual(caso.remotos_pico, 10)
-        self.assertAlmostEqual(np.array(n["remotos"])[pico].sum() * caso.por_ticket, 40)       # artículos de app en el pico
+        self.assertAlmostEqual(np.array(n["remotos"])[pico].sum(), 40)           # artículos de app en el pico
         # la barra recibe todos los artículos del día, ni uno más ni uno menos
-        self.assertAlmostEqual((25 * n["pedidos_grupo"] + sum(n["remotos"])) * caso.por_ticket, 25 + 44)
+        self.assertAlmostEqual(25 * n["pedidos_grupo"] + sum(n["remotos"]), 25 + 44)
+        self.assertAlmostEqual(n["escala_pendientes"], caso.por_ticket)
         self.assertEqual(set(caso.fuera_del_pico.values()), {5.0})
 
     def test_sin_pedidos_por_app_todo_queda_como_antes(self):
@@ -239,7 +240,10 @@ class LoQueContestoGPT(unittest.TestCase):
         with self.a_mano(caso, range(1, 60), ((8, 20, 1, "efectivo"), (8, 10, 2, None))):
             caso.registros()
         self.assertNotIn("remotos", caso.negocio)
-        self.assertEqual((caso.negocio["pedidos_grupo"], caso.remotos_pico), (1.0, 0.0))
+        self.assertAlmostEqual(caso.negocio["pedidos_grupo"], 4 / 3)
+        self.assertAlmostEqual(caso.negocio["lote"], 1.5)
+        self.assertAlmostEqual(caso.negocio["escala_pendientes"], 4 / 3)
+        self.assertEqual(caso.remotos_pico, 0.0)
 
     def test_mas_pedidos_por_app_no_pasan_por_ventas_del_cambio(self):
         s = self.abre(6)
