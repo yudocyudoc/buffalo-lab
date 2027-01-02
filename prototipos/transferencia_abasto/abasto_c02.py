@@ -392,6 +392,199 @@ def caracterizar_sin_modelo_inventario(datos: dict) -> dict:
     }
 
 
+METADATOS_CANALES_C02 = {
+    "Días sin leche, %": {
+        "tablas_sdsc": ("pos",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Define disponibilidad de lácteos desde POS; acoplado a venta diaria y uso de leche.",
+    },
+    "Leche comprada, L por día": {
+        "tablas_sdsc": ("inventario",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Tabla `inventario` (`tipo == compra`); acoplada por balance de masa a merma y conteo.",
+    },
+    "Leche perdida, L por día": {
+        "tablas_sdsc": ("inventario", "pos"),
+        "derivado_algebraico": True,
+        "acoplamiento": "No existe registro independiente de leche tirada; se calcula como `compra - lacteos * LB` (doble conteo).",
+    },
+    "Leche al cerrar cuando hay, L": {
+        "tablas_sdsc": ("inventario",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Misma tabla `inventario` (`tipo == conteo`); acoplada al ciclo de compras y caducidad.",
+    },
+    "Días sin avena, %": {
+        "tablas_sdsc": ("pos",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Insumo distinto (avena) desde `pos`; comparte demanda agregada con leche y venta.",
+    },
+    "Días sin café, %": {
+        "tablas_sdsc": ("inventario",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Insumo distinto (café) desde conteos de `inventario`; acoplado al factor conjunto de abasto.",
+    },
+    "Venta por día, MXN": {
+        "tablas_sdsc": ("pos",),
+        "derivado_algebraico": False,
+        "acoplamiento": "Misma tabla `pos` que define días sin leche/avena; en Abasto.mo cae ~49 % en días sin leche (doble conteo).",
+    },
+}
+
+
+def _evaluar_subconjunto_canales(
+    tabla_modelos: dict,
+    registros: dict,
+    nombres: list[str],
+    canales: list[str],
+    sigmas: dict[str, float],
+    prior: list[float],
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Evalúa log-verosimilitud t-Student por canal y devuelve `(pesos_posteriores, ll_por_canal)`."""
+    ll_total = np.zeros(len(nombres), dtype=float)
+    ll_por_canal: dict[str, np.ndarray] = {}
+    for c in canales:
+        mu = np.array([float(tabla_modelos[n][c]) for n in nombres], dtype=float)
+        ll_c, _ = log_verosimilitud_t(float(registros[c]), mu, sigmas[c], nu=NU_VEROSIM)
+        ll_por_canal[c] = ll_c
+        ll_total += ll_c
+    p = np.asarray(prior, dtype=float)
+    p = p / p.sum()
+    w = _normaliza_batch((np.log(np.maximum(p, 1e-300)) + ll_total)[None, :])[0]
+    return w, ll_por_canal
+
+
+def auditar_independencia_canales_c02(datos: dict) -> dict:
+    """Comprueba si los indicadores usados en las verosimilitudes de C-02 son independientes o redundantes.
+
+    Documenta la procedencia por tabla de SDSC (`pos`, `inventario`), las identidades algebraicas
+    (`Leche perdida = compra - usada`) y el efecto cuantitativo de pasar del conjunto completo
+    a un subconjunto menos redundante.
+    """
+    h = inferir_rivales_historia_2024(datos)
+    e = inferir_contraste_enero_2025(datos)
+    rh = datos["modelo_resultados"]["rivales_historia"]
+    ce = datos["modelo_resultados"]["contraste"]
+
+    no_red_h = ["Días sin leche, %", "Leche comprada, L por día", "Días sin avena, %"]
+    no_red_e = ["Días sin leche, %", "Leche comprada, L por día", "Días sin avena, %", "Días sin café, %"]
+
+    w_h_full, ll_h = _evaluar_subconjunto_canales(
+        rh, rh["Registros"], h["rivales"], h["canales"], h["escalas_usadas"], [0.25] * 4
+    )
+    w_h_nored, _ = _evaluar_subconjunto_canales(
+        rh, rh["Registros"], h["rivales"], no_red_h, h["escalas_usadas"], [0.25] * 4
+    )
+
+    w_e_full, ll_e = _evaluar_subconjunto_canales(
+        ce, ce["Registros"], e["modelos_simulados"], e["canales"], e["escalas_usadas"], [1.0 / 3.0] * 3
+    )
+    w_e_nored, _ = _evaluar_subconjunto_canales(
+        ce, ce["Registros"], e["modelos_simulados"], no_red_e, e["escalas_usadas"], [1.0 / 3.0] * 3
+    )
+
+    dll_e_por_canal = {
+        c: float(ll_e[c][2] - ll_e[c][0]) for c in e["canales"]
+    }
+    dll_h_edad_vs_merma = {
+        c: float(ll_h[c][0] - ll_h[c][3]) for c in h["canales"]
+    }
+    modelos_48_52_identicos = all(
+        abs(float(ce["Leche 48 L, avena 8.4 L"][c]) - float(ce["Leche 52 L, avena 9.2 L"][c])) < 1e-12
+        for c in e["canales"]
+    )
+
+    return {
+        "fuente": "EVIDENCIA_REAL_SDSC_C02",
+        "canales_son_independientes": False,
+        "doble_conteo_detectado": [
+            "Leche perdida se deriva algebraicamente de `compra` (inventario) y `lacteos` (pos); no es una medición independiente.",
+            "Venta por día sale de la misma tabla `pos` que define días sin leche/avena y repite la caída por falta de leche.",
+            "Leche al cerrar comparte tabla `inventario` y balance de masa con `Leche comprada`.",
+        ],
+        "metadatos_canales": METADATOS_CANALES_C02,
+        "historia_2024": {
+            "canales_completos": h["canales"],
+            "canales_menos_redundantes": no_red_h,
+            "dll_edad_menos_merma_por_canal": dll_h_edad_vs_merma,
+            "peso_merma_6_canales": float(w_h_full[3]),
+            "peso_merma_3_menos_redundantes": float(w_h_nored[3]),
+            "conclusion_cambia_al_quitar_redundancia": False,
+        },
+        "contraste_enero_2025": {
+            "canales_completos": e["canales"],
+            "canales_menos_redundantes": no_red_e,
+            "dll_55L_menos_48L_por_canal": dll_e_por_canal,
+            "dll_total_7_canales": float(sum(dll_e_por_canal.values())),
+            "dll_total_4_menos_redundantes": float(sum(dll_e_por_canal[c] for c in no_red_e)),
+            "peso_55L_7_canales": float(w_e_full[2]),
+            "peso_55L_4_menos_redundantes": float(w_e_nored[2]),
+            "modelos_48L_y_52L_identicos_en_contraste": bool(modelos_48_52_identicos),
+            "efecto_redundancia_en_peso_55L": float(w_e_full[2] - w_e_nored[2]),
+        },
+    }
+
+
+def analizar_sensibilidad_posteriores(datos: dict) -> dict:
+    """Caracteriza la sensibilidad de los pesos posteriores a escalas `sigma`, redundancia y priors.
+
+    Separa explícitamente qué conclusiones permanecen estables y cuáles dependen de los supuestos.
+    """
+    h = inferir_rivales_historia_2024(datos)
+    e = inferir_contraste_enero_2025(datos)
+    rh = datos["modelo_resultados"]["rivales_historia"]
+    ce = datos["modelo_resultados"]["contraste"]
+
+    no_red_h = ["Días sin leche, %", "Leche comprada, L por día", "Días sin avena, %"]
+    no_red_e = ["Días sin leche, %", "Leche comprada, L por día", "Días sin avena, %", "Días sin café, %"]
+
+    casos_2024 = {}
+    for etiqueta, chs, mult, pr in (
+        ("6_canales_sigma_x1.0_unif", h["canales"], 1.0, [0.25, 0.25, 0.25, 0.25]),
+        ("6_canales_sigma_x2.0_unif", h["canales"], 2.0, [0.25, 0.25, 0.25, 0.25]),
+        ("6_canales_sigma_x4.0_unif", h["canales"], 4.0, [0.25, 0.25, 0.25, 0.25]),
+        ("3_menos_red_sigma_x1.0_unif", no_red_h, 1.0, [0.25, 0.25, 0.25, 0.25]),
+        ("3_menos_red_sigma_x4.0_unif", no_red_h, 4.0, [0.25, 0.25, 0.25, 0.25]),
+        ("1_canal_sin_leche_sigma_x4.0_unif", ["Días sin leche, %"], 4.0, [0.25, 0.25, 0.25, 0.25]),
+        ("3_menos_red_sigma_x2.0_prior_0.99_merma", no_red_h, 2.0, [0.0033, 0.0033, 0.0034, 0.99]),
+        ("3_menos_red_sigma_x1.0_prior_60_20_10_10", no_red_h, 1.0, [0.60, 0.20, 0.10, 0.10]),
+    ):
+        sig = {k: v * mult for k, v in h["escalas_usadas"].items()}
+        w, _ = _evaluar_subconjunto_canales(rh, rh["Registros"], h["rivales"], chs, sig, pr)
+        casos_2024[etiqueta] = {h["rivales"][i]: float(w[i]) for i in range(len(h["rivales"]))}
+
+    casos_enero = {}
+    for etiqueta, chs, mult, pr in (
+        ("7_canales_sigma_x0.5_unif", e["canales"], 0.5, [1.0 / 3.0] * 3),
+        ("7_canales_sigma_x1.0_unif", e["canales"], 1.0, [1.0 / 3.0] * 3),
+        ("7_canales_sigma_x2.0_unif", e["canales"], 2.0, [1.0 / 3.0] * 3),
+        ("7_canales_sigma_x4.0_unif", e["canales"], 4.0, [1.0 / 3.0] * 3),
+        ("4_menos_red_sigma_x1.0_unif", no_red_e, 1.0, [1.0 / 3.0] * 3),
+        ("4_menos_red_sigma_x2.0_unif", no_red_e, 2.0, [1.0 / 3.0] * 3),
+        ("3_sin_dias_leche_sigma_x1.0_unif", ["Leche comprada, L por día", "Días sin avena, %", "Días sin café, %"], 1.0, [1.0 / 3.0] * 3),
+        ("7_canales_sigma_x1.0_prior_45_45_10", e["canales"], 1.0, [0.45, 0.45, 0.10]),
+        ("4_menos_red_sigma_x1.0_prior_45_45_10", no_red_e, 1.0, [0.45, 0.45, 0.10]),
+        ("4_menos_red_sigma_x1.0_prior_2_regimenes_50_50", no_red_e, 1.0, [0.25, 0.25, 0.50]),
+    ):
+        sig = {k: v * mult for k, v in e["escalas_usadas"].items()}
+        w, _ = _evaluar_subconjunto_canales(ce, ce["Registros"], e["modelos_simulados"], chs, sig, pr)
+        casos_enero[etiqueta] = {e["modelos_simulados"][i]: float(w[i]) for i in range(len(e["modelos_simulados"]))}
+
+    return {
+        "fuente": "EVIDENCIA_REAL_SDSC_C02",
+        "historia_2024": casos_2024,
+        "contraste_enero_2025": casos_enero,
+        "conclusiones_robustas": [
+            "En 2024, el rechazo de `Merma proporcional, pide al cerrar` permanece bajo sigma x1..x4, subconjunto no redundante, un solo canal (`Días sin leche`) e incluso con prior 0.99 a su favor (peso <= 0.015 en todos los casos).",
+            "En 2024, la no identificabilidad entre los 3 rivales por edad (`al cerrar`, `al abrir`, `cada 3 días`) es invariante: su posterior relativo reproduce exactamente el prior normalizado dentro del subespacio por edad.",
+        ],
+        "conclusiones_dependientes_de_supuestos": [
+            "En enero 2025, el peso de `Leche 55 L, avena 10.0 L` oscila de 0.961 (sigma x0.5) a 0.351 (sigma x4.0) con 7 canales, cae de 0.617 a 0.514 al retirar canales redundantes y baja a 0.190 con prior [0.45, 0.45, 0.10].",
+            "En `contraste`, `48 L` y `52 L` son idénticos; un prior uniforme sobre los 3 puntos introduce implícitamente peso 2:1 a favor del régimen 48-52 L frente a 55 L.",
+            "Por tanto, enero 2025 no identifica de forma robusta el punto exacto de reorden entre 48-52 L y 55 L.",
+        ],
+    }
+
+
 # =============================================================================
 # BLOQUE B — PRUEBAS MATEMÁTICAS CONTROLADAS CON VALORES HIPOTÉTICOS
 # (EXPLÍCITAMENTE ETIQUETADAS; NUNCA SON RECOMENDACIONES REALES DE C-02)

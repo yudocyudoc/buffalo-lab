@@ -14,7 +14,9 @@ from prototipos.contratacion import decidir
 from prototipos.transferencia_abasto import (
     FUNCIONES_REUTILIZADAS_SIN_CAMBIOS,
     abasto_c02,
+    analizar_sensibilidad_posteriores,
     auditar_admisibilidad_api,
+    auditar_independencia_canales_c02,
     caracterizar_sin_modelo_inventario,
     cargar_datos_c02,
     describir_experimento_futuro_p3,
@@ -105,6 +107,49 @@ class TestEvidenciaRealC02(unittest.TestCase):
         # Al encoger sigma a x0.25, el umbral heredado dispara falso `sin_modelo` en los modelos por edad
         self.assertFalse(sens["sigma_x1.0"]["historia_dispararia_sin_modelo"])
         self.assertTrue(sens["sigma_x0.25"]["historia_dispararia_sin_modelo"])
+
+    def test_auditoria_independencia_detecta_doble_conteo_y_modelos_identicos_en_enero(self):
+        """Verifica explícitamente la no independencia de canales y su impacto en la verosimilitud."""
+        ind = auditar_independencia_canales_c02(self.datos)
+        self.assertFalse(ind["canales_son_independientes"])
+        self.assertTrue(ind["metadatos_canales"]["Leche perdida, L por día"]["derivado_algebraico"])
+        # En 2024 el rechazo de Merma proporcional sobrevive a quitar redundancia
+        self.assertLess(ind["historia_2024"]["peso_merma_3_menos_redundantes"], 1e-10)
+        # En enero 2025, 48 L y 52 L son idénticos y quitar redundancia reduce P(55 L)
+        ce = ind["contraste_enero_2025"]
+        self.assertTrue(ce["modelos_48L_y_52L_identicos_en_contraste"])
+        self.assertGreater(ce["efecto_redundancia_en_peso_55L"], 0.05)
+
+    def test_sensibilidad_distingue_conclusiones_robustas_de_dependientes_de_supuestos(self):
+        """En 2024 las conclusiones permanecen; en enero 2025 P(55 L) depende de sigma, canales y prior."""
+        sens = analizar_sensibilidad_posteriores(self.datos)
+        h = sens["historia_2024"]
+        # Conclusión robusta 1: Merma proporcional colapsa incluso con 1 canal a x4 o prior 0.99
+        self.assertLess(h["1_canal_sin_leche_sigma_x4.0_unif"]["Merma proporcional, pide al cerrar"], 0.02)
+        self.assertLess(h["3_menos_red_sigma_x2.0_prior_0.99_merma"]["Merma proporcional, pide al cerrar"], 1e-5)
+        # Conclusión robusta 2: los 3 rivales por edad reproducen exactamente el prior normalizado
+        w_asym = h["3_menos_red_sigma_x1.0_prior_60_20_10_10"]
+        self.assertAlmostEqual(w_asym["Por edad, pide al cerrar"], 6.0 / 9.0, places=3)
+        self.assertAlmostEqual(w_asym["Por edad, pide al abrir"], 2.0 / 9.0, places=3)
+        self.assertAlmostEqual(w_asym["Por edad, pide cada 3 días"], 1.0 / 9.0, places=3)
+        # Conclusión dependiente de supuestos: P(55 L) en enero 2025 cambia drásticamente con sigma y prior
+        e = sens["contraste_enero_2025"]
+        p55_x05 = e["7_canales_sigma_x0.5_unif"]["Leche 55 L, avena 10.0 L"]
+        p55_x40 = e["7_canales_sigma_x4.0_unif"]["Leche 55 L, avena 10.0 L"]
+        p55_prior_bajo = e["4_menos_red_sigma_x1.0_prior_45_45_10"]["Leche 55 L, avena 10.0 L"]
+        self.assertGreater(p55_x05, 0.90)
+        self.assertLess(p55_x40, 0.40)
+        self.assertLess(p55_prior_bajo, 0.25)
+
+    def test_reporte_conserva_clasificacion_en_tres_niveles(self):
+        """El reporte conserva la separación entre reutilización matemática, transferencia estadística pendiente y pruebas hipotéticas."""
+        rep = ejecutar_reporte()
+        c3 = rep["clasificacion_tres_niveles"]
+        self.assertIn("reutilizacion_matematica_demostrada", c3)
+        self.assertIn("transferencia_estadistica_pendiente", c3)
+        self.assertIn("propiedades_verificadas_solo_con_valores_hipoteticos", c3)
+        for v in c3.values():
+            self.assertGreaterEqual(len(v), 3)
 
 
 class TestPropiedadesHipoteticasInventario(unittest.TestCase):

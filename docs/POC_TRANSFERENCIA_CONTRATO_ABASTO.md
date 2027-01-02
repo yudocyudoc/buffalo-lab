@@ -95,6 +95,58 @@ Usando únicamente canales internos de `Abasto.mo` (excluyendo entradas exógena
 
 **Conclusión:** el umbral heredado de contratación depende directamente de la escala `sigma` asumida por canal. Antes de utilizar `sin_modelo` como criterio formal de validez en inventarios, es indispensable caracterizar empíricamente el ruido observacional de cada canal de inventario y recalibrar $(\nu, \kappa)$.
 
+### 3.7. Auditoría de independencia y múltiple conteo de registros (Punto 1 de revisión)
+Al inspeccionar cómo se construyen los indicadores de `C-02` (`codigo/analizar.py` y `Abasto.mo`), los 6/7 canales usados en las verosimilitudes **no son independientes**:
+
+| Indicador | Tablas SDSC de origen | ¿Derivado algebraico / acoplado? |
+|---|---|---|
+| `Días sin leche, %` | `pos` | Define disponibilidad de lácteos desde POS; acoplado a venta diaria y uso de leche. |
+| `Leche comprada, L por día` | `inventario` | Compras registradas; acoplada por balance de masa a merma y conteo al cierre. |
+| `Leche perdida, L por día` | `inventario` + `pos` | **Sí (doble conteo):** no existe medición independiente de leche tirada; se calcula como `compra - lacteos * LB`. |
+| `Leche al cerrar cuando hay, L` | `inventario` | Comparte tabla `inventario` (`conteo`) y balance de masa con `Leche comprada`. |
+| `Días sin avena, %` | `pos` | Insumo distinto desde `pos`; comparte demanda agregada con leche y venta. |
+| `Días sin café, %` | `inventario` | Insumo distinto desde conteos de `inventario`; acoplado al factor conjunto de abasto. |
+| `Venta por día, MXN` | `pos` | **Acoplado (doble conteo):** sale de la misma tabla `pos` y en `Abasto.mo` cae `~49 %` en días sin leche. |
+
+**Efecto cuantitativo del doble conteo:**
+- **Historia 2024:** el desacuerdo de `Merma proporcional` se cuenta 5 veces en los canales de leche/venta (`z` entre `6.18` y `13.46`), inflando su peso posterior de `8.04 × 10⁻¹⁷` (3 canales menos redundantes: `Días sin leche`, `Leche comprada`, `Días sin avena`) hasta `8.09 × 10⁻³³` (6 canales). El rechazo estructural no cambia, pero la concentración numérica con 6 canales está inflada.
+- **Contraste enero 2025:** el incremento total `ΔLL(55 L − 48/52 L) = +1.172` con 7 canales proviene casi íntegro de la misma diferencia de ~1 día sin leche (`Días sin leche`: `+0.837`, repetido en `Venta`: `+0.330`, `Leche comprada`: `+0.229` y `Leche perdida`: `+0.108`, parcialmente compensado por `Días sin avena`: `-0.316`). Al retirar los 3 canales más redundantes (`Leche perdida`, `Leche al cerrar`, `Venta`), `ΔLL` baja a `+0.750` y `P(55 L)` cae de **`0.617` a `0.514`**. Además, `Leche 48 L, avena 8.4 L` y `Leche 52 L, avena 9.2 L` producen salidas **bit a bit idénticas** en `contraste`.
+
+### 3.8. Sensibilidad de los pesos posteriores a `sigma`, canales y priors (Punto 2 de revisión)
+
+#### Historia 2024 (4 rivales estructurales)
+| Configuración (`canales`, `sigma`, `prior`) | `al cerrar` | `al abrir` | `cada 3 días` | `Merma prop.` |
+|---|---:|---:|---:|---:|
+| 6 canales, `sigma × 1.0`, uniforme | 0.3333 | 0.3333 | 0.3333 | `8.09 × 10⁻³³` |
+| 6 canales, `sigma × 4.0`, uniforme | 0.3333 | 0.3333 | 0.3333 | `1.53 × 10⁻⁷` |
+| 3 menos redundantes, `sigma × 1.0`, uniforme | 0.3333 | 0.3333 | 0.3333 | `8.04 × 10⁻¹⁷` |
+| 3 menos redundantes, `sigma × 4.0`, uniforme | 0.3332 | 0.3332 | 0.3332 | `3.16 × 10⁻⁴` |
+| 1 solo canal (`Días sin leche`), `sigma × 4.0`, uniforme | 0.3285 | 0.3285 | 0.3285 | `1.45 × 10⁻²` |
+| 3 menos redundantes, `sigma × 2.0`, prior `0.99` a `Merma prop.` | 0.3300 | 0.3300 | 0.3400 | `1.17 × 10⁻⁶` |
+| 3 menos redundantes, `sigma × 1.0`, prior `[0.60, 0.20, 0.10, 0.10]` | **0.6667** | **0.2222** | **0.1111** | `2.68 × 10⁻¹⁷` |
+
+#### Contraste enero 2025 (`48 L`, `52 L`, `55 L`)
+| Configuración (`canales`, `sigma`, `prior`) | `48 L / 8.4 L` | `52 L / 9.2 L` | `55 L / 10.0 L` |
+|---|---:|---:|---:|
+| 7 canales, `sigma × 0.5`, uniforme | 0.0197 | 0.0197 | **0.9606** |
+| 7 canales, `sigma × 1.0`, uniforme | 0.1913 | 0.1913 | **0.6173** |
+| 7 canales, `sigma × 2.0`, uniforme | 0.2973 | 0.2973 | 0.4053 |
+| 7 canales, `sigma × 4.0`, uniforme | 0.3245 | 0.3245 | 0.3510 |
+| 4 menos redundantes, `sigma × 1.0`, uniforme | 0.2429 | 0.2429 | 0.5142 |
+| 4 menos redundantes, `sigma × 2.0`, uniforme | 0.3105 | 0.3105 | 0.3789 |
+| 3 sin `Días sin leche`, `sigma × 1.0`, uniforme | **0.3429** | **0.3429** | 0.3143 |
+| 7 canales, `sigma × 1.0`, prior `[0.45, 0.45, 0.10]` | **0.3681** | **0.3681** | 0.2639 |
+| 4 menos redundantes, `sigma × 1.0`, prior `[0.45, 0.45, 0.10]` | **0.4048** | **0.4048** | 0.1904 |
+| 4 menos redundantes, `sigma × 1.0`, 2 regímenes `50/50` (`[0.25, 0.25, 0.50]`) | 0.1604 | 0.1604 | **0.6792** |
+
+**Separación explícita de conclusiones:**
+- **Conclusiones robustas (permanecen ante cambios de `sigma`, prior y eliminación de redundancia):**
+  1. En 2024, el descarte de `Merma proporcional, pide al cerrar` es robusto incluso con 1 solo canal a `sigma × 4` o con prior `0.99` a su favor (`P <= 0.015`).
+  2. En 2024, la no identificabilidad entre los 3 rivales por edad (`al cerrar`, `al abrir`, `cada 3 días`) es exacta e invariante: su posterior relativo siempre reproduce exactamente el prior normalizado dentro del subespacio por edad.
+- **Conclusiones dependientes de supuestos (no deben tratarse como identificación firme):**
+  1. En enero 2025, la ventaja de `Leche 55 L, avena 10.0 L` depende fuertemente de `sigma` (`0.961 → 0.351`), del doble conteo entre canales (`0.617 → 0.514`), de incluir `Días sin leche` (sin él se invierte a `0.314`) y del prior (cae a `0.190` con `[0.45, 0.45, 0.10]`).
+  2. Al ser `48 L` y `52 L` idénticos en `contraste`, un prior uniforme sobre los 3 puntos otorga implícitamente peso previo 2:1 al régimen `48–52 L` frente a `55 L`. Enero 2025 **no identifica de manera robusta** el punto exacto de reorden entre `48–52 L` y `55 L`.
+
 ---
 
 ## 4. Bloque B — Pruebas matemáticas controladas con valores hipotéticos (`es_recomendacion_real = False`)
@@ -118,18 +170,36 @@ Usando únicamente canales internos de `Abasto.mo` (excluyendo entradas exógena
 
 ---
 
-## 5. Clasificación formal de los 8 criterios de transferencia
+## 5. Clasificación formal de cierre
+
+### 5.1. Separación explícita en tres niveles (Punto 3 de revisión)
+
+1. **Reutilización matemática demostrada:**
+   - Importación directa sin cambios de las 8 primitivas puras de `prototipos.contratacion.decidir`.
+   - Aplicación de restricciones operativas (`permitidas`) sobre las 390 políticas reales de `C-02` y `estado_final.json`.
+   - Bloqueo económico real al faltar costos unitarios y margen en `C-02`.
+   - Preservación intacta de `prototipos/contratacion/` y de las 101 pruebas existentes.
+2. **Transferencia estadística pendiente:**
+   - Manejo de dependencia y covarianza entre canales derivados de las mismas tablas (`pos`, `inventario`) para evitar doble conteo en la log-verosimilitud.
+   - Caracterización empírica del ruido observacional por canal en inventarios y recalibración formal de `sin_modelo` (sin recalibración arbitraria).
+   - Exportación desde OpenModelica de trayectorias acopladas por mundo/política (para VOI real en experimentos como `prediccion_3.json`) y encadenamiento de estado inicial/final para continuidad dinámica.
+3. **Propiedades verificadas únicamente con valores hipotéticos:**
+   - Distinción venta bruta vs. ganancia neta sin doble conteo de merma (`delta` con costos hipotéticos).
+   - Bloqueo de acción con $G > 0$ cuando $D(a; W) > L_{\max}$ (`delta` en regímenes hipotéticos).
+   - Comportamiento de VOI por CRN (positivo con señal discriminante, nulo con ruido puro).
+
+### 5.2. Estado de los 8 criterios de `testing_01.md`
 
 | # | Criterio (`testing_01.md`) | Estado | Justificación |
 |---:|---|---|---|
 | 1 | **Independencia del dominio** | **Demostrado** | 8 funciones matemáticas puras de `decidir.py` se importaron y ejecutaron sin cambios y sin referencias a baristas ni filas. |
-| 2 | **Consistencia económica (venta ≠ ganancia)** | **Parcialmente demostrado** | Bloqueo real demostrado al faltar costos en C-02 y distinción venta vs. ganancia demostrada con valores hipotéticos; faltan costos reales, compras totales de avena/café/vasos y valoración de inventario remanente. |
-| 3 | **Incertidumbre (mundos y parámetros)** | **Parcialmente demostrado** | Inferencia bayesiana demostrada sobre 4 rivales reales de 2024 y 3 modelos reales de enero 2025; faltan trayectorias acopladas por escenario `(m, a)` desde OpenModelica en lugar de resúmenes agregados en `politicas.csv`. |
+| 2 | **Consistencia económica (venta ≠ ganancia)** | **Parcialmente demostrado** | Bloqueo real demostrado al faltar costos en C-02 y distinción venta vs. ganancia verificada solo con valores hipotéticos; faltan costos reales, compras totales de avena/café/vasos y valoración de inventario remanente. |
+| 3 | **Incertidumbre (mundos y parámetros)** | **Parcialmente demostrado** | Inferencia bayesiana robusta en 2024 (descarte de `Merma proporcional` y no identificabilidad por edad), pero en enero 2025 sensible a `sigma`, doble conteo y prior; faltan trayectorias acopladas por escenario `(m, a)` y tratamiento de dependencia entre canales. |
 | 4 | **Continuidad dinámica entre intervenciones** | **Pendiente por falta de información** | `politicas.csv` solo contiene promedios estacionarios; requiere simulaciones encadenadas de `Abasto.mo` con estado final exportado e inyectado como estado inicial de la etapa siguiente. |
 | 5 | **Evidencia insuficiente (bloqueo y `sin_modelo`)** | **Parcialmente demostrado** | Bloqueo por datos económicos faltantes demostrado con evidencia real; `sin_modelo` caracterizado en canales internos de inventario, pero **pendiente de recalibración** de ruido observacional y $(\nu, \kappa)$. |
-| 6 | **Valor de la información (VOI)** | **Parcialmente demostrado** | Propiedades y mecánica CRN demostradas con las primitivas de `decidir.py` en escenarios hipotéticos; pendiente de evaluar en el experimento real `prediccion_3.json` cuando existan trayectorias acopladas y costos reales. |
+| 6 | **Valor de la información (VOI)** | **Parcialmente demostrado** | Propiedades y mecánica CRN verificadas solo en escenarios hipotéticos; pendiente de evaluar en el experimento real `prediccion_3.json` cuando existan trayectorias acopladas y costos reales. |
 | 7 | **Restricciones operativas (`permitidas`)** | **Demostrado** | Regla exacta de la API verificada sobre las 390 políticas de `politicas.csv` y cumplimiento estricto de `permitidas` comprobado en `decidir.delta`. |
-| 8 | **Verificación (preservación de contratación)** | **Demostrado** | 0 líneas modificadas en `prototipos/contratacion/`; 101/101 pruebas existentes + 11/11 pruebas nuevas de transferencia en verde. |
+| 8 | **Verificación (preservación de contratación)** | **Demostrado** | 0 líneas modificadas en `prototipos/contratacion/`; 101/101 pruebas existentes + 14/14 pruebas nuevas de transferencia en verde. |
 
 **Resumen:** **3 demostrados**, **4 parcialmente demostrados**, **1 pendiente por falta de información**.
 
