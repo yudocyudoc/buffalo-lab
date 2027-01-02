@@ -1,0 +1,19 @@
+{
+  "repositorio": "yudocyudoc/buffalo-modelico",
+  "rama": "custodio-01-campana-sd",
+  "commit_archivos": "1e24f0a79dab44dee8a4f3a0fee80e9edc639918",
+  "ci_run_id": 53303609827,
+  "ci_head_sha": "ef088dde8a81ceb936c152656cdf87c1d636bfcf",
+  "ci_artifacts": {
+    "campana-sd-neon": 18467618212,
+    "campana-sd-resultados": 18467009699
+  },
+  "sha256": {
+    "casos_sd.json": "ad0076c90a65049567d7cf72c5f6124410a942d97344c276873c6735e3edda42",
+    "comparaciones_sd.json": "2096a7d0ede57bd2b5c31a820d3af6fa8d4779575f6fdacbc74416b1d7f1a530",
+    "economia_sd.json": "c4189669564d3c382553382dba6125fcea45cbb0bf148888260f2b26cfa0bb89",
+    "referencia_sd.json": "8a5b9203b5f02e2d90e88029d1110f5e8764a4bc9646de669e4effed1255af9d",
+    "resultados_sd.json": "1c88a3d6701cff93ca017c1caf6db2353b9ef83723bf790f0f7831dbb778eef8",
+    "trayectorias_diarias_sd.csv": "14cbac0329e0e7541c34366ae05885b3b4a0abe605dc7248c010898c6892e69c"
+  }
+}

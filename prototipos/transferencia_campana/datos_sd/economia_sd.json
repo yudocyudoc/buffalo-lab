@@ -1,0 +1,17 @@
+{
+  "moneda": "MXN",
+  "convencion_devengo": "recepcion",
+  "costos_hipoteticos_previos": {
+    "pan": 12,
+    "cafe": 200,
+    "leche": 28,
+    "avena": 42
+  },
+  "pauta_hipotetica": 10000,
+  "costo_otros_alimentos": null,
+  "costo_implementacion": null,
+  "costo_capital_extra": null,
+  "L_max_hipotetico": 2000,
+  "epsilon_hipotetico": 250,
+  "nota": "No imputar cero a otros alimentos ni a costos incrementales no identificados. Neon evalua P0 y contrato, no este script."
+}

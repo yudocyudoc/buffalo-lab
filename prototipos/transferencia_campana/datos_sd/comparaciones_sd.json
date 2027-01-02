@@ -1,0 +1,1385 @@
+[
+  {
+    "caso": "BaseP00",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP00",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.0,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": -1020.013551868702,
+    "delta_otros": -1.8189894035458565e-11,
+    "delta_entradas": 3.183231456205249e-12,
+    "delta_bebidas_faltantes": 1.3227463568910025e-10,
+    "delta_cafe_faltantes": 1.177227204607334e-10,
+    "coeficientes": [
+      -7.461808948505677e-13,
+      -2.168931700907706e-12,
+      -1.1317169423818996e-11,
+      4.274580689411808e-12
+    ]
+  },
+  {
+    "caso": "BaseP05",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP05",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.05,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 2916.0481612001895,
+    "delta_otros": 1383.7334006667588,
+    "delta_entradas": 171.7500000000191,
+    "delta_bebidas_faltantes": 102.17745860587917,
+    "delta_cafe_faltantes": 84.29398812639772,
+    "coeficientes": [
+      4.39426273146637e-12,
+      0.7983745787233696,
+      2.760346607255965,
+      -0.9752830679484863
+    ]
+  },
+  {
+    "caso": "BaseP08",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP08",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.08,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 8241.95805156551,
+    "delta_otros": 2213.973441067559,
+    "delta_entradas": 274.8000000000793,
+    "delta_bebidas_faltantes": 112.96020239200709,
+    "delta_cafe_faltantes": 80.73998370081489,
+    "coeficientes": [
+      -2.11363704316625e-11,
+      2.280312051899721,
+      11.423643834553237,
+      -2.7164535477999148
+    ]
+  },
+  {
+    "caso": "BaseP09",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP09",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.09,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 9232.932577433909,
+    "delta_otros": 2490.7201212004147,
+    "delta_entradas": 309.1500000000183,
+    "delta_bebidas_faltantes": 131.06540425879547,
+    "delta_cafe_faltantes": 97.91992763791563,
+    "coeficientes": [
+      -1.4136691817157043e-11,
+      2.4748072438416946,
+      14.252542837814241,
+      -2.6397182613561054
+    ]
+  },
+  {
+    "caso": "BaseP10",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP10",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 10104.045988358412,
+    "delta_otros": 2767.4668013342744,
+    "delta_entradas": 343.5000000000341,
+    "delta_bebidas_faltantes": 151.17234415098977,
+    "delta_cafe_faltantes": 115.91780754720872,
+    "coeficientes": [
+      -4.223531246960732e-12,
+      2.647895360185946,
+      14.830431882107513,
+      -2.562982974915325
+    ]
+  },
+  {
+    "caso": "BaseP11",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP11",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.11,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 11188.499381504313,
+    "delta_otros": 3044.2134814673336,
+    "delta_entradas": 377.8500000000331,
+    "delta_bebidas_faltantes": 167.82234741033238,
+    "delta_cafe_faltantes": 132.82635493001953,
+    "coeficientes": [
+      -1.049871301006533e-11,
+      2.863797627719965,
+      16.176006721776474,
+      -2.4862476884737092
+    ]
+  },
+  {
+    "caso": "BaseP12",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP12",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.12,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 12264.183822398307,
+    "delta_otros": 3320.960161600531,
+    "delta_entradas": 412.1999999999939,
+    "delta_bebidas_faltantes": 184.44091222969024,
+    "delta_cafe_faltantes": 148.51966181968362,
+    "coeficientes": [
+      -1.0058620603103918e-12,
+      3.058292819660956,
+      17.45789392809371,
+      -2.409512402029865
+    ]
+  },
+  {
+    "caso": "BaseP13",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP13",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.13,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 13200.370107010996,
+    "delta_otros": 3597.7068417340124,
+    "delta_entradas": 446.54999999999427,
+    "delta_bebidas_faltantes": 203.3045208143696,
+    "delta_cafe_faltantes": 165.22810553771052,
+    "coeficientes": [
+      -3.320284325258882e-11,
+      3.2527880115983496,
+      18.48627585354602,
+      -2.332777115589658
+    ]
+  },
+  {
+    "caso": "BaseP14",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP14",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.14,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 14146.025787975814,
+    "delta_otros": 3874.4535218677483,
+    "delta_entradas": 480.9000000000342,
+    "delta_bebidas_faltantes": 222.02349876583474,
+    "delta_cafe_faltantes": 181.6733613571758,
+    "coeficientes": [
+      -8.39193818602535e-12,
+      3.4472832035404095,
+      19.49073417761342,
+      -2.256041829146555
+    ]
+  },
+  {
+    "caso": "BaseP15",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP15",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.15,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 15015.647040351207,
+    "delta_otros": 4151.200202001004,
+    "delta_entradas": 515.2500000000373,
+    "delta_bebidas_faltantes": 242.01896894237512,
+    "delta_cafe_faltantes": 199.3954372776484,
+    "coeficientes": [
+      -5.894396082339881e-12,
+      3.641778395479057,
+      20.495814517327105,
+      -2.1793065427043348
+    ]
+  },
+  {
+    "caso": "BaseP20",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP20",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.2,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 19690.16956290629,
+    "delta_otros": 5534.933602668105,
+    "delta_entradas": 687.0000000000182,
+    "delta_bebidas_faltantes": 336.7164386926733,
+    "delta_cafe_faltantes": 284.22313805204766,
+    "coeficientes": [
+      8.75238770348119e-12,
+      4.614254355182119,
+      26.23313292635261,
+      -1.7956301104912726
+    ]
+  },
+  {
+    "caso": "BaseP25",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP25",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.25,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 28767.4843432123,
+    "delta_otros": 6918.66700333546,
+    "delta_entradas": 858.7500000000482,
+    "delta_bebidas_faltantes": 358.93717478692946,
+    "delta_cafe_faltantes": 316.45724388807497,
+    "coeficientes": [
+      -6.7526401137385506e-12,
+      6.883243976639543,
+      45.613550043450545,
+      -0.395800390675781
+    ]
+  },
+  {
+    "caso": "BaseP30",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseP30",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.3,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 29166.10054463829,
+    "delta_otros": 8302.400404001804,
+    "delta_entradas": 1030.4999999999918,
+    "delta_bebidas_faltantes": 523.6308908011927,
+    "delta_cafe_faltantes": 440.265872125906,
+    "coeficientes": [
+      -1.5302745182133037e-11,
+      6.401175508789445,
+      33.38819249233971,
+      -1.0282772460736633
+    ]
+  },
+  {
+    "caso": "BaseAlto",
+    "base": "BaseA0",
+    "control": {
+      "name": "BaseAlto",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.25,
+      "migra": 1,
+      "agrega": 0.5,
+      "nuevoPaquete": 0.3,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 24464.476755035605,
+    "delta_otros": 5697.725767451979,
+    "delta_entradas": 858.7499999999673,
+    "delta_bebidas_faltantes": 378.92720034410166,
+    "delta_cafe_faltantes": 329.181889945366,
+    "coeficientes": [
+      -1.6012524639563708e-11,
+      6.810710151896034,
+      35.99951077041002,
+      -2.0096430856107292
+    ]
+  },
+  {
+    "caso": "BaseS3400A1",
+    "base": "BaseS3400A0",
+    "control": {
+      "name": "BaseS3400A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.4,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 10949.506869984994,
+    "delta_otros": 2767.4668013339506,
+    "delta_entradas": 343.50000000001,
+    "delta_bebidas_faltantes": 142.29601131795857,
+    "delta_cafe_faltantes": 121.7187735229038,
+    "coeficientes": [
+      2.461586490198898e-12,
+      2.796463380989638,
+      15.041507065721687,
+      -1.3927203626030762
+    ]
+  },
+  {
+    "caso": "BaseS3500A1",
+    "base": "BaseS3500A0",
+    "control": {
+      "name": "BaseS3500A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.5,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 11030.224778580014,
+    "delta_otros": 2767.4668013336013,
+    "delta_entradas": 343.4999999999959,
+    "delta_bebidas_faltantes": 140.7514388248946,
+    "delta_cafe_faltantes": 120.174201029914,
+    "coeficientes": [
+      -1.4339994469647621e-11,
+      2.7964633809887403,
+      15.03387802661287,
+      -1.3927203626094111
+    ]
+  },
+  {
+    "caso": "BaseS3600A1",
+    "base": "BaseS3600A0",
+    "control": {
+      "name": "BaseS3600A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.6,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 11023.290205085505,
+    "delta_otros": 2767.4668013338123,
+    "delta_entradas": 343.5000000000059,
+    "delta_bebidas_faltantes": 140.75143882491398,
+    "delta_cafe_faltantes": 120.17420102991201,
+    "coeficientes": [
+      7.804867863114855e-12,
+      2.79646338098852,
+      15.131881230773883,
+      -1.3927203626026134
+    ]
+  },
+  {
+    "caso": "BaseS3900A1",
+    "base": "BaseS3900A0",
+    "control": {
+      "name": "BaseS3900A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": false,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.9,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 9742.65086066848,
+    "delta_otros": 2767.466801334238,
+    "delta_entradas": 343.50000000004275,
+    "delta_bebidas_faltantes": 151.5180628433148,
+    "delta_cafe_faltantes": 121.57003451675533,
+    "coeficientes": [
+      -9.873435402596426e-12,
+      2.516733441689123,
+      24.685518350690973,
+      -3.0327633606368996
+    ]
+  },
+  {
+    "caso": "CafeP00",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP00",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.0,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": -1355.1582102733082,
+    "delta_otros": 1.6007106751203537e-10,
+    "delta_entradas": -2.7284841053187847e-12,
+    "delta_bebidas_faltantes": 9.00968188943807e-12,
+    "delta_cafe_faltantes": 4.263256414560601e-13,
+    "coeficientes": [
+      2.9731772599461817e-12,
+      -8.881784197001252e-14,
+      -8.899547765395255e-12,
+      1.3811174426336947e-12
+    ]
+  },
+  {
+    "caso": "CafeP05",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP05",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.05,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 9002.771728275402,
+    "delta_otros": 1383.7334006669444,
+    "delta_entradas": 171.75000000003138,
+    "delta_bebidas_faltantes": 3.5197046597160124,
+    "delta_cafe_faltantes": 11.238871335556752,
+    "coeficientes": [
+      9.11392836200342e-12,
+      2.7022337754497663,
+      6.738712958671556,
+      3.817614190405033
+    ]
+  },
+  {
+    "caso": "CafeP08",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP08",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.08,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 14038.045556893281,
+    "delta_otros": 2213.9734410675483,
+    "delta_entradas": 274.8000000000702,
+    "delta_bebidas_faltantes": 21.283056709997396,
+    "delta_cafe_faltantes": 18.463864900267154,
+    "coeficientes": [
+      1.6643075806399565e-11,
+      4.049252580784298,
+      10.781940733872936,
+      4.160440778221792
+    ]
+  },
+  {
+    "caso": "CafeP09",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP09",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.09,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 16728.137449095986,
+    "delta_otros": 2490.7201212008695,
+    "delta_entradas": 309.1500000000183,
+    "delta_bebidas_faltantes": 11.006723053297293,
+    "delta_cafe_faltantes": 20.51423488192266,
+    "coeficientes": [
+      1.9277940355166834e-11,
+      4.784689468814689,
+      15.410910763143793,
+      4.274716307491602
+    ]
+  },
+  {
+    "caso": "CafeP10",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP10",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 18942.311279229703,
+    "delta_otros": 2767.466801334045,
+    "delta_entradas": 343.4999999999991,
+    "delta_bebidas_faltantes": 8.351805183001204,
+    "delta_cafe_faltantes": 22.32135497273586,
+    "coeficientes": [
+      1.3819292932204519e-11,
+      5.3779070624622145,
+      19.553749186804055,
+      4.388991836764088
+    ]
+  },
+  {
+    "caso": "CafeP11",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP11",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.11,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 20814.93952860788,
+    "delta_otros": 3044.2134814678684,
+    "delta_entradas": 377.850000000054,
+    "delta_bebidas_faltantes": 11.169422220808002,
+    "delta_cafe_faltantes": 24.083289253722697,
+    "coeficientes": [
+      1.337552291147404e-11,
+      5.871345926879462,
+      21.46614500232309,
+      4.503267366034294
+    ]
+  },
+  {
+    "caso": "CafeP12",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP12",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.12,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 22578.18417285799,
+    "delta_otros": 3320.9601616012696,
+    "delta_entradas": 412.2000000000562,
+    "delta_bebidas_faltantes": 15.686724362524103,
+    "delta_cafe_faltantes": 26.491620441959583,
+    "coeficientes": [
+      1.2228246193402015e-11,
+      6.3457378400003925,
+      23.3785408178081,
+      4.6175428953036635
+    ]
+  },
+  {
+    "caso": "CafeP13",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP13",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.13,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 23931.152342437388,
+    "delta_otros": 3597.706841734489,
+    "delta_entradas": 446.5500000000252,
+    "delta_bebidas_faltantes": 26.692256979316113,
+    "delta_cafe_faltantes": 28.570874643878938,
+    "coeficientes": [
+      9.779590331993049e-12,
+      6.696850176271631,
+      23.882525861055203,
+      4.731818424576209
+    ]
+  },
+  {
+    "caso": "CafeP14",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP14",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.14,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 25716.153653822897,
+    "delta_otros": 3874.4535218680794,
+    "delta_entradas": 480.9000000000692,
+    "delta_bebidas_faltantes": 30.788032603326997,
+    "delta_cafe_faltantes": 30.505498212805705,
+    "coeficientes": [
+      3.270424469431488e-11,
+      7.170298481647103,
+      25.784141405004828,
+      4.846093953848611
+    ]
+  },
+  {
+    "caso": "CafeP15",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP15",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.15,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 27471.053449420782,
+    "delta_otros": 4151.2002020012915,
+    "delta_entradas": 515.2500000000291,
+    "delta_bebidas_faltantes": 35.35751584670399,
+    "delta_cafe_faltantes": 32.91382940104236,
+    "coeficientes": [
+      8.600675727166163e-12,
+      7.643746787020609,
+      27.68575694893532,
+      4.9603694831182406
+    ]
+  },
+  {
+    "caso": "CafeP20",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP20",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.2,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 36273.1535180987,
+    "delta_otros": 5534.933602668814,
+    "delta_entradas": 687.0000000000946,
+    "delta_bebidas_faltantes": 57.8766368107255,
+    "delta_cafe_faltantes": 44.1527007365995,
+    "coeficientes": [
+      2.4498569839437323e-11,
+      10.002407969385494,
+      37.1938346686464,
+      5.53174712947439
+    ]
+  },
+  {
+    "caso": "CafeP25",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP25",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.25,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 44625.11629932269,
+    "delta_otros": 6918.667003335289,
+    "delta_entradas": 858.75000000002,
+    "delta_bebidas_faltantes": 87.74347301030161,
+    "delta_cafe_faltantes": 55.391572072155796,
+    "coeficientes": [
+      5.158998228615985e-12,
+      12.228198039482912,
+      46.320929151298024,
+      6.103124775830986
+    ]
+  },
+  {
+    "caso": "CafeP30",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeP30",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.3,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 55649.27964124057,
+    "delta_otros": 8302.400404002681,
+    "delta_entradas": 1030.5000000000873,
+    "delta_bebidas_faltantes": 77.0134413069973,
+    "delta_cafe_faltantes": 64.22208959083059,
+    "coeficientes": [
+      -1.5742962489184584e-12,
+      15.144563367289674,
+      62.570835314951765,
+      7.678944358381239
+    ]
+  },
+  {
+    "caso": "CafeAlto",
+    "base": "CafeA0",
+    "control": {
+      "name": "CafeAlto",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.25,
+      "migra": 1,
+      "agrega": 0.5,
+      "nuevoPaquete": 0.3,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.7,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 42623.297874751996,
+    "delta_otros": 5697.7257674526445,
+    "delta_entradas": 858.7500000000118,
+    "delta_bebidas_faltantes": 72.7552588998586,
+    "delta_cafe_faltantes": 57.07540506522881,
+    "coeficientes": [
+      7.975897720058356e-12,
+      12.78636307060043,
+      38.31243204744555,
+      5.598968029042642
+    ]
+  },
+  {
+    "caso": "CafeS3400A1",
+    "base": "CafeS3400A0",
+    "control": {
+      "name": "CafeS3400A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.4,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 18187.549638169003,
+    "delta_otros": 2767.4668013337323,
+    "delta_entradas": 343.5000000000073,
+    "delta_bebidas_faltantes": 17.839844871221004,
+    "delta_cafe_faltantes": 22.380918858056475,
+    "coeficientes": [
+      -1.6879830866400828e-12,
+      5.207408883540799,
+      19.553749186771984,
+      2.344658321874436
+    ]
+  },
+  {
+    "caso": "CafeS3500A1",
+    "base": "CafeS3500A0",
+    "control": {
+      "name": "CafeS3500A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.5,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 18277.179944997188,
+    "delta_otros": 2767.4668013340306,
+    "delta_entradas": 343.5000000000182,
+    "delta_bebidas_faltantes": 16.331099473014405,
+    "delta_cafe_faltantes": 20.87217345985772,
+    "coeficientes": [
+      -3.30371147105879e-12,
+      5.2074088835411665,
+      19.553749186788064,
+      2.344658321876249
+    ]
+  },
+  {
+    "caso": "CafeS3600A1",
+    "base": "CafeS3600A0",
+    "control": {
+      "name": "CafeS3600A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.6,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 18276.15716338571,
+    "delta_otros": 2767.466801333594,
+    "delta_entradas": 343.49999999997226,
+    "delta_bebidas_faltantes": 16.33109947302492,
+    "delta_cafe_faltantes": 20.87217345985897,
+    "coeficientes": [
+      -4.317816937327024e-12,
+      5.207408883540243,
+      19.55374918676964,
+      2.3446583218758787
+    ]
+  },
+  {
+    "caso": "CafeS3900A1",
+    "base": "CafeS3900A0",
+    "control": {
+      "name": "CafeS3900A1",
+      "profile": "real",
+      "dias": 28,
+      "cafe": true,
+      "inc": 0.1,
+      "migra": 0.5,
+      "agrega": 0.25,
+      "nuevoPaquete": 0.15,
+      "original": null,
+      "inicial": {
+        "pan0": 0,
+        "cafe0": 3.9,
+        "leche0": 12.0,
+        "avena0": 2.0,
+        "pendCafe1": 0,
+        "pendCafe2": 0,
+        "pendLeche1": 21.267,
+        "pendLeche2": 0,
+        "pendAvena1": 0,
+        "pendAvena2": 4.405
+      }
+    },
+    "delta_ingreso": 17396.012737175595,
+    "delta_otros": 2767.466801334158,
+    "delta_entradas": 343.50000000005,
+    "delta_bebidas_faltantes": 27.32137410437791,
+    "delta_cafe_faltantes": 20.872173459858956,
+    "coeficientes": [
+      -1.0043743614573941e-11,
+      5.008668191019748,
+      19.55374918678347,
+      0.9404726020206402
+    ]
+  },
+  {
+    "caso": "CafeA0",
+    "base": "BaseA0",
+    "delta_ingreso": 12547.07139603651,
+    "delta_otros": -4.4019543565809727e-10,
+    "delta_entradas": -2.9103830456733704e-11,
+    "delta_bebidas_faltantes": -212.6510849226231,
+    "delta_cafe_faltantes": -229.8344166627303,
+    "coeficientes": [
+      -2.0122570276726037e-11,
+      4.625820913003276,
+      16.96172547678772,
+      -2.1600732270252427
+    ]
+  }
+]
