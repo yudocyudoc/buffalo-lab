@@ -24,18 +24,17 @@ from pathlib import Path
 
 import numpy as np
 
-from prototipos.contratacion.decidir import (
-    KAPPA_CAL,
+from buffalo.contrato.primitivas import (
     NU_VEROSIM,
-    _delta_batch,
-    _log_t_batch,
-    _normaliza_batch,
-    _sortea_estados_crn,
     delta,
+    delta_batch as _delta_batch,
     evalua_terminal,
+    log_t_batch as _log_t_batch,
     log_verosimilitud_t,
-    umbral_sin_modelo,
+    normaliza_batch as _normaliza_batch,
+    sortea_estados_crn as _sortea_estados_crn,
 )
+from prototipos.contratacion.decidir import KAPPA_CAL, umbral_sin_modelo
 
 DATOS_DIR = Path(__file__).resolve().parent / "datos_c02"
 

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from buffalo.contrato.incertidumbre_profunda import evaluar_sin_W
+
 from .economia import (
     calcular_J_flujos_fisicos,
     evaluar_tripleta_puntual_con_decidir,
@@ -217,6 +219,7 @@ def evaluar_p0(
     }
 
     dominancia = None
+    incertidumbre_profunda = None
     if not chequeo_eco["bloqueado"]:
         a1_supera_a0_en_todas = all(
             t["evaluacion_economica_puntual"]["delta_J_vs_A0"]["A1"] > 0 for t in no_nulas
@@ -237,6 +240,20 @@ def evaluar_p0(
             "realizaciones_sin_alternativa_admisible_mejor_que_A0_negocio": ninguna_supera_a0_en_negocio,
             "nota": "Dominancia condicionada a las realizaciones del diseño; no implica probabilidad.",
         }
+        l_max_val = economia["L_max"]["valor"] if isinstance(economia["L_max"], dict) else economia["L_max"]
+        eps_val = economia["epsilon"]["valor"] if isinstance(economia["epsilon"], dict) else economia["epsilon"]
+        incertidumbre_profunda = {
+            "estatus": chequeo_eco["estatus_global"],
+            "es_recomendacion_real": chequeo_eco["es_recomendacion_real"],
+            **evaluar_sin_W(
+                {t["realization_id"]: t["evaluacion_economica_puntual"]["J"] for t in no_nulas},
+                ACCIONES_TRIPLETA,
+                permitidas=permitidas_negocio,
+                l_max=0.0 if l_max_val is None else float(l_max_val),
+                eps_cierre=0.0 if eps_val is None else float(eps_val),
+                actual=0,
+            ),
+        }
 
     return {
         "validacion_fisica_y_esquema": {
@@ -245,5 +262,6 @@ def evaluar_p0(
         "bloqueo_economico": chequeo_eco,
         "rangos_diseno_ema": rangos_diseno,
         "dominancia_condicional": dominancia,
+        "incertidumbre_profunda_sin_W": incertidumbre_profunda,
         "tripletas": tripletas,
     }

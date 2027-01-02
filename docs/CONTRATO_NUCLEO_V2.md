@@ -1,72 +1,44 @@
 # Núcleo Matemático Desacoplado del Contrato Buffalo (`buffalo/contrato/`) — Rama `feat/contrato-nucleo-v2`
 
 **Rama:** `feat/contrato-nucleo-v2` (derivada de `poc/transferencia-contrato-campana@f8afcb6`)  
-**Objetivo:** Corregir los 4 defectos detectados empíricamente en las pruebas de transferencia de abasto (C-02) y campaña comercial, e iniciar **incrementalmente (Paso 1)** la extracción del núcleo matemático puro fuera de `prototipos/contratacion/decidir.py`, con **cero regresiones** y **cero modificaciones** sobre `prototipos/` ni pruebas previas.
+**Estado:** Convergencia completada en el orden aprobado por Carbón (**Paso 1 → Paso 1.5 → Paso 3 → Paso 2**):
+1. **Paso 1 (`9b1a889`):** extracción pura de [`buffalo/contrato/`](../buffalo/contrato/) sin acoplamiento a contratación y con las 4 correcciones empíricas de C-02 y campaña.
+2. **Paso 1.5 (`0030e32`):** correcciones estadísticas y quirúrgicas de la auditoría de Carbón (Boole en `sin_modelo`, coherencia bayesiana estricta en `eig`, todos los padres en `derivado_de`, `costo_deshacer` en Savage/`argmax` y dos cotas cerradas exactas sobre todo el $N$-símplex $\Delta^{N-1}$).
+3. **Paso 3 (`8e4f020`):** [`prototipos/contratacion/decidir.py`](../prototipos/contratacion/decidir.py) elimina sus 7 definiciones duplicadas y re-exporta directamente desde [`buffalo/contrato/primitivas.py`](../buffalo/contrato/primitivas.py) (con `umbral_sin_modelo` delegando a [`umbral_sin_modelo_dominio`](../buffalo/contrato/sin_modelo.py)), verificando **101/101 pruebas de contratación en verde**.
+4. **Paso 2 (commit actual):** [`prototipos/transferencia_abasto/abasto_c02.py`](../prototipos/transferencia_abasto/abasto_c02.py) y [`prototipos/transferencia_campana/`](../prototipos/transferencia_campana/) importan directamente de `buffalo.contrato` preservando identidad de objeto (`is`) con `decidir.py` y exponiendo [`evaluar_sin_W`](../buffalo/contrato/incertidumbre_profunda.py) en [`evaluador.py`](../prototipos/transferencia_campana/evaluador.py).
 
 ---
 
-## 1. Mapa de módulos creados (`buffalo/contrato/`)
+## 1. Mapa de módulos del núcleo (`buffalo/contrato/`)
 
-| Punto resuelto | Módulo | Capacidad principal |
+| Punto resuelto | Módulo | Capacidad e invariantes verificados |
 |---|---|---|
-| **Punto 5 (Paso 1):** desacoplar núcleo puro de contratación | [`buffalo/contrato/primitivas.py`](../buffalo/contrato/primitivas.py) | Primitivas puras (`log_verosimilitud_t`, `log_t_batch`, `normaliza_batch`, `sortea_estados_crn`, `evalua_terminal`, `delta`, `delta_batch`, `entropia_bits`) con paridad numérica `1e-13` frente a `decidir.py` y **cero imports** de `prototipos/`. |
-| **Punto 1:** EIG epistémico separado de VOI económico | [`buffalo/contrato/eig.py`](../buffalo/contrato/eig.py) | `eig_experimento` y `comparar_disenos_eig`: estiman $I(M; Y \mid d)$ en bits mediante Monte Carlo CRN con ruido Student-$t$, **sin costos ni márgenes** (`es_valor_economico = False`), con agrupación de mecanismos rivales (`grupos_mecanismo`) para marginalizar parámetros de molestia y protección anti-doble-conteo. |
-| **Punto 2:** regla contra doble conteo de evidencia | [`buffalo/contrato/canales.py`](../buffalo/contrato/canales.py) | `CanalObservacion`, `auditar_canales`, `actualizar_pesos_canales` y `verificar_identificabilidad_empirica`: bloquean canales algebraicamente derivados (`derivado_de`) y fuentes compartidas por defecto (`ErrorCanalesNoOrtogonales`), ofrecen verosimilitud compuesta por bloque (`1 / n_bloque` en `ponderar_bloque`), excluyen canales `exogeno` y detectan pares de hipótesis observacionalmente indistinguibles. |
-| **Punto 3:** modo formal sin `W` defendible | [`buffalo/contrato/incertidumbre_profunda.py`](../buffalo/contrato/incertidumbre_profunda.py) | `evaluar_sin_W` y `frontera_binaria_contrato`: entregan tabla puntual, dominancia estricta/débil, Wald (maximin), Savage (minimax arrepentimiento) y umbrales analíticos exactos $(p^*_{\text{ganancia}}, p^*_{\text{riesgo}}, p^*_{\text{contrato}})$ sobre mezclas binarias **sin inventar `W = 1/N`**. |
-| **Punto 4:** `sin_modelo` por alcance y dominio | [`buffalo/contrato/sin_modelo.py`](../buffalo/contrato/sin_modelo.py) | `umbral_sin_modelo_dominio`, `calibrar_factor_sin_modelo` y `evaluar_sin_modelo`: separan estrictamente canales `interno` (únicos capaces de activar `sin_modelo = True`) de `exogeno` (`alertas_exogenas` con `refuta_modelo_interno = False`), usan `k_efectivo` y exigen declarar explícitamente si el factor fue calibrado en el dominio (nunca heredan `KAPPA_CAL = 1.65` de contratación). |
+| **Punto 5:** fuente única de verdad | [`buffalo/contrato/primitivas.py`](../buffalo/contrato/primitivas.py) | `log_verosimilitud_t`, `log_t_batch`, `normaliza_batch`, `sortea_estados_crn`, `evalua_terminal`, `delta`, `delta_batch`, `entropia_bits`. **0 imports** de `prototipos/`; misma identidad de objeto (`is`) compartida entre contratación, abasto y campaña. |
+| **Punto 1:** EIG epistémico coherente | [`buffalo/contrato/eig.py`](../buffalo/contrato/eig.py) | `eig_experimento` y `comparar_disenos_eig`: $I(M; Y \mid d)$ en bits vía CRN + Student-$t$, **sin costos** (`es_valor_economico = False`), marginalización de nuisance (`grupos_mecanismo`), **exige estrictamente** `modo_fuente_compartida="bloquear"`, `permitir_derivados=False` y `es_probabilidad=True` (bloquea `W = 1/N` por la puerta trasera). |
+| **Punto 2:** regla contra doble conteo | [`buffalo/contrato/canales.py`](../buffalo/contrato/canales.py) | `CanalObservacion`, `auditar_canales`, `actualizar_pesos_canales`, `verificar_identificabilidad_empirica`: redundancia algebraica en `derivado_de` exige **todos los padres presentes** (solapamiento parcial se reporta sin descartar señal nueva), bloquea fuentes compartidas por defecto o pondera por bloque `1 / n_f` (`ponderar_bloque`), excluye `exogeno` y detecta pares indistinguibles (`48L` vs `52L`). |
+| **Punto 3:** incertidumbre profunda sin `W` | [`buffalo/contrato/incertidumbre_profunda.py`](../buffalo/contrato/incertidumbre_profunda.py) | `evaluar_sin_W`, `frontera_binaria_contrato` y `cotas_simplex_contrato`: tabla puntual con `J_neto` (descontando `costo_deshacer` en `argmax` y Savage cuando `actual != 0`), dominancia, Wald, Savage, fronteras binarias y **dos cotas cerradas exactas sobre todo $\Delta^{N-1}$** (necesaria y suficiente robusta, sin solver externo). |
+| **Punto 4:** `sin_modelo` por alcance y dominio | [`buffalo/contrato/sin_modelo.py`](../buffalo/contrato/sin_modelo.py) | `umbral_sin_modelo_dominio`, `calibrar_factor_sin_modelo`, `evaluar_sin_modelo`: Bonferroni sobre `k_bonferroni = len(activos)` (desigualdad de Boole válida bajo cualquier correlación), hook opcional `refinar_hipotesis_fn` para mallas discretas, separación estricta `interno`/`exogeno` y calibración declarada por dominio. |
 
 ---
 
-## 2. Resultados verificados sobre evidencia real y casos analíticos
+## 2. Cotas cerradas sobre todo el $N$-símplex $\Delta^{5}$ (campaña CI, dueño sintético `A1`)
 
-### A. Paridad con v1.2 y aislamiento (Punto 5, Paso 1)
-- AST check en todos los archivos de `buffalo/contrato/`: **0 importaciones** desde `prototipos/`.
-- Paridad exacta (`rtol = 1e-13`, `atol = 1e-13`) frente a `prototipos/contratacion/decidir.py` en `log_verosimilitud_t`, `log_t_batch`, `normaliza_batch`, `sortea_estados_crn`, `evalua_terminal`, `delta` (con `actual=0` y `actual=1` + `costo_deshacer`) y `delta_batch`.
-
-### B. Canales ortogonales y `sin_modelo` en estructura C-02 (Puntos 2 y 4)
-- En la configuración de C-02 enero 2025 (`venta` y `dias_sin_leche` en fuente `pos`, `leche_perdida` derivada, `entradas_clientes` exógena, rivales `48L / 52L / 55L`):
-  - El modo estricto (`bloquear`) lanza `ErrorCanalesNoOrtogonales` tanto por el canal derivado como por la fuente compartida.
-  - `ponderar_bloque` descarta `leche_perdida`, pondera `pos` con `0.5 + 0.5 = 1.0` (`k_efectivo = 1.0`), reduce la sobreconfianza en `P(55L)` y detecta el par indistinguible `("48L", "52L")`.
-  - Un choque extremo en `entradas_diciembre` (`alcance = "exogeno"`) dispara `anomalia_exogena_detectada = True` con `refuta_modelo_interno = False` y conserva `sin_modelo = False`.
-  - `calibrar_factor_sin_modelo` calibra empíricamente el factor sobre muestras nulas del dominio controlando la tasa de falsa alarma objetivo (`<= 1.2 %` en prueba con colas $t_5$).
-
-### C. EIG epistémico sin costos (Punto 1)
-- Un sensor que identifica perfectamente un parámetro de molestia interno pero no separa mecanismos rivales (`grupos_mecanismo`) reporta `eig_bits < 0.02`, mientras que una política discriminante supera `0.90` bits (con `es_valor_economico = False` y sin ningún parámetro de costos).
-
-### D. Modo formal sin `W` sobre las 6 realizaciones reales de CI de campaña (Punto 3)
-Evaluado sobre el snapshot congelado de CI (`53289103243`) con los parámetros del dueño sintético (`B = 10,000`, `L_max = 2,000`, `epsilon = 250`, `es_probabilidad = False`):
-- **Dominancia estricta:** ninguna acción domina a otra en las 6 realizaciones.
-- **Wald (maximin `ΔJ`):** `A0` (`0.00` vs `-10,745.62` de `A1` y `-11,961.34` de `A1+pan` en `Bajo`).
+Sobre las 6 realizaciones no nulas de CI (`53289103243`, `B = 10,000`, `L_max = 2,000`, `epsilon = 250`, `es_probabilidad = False`):
+- **Wald (maximin `ΔJ`):** `A0` (`0.00` vs `-10,745.62` en `Bajo`).
 - **Savage (minimax arrepentimiento):** `A0` (`8,678.90` en `Alto` vs `10,745.62` de `A1` en `Bajo`).
-- **Fronteras binarias exactas para `A1` frente a `Alto` (`+8,678.90 MXN`):**
-
-| Par `(adverso vs favorable)` | `p*_ganancia` (`G >= 250`) | `p*_riesgo` (`D <= 2,000`) | `p*_contrato` | ¿`D <= L_max` veta ganancia positiva? |
-|---|---:|---:|---:|---|
-| `Bajo` (`-10,745.62`) vs `Alto` | `56.61 %` | **`81.39 %`** | **`81.39 %`** | **Sí** en `[56.61 %, 81.39 %)` |
-| `Medio` (`-447.38`) vs `Alto` | `7.64 %` | `0.00 %` | `7.64 %` | No (pérdida en `Medio` `< L_max`) |
-| `MedioCarga` (`-1,156.47`) vs `Alto` | `14.30 %` | `0.00 %` | `14.30 %` | No |
-| `MedioSinRespaldo` (`-690.95`) vs `Alto` | `10.04 %` | `0.00 %` | `10.04 %` | No |
-
-Verificación directa con `delta` en `(Bajo, Alto)`: en `p(Alto) = 0.70`, `G(A1) > 250` pero `D(A1) > 2,000` y `delta` elige `A0`; en `p(Alto) = 0.85`, `delta` elige `A1`.
+- **Cota necesaria exacta sobre todo $\Delta^5$:** `p_favorable_necesaria_min = 7.64 %` (ninguna creencia en $\Delta^5$ con menos de `7.64 %` en favorables puede aprobar `A1`).
+- **Cota suficiente robusta sobre todo $\Delta^5$:** `suficiente_en_simplex = False` porque `MedioVida2` (`+43.42 < 250`) es favorable no material; sobre el subconjunto favorable material (`Alto`), `p_material_suficiente_min = 81.39 %` (toda creencia con `>= 81.39 %` en `Alto` satisface simultáneamente `G >= 250` y `D <= 2,000`, verificado sobre 5,000 sorteos Dirichlet en $\Delta^5$).
+- **Frontera binaria `Bajo` vs `Alto`:** `p*_ganancia = 56.61 %`, `p*_riesgo = 81.39 %` → intervalo de veto por riesgo `[56.61 %, 81.39 %)`.
 
 ---
 
-## 3. Batería de pruebas y cero regresiones
+## 3. Verificación completa de suites (147/147 pruebas en verde)
 
-```bash
-python -W default -m unittest -v tests.test_contrato_nucleo tests.test_transferencia_campana tests.test_transferencia_abasto tests.test_buffalo_v0
-```
-
-- `tests.test_contrato_nucleo`: **10/10 OK** (0 warnings)
-- `tests.test_transferencia_campana`: **18/18 OK** (0 warnings)
-- `tests.test_transferencia_abasto`: **14/14 OK**
-- `tests.test_buffalo_v0`: **12/12 OK**
-- `prototipos/` y `tests/test_contratacion*.py`: **0 líneas modificadas** respecto a `poc/transferencia-contrato-campana`.
-
----
-
-## 4. Ruta incremental para continuar el Punto 5 ("poco a poco")
-
-1. **Paso 1 (completado en esta rama):** `buffalo/contrato/` aislado, verificado en paridad exacta con v1.2 y con las 4 correcciones probadas.
-2. **Paso 2 (siguiente paso pequeño):** conectar los adaptadores de transferencia (`prototipos/transferencia_abasto/` y `prototipos/transferencia_campana/`) para que importen de `buffalo.contrato` y expongan directamente auditoría de canales, `sin_modelo` por alcance, EIG y `evaluar_sin_W`, manteniendo 100 % de sus pruebas en verde.
-3. **Paso 3 (solo tras validar el Paso 2):** sustituir en `prototipos/contratacion/decidir.py` las definiciones duplicadas de las 8 primitivas puras por imports desde `buffalo.contrato.primitivas`, validando las 101 pruebas de contratación sin cambiar un solo número.
+- **Núcleo desacoplado (`tests.test_contrato_nucleo`):** **14/14 OK** (0 warnings) — incluye identidad `is` entre `buffalo.contrato`, `decidir.py`, `transferencia_abasto` y `transferencia_campana`, AST cero-acoplamiento hacia `prototipos.contratacion` en `buffalo/contrato/` y `prototipos/transferencia_campana/`, verificación Monte Carlo de cotas $\Delta^{N-1}$, Boole `len(activos)`, hook `refinar_hipotesis_fn` y bloqueo `es_probabilidad=False` en EIG.
+- **Campaña P0 (`tests.test_transferencia_campana`):** **18/18 OK** (0 warnings).
+- **Abasto C-02 (`tests.test_transferencia_abasto`):** **14/14 OK** (0 warnings).
+- **Contratación v1.2 + v0 (101/101 OK tras Paso 3):**
+  - `tests.test_contratacion` (`Jornada`, `Decidir`, `ElBucleEntraEnLaDecision`): **50/50 OK**
+  - `tests.test_contratacion.Ciclo`: **9/9 OK**
+  - `tests.test_contratacion_sdsc`: **30/30 OK**
+  - `tests.test_buffalo_v0`: **12/12 OK**

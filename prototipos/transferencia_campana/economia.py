@@ -1,14 +1,15 @@
-"""Identidad contable P0 en flujos físicos, bloqueo económico y puente directo a `decidir.py`.
+"""Identidad contable P0 en flujos físicos, bloqueo económico y puente directo a `buffalo.contrato`.
 
-Importa directamente `evalua_terminal` y `delta` desde `prototipos.contratacion.decidir`
-sin modificar el contrato v1.2 ni duplicar su lógica.
+Importa directamente `evalua_terminal` y `delta` desde `buffalo.contrato.primitivas`
+(misma identidad de objeto `is` que re-exporta `prototipos.contratacion.decidir`)
+sin duplicar su lógica.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from prototipos.contratacion.decidir import delta, evalua_terminal
+from buffalo.contrato.primitivas import delta, evalua_terminal
 
 from .esquema import ACCIONES_TRIPLETA, INSUMOS, ErrorValidacionP0
 

@@ -114,6 +114,36 @@ class TestParidadYDesacoplamientoPunto5(unittest.TestCase):
         np.testing.assert_allclose(gb_new, gb_old, rtol=1e-13, atol=1e-13)
         np.testing.assert_allclose(db_new, db_old, rtol=1e-13, atol=1e-13)
 
+    def test_fuente_unica_de_verdad_identidad_entre_dominios(self):
+        """Paso 3 + Paso 2: contratación, abasto y campaña comparten la misma identidad de objeto (`is`)."""
+        from prototipos.transferencia_abasto import abasto_c02
+        from prototipos.transferencia_campana import economia as campana_eco
+
+        # Contratación (decidir.py) re-exporta las primitivas exactas de buffalo.contrato
+        self.assertIs(decidir_v1_2.evalua_terminal, evalua_terminal)
+        self.assertIs(decidir_v1_2.delta, delta)
+        self.assertIs(decidir_v1_2._delta_batch, delta_batch)
+        self.assertIs(decidir_v1_2.log_verosimilitud_t, log_verosimilitud_t)
+        self.assertIs(decidir_v1_2._log_t_batch, log_t_batch)
+        self.assertIs(decidir_v1_2._normaliza_batch, normaliza_batch)
+        self.assertIs(decidir_v1_2._sortea_estados_crn, sortea_estados_crn)
+
+        # Abasto y campaña comparten la misma identidad con buffalo.contrato y con decidir.py
+        self.assertIs(abasto_c02.delta, delta)
+        self.assertIs(abasto_c02.evalua_terminal, evalua_terminal)
+        self.assertIs(abasto_c02.log_verosimilitud_t, log_verosimilitud_t)
+        self.assertIs(campana_eco.delta, delta)
+        self.assertIs(campana_eco.evalua_terminal, evalua_terminal)
+
+        # transferencia_campana ya tiene cero importaciones de prototipos.contratacion
+        raiz_camp = Path(__file__).resolve().parents[1] / "prototipos" / "transferencia_campana"
+        for ruta in sorted(raiz_camp.glob("*.py")):
+            tree = ast.parse(ruta.read_text(encoding="utf-8"), filename=str(ruta))
+            for node in ast.walk(tree):
+                if isinstance(node, ast.ImportFrom):
+                    mod = node.module or ""
+                    self.assertFalse(mod.startswith("prototipos.contratacion"), f"{ruta}: importa desde {mod}")
+
 
 class TestCanalesOrtogonalesPunto2(unittest.TestCase):
     """Punto 2: regla contra doble conteo de evidencia y detección de no-identificabilidad."""
